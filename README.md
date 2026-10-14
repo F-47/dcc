@@ -39,7 +39,7 @@ The MVP does not include remote server management, cloud deployment, Docker cont
 
 ## Planned technology stack
 
-- **Frontend:** React, Vite, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query
+- **Frontend:** React, Vite, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query, axios
 - **Backend:** NestJS, REST + WebSockets, Prisma, PostgreSQL
 - **Tooling:** pnpm, GitLab CI/CD
 

@@ -1,4 +1,16 @@
-# Developer Command Center
+# Developer Command Center — Architecture Plan
+
+## Architecture Design Draft
+
+**Status:** Draft v0.4  
+**Version:** 0.4  
+**Scope:** MVP with room to grow  
+**Target users:** Individual developers  
+**Initial environment:** Local machine  
+**Repository platform:** GitLab  
+**Work tracking:** GitLab only; feature descriptions live in the README
+
+---
 
 ## 1. Project Overview
 
@@ -142,6 +154,7 @@ A hosted backend cannot directly access files or start processes on a developer'
 | Routing                      | React Router                                          | Dashboard navigation                        |
 | Styling                      | Tailwind CSS                                          | Styling and layout                          |
 | UI components                | shadcn/ui                                             | Reusable interface components               |
+| HTTP client                  | axios                                                 | Backend API requests                        |
 | Server-state management      | TanStack Query                                        | API requests, caching, and invalidation     |
 | Backend                      | NestJS                                                | Application logic and API                   |
 | API                          | REST                                                  | Standard application operations             |
@@ -201,27 +214,17 @@ The frontend will be a React application responsible for displaying project info
 
 ```text
 apps/web/src/
-├── app/
-│   ├── router.tsx
-│   └── providers.tsx
-├── components/
-│   ├── layout/
-│   └── ui/
-├── features/
-│   ├── dashboard/
-│   ├── projects/
-│   ├── git/
-│   ├── processes/
-│   └── logs/
-├── hooks/
-├── lib/
-│   ├── api-client.ts
-│   └── websocket-client.ts
-├── types/
-└── main.tsx
+├── main.tsx             # entry: providers + router
+├── router.tsx           # route definitions
+├── providers/           # global providers (TanStack Query, etc.)
+├── components/          # shared components
+├── pages/               # screens (dashboard, projects, project details, ...)
+├── hooks/               # reusable hooks
+├── services/            # API + websocket clients, developer-owned layout
+└── lib/                 # small utilities
 ```
 
-Feature-specific components and hooks should remain within their respective feature directories. Shared components and infrastructure should be extracted only when needed.
+components/, pages/, and hooks/ stay flat at the src level. Global providers have their own folder. The contents of `services/` and `lib/` follow the developer's own structure; the backend is reached under `api/v1` (proxied by Vite in dev).
 
 ---
 
