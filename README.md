@@ -7,30 +7,35 @@ A local-first dashboard that helps developers manage their development projects 
 ## Features (MVP)
 
 ### Dashboard
+
 - Summary of registered projects.
 - Running and stopped process counts.
 - Recent activity and process errors.
 - Quick access to project details.
 
 ### Projects
+
 - Register existing local project directories without copying files.
 - List registered projects with name, directory, and repository status.
 - Update project metadata.
 - Remove a project from the dashboard without deleting its files.
 
 ### Git overview
+
 - Detect whether a project is a Git repository.
 - Show the current branch, working-tree status, and changed-file counts.
 - Show recent commits.
 - Report Git errors in a user-friendly format.
 
 ### Processes and logs
+
 - Start and stop approved development processes for a project.
 - Track process lifecycle state (starting, running, stopped, failed) and exit codes.
 - Stream standard output and error output live via WebSockets.
 - Detect unexpected process exits and prevent duplicate process starts.
 
 ### Health
+
 - Backend health and readiness endpoint, including database connectivity.
 
 ## Non-goals (MVP)

@@ -1,0 +1,16 @@
+{
+  "printWidth": 120,
+  "trailingComma": "all",
+  "plugins": ["@ianvs/prettier-plugin-sort-imports", "prettier-plugin-tailwindcss"],
+  "importOrderParserPlugins": ["typescript", "jsx", "decorators-legacy"],
+  "importOrderTypeScriptVersion": "5.0.0",
+  "importOrder": ["^(?!@ddc/|@/)(?:@?[^./])", "^@ddc/", "^@/", "<BUILTIN_MODULES>", "^\\.\\.(?:/|$)", "^\\./"],
+  "overrides": [
+    {
+      "files": "apps/api/**/*",
+      "options": {
+        "singleQuote": true
+      }
+    }
+  ]
+}
