@@ -1,4 +1,4 @@
-import type { TCreateProjectPayload } from '@ddc/shared';
+import type { TCreateProjectPayload, TUpdateProjectPayload } from '@ddc/shared';
 import {
   Body,
   Controller,
@@ -8,7 +8,6 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import { UpdateProjectDto } from './dto/update-project.dto.js';
 import { ProjectsService } from './projects.service.js';
 
 @Controller('projects')
@@ -31,8 +30,8 @@ export class ProjectsController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateProjectDto: UpdateProjectDto) {
-    return this.projectsService.update(+id, updateProjectDto);
+  update(@Param('id') id: string, @Body() data: TUpdateProjectPayload) {
+    return this.projectsService.update(+id, data);
   }
 
   @Delete(':id')

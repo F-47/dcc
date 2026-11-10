@@ -3,7 +3,7 @@ import { textField } from "./fields.js";
 
 export const createProjectPayloadSchema = z.strictObject({
   name: textField("Project name", 100),
-  path: textField("Path", 1, 500),
+  path: textField("Path", 500, 1),
 });
 
 export const updateProjectPayloadSchema = z.strictObject(createProjectPayloadSchema.shape).partial();

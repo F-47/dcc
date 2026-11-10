@@ -12,12 +12,18 @@ export class ProjectsService {
 
   async create(data: TCreateProjectPayload) {
     const existingProject = await this.prisma.project.findFirst({
-      where: { name: data.name },
-      select: { id: true },
+      where: {
+        OR: [{ name: data.name }, { path: data.path }],
+      },
+      select: { name: true, path: true },
     });
 
-    if (existingProject) {
+    if (existingProject?.name === data.name) {
       throw new ConflictException('A project with this name already exists');
+    }
+
+    if (existingProject?.path === data.path) {
+      throw new ConflictException('A project with this path already exists');
     }
 
     return this.prisma.project.create({ data });

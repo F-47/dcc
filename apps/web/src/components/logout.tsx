@@ -1,0 +1,40 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router";
+import { LogOut, LoaderCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
+import { logout } from "@/services/auth";
+import { clearToken } from "@/services/token-storage";
+import { describeApiError } from "@/services/axios";
+
+function Logout() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const logoutMutation = useMutation({
+    mutationFn: logout,
+    onSuccess: () => {
+      clearToken();
+      queryClient.clear();
+      navigate("/pair", { replace: true });
+    },
+    onError: (error) => {
+      toast.add({
+        title: "Logout failed",
+        description: describeApiError(error, "Couldn't sign out. Please try again."),
+        type: "error",
+      });
+    },
+  });
+
+  const isLoggingOut = logoutMutation.isPending;
+
+  return (
+    <Button variant="outline" onClick={() => logoutMutation.mutate()} disabled={isLoggingOut}>
+      {isLoggingOut ? <LoaderCircle className="animate-spin" /> : <LogOut />}
+      {isLoggingOut ? "Signing out..." : "Logout"}
+    </Button>
+  );
+}
+
+export default Logout;
