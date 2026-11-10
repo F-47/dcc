@@ -1,0 +1,21 @@
+import { Navigate, Outlet } from "react-router";
+import { useAuth } from "@/hooks/use-auth";
+import AgentConnection from "../agent-connection";
+
+export function AuthGuard() {
+  const { status, query } = useAuth();
+
+  if (status === "unauthenticated") {
+    return <Navigate to="/pair" replace />;
+  }
+
+  if (status === "connecting") {
+    return <div className="flex min-h-screen items-center justify-center">Connecting to DDC Agent...</div>;
+  }
+
+  if (status === "offline" || status === "error") {
+    return <AgentConnection onRetry={() => query.refetch()} isRetrying={query.isFetching} />;
+  }
+
+  return <Outlet />;
+}

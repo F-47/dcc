@@ -1,9 +1,32 @@
 import { createBrowserRouter } from "react-router";
-import Home from "./pages/public/home/home";
+import { AuthGuard } from "./pages/auth/auth-guard";
+import Dashboard from "./pages/protected/dashboard/dashboard";
+import { PairPage } from "./pages/public/pair";
+import RouteError from "./pages/error";
+import NotFound from "./pages/not-found";
 
 export const router = createBrowserRouter([
   {
-    path: "/",
-    Component: Home,
+    // element: <RootLayout />,
+    errorElement: <RouteError />,
+    children: [
+      {
+        path: "/pair",
+        element: <PairPage />,
+      },
+      {
+        element: <AuthGuard />,
+        children: [
+          {
+            path: "/",
+            element: <Dashboard />,
+          },
+        ],
+      },
+      {
+        path: "*",
+        element: <NotFound />,
+      },
+    ],
   },
 ]);
