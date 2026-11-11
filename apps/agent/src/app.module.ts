@@ -11,6 +11,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AuthGuard } from './guards/auth.guard.js';
+import { GitModule } from './git/git.module.js';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { AuthGuard } from './guards/auth.guard.js';
     HealthModule,
     ProjectsModule,
     AuthModule,
+    GitModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

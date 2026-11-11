@@ -1,5 +1,5 @@
 import axios, { type AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from "axios";
-import { clearToken, getToken } from "./token-storage";
+import { getToken } from "./token-storage";
 
 const apiBaseURL = import.meta.env.VITE_API_URL ?? "/api";
 

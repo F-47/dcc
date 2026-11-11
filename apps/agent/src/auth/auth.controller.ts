@@ -30,6 +30,7 @@ export class AuthController {
       expiresAt: session.expiresAt,
     };
   }
+
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   logout(@CurrentSession() session: AgentSession) {

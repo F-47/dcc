@@ -69,7 +69,7 @@ export function PairPage() {
               setCode(event.target.value.replace(/\D/g, "").slice(0, 6));
               mutation.reset();
             }}
-            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] transition outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10"
+            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] text-black transition outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10"
           />
 
           <button
