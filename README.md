@@ -1,6 +1,6 @@
-# Developer Command Center (DDC)
+# Developer Command Center (dcc)
 
-A local-first dashboard that helps developers manage their development projects and common development operations from one interface. Instead of switching between project folders, terminals, Git tools, and browser tabs, DDC lets you inspect projects, check Git status, control development processes, and monitor live logs from a single dashboard.
+A local-first dashboard that helps developers manage their development projects and common development operations from one interface. Instead of switching between project folders, terminals, Git tools, and browser tabs, dcc lets you inspect projects, check Git status, control development processes, and monitor live logs from a single dashboard.
 
 **Status:** Planning - see [plan.md](plan.md) for the architecture draft and open decisions.
 

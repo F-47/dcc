@@ -1,4 +1,4 @@
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { AlertCircle, ArrowLeft, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { describeApiError } from "@/services/axios";
 import { Link } from "react-router";
@@ -13,31 +13,46 @@ type QueryErrorStateProps = {
 
 function QueryErrorState(props: QueryErrorStateProps) {
   return (
-    <div className="flex max-w-[52ch] flex-col items-start gap-3 py-10">
-      <p className="font-draft text-ink text-lg font-bold">{props.title}</p>
-      <p className="text-ink-soft text-sm leading-relaxed">
-        {describeApiError(props.error, props.fallback ?? "The reception desk didn't answer.")}
-      </p>
-      {(props.onRetry || props.backTo) && (
-        <div className="flex items-center gap-x-4">
-          {props.onRetry && (
-            <Button size="sm" variant="outline" onClick={props.onRetry}>
-              <RotateCcw className="size-4" />
-              Try again
-            </Button>
-          )}
-          {props.backTo && (
-            <Link
-              to={props.backTo.to}
-              className="font-annot text-ink decoration-paper-line hover:decoration-ink flex w-fit items-center gap-1.5 text-[11px] font-bold tracking-[0.18em] uppercase underline decoration-2 underline-offset-4"
-            >
-              <ArrowLeft className="size-3.5" aria-hidden />
-              {props.backTo.label}
-            </Link>
-          )}
+    <main className="relative flex h-screen items-center justify-center overflow-hidden px-6 py-12">
+      <div className="from-destructive/5 via-background to-background absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))]" />
+
+      <div className="w-full max-w-lg text-center">
+        <div className="bg-card mx-auto mb-8 flex size-16 items-center justify-center rounded-2xl border shadow-sm">
+          <AlertCircle className="text-destructive size-8" />
         </div>
-      )}
-    </div>
+
+        <p className="text-muted-foreground/30 font-mono text-7xl font-bold tracking-tighter">ERROR</p>
+
+        <h1 className="mt-4 text-2xl font-semibold tracking-tight">{props.title}</h1>
+
+        <p className="text-muted-foreground mx-auto mt-3 max-w-sm text-sm leading-6">
+          {describeApiError(props.error, props.fallback ?? "Something went wrong while loading this data.")}
+        </p>
+
+        {(props.onRetry || props.backTo) && (
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            {props.backTo && (
+              <Button
+                render={
+                  <Link to={props.backTo.to}>
+                    <ArrowLeft />
+                    <span>{props.backTo.label}</span>
+                  </Link>
+                }
+              />
+            )}
+            {props.onRetry && (
+              <Button variant="outline" onClick={props.onRetry}>
+                <RotateCcw />
+                Try again
+              </Button>
+            )}
+          </div>
+        )}
+
+        <p className="text-muted-foreground/60 mt-12 font-mono text-xs">dcc · DEVELOPER COMMAND CENTER</p>
+      </div>
+    </main>
   );
 }
 

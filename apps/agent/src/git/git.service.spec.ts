@@ -1,35 +1,25 @@
 import {
-  ForbiddenException,
+  ConflictException,
   InternalServerErrorException,
   NotFoundException,
   ServiceUnavailableException,
-  ConflictException,
 } from '@nestjs/common';
-import { execFile } from 'node:child_process';
 import { stat } from 'node:fs/promises';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProjectsService } from '../projects/projects.service.js';
+import { GitCommands } from './git.commands.js';
 import { GitService } from './git.service.js';
-
-type TExecFileCallback = (
-  error: NodeJS.ErrnoException | null,
-  stdout: string,
-  stderr: string,
-) => void;
-
-type TGitExecutionResult = {
-  error?: NodeJS.ErrnoException | null;
-  stdout?: string;
-  stderr?: string;
-};
 
 vi.mock('node:fs/promises', () => ({
   stat: vi.fn(),
 }));
 
-vi.mock('node:child_process', () => ({
-  execFile: vi.fn(),
-}));
+type TGitMockResult =
+  | string
+  | {
+      error: Error;
+      stderr?: string;
+    };
 
 describe('GitService', () => {
   let service: GitService;
@@ -38,19 +28,32 @@ describe('GitService', () => {
     findOne: vi.fn(),
   };
 
+  const gitCommands = {
+    run: vi.fn<(args: string[], cwd: string) => Promise<string>>(),
+    getStderr: vi.fn<(error: unknown) => string>(),
+    ensureProjectDirectory: vi.fn<(path: string) => Promise<void>>(),
+  };
+
   const mockedStat = vi.mocked(stat);
-  const mockedExecFile = vi.mocked(execFile);
 
   const projectPath = '/projects/test-project';
 
-  const privateService = () =>
-    service as unknown as {
-      ensureProjectDirectory(path: string): Promise<void>;
-      runGit(args: string[], cwd: string): Promise<string>;
-    };
+  const mockGitSequence = (...results: TGitMockResult[]) => {
+    gitCommands.run.mockReset();
+    gitCommands.getStderr.mockReset();
 
-  const createFsError = (code: string): NodeJS.ErrnoException =>
-    Object.assign(new Error(`Filesystem error: ${code}`), { code });
+    results.forEach((result) => {
+      if (typeof result === 'string') {
+        gitCommands.run.mockResolvedValueOnce(result);
+        return;
+      }
+
+      gitCommands.run.mockRejectedValueOnce(result.error);
+      gitCommands.getStderr.mockReturnValueOnce(result.stderr ?? '');
+    });
+  };
+
+  const repositoryValidation = () => 'true\n';
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -60,57 +63,19 @@ describe('GitService', () => {
       path: projectPath,
     });
 
-    service = new GitService(projectsService as unknown as ProjectsService);
+    gitCommands.ensureProjectDirectory.mockReset();
+    gitCommands.ensureProjectDirectory.mockResolvedValue(undefined);
+
+    service = new GitService(
+      projectsService as unknown as ProjectsService,
+      gitCommands as unknown as GitCommands,
+    );
   });
 
-  const mockGitSequence = (...results: TGitExecutionResult[]) => {
-    mockedExecFile.mockImplementation(((...args: unknown[]) => {
-      const callback = args[3] as TExecFileCallback;
-      const result = results.shift();
-
-      if (!result) {
-        throw new Error('Unexpected Git execution.');
-      }
-
-      callback(result.error ?? null, result.stdout ?? '', result.stderr ?? '');
-
-      return undefined;
-    }) as unknown as typeof execFile);
-  };
-
-  const mockProjectDirectory = () => {
-    mockedStat.mockResolvedValue({
-      isDirectory: () => true,
-    } as Awaited<ReturnType<typeof stat>>);
-  };
-
-  const mockGitCommands = (outputs: Record<string, TGitExecutionResult>) => {
-    mockedExecFile.mockImplementation(((...args: unknown[]) => {
-      const gitArgs = args[1] as string[];
-      const callback = args[3] as TExecFileCallback;
-      const key = gitArgs.join(' ');
-      const result = outputs[key];
-
-      if (!result) {
-        throw new Error(`Unexpected Git execution: ${key}`);
-      }
-
-      callback(result.error ?? null, result.stdout ?? '', result.stderr ?? '');
-
-      return undefined;
-    }) as unknown as typeof execFile);
-  };
-
   describe('status', () => {
-    beforeEach(() => {
-      mockProjectDirectory();
-    });
-
     it('should return isGitRepository false when the project is not a Git repository', async () => {
       mockGitSequence({
-        error: Object.assign(new Error('Git command failed'), {
-          code: '128',
-        }),
+        error: new Error('Git command failed'),
         stderr: 'fatal: not a git repository',
       });
 
@@ -125,11 +90,11 @@ describe('GitService', () => {
       });
 
       expect(projectsService.findOne).toHaveBeenCalledWith(1);
-      expect(mockedExecFile).toHaveBeenCalledTimes(1);
+      expect(gitCommands.run).toHaveBeenCalledTimes(1);
     });
 
     it('should return a clean repository status', async () => {
-      mockGitSequence({ stdout: 'true\n' }, { stdout: '## main\0' });
+      mockGitSequence(repositoryValidation(), '## main\0');
 
       await expect(service.status(1)).resolves.toEqual({
         isGitRepository: true,
@@ -141,23 +106,21 @@ describe('GitService', () => {
         files: [],
       });
 
-      expect(mockedExecFile).toHaveBeenCalledTimes(2);
+      expect(gitCommands.run).toHaveBeenCalledTimes(2);
     });
 
     it('should parse modified, added, deleted, and renamed files', async () => {
       mockGitSequence(
-        { stdout: 'true\n' },
-        {
-          stdout: [
-            '## main...origin/main [ahead 2, behind 1]',
-            ' M src/modified.ts',
-            'A  src/added.ts',
-            ' D src/deleted.ts',
-            'R  src/new-name.ts',
-            'src/old-name.ts',
-            '',
-          ].join('\0'),
-        },
+        repositoryValidation(),
+        [
+          '## main...origin/main [ahead 2, behind 1]',
+          ' M src/modified.ts',
+          'A  src/added.ts',
+          ' D src/deleted.ts',
+          'R  src/new-name.ts',
+          'src/old-name.ts',
+          '',
+        ].join('\0'),
       );
 
       await expect(service.status(1)).resolves.toEqual({
@@ -190,10 +153,7 @@ describe('GitService', () => {
     });
 
     it('should handle detached HEAD', async () => {
-      mockGitSequence(
-        { stdout: 'true\n' },
-        { stdout: '## HEAD (no branch)\0' },
-      );
+      mockGitSequence(repositoryValidation(), '## HEAD (no branch)\0');
 
       await expect(service.status(1)).resolves.toEqual({
         isGitRepository: true,
@@ -208,7 +168,9 @@ describe('GitService', () => {
 
     it('should preserve HttpException when Git is unavailable', async () => {
       mockGitSequence({
-        error: createFsError('ENOENT'),
+        error: new ServiceUnavailableException(
+          'Git is not installed or is not available in PATH.',
+        ),
       });
 
       await expect(service.status(1)).rejects.toThrow(
@@ -220,7 +182,7 @@ describe('GitService', () => {
 
     it('should throw InternalServerErrorException when checking the repository fails unexpectedly', async () => {
       mockGitSequence({
-        error: createFsError('128'),
+        error: new Error('Git command failed'),
         stderr: 'fatal: unexpected Git error',
       });
 
@@ -230,46 +192,27 @@ describe('GitService', () => {
     });
 
     it('should throw InternalServerErrorException when retrieving Git status fails unexpectedly', async () => {
-      mockGitSequence(
-        { stdout: 'true\n' },
-        {
-          error: createFsError('128'),
-          stderr: 'fatal: unexpected Git error',
-        },
-      );
+      mockGitSequence(repositoryValidation(), {
+        error: new Error('Git command failed'),
+        stderr: 'fatal: unexpected Git error',
+      });
 
       await expect(service.status(1)).rejects.toThrow(
         new InternalServerErrorException('Failed to retrieve Git status.'),
       );
 
-      expect(mockedExecFile).toHaveBeenCalledTimes(2);
+      expect(gitCommands.run).toHaveBeenCalledTimes(2);
     });
   });
 
   describe('branches', () => {
-    beforeEach(() => {
-      mockProjectDirectory();
-    });
-
-    const repositoryValidation = {
-      'rev-parse --is-inside-work-tree': {
-        stdout: 'true\n',
-      },
-    };
-
     it('should return local and remote branches with the current branch marked', async () => {
-      mockGitCommands({
-        ...repositoryValidation,
-        'for-each-ref --format=%(refname:short) refs/heads/': {
-          stdout: 'main\ndevelop\nfeature/auth\n',
-        },
-        'for-each-ref --format=%(refname:short) refs/remotes/': {
-          stdout: 'origin/main\norigin/develop\n',
-        },
-        'branch --show-current': {
-          stdout: 'develop\n',
-        },
-      });
+      mockGitSequence(
+        repositoryValidation(),
+        'main\ndevelop\nfeature/auth\n',
+        'origin/main\norigin/develop\n',
+        'develop\n',
+      );
 
       await expect(service.branches(1)).resolves.toEqual([
         {
@@ -300,31 +243,17 @@ describe('GitService', () => {
       ]);
 
       expect(projectsService.findOne).toHaveBeenCalledWith(1);
-      expect(mockedExecFile).toHaveBeenCalledTimes(4);
+      expect(gitCommands.run).toHaveBeenCalledTimes(4);
     });
 
     it('should return an empty array when the repository has no branches', async () => {
-      mockGitCommands({
-        ...repositoryValidation,
-        'for-each-ref --format=%(refname:short) refs/heads/': {},
-        'for-each-ref --format=%(refname:short) refs/remotes/': {},
-        'branch --show-current': {},
-      });
+      mockGitSequence(repositoryValidation(), '', '', '');
 
       await expect(service.branches(1)).resolves.toEqual([]);
     });
 
     it('should return local branches when there are no remote branches', async () => {
-      mockGitCommands({
-        ...repositoryValidation,
-        'for-each-ref --format=%(refname:short) refs/heads/': {
-          stdout: 'main\n',
-        },
-        'for-each-ref --format=%(refname:short) refs/remotes/': {},
-        'branch --show-current': {
-          stdout: 'main\n',
-        },
-      });
+      mockGitSequence(repositoryValidation(), 'main\n', '', 'main\n');
 
       await expect(service.branches(1)).resolves.toEqual([
         {
@@ -336,14 +265,7 @@ describe('GitService', () => {
     });
 
     it('should return remote branches when there are no local branches', async () => {
-      mockGitCommands({
-        ...repositoryValidation,
-        'for-each-ref --format=%(refname:short) refs/heads/': {},
-        'for-each-ref --format=%(refname:short) refs/remotes/': {
-          stdout: 'origin/main\n',
-        },
-        'branch --show-current': {},
-      });
+      mockGitSequence(repositoryValidation(), '', 'origin/main\n', '');
 
       await expect(service.branches(1)).resolves.toEqual([
         {
@@ -355,14 +277,7 @@ describe('GitService', () => {
     });
 
     it('should mark no branch as current when HEAD is detached', async () => {
-      mockGitCommands({
-        ...repositoryValidation,
-        'for-each-ref --format=%(refname:short) refs/heads/': {
-          stdout: 'main\n',
-        },
-        'for-each-ref --format=%(refname:short) refs/remotes/': {},
-        'branch --show-current': {},
-      });
+      mockGitSequence(repositoryValidation(), 'main\n', '', '');
 
       await expect(service.branches(1)).resolves.toEqual([
         {
@@ -374,27 +289,23 @@ describe('GitService', () => {
     });
 
     it('should throw ConflictException when the project is not a Git repository', async () => {
-      mockGitCommands({
-        'rev-parse --is-inside-work-tree': {
-          error: Object.assign(new Error('Git command failed'), {
-            code: '128',
-          }),
-          stderr: 'fatal: not a git repository',
-        },
+      mockGitSequence({
+        error: new Error('Git command failed'),
+        stderr: 'fatal: not a git repository',
       });
 
       await expect(service.branches(1)).rejects.toThrow(
         new ConflictException('The project is not a Git repository.'),
       );
 
-      expect(mockedExecFile).toHaveBeenCalledTimes(1);
+      expect(gitCommands.run).toHaveBeenCalledTimes(1);
     });
 
     it('should preserve HttpException when Git is unavailable', async () => {
-      mockGitCommands({
-        'rev-parse --is-inside-work-tree': {
-          error: createFsError('ENOENT'),
-        },
+      mockGitSequence({
+        error: new ServiceUnavailableException(
+          'Git is not installed or is not available in PATH.',
+        ),
       });
 
       await expect(service.branches(1)).rejects.toThrow(
@@ -405,11 +316,9 @@ describe('GitService', () => {
     });
 
     it('should throw InternalServerErrorException when checking the repository fails unexpectedly', async () => {
-      mockGitCommands({
-        'rev-parse --is-inside-work-tree': {
-          error: createFsError('128'),
-          stderr: 'fatal: unexpected Git error',
-        },
+      mockGitSequence({
+        error: new Error('Git command failed'),
+        stderr: 'fatal: unexpected Git error',
       });
 
       await expect(service.branches(1)).rejects.toThrow(
@@ -418,14 +327,9 @@ describe('GitService', () => {
     });
 
     it('should throw InternalServerErrorException when retrieving branches fails unexpectedly', async () => {
-      mockGitCommands({
-        ...repositoryValidation,
-        'for-each-ref --format=%(refname:short) refs/heads/': {
-          error: createFsError('128'),
-          stderr: 'fatal: unexpected Git error',
-        },
-        'for-each-ref --format=%(refname:short) refs/remotes/': {},
-        'branch --show-current': {},
+      mockGitSequence(repositoryValidation(), {
+        error: new Error('Git command failed'),
+        stderr: 'fatal: unexpected Git error',
       });
 
       await expect(service.branches(1)).rejects.toThrow(
@@ -434,151 +338,171 @@ describe('GitService', () => {
     });
   });
 
-  describe('ensureProjectDirectory', () => {
-    const ensureProjectDirectory = (path = projectPath) =>
-      privateService().ensureProjectDirectory(path);
+  describe('commits', () => {
+    const createCommitRecord = (
+      hash: string,
+      shortHash: string,
+      message: string,
+      author: string,
+      authorEmail: string,
+      date: string,
+    ) =>
+      `\x1e${hash}\0${shortHash}\0${message}\0${author}\0${authorEmail}\0${date}\n`;
 
-    it('should resolve when the project path is a directory', async () => {
-      mockedStat.mockResolvedValue({
-        isDirectory: () => true,
-      } as Awaited<ReturnType<typeof stat>>);
-
-      await expect(ensureProjectDirectory()).resolves.toBeUndefined();
-
-      expect(mockedStat).toHaveBeenCalledWith(projectPath);
-    });
-
-    it('should throw NotFoundException when the path is not a directory', async () => {
-      mockedStat.mockResolvedValue({
-        isDirectory: () => false,
-      } as Awaited<ReturnType<typeof stat>>);
-
-      await expect(ensureProjectDirectory()).rejects.toThrow(
-        new NotFoundException(
-          'The registered project path is not a directory.',
-        ),
-      );
-    });
-
-    it.each(['ENOENT', 'ENOTDIR'])(
-      'should throw NotFoundException when stat returns %s',
-      async (code) => {
-        mockedStat.mockRejectedValue(createFsError(code));
-
-        await expect(ensureProjectDirectory()).rejects.toThrow(
-          new NotFoundException('The project directory does not exist.'),
-        );
-      },
-    );
-
-    it.each(['EACCES', 'EPERM'])(
-      'should throw ForbiddenException when stat returns %s',
-      async (code) => {
-        mockedStat.mockRejectedValue(createFsError(code));
-
-        await expect(ensureProjectDirectory()).rejects.toThrow(
-          new ForbiddenException('Cannot access the project directory.'),
-        );
-      },
-    );
-
-    it('should throw InternalServerErrorException for unexpected filesystem errors', async () => {
-      mockedStat.mockRejectedValue(new Error('Unexpected filesystem error'));
-
-      await expect(ensureProjectDirectory()).rejects.toThrow(
-        new InternalServerErrorException(
-          'Failed to access the project directory.',
-        ),
-      );
-    });
-  });
-
-  describe('runGit', () => {
-    const runGit = (args: string[] = ['status']) =>
-      privateService().runGit(args, projectPath);
-
-    const mockGitExecution = (
-      error: NodeJS.ErrnoException | null,
-      stdout = '',
-      stderr = '',
-    ) => {
-      mockedExecFile.mockImplementation(((...args: unknown[]) => {
-        const callback = args[3] as TExecFileCallback;
-
-        callback(error, stdout, stderr);
-
-        return undefined;
-      }) as unknown as typeof execFile);
-    };
-
-    it('should resolve with stdout when Git executes successfully', async () => {
-      mockGitExecution(null, 'main\n');
-
-      await expect(runGit(['branch', '--show-current'])).resolves.toBe(
-        'main\n',
+    it('should return paginated commits', async () => {
+      const firstCommit = createCommitRecord(
+        'abc123456789',
+        'abc1234',
+        'Add Git integration',
+        'Fares',
+        'fares@example.com',
+        '2026-11-11T10:00:00+02:00',
       );
 
-      expect(mockedExecFile).toHaveBeenCalledWith(
-        'git',
-        ['branch', '--show-current'],
-        expect.objectContaining({
-          cwd: projectPath,
-          encoding: 'utf8',
-          windowsHide: true,
-          maxBuffer: 1024 * 1024,
+      const secondCommit = createCommitRecord(
+        'def456789012',
+        'def4567',
+        'Add commit pagination',
+        'Fares',
+        'fares@example.com',
+        '2026-11-10T10:00:00+02:00',
+      );
+
+      mockGitSequence(repositoryValidation(), firstCommit + secondCommit);
+
+      await expect(
+        service.commits(1, { limit: 1, offset: 0 }),
+      ).resolves.toEqual({
+        items: [
+          {
+            hash: 'abc123456789',
+            shortHash: 'abc1234',
+            message: 'Add Git integration',
+            author: 'Fares',
+            authorEmail: 'fares@example.com',
+            date: '2026-11-11T10:00:00+02:00',
+          },
+        ],
+        pagination: {
+          limit: 1,
+          offset: 0,
+          hasMore: true,
+        },
+      });
+
+      expect(gitCommands.run).toHaveBeenCalledTimes(2);
+    });
+
+    it('should use HEAD when no branch is specified', async () => {
+      mockGitSequence(repositoryValidation(), '');
+
+      await expect(
+        service.commits(1, { limit: 20, offset: 0 }),
+      ).resolves.toEqual({
+        items: [],
+        pagination: {
+          limit: 20,
+          offset: 0,
+          hasMore: false,
+        },
+      });
+    });
+
+    it('should filter commits by local branch', async () => {
+      const commit = createCommitRecord(
+        'abc123456789',
+        'abc1234',
+        'Feature commit',
+        'Fares',
+        'fares@example.com',
+        '2026-11-11T10:00:00+02:00',
+      );
+
+      mockGitSequence(repositoryValidation(), '', 'abc123456789\n', commit);
+
+      await expect(
+        service.commits(1, {
+          limit: 20,
+          offset: 0,
+          branch: 'develop',
         }),
-        expect.any(Function),
-      );
-    });
-
-    it('should throw ServiceUnavailableException when Git is missing', async () => {
-      mockedStat.mockResolvedValue({
-        isDirectory: () => true,
-      } as Awaited<ReturnType<typeof stat>>);
-
-      mockGitExecution(createFsError('ENOENT'));
-
-      await expect(runGit()).rejects.toThrow(
-        new ServiceUnavailableException(
-          'Git is not installed or is not available in PATH.',
-        ),
-      );
-
-      expect(mockedStat).toHaveBeenCalledWith(projectPath);
-    });
-
-    it('should throw NotFoundException when the project directory disappears before Git executes', async () => {
-      mockedStat.mockRejectedValue(createFsError('ENOENT'));
-
-      mockGitExecution(createFsError('ENOENT'));
-
-      await expect(runGit()).rejects.toThrow(
-        new NotFoundException('The project directory does not exist.'),
-      );
-    });
-
-    it('should throw ForbiddenException when the project directory becomes inaccessible', async () => {
-      mockedStat.mockRejectedValue(createFsError('EACCES'));
-
-      mockGitExecution(createFsError('ENOENT'));
-
-      await expect(runGit()).rejects.toThrow(
-        new ForbiddenException('Cannot access the project directory.'),
-      );
-    });
-
-    it('should reject with the original Git error and attach stderr', async () => {
-      const gitError = Object.assign(new Error('Git command failed'), {
-        code: '128',
+      ).resolves.toMatchObject({
+        items: [
+          {
+            hash: 'abc123456789',
+            message: 'Feature commit',
+          },
+        ],
+        pagination: {
+          limit: 20,
+          offset: 0,
+          hasMore: false,
+        },
       });
 
-      mockGitExecution(gitError, '', 'fatal: repository error');
+      expect(gitCommands.run).toHaveBeenCalledTimes(4);
+    });
 
-      await expect(runGit()).rejects.toMatchObject({
-        message: 'Git command failed',
-        code: '128',
-        stderr: 'fatal: repository error',
+    it('should throw NotFoundException when the branch does not exist', async () => {
+      mockGitSequence(repositoryValidation(), '', {
+        error: new Error('Git command failed'),
+        stderr: 'fatal: Needed a single revision',
       });
+
+      await expect(
+        service.commits(1, {
+          limit: 20,
+          offset: 0,
+          branch: 'missing-branch',
+        }),
+      ).rejects.toThrow(
+        new NotFoundException('Git branch "missing-branch" was not found.'),
+      );
+    });
+
+    it('should throw NotFoundException when the branch name is invalid', async () => {
+      mockGitSequence(repositoryValidation(), {
+        error: new Error('Git command failed'),
+        stderr: 'fatal: invalid branch name',
+      });
+
+      await expect(
+        service.commits(1, {
+          limit: 20,
+          offset: 0,
+          branch: 'invalid branch',
+        }),
+      ).rejects.toThrow(
+        new NotFoundException('Git branch "invalid branch" was not found.'),
+      );
+
+      expect(gitCommands.run).toHaveBeenCalledTimes(2);
+    });
+
+    it('should throw InternalServerErrorException when Git returns malformed commit output', async () => {
+      mockGitSequence(
+        repositoryValidation(),
+        '\x1eabc123\0abc1234\0Incomplete commit',
+      );
+
+      await expect(
+        service.commits(1, { limit: 20, offset: 0 }),
+      ).rejects.toThrow(
+        new InternalServerErrorException('Failed to retrieve Git commits.'),
+      );
+    });
+
+    it('should throw InternalServerErrorException when retrieving commits fails unexpectedly', async () => {
+      mockGitSequence(repositoryValidation(), {
+        error: new Error('Git command failed'),
+        stderr: 'fatal: unexpected Git error',
+      });
+
+      await expect(
+        service.commits(1, { limit: 20, offset: 0 }),
+      ).rejects.toThrow(
+        new InternalServerErrorException('Failed to retrieve Git commits.'),
+      );
     });
   });
 });

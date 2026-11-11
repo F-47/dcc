@@ -1,4 +1,4 @@
-export const TOKEN_STORAGE_KEY = "ddc.agent_token";
+export const TOKEN_STORAGE_KEY = "dcc.agent_token";
 
 export function getToken(): string | null {
   try {

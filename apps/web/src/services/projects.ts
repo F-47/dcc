@@ -1,17 +1,58 @@
+import type {
+  TCreateProjectPayload,
+  TGetProject,
+  TPaginatedResponse,
+  TPaginationQuery,
+  TUpdateProjectPayload,
+} from "@dcc/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TCreateProjectPayload, TGetProject, TUpdateProjectPayload } from "@ddc/shared";
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
-export async function getProjects() {
-  const response = await api.get<TApiEnvelope<TGetProject[]>>("/projects");
+export async function getProjects(params: TPaginationQuery = {}) {
+  const response = await api.get<TApiEnvelope<TPaginatedResponse<TGetProject>>>("/projects", {
+    params,
+  });
+
   return response.data;
 }
 
-export function useGetProjects() {
+export function useGetProjects(params: TPaginationQuery = {}) {
   return useQuery({
-    queryKey: ["projects"],
-    queryFn: getProjects,
+    queryKey: ["projects", params],
+    queryFn: () => getProjects(params),
+  });
+}
+
+export async function getRecentProjects() {
+  const response = await api.get<TApiEnvelope<TGetProject[]>>("/projects/recent");
+  return response.data;
+}
+
+export function useGetRecentProjects() {
+  return useQuery({
+    queryKey: ["projects", "recent"],
+    queryFn: getRecentProjects,
+  });
+}
+
+export async function markProjectAsOpened(id: string) {
+  const response = await api.post<TApiEnvelope<TGetProject>>(`/projects/${id}/open`);
+
+  return response.data;
+}
+
+export function useMarkProjectAsOpened(id: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => markProjectAsOpened(id),
+    onSuccess: (response) => {
+      queryClient.setQueryData(["projects", id], response);
+      queryClient.invalidateQueries({
+        queryKey: ["projects", "recent"],
+      });
+    },
   });
 }
 
@@ -30,6 +71,7 @@ export function useGetProjectById(id: string) {
 
 export async function createProject(project: TCreateProjectPayload) {
   const response = await api.post<TApiEnvelope<TGetProject>>("/projects", project);
+
   return response.data;
 }
 
@@ -46,6 +88,7 @@ export function useCreateProject() {
 
 export async function updateProject(id: string, project: TUpdateProjectPayload) {
   const response = await api.patch<TApiEnvelope<TGetProject>>(`/projects/${id}`, project);
+
   return response.data;
 }
 

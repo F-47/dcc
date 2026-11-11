@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { createProjectPayloadSchema, type TCreateProjectPayload, type TProject } from "@ddc/shared";
+import { createProjectPayloadSchema, type TCreateProjectPayload, type TProject } from "@dcc/shared";
 import { useEffect } from "react";
 
 type Props = {

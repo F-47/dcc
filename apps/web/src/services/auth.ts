@@ -1,4 +1,4 @@
-import type { TAuthSession, TPairPayload, TPairResponse } from "@ddc/shared";
+import type { TAuthSession, TPairPayload, TPairResponse } from "@dcc/shared";
 import { api } from "./axios";
 import { setToken } from "./token-storage";
 import type { TApiEnvelope } from "./types";

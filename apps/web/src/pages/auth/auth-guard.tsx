@@ -10,7 +10,7 @@ export function AuthGuard() {
   }
 
   if (status === "connecting") {
-    return <div className="flex min-h-screen items-center justify-center">Connecting to DDC Agent...</div>;
+    return <div className="flex min-h-screen items-center justify-center">Connecting to dcc Agent...</div>;
   }
 
   if (status === "offline" || status === "error") {

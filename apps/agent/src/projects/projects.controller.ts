@@ -1,4 +1,10 @@
-import type { TCreateProjectPayload, TUpdateProjectPayload } from '@ddc/shared';
+import {
+  type TPaginationQuery,
+  type TCreateProjectPayload,
+  type TUpdateProjectPayload,
+  type TParsedPaginationQuery,
+  paginationQuerySchema,
+} from '@dcc/shared';
 import {
   Body,
   Controller,
@@ -8,6 +14,7 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
+import { ZodQuery } from '../common/decorators/zod-query.decorator.js';
 import { ProjectsService } from './projects.service.js';
 
 @Controller('projects')
@@ -20,13 +27,23 @@ export class ProjectsController {
   }
 
   @Get()
-  findAll() {
-    return this.projectsService.findAll();
+  findAll(@ZodQuery(paginationQuerySchema) query: TParsedPaginationQuery) {
+    return this.projectsService.findAll(query);
+  }
+
+  @Get('recent')
+  findRecent() {
+    return this.projectsService.findRecent();
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.projectsService.findOne(+id);
+  }
+
+  @Post(':id/open')
+  markAsOpened(@Param('id') id: string) {
+    return this.projectsService.markAsOpened(+id);
   }
 
   @Patch(':id')

@@ -1,4 +1,8 @@
-import type { TCreateProjectPayload, TUpdateProjectPayload } from '@ddc/shared';
+import type {
+  TCreateProjectPayload,
+  TParsedPaginationQuery,
+  TUpdateProjectPayload,
+} from '@dcc/shared';
 import {
   ConflictException,
   Injectable,
@@ -29,11 +33,34 @@ export class ProjectsService {
     return this.prisma.project.create({ data });
   }
 
-  findAll() {
-    return this.prisma.project.findMany({
-      orderBy: {
-        createdAt: 'desc',
+  async findAll({ limit, offset }: TParsedPaginationQuery) {
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.project.findMany({
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: offset,
+        take: limit,
+      }),
+      this.prisma.project.count(),
+    ]);
+
+    return {
+      items,
+      pagination: {
+        limit,
+        offset,
+        total,
+        hasMore: offset + items.length < total,
       },
+    };
+  }
+
+  findRecent(limit = 6) {
+    return this.prisma.project.findMany({
+      where: {
+        lastOpenedAt: { not: null },
+      },
+      orderBy: [{ lastOpenedAt: 'desc' }, { createdAt: 'desc' }],
+      take: limit,
     });
   }
 
@@ -47,6 +74,17 @@ export class ProjectsService {
     }
 
     return project;
+  }
+
+  async markAsOpened(id: number) {
+    await this.findOne(id);
+
+    return this.prisma.project.update({
+      where: { id },
+      data: {
+        lastOpenedAt: new Date(),
+      },
+    });
   }
 
   async update(id: number, data: TUpdateProjectPayload) {

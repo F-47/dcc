@@ -8,9 +8,10 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
 import { useCreateProject, useDeleteProject, useUpdateProject } from "@/services/projects";
-import type { TCreateProjectPayload, TGetProject } from "@ddc/shared";
-import { FolderGit2, FolderPlus, Pencil, Trash2 } from "lucide-react";
+import type { TCreateProjectPayload, TGetProject } from "@dcc/shared";
+import { Eye, FolderGit2, FolderPlus, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import ProjectForm from "./project-form";
 
 type Props = {
@@ -24,6 +25,7 @@ type Props = {
 };
 
 function ProjectsSection({ projects, isLoading, isError, error, refetch, isOpen, setIsOpen }: Props) {
+  const navigate = useNavigate();
   const [selectedProject, setSelectedProject] = useState<TGetProject | null>(null);
   const [projectToDelete, setProjectToDelete] = useState<TGetProject | null>(null);
 
@@ -126,7 +128,10 @@ function ProjectsSection({ projects, isLoading, isError, error, refetch, isOpen,
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <Badge variant="secondary">Project</Badge>
+                      <Button variant="ghost" size="icon" onClick={() => navigate(`/projects/${project.id}`)}>
+                        <Eye className="size-4" />
+                        <span className="sr-only">View {project.name}</span>
+                      </Button>
 
                       <Button variant="ghost" size="icon" onClick={() => setSelectedProject(project)}>
                         <Pencil className="size-4" />

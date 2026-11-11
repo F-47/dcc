@@ -59,7 +59,7 @@ async function normalizeError(error: AxiosError): Promise<never> {
 
   const message = extractMessage(
     error.response?.data,
-    error.code === "ECONNABORTED" ? "The agent took too long to respond." : "Can't reach the DDC agent.",
+    error.code === "ECONNABORTED" ? "The agent took too long to respond." : "Can't reach the dcc agent.",
   );
 
   const data = error.response?.data as { errorCode?: string } | undefined;
