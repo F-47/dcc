@@ -22,7 +22,7 @@ export class AuthService {
     this.pairingCodeExpiresAt = Date.now() + 5 * 60 * 1000;
     this.pairingAttempts = 0;
 
-    this.logger.log(`DDC pairing code: ${this.pairingCode}`);
+    this.logger.log(`dcc pairing code: ${this.pairingCode}`);
     this.logger.log('Pairing code expires in 5 minutes.');
   }
 

@@ -2,15 +2,17 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AuthModule } from './auth/auth.module.js';
 import { ApiExceptionsFilter } from './common/filters/api-exceptions.filter.js';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor.js';
 import configuration from './config/configuration.js';
 import validateEnv from './config/validate-env.js';
+import { GitModule } from './git/git.module.js';
+import { AuthGuard } from './guards/auth.guard.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
-import { AuthModule } from './auth/auth.module.js';
-import { AuthGuard } from './guards/auth.guard.js';
+import { TodosModule } from './todos/todos.module.js';
 
 @Module({
   imports: [
@@ -42,6 +44,8 @@ import { AuthGuard } from './guards/auth.guard.js';
     HealthModule,
     ProjectsModule,
     AuthModule,
+    GitModule,
+    TodosModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

@@ -10,7 +10,7 @@ import { AuthService } from './auth.service.js';
 import { Public } from '../common/decorators/public.decorator.js';
 import { CurrentSession } from '../common/decorators/current-session.decorator.js';
 import type { AgentSession } from '../../generated/prisma/client.js';
-import type { TPairPayload } from '@ddc/shared';
+import type { TPairPayload } from '@dcc/shared';
 
 @Controller('auth')
 export class AuthController {
@@ -30,6 +30,7 @@ export class AuthController {
       expiresAt: session.expiresAt,
     };
   }
+
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   logout(@CurrentSession() session: AgentSession) {

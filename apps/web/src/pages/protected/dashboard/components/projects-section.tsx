@@ -1,78 +1,31 @@
+import { Eye, FolderGit2, FolderPlus, Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import type { TGetProject } from "@dcc/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import EmptyState from "@/components/empty-state";
 import QueryErrorState from "@/components/query-error-state";
-import { Badge } from "@/components/ui/badge";
+import StackBadges from "@/components/stack-badges";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
-import { useCreateProject, useDeleteProject, useUpdateProject } from "@/services/projects";
-import type { TCreateProjectPayload, TGetProject } from "@ddc/shared";
-import { FolderGit2, FolderPlus, Pencil, Trash2 } from "lucide-react";
-import { useState } from "react";
-import ProjectForm from "./project-form";
+import { useDeleteProject } from "@/services/projects";
 
 type Props = {
-  isOpen: boolean;
-  setIsOpen: (isOpen: boolean) => void;
   projects: TGetProject[];
   isLoading: boolean;
   isError: boolean;
   error: unknown;
   refetch: () => void;
+  setIsOpen: (isOpen: boolean) => void;
+  setSelectedProject: (project: TGetProject) => void;
 };
 
-function ProjectsSection({ projects, isLoading, isError, error, refetch, isOpen, setIsOpen }: Props) {
-  const [selectedProject, setSelectedProject] = useState<TGetProject | null>(null);
+function ProjectsSection({ projects, isLoading, isError, error, refetch, setIsOpen, setSelectedProject }: Props) {
+  const navigate = useNavigate();
   const [projectToDelete, setProjectToDelete] = useState<TGetProject | null>(null);
-
-  const createProjectMutation = useCreateProject();
-  const updateProjectMutation = useUpdateProject(String(selectedProject?.id ?? ""));
   const deleteProjectMutation = useDeleteProject();
-
-  const handleCreateProject = (payload: TCreateProjectPayload) => {
-    createProjectMutation.mutate(payload, {
-      onSuccess: () => {
-        setIsOpen(false);
-        toast.add({
-          title: "Project created",
-          description: `Project "${payload.name}" has been created successfully.`,
-          type: "success",
-        });
-      },
-      onError: (error) => {
-        toast.add({
-          title: "Error creating project",
-          description: describeApiError(error, "Couldn't create project"),
-          type: "error",
-        });
-      },
-    });
-  };
-
-  const handleUpdateProject = (payload: TCreateProjectPayload) => {
-    if (!selectedProject) return;
-
-    updateProjectMutation.mutate(payload, {
-      onSuccess: () => {
-        setSelectedProject(null);
-
-        toast.add({
-          title: "Project updated",
-          description: `Project "${payload.name}" has been updated successfully.`,
-          type: "success",
-        });
-      },
-      onError: (error) => {
-        toast.add({
-          title: "Error updating project",
-          description: describeApiError(error, "Couldn't update project"),
-          type: "error",
-        });
-      },
-    });
-  };
 
   const handleDeleteProject = () => {
     if (!projectToDelete) return;
@@ -96,6 +49,7 @@ function ProjectsSection({ projects, isLoading, isError, error, refetch, isOpen,
       },
     });
   };
+
   return (
     <>
       <section className="space-y-4">
@@ -126,7 +80,10 @@ function ProjectsSection({ projects, isLoading, isError, error, refetch, isOpen,
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <Badge variant="secondary">Project</Badge>
+                      <Button variant="ghost" size="icon" onClick={() => navigate(`/projects/${project.id}`)}>
+                        <Eye className="size-4" />
+                        <span className="sr-only">View {project.name}</span>
+                      </Button>
 
                       <Button variant="ghost" size="icon" onClick={() => setSelectedProject(project)}>
                         <Pencil className="size-4" />
@@ -151,6 +108,8 @@ function ProjectsSection({ projects, isLoading, isError, error, refetch, isOpen,
                       {project.path}
                     </p>
                   </div>
+
+                  <StackBadges stack={project.metadata} />
                 </CardContent>
               </Card>
             ))}
@@ -169,44 +128,6 @@ function ProjectsSection({ projects, isLoading, isError, error, refetch, isOpen,
           />
         )}
       </section>
-
-      <Dialog
-        open={Boolean(selectedProject)}
-        onOpenChange={(open) => {
-          if (!open && !updateProjectMutation.isPending) {
-            setSelectedProject(null);
-          }
-        }}
-      >
-        <DialogContent className="sm:max-w-[425px]">
-          {selectedProject && (
-            <ProjectForm
-              key={selectedProject.id}
-              project={selectedProject}
-              onSubmit={handleUpdateProject}
-              isPending={updateProjectMutation.isPending}
-              onCancel={() => setSelectedProject(null)}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={isOpen}
-        onOpenChange={(open) => {
-          if (!createProjectMutation.isPending) {
-            setIsOpen(open);
-          }
-        }}
-      >
-        <DialogContent className="sm:max-w-[425px]">
-          <ProjectForm
-            onSubmit={handleCreateProject}
-            isPending={createProjectMutation.isPending}
-            onCancel={() => setIsOpen(false)}
-          />
-        </DialogContent>
-      </Dialog>
 
       <ConfirmRemoveDialog
         open={Boolean(projectToDelete)}

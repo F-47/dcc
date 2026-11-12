@@ -1,5 +1,5 @@
 import axios, { type AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from "axios";
-import { clearToken, getToken } from "./token-storage";
+import { getToken } from "./token-storage";
 
 const apiBaseURL = import.meta.env.VITE_API_URL ?? "/api";
 
@@ -59,7 +59,7 @@ async function normalizeError(error: AxiosError): Promise<never> {
 
   const message = extractMessage(
     error.response?.data,
-    error.code === "ECONNABORTED" ? "The agent took too long to respond." : "Can't reach the DDC agent.",
+    error.code === "ECONNABORTED" ? "The agent took too long to respond." : "Can't reach the dcc agent.",
   );
 
   const data = error.response?.data as { errorCode?: string } | undefined;

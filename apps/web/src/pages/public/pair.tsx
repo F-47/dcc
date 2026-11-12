@@ -31,7 +31,7 @@ export function PairPage() {
             D
           </div>
 
-          <h1 className="text-2xl font-semibold text-gray-900">Connect your DDC Agent</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">Connect your dcc Agent</h1>
 
           <p className="mt-2 text-sm text-gray-500">Pair this browser with the agent running on your machine.</p>
         </div>
@@ -40,7 +40,7 @@ export function PairPage() {
           <p className="text-sm font-medium text-gray-900">Where can I find my pairing code?</p>
 
           <ol className="mt-3 list-inside list-decimal space-y-2 text-sm text-gray-600">
-            <li>Start the DDC Agent on your computer.</li>
+            <li>Start the dcc Agent on your computer.</li>
             <li>Open its terminal output.</li>
             <li>Find the six-digit pairing code.</li>
           </ol>
@@ -69,7 +69,7 @@ export function PairPage() {
               setCode(event.target.value.replace(/\D/g, "").slice(0, 6));
               mutation.reset();
             }}
-            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] transition outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10"
+            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] text-black transition outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10"
           />
 
           <button

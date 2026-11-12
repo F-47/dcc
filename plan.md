@@ -16,7 +16,7 @@
 
 ### 1.1 Purpose
 
-Developer Command Center (DDC) is a centralized dashboard that helps developers manage their development projects and common development operations from one interface.
+Developer Command Center (dcc) is a centralized dashboard that helps developers manage their development projects and common development operations from one interface.
 
 Instead of switching between project folders, terminals, Git tools, and browser tabs, developers can use a single dashboard to inspect their projects, check Git status, control development processes, and monitor logs.
 
@@ -573,7 +573,7 @@ Feature descriptions live in the repository README rather than in this document;
 Proposed monorepo structure:
 
 ```text
-ddc/
+dcc/
 ├── apps/
 │   ├── web/                    # React + Vite frontend
 │   └── agent/                  # NestJS local backend
