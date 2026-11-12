@@ -5,6 +5,7 @@ import QueryErrorState from "@/components/query-error-state";
 import { Button } from "@/components/ui/button";
 import { useGetGitOverview } from "@/services/git";
 import { useGetProjectById } from "@/services/projects";
+import { formatDateTime } from "@/utils/date";
 import { FolderGit, FolderGit2, GitBranch, GitCommit, RefreshCw } from "lucide-react";
 import { Link, useParams } from "react-router";
 
@@ -104,12 +105,7 @@ function Git({}: Props) {
             </div>
 
             <section className="border-paper-line space-y-3 rounded-xl border p-5">
-              <div className="flex items-center justify-between">
-                <h3 className="text-ink font-semibold">Changed files</h3>
-                <Link to={`/projects/${projectId}/git`} className="text-ink-soft hover:text-ink text-sm">
-                  View changes
-                </Link>
-              </div>
+              <h3 className="text-ink font-semibold">Changed files</h3>
 
               {status.files.length === 0 ? (
                 <p className="text-ink-soft text-sm">No uncommitted changes.</p>
@@ -128,9 +124,14 @@ function Git({}: Props) {
             <section className="border-paper-line space-y-3 rounded-xl border p-5">
               <div className="flex items-center justify-between">
                 <h3 className="text-ink font-semibold">Recent commits</h3>
-                <Link to={`/projects/${projectId}/git/history`} className="text-ink-soft hover:text-ink text-sm">
-                  View history
-                </Link>
+                <Button
+                  variant="outline"
+                  render={
+                    <Link to={`/projects/${projectId}/git/history`} className="text-ink-soft hover:text-ink text-sm">
+                      View history
+                    </Link>
+                  }
+                />
               </div>
 
               {commits.length === 0 ? (
@@ -142,7 +143,7 @@ function Git({}: Props) {
                       <div className="min-w-0">
                         <p className="text-ink truncate text-sm font-medium">{commit.message}</p>
                         <p className="text-ink-soft text-xs">
-                          {commit.author} · {commit.date}
+                          {commit.author} · {formatDateTime(commit.date)}
                         </p>
                       </div>
 

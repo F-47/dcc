@@ -1,19 +1,11 @@
 import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects";
-import {
-  ArrowLeft,
-  ChevronRight,
-  GitBranch,
-  History,
-  LayoutDashboard,
-  LayoutGridIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { GitBranch, History, LayoutDashboard, LayoutGridIcon, ListTodo, type LucideIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { Link, Outlet, useLocation, useParams } from "react-router";
+import { Outlet, useLocation, useParams } from "react-router";
+import AppBreadcrumb, { type TBreadcrumbItem } from "../breadcrumb";
 import QueryErrorState from "../query-error-state";
 import Header from "./header";
 import Sidebar, { SidebarNavItem } from "./siderbar";
-import AppBreadcrumb, { type TBreadcrumbItem } from "../breadcrumb";
 
 type TNavItem = {
   label: string;
@@ -49,6 +41,11 @@ function ProjectLayout() {
           icon: History,
         },
       ],
+    },
+    {
+      label: "Todos",
+      href: `/projects/${projectId}/todos`,
+      icon: ListTodo,
     },
   ];
 

@@ -1,20 +1,27 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { createProjectPayloadSchema, type TCreateProjectPayload, type TProject } from "@dcc/shared";
-import { useEffect } from "react";
+import { toast } from "@/components/ui/toast";
+import { api, describeApiError } from "@/services/axios";
+import { useCreateProject, useUpdateProject } from "@/services/projects";
+import { createProjectPayloadSchema, type TCreateProjectPayload, type TGetProject } from "@dcc/shared";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { FolderOpen, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 
 type Props = {
-  project?: TProject;
-  onSubmit: (payload: TCreateProjectPayload) => void;
+  project?: TGetProject;
   isPending?: boolean;
-  onCancel?: () => void;
+  setIsOpen: (isOpen: boolean) => void;
 };
 
-function ProjectForm({ project, onSubmit, isPending = false, onCancel }: Props) {
+function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
   const isEditing = Boolean(project);
+  const createProjectMutation = useCreateProject();
+  const updateProjectMutation = useUpdateProject(String(project?.id ?? ""));
+
+  const [isBrowsing, setIsBrowsing] = useState(false);
 
   const form = useForm<TCreateProjectPayload>({
     resolver: zodResolver(createProjectPayloadSchema),
@@ -26,6 +33,64 @@ function ProjectForm({ project, onSubmit, isPending = false, onCancel }: Props) 
 
   const errors = form.formState.errors;
 
+  const handleSuccess = (payload: TCreateProjectPayload) => {
+    toast.add({
+      title: isEditing ? "Project updated" : "Project created",
+      description: `Project "${payload.name}" has been ${isEditing ? "updated" : "created"} successfully.`,
+      type: "success",
+    });
+
+    setIsOpen(false);
+  };
+
+  const handleError = (error: Error) => {
+    toast.add({
+      title: `Error ${isEditing ? "updating" : "creating"} project`,
+      description: describeApiError(error, `Couldn't ${isEditing ? "update" : "create"} project`),
+      type: "error",
+    });
+  };
+
+  const onSubmit = (payload: TCreateProjectPayload) => {
+    const options = {
+      onSuccess: () => handleSuccess(payload),
+      onError: handleError,
+    };
+
+    if (isEditing) {
+      updateProjectMutation.mutate(payload, options);
+    } else {
+      createProjectMutation.mutate(payload, options);
+    }
+  };
+
+  const handleBrowse = async () => {
+    setIsBrowsing(true);
+
+    try {
+      const response = await api.post("/projects/select-folder", {}, { timeout: 0 });
+
+      const selectedPath = response.data.data;
+
+      if (!selectedPath) return;
+
+      form.setValue("path", selectedPath, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+
+      form.setValue("name", selectedPath.split(/[\\/]/).pop() ?? "");
+    } catch (error) {
+      toast.add({
+        title: "Folder selection failed",
+        description: describeApiError(error, "Couldn't select folder"),
+        type: "error",
+      });
+    } finally {
+      setIsBrowsing(false);
+    }
+  };
+
   useEffect(() => {
     form.reset({
       name: project?.name ?? "",
@@ -34,16 +99,7 @@ function ProjectForm({ project, onSubmit, isPending = false, onCancel }: Props) 
   }, [project, form]);
 
   return (
-    <form
-      noValidate
-      onSubmit={form.handleSubmit((values) => {
-        onSubmit({
-          name: values.name,
-          path: values.path,
-        });
-      })}
-      className="grid gap-4"
-    >
+    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
       <Field>
         <FieldLabel htmlFor="name">Project name</FieldLabel>
         <Input id="name" {...form.register("name")} placeholder="Office Manager" aria-invalid={Boolean(errors.name)} />
@@ -52,21 +108,28 @@ function ProjectForm({ project, onSubmit, isPending = false, onCancel }: Props) 
 
       <Field>
         <FieldLabel htmlFor="path">Project path</FieldLabel>
-        <Input
-          id="path"
-          {...form.register("path")}
-          placeholder="C:\Users\F47\Desktop\Code\office-manager"
-          aria-invalid={Boolean(errors.path)}
-        />
+
+        <div className="flex gap-2">
+          <Input
+            id="path"
+            {...form.register("path")}
+            placeholder="C:\Users\F47\Desktop\Code\office-manager"
+            aria-invalid={Boolean(errors.path)}
+          />
+
+          <Button type="button" variant="outline" onClick={handleBrowse} disabled={isBrowsing || isPending}>
+            {isBrowsing ? <Loader2 className="size-4 animate-spin" /> : <FolderOpen className="size-4" />}
+            {isBrowsing ? "Opening..." : "Browse"}
+          </Button>
+        </div>
+
         {errors.path && <FieldError errors={[errors.path]} />}
       </Field>
 
       <div className="flex justify-end gap-2">
-        {onCancel && (
-          <Button type="button" variant="ghost" onClick={onCancel}>
-            Cancel
-          </Button>
-        )}
+        <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>
+          Cancel
+        </Button>
 
         <Button type="submit" disabled={isPending}>
           {isPending ? (isEditing ? "Updating..." : "Creating...") : isEditing ? "Update project" : "Create project"}

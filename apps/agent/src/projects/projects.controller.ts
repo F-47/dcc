@@ -11,6 +11,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
 } from '@nestjs/common';
@@ -20,6 +21,11 @@ import { ProjectsService } from './projects.service.js';
 @Controller('projects')
 export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
+
+  @Post('select-folder')
+  selectFolder() {
+    return this.projectsService.selectFolder();
+  }
 
   @Post()
   create(@Body() data: TCreateProjectPayload) {
@@ -37,22 +43,25 @@ export class ProjectsController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.projectsService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.projectsService.findOne(id);
   }
 
   @Post(':id/open')
-  markAsOpened(@Param('id') id: string) {
-    return this.projectsService.markAsOpened(+id);
+  markAsOpened(@Param('id', ParseIntPipe) id: number) {
+    return this.projectsService.markAsOpened(id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() data: TUpdateProjectPayload) {
-    return this.projectsService.update(+id, data);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() data: TUpdateProjectPayload,
+  ) {
+    return this.projectsService.update(id, data);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.projectsService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.projectsService.remove(id);
   }
 }

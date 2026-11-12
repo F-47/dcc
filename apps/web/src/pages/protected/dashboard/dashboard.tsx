@@ -1,60 +1,36 @@
-import { Button } from "@/components/ui/button";
-import { useGetHealth } from "@/services/health";
 import { useGetRecentProjects } from "@/services/projects";
-import { cn } from "cn";
-import { RefreshCcw } from "lucide-react";
-import { useState } from "react";
 import OverviewSection from "./components/overview-section";
 import ProjectsSection from "./components/projects-section";
 import QuickActionsSection from "./components/quick-actions-section";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import ProjectForm from "./components/project-form";
+import { useState } from "react";
+import type { TGetProject } from "@dcc/shared";
 
 function Dashboard() {
-  const [isOpen, setIsOpen] = useState(false);
-
   const { data: response, isPending, isError, error, refetch } = useGetRecentProjects();
-  const {
-    data: health,
-    isPending: isCheckingAgent,
-    isError: isAgentDisconnected,
-    refetch: refetchHealth,
-    isFetching: isRefreshingHealth,
-  } = useGetHealth();
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<TGetProject | null>(null);
+  const isDialogOpen = isOpen || Boolean(selectedProject);
+  const handleDialogChange = (open: boolean) => {
+    if (!open) {
+      setIsOpen(false);
+      setSelectedProject(null);
+    }
+  };
 
   const projects = response?.data ?? [];
-  const agentStatus = health?.data;
-  const agentConnected = !isCheckingAgent && !isAgentDisconnected && agentStatus?.status === "ok";
-  const agentLabel = isCheckingAgent ? "Checking..." : agentConnected ? "Connected" : "Disconnected";
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground text-sm">Manage your development workspace from one place.</p>
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          className="h-auto gap-2 px-3 py-1.5"
-          onClick={() => refetchHealth()}
-          disabled={isRefreshingHealth}
-        >
-          <span
-            className={cn(
-              "size-2 rounded-full",
-              isCheckingAgent && "animate-pulse bg-yellow-500",
-              agentConnected && "bg-green-500",
-              !isCheckingAgent && !agentConnected && "bg-muted-foreground",
-            )}
-          />
-          Agent {agentLabel}
-          <RefreshCcw className={cn("size-4", isRefreshingHealth && "animate-spin")} />
-        </Button>
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+        <p className="text-muted-foreground text-sm">Manage your development workspace from one place.</p>
       </div>
       <OverviewSection projectsLength={projects.length} />
       <ProjectsSection
-        isOpen={isOpen}
         setIsOpen={setIsOpen}
+        setSelectedProject={setSelectedProject}
         projects={projects}
         isLoading={isPending}
         isError={isError}
@@ -62,6 +38,12 @@ function Dashboard() {
         refetch={refetch}
       />
       <QuickActionsSection setIsOpen={setIsOpen} />
+
+      <Dialog open={isDialogOpen} onOpenChange={handleDialogChange}>
+        <DialogContent className="sm:max-w-[425px]">
+          <ProjectForm project={selectedProject ?? undefined} setIsOpen={setIsOpen} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

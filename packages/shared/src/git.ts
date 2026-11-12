@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { paginationQuerySchema, TPaginatedResponse } from "./pagination.js";
+import { paginationQuerySchema, type TPaginatedResponse } from "./pagination.js";
 
 export type TGitFile = {
   status: string;

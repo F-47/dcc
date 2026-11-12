@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { textField } from "./fields.js";
-import { paginationQuerySchema } from "./pagination.js";
 
 export const createProjectPayloadSchema = z.strictObject({
   name: textField("Project name", 100),
@@ -11,11 +10,39 @@ export const updateProjectPayloadSchema = z.strictObject(createProjectPayloadSch
 
 export type TProject = z.infer<typeof createProjectPayloadSchema>;
 
+export type TProjectMetadata = {
+  id: number;
+  projectId: number;
+  packageManager: string | null;
+  framework: string | null;
+  language: string | null;
+  buildTool: string | null;
+  isMonorepo: boolean;
+  lastScannedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type TProjectPackage = {
+  id: number;
+  projectId: number;
+  path: string;
+  name: string | null;
+  language: string | null;
+  framework: string | null;
+  buildTool: string | null;
+  packageManager: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type TGetProject = TProject & {
   id: number;
   lastOpenedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  metadata: TProjectMetadata | null;
+  packages: TProjectPackage[];
 };
 
 export type TCreateProjectPayload = TProject;

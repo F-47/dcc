@@ -1,34 +1,25 @@
-import { useState } from "react";
-import { useParams, Link } from "react-router";
+import PageIntro from "@/components/page-intro";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { describeApiError } from "@/services/axios";
+import { useGetGitBranches, useGetGitCommits } from "@/services/git";
+import { formatDateTime } from "@/utils/date";
 import {
-  GitCommitHorizontal,
-  GitBranch,
-  Clock3,
+  AlertCircle,
   ChevronLeft,
   ChevronRight,
-  RefreshCw,
+  Clock3,
+  GitBranch,
+  GitCommitHorizontal,
   History,
-  AlertCircle,
-  ArrowLeft,
+  RefreshCw
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useGetGitBranches, useGetGitCommits } from "@/services/git";
-import { describeApiError } from "@/services/axios";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import PageIntro from "@/components/page-intro";
+import { useState } from "react";
+import { useParams } from "react-router";
 
 const PAGE_SIZE = 20;
 
-function formatCommitDate(date: string) {
-  const parsedDate = new Date(date);
 
-  if (Number.isNaN(parsedDate.getTime())) return date;
-
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(parsedDate);
-}
 
 function GitHistory() {
   const { projectId } = useParams();
@@ -186,7 +177,7 @@ function GitHistory() {
 
                     <span>·</span>
 
-                    <span>{formatCommitDate(commit.date)}</span>
+                    <span>{formatDateTime(commit.date)}</span>
 
                     {commit.authorEmail && (
                       <>

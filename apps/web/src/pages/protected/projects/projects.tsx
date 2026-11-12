@@ -1,15 +1,21 @@
-import EmptyState from "@/components/empty-state";
-import QueryErrorState from "@/components/query-error-state";
-import { Button } from "@/components/ui/button";
-import { useGetProjects } from "@/services/projects";
-import { FolderGit2, FolderPlus, GitBranch, Plus, Search, ArrowUpRight, Clock3 } from "lucide-react";
-import { Link } from "react-router";
+import { ArrowUpRight, Clock3, FolderGit2, FolderPlus, GitBranch, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { Link } from "react-router";
+import EmptyState from "@/components/empty-state";
 import PageIntro from "@/components/page-intro";
+import QueryErrorState from "@/components/query-error-state";
+import StackBadges from "@/components/stack-badges";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { useGetProjects } from "@/services/projects";
+import ProjectForm from "../dashboard/components/project-form";
+import { Input } from "@/components/ui/input";
 
 const PAGE_SIZE = 12;
 
 function Projects() {
+  const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [offset, setOffset] = useState(0);
 
@@ -56,14 +62,19 @@ function Projects() {
           description="Manage your projects and explore their repositories."
         />
 
-        <Button
-          render={
-            <Link to="/projects/new">
-              <Plus className="size-4" />
-              Add project
-            </Link>
-          }
-        />
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+          <DialogTrigger
+            render={
+              <Button>
+                <Plus className="size-4" />
+                Add project
+              </Button>
+            }
+          />
+          <DialogContent>
+            <ProjectForm setIsOpen={setIsOpen} />
+          </DialogContent>
+        </Dialog>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -88,7 +99,7 @@ function Projects() {
 
           <div className="relative w-full sm:max-w-xs">
             <Search className="text-ink-soft absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-            <input
+            <Input
               value={search}
               onChange={(event) => {
                 setSearch(event.target.value);
@@ -126,37 +137,38 @@ function Projects() {
           <>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {filteredProjects.map((project) => (
-                <Link
-                  key={project.id}
-                  to={`/projects/${project.id}`}
-                  className="group border-paper-line bg-paper hover:border-ink-soft rounded-xl border p-5 transition-colors"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="bg-paper-subtle flex size-11 items-center justify-center rounded-lg">
-                      <FolderGit2 className="text-ink size-5" />
-                    </div>
+                <Link key={project.id} to={`/projects/${project.id}`} className="group">
+                  <Card className="group-hover:border-muted-foreground/40 h-full transition-colors">
+                    <CardContent className="p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="bg-muted/50 rounded-lg border p-2.5">
+                          <FolderGit2 className="text-muted-foreground size-5" />
+                        </div>
+                        <ArrowUpRight className="text-muted-foreground size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </div>
 
-                    <ArrowUpRight className="text-ink-soft size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </div>
+                      <div className="mt-5 space-y-2">
+                        <h3 className="truncate font-semibold">{project.name}</h3>
 
-                  <div className="mt-5 space-y-2">
-                    <h3 className="text-ink truncate font-semibold">{project.name}</h3>
+                        <p className="text-muted-foreground truncate text-xs" title={project.path}>
+                          {project.path}
+                        </p>
 
-                    <p className="text-ink-soft truncate text-xs" title={project.path}>
-                      {project.path}
-                    </p>
-                  </div>
+                        <StackBadges stack={project.metadata} />
+                      </div>
 
-                  <div className="border-paper-line mt-5 flex items-center justify-between border-t pt-4">
-                    <span className="text-ink-soft flex items-center gap-1.5 text-xs">
-                      <GitBranch className="size-3.5" />
-                      Local project
-                    </span>
+                      <div className="mt-5 flex items-center justify-between border-t pt-4">
+                        <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
+                          <GitBranch className="size-3.5" />
+                          Local project
+                        </span>
 
-                    <span className="text-ink-soft text-xs">
-                      {project.lastOpenedAt ? "Recently opened" : "Not opened yet"}
-                    </span>
-                  </div>
+                        <span className="text-muted-foreground text-xs">
+                          {project.lastOpenedAt ? "Recently opened" : "Not opened yet"}
+                        </span>
+                      </div>
+                    </CardContent>
+                  </Card>
                 </Link>
               ))}
             </div>
@@ -194,14 +206,18 @@ function Projects() {
 
 function StatCard({ label, value, icon: Icon }: { label: string; value: string | number; icon: typeof FolderGit2 }) {
   return (
-    <div className="border-paper-line space-y-3 rounded-xl border p-5">
-      <div className="text-ink-soft flex items-center gap-2 text-sm">
-        <Icon className="size-4" />
-        {label}
-      </div>
+    <Card key={label}>
+      <CardContent className="flex items-start justify-between p-5">
+        <div className="space-y-2">
+          <p className="text-muted-foreground text-sm">{label}</p>
+          <p className="text-2xl font-semibold tracking-tight">{value}</p>
+        </div>
 
-      <p className="text-ink text-2xl font-semibold tracking-tight">{value}</p>
-    </div>
+        <div className="bg-muted/50 rounded-lg border p-2">
+          <Icon className="text-muted-foreground size-5" />
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
