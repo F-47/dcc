@@ -1,13 +1,22 @@
 import { Injectable } from '@nestjs/common';
 import type { TPackageJson } from '../types/project-metadata.types.js';
+import { TPackageManager } from '@dcc/shared';
 
 @Injectable()
 export class PackageManagerDetector {
-  detect(packageJson: TPackageJson | null, files: Set<string>): string | null {
+  detect(
+    packageJson: TPackageJson | null,
+    files: Set<string>,
+  ): TPackageManager | null {
     if (packageJson?.packageManager) {
       const manager = packageJson.packageManager.split('@')[0];
 
-      if (['npm', 'pnpm', 'yarn', 'bun'].includes(manager)) {
+      if (
+        manager === 'npm' ||
+        manager === 'pnpm' ||
+        manager === 'yarn' ||
+        manager === 'bun'
+      ) {
         return manager;
       }
     }

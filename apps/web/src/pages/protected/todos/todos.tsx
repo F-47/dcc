@@ -5,7 +5,14 @@ import PageIntro from "@/components/page-intro";
 import QueryErrorState from "@/components/query-error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
 import { useDeleteTodo, useGetTodos, useSetTodoCompletion } from "@/services/todos";
@@ -68,7 +75,7 @@ function Todos({}: Props) {
     );
   }
 
-  if (isPending) return <p className="text-ink-soft p-8 text-sm">Loading todos...</p>;
+  if (isPending) return <p className="text-muted-foreground p-8 text-sm">Loading todos...</p>;
 
   if (isError) {
     return (
@@ -148,6 +155,15 @@ function Todos({}: Props) {
             }
           />
           <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{editingTodo ? "Edit todo" : "Add new todo"}</DialogTitle>
+              <DialogDescription>
+                {editingTodo
+                  ? "Update the details of your todo."
+                  : "Create a new todo to keep track of your project tasks."}
+              </DialogDescription>
+            </DialogHeader>
+
             <TodoForm todo={editingTodo ?? undefined} projectId={projectId} setIsOpen={handleFormChange} />
           </DialogContent>
         </Dialog>
@@ -165,28 +181,22 @@ function Todos({}: Props) {
           icon={ListTodo}
           title="No todos yet"
           description="Add your first todo to start tracking the work left to do for this project."
-          action={
-            <Button onClick={() => setIsCreateOpen(true)}>
-              <Plus className="size-4" />
-              Add your first todo
-            </Button>
-          }
         />
       ) : (
         <section className="space-y-5">
           <div>
-            <h2 className="text-ink text-lg font-semibold">All todos</h2>
-            <p className="text-ink-soft text-sm">
+            <h2 className="text-foreground text-lg font-semibold">All todos</h2>
+            <p className="text-muted-foreground text-sm">
               {openTodos.length} open · {completedTodos.length} completed
             </p>
           </div>
 
-          <div className="border-paper-line divide-paper-line divide-y rounded-xl border">
+          <div className="border-border divide-border divide-y rounded-xl border">
             {todos.map((todo) => {
               const overdue = isOverdue(todo);
 
               return (
-                <div key={todo.id} className="border-paper-line flex items-start gap-3 p-4">
+                <div key={todo.id} className="border-border flex items-start gap-3 p-4">
                   <button
                     type="button"
                     disabled={completionMutation.isPending}
@@ -200,7 +210,7 @@ function Todos({}: Props) {
                       {todo.isCompleted ? (
                         <CheckCircle2 className="text-primary size-5" />
                       ) : (
-                        <Circle className="text-ink-soft size-5" />
+                        <Circle className="text-muted-foreground size-5" />
                       )}
                     </span>
 
@@ -208,7 +218,9 @@ function Todos({}: Props) {
                       <div className="flex flex-wrap items-center gap-2">
                         <p
                           className={
-                            todo.isCompleted ? "text-ink-soft text-sm line-through" : "text-ink text-sm font-medium"
+                            todo.isCompleted
+                              ? "text-muted-foreground text-sm line-through"
+                              : "text-foreground text-sm font-medium"
                           }
                         >
                           {todo.title}
@@ -225,11 +237,11 @@ function Todos({}: Props) {
                       </div>
 
                       {todo.description && (
-                        <p className="text-ink-soft text-xs whitespace-pre-wrap">{todo.description}</p>
+                        <p className="text-muted-foreground text-xs whitespace-pre-wrap">{todo.description}</p>
                       )}
 
                       {todo.isCompleted && todo.completedAt && (
-                        <p className="text-ink-soft text-xs">Completed {formatDateTime(todo.completedAt)}</p>
+                        <p className="text-muted-foreground text-xs">Completed {formatDateTime(todo.completedAt)}</p>
                       )}
                     </div>
                   </button>
@@ -263,8 +275,8 @@ function Todos({}: Props) {
         title="Remove todo?"
         body={
           <>
-            This will permanently remove <span className="text-ink font-medium">"{deletingTodo?.title}"</span> from this
-            project.
+            This will permanently remove <span className="text-foreground font-medium">"{deletingTodo?.title}"</span>{" "}
+            from this project.
           </>
         }
         confirmLabel="Remove todo"

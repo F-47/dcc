@@ -1,8 +1,8 @@
 import {
-  type TPaginationQuery,
   type TCreateProjectPayload,
-  type TUpdateProjectPayload,
   type TParsedPaginationQuery,
+  type TStartDevServerPayload,
+  type TUpdateProjectPayload,
   paginationQuerySchema,
 } from '@dcc/shared';
 import {
@@ -16,11 +16,15 @@ import {
   Post,
 } from '@nestjs/common';
 import { ZodQuery } from '../common/decorators/zod-query.decorator.js';
+import { DevServersService } from './dev-servers/dev-servers.service.js';
 import { ProjectsService } from './projects.service.js';
 
 @Controller('projects')
 export class ProjectsController {
-  constructor(private readonly projectsService: ProjectsService) {}
+  constructor(
+    private readonly projectsService: ProjectsService,
+    private readonly devServersService: DevServersService,
+  ) {}
 
   @Post('select-folder')
   selectFolder() {
@@ -40,6 +44,39 @@ export class ProjectsController {
   @Get('recent')
   findRecent() {
     return this.projectsService.findRecent();
+  }
+
+  @Get(':projectId/scripts')
+  findProjectScripts(@Param('projectId', ParseIntPipe) projectId: number) {
+    return this.projectsService.findScripts(projectId);
+  }
+
+  @Get('dev-servers')
+  findAllDevServers() {
+    return this.devServersService.findAll();
+  }
+
+  @Get(':projectId/dev-servers')
+  findProjectDevServers(@Param('projectId', ParseIntPipe) projectId: number) {
+    return this.devServersService.findAllByProject(projectId);
+  }
+
+  @Post(':projectId/dev-servers')
+  startDevServer(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Body() data: TStartDevServerPayload,
+  ) {
+    return this.devServersService.start(projectId, data);
+  }
+
+  @Post(':projectId/dev-servers/:serverId/stop')
+  stopDevServer(@Param('serverId') serverId: string) {
+    return this.devServersService.stop(serverId);
+  }
+
+  @Post(':projectId/dev-servers/:serverId/restart')
+  restartDevServer(@Param('serverId') serverId: string) {
+    return this.devServersService.restart(serverId);
   }
 
   @Get(':id')

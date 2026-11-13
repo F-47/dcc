@@ -24,7 +24,11 @@ export class TodosService {
 
     return this.prisma.projectTodo.findMany({
       where: { projectId },
-      orderBy: [{ order: 'asc' }, { createdAt: 'desc' }],
+      orderBy: [
+        { isCompleted: 'asc' },
+        { order: 'asc' },
+        { createdAt: 'desc' },
+      ],
     });
   }
 

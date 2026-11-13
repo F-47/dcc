@@ -12,14 +12,12 @@ import {
   GitBranch,
   GitCommitHorizontal,
   History,
-  RefreshCw
+  RefreshCw,
 } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router";
 
 const PAGE_SIZE = 20;
-
-
 
 function GitHistory() {
   const { projectId } = useParams();

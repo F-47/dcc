@@ -3,6 +3,7 @@ import type {
   TGetProject,
   TPaginatedResponse,
   TPaginationQuery,
+  TProjectScripts,
   TUpdateProjectPayload,
 } from "@dcc/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -65,6 +66,20 @@ export function useGetProjectById(id: string) {
   return useQuery({
     queryKey: ["projects", id],
     queryFn: () => getProjectById(id),
+    enabled: Boolean(id),
+  });
+}
+
+export async function getProjectScripts(id: string) {
+  const response = await api.get<TApiEnvelope<TProjectScripts>>(`/projects/${id}/scripts`);
+
+  return response.data;
+}
+
+export function useGetProjectScripts(id: string) {
+  return useQuery({
+    queryKey: ["projects", id, "scripts"],
+    queryFn: () => getProjectScripts(id),
     enabled: Boolean(id),
   });
 }

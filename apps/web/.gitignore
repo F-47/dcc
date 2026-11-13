@@ -22,3 +22,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Impeccable generated / per-session artifacts
+.impeccable/config.local.json
+**/.impeccable/config.local.json
+**/.impeccable/mocks/
+**/.impeccable/questions/
+**/.impeccable/review/
+**/.impeccable/build/
+**/.impeccable/design.json
+**/.impeccable/decision-payload.json
+**/.impeccable/critique
+**/.impeccable/capture*.mjs

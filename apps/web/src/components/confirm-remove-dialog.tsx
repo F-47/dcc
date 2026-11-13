@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-type ConfirmRemoveDialogProps = {
+type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
@@ -19,7 +19,7 @@ type ConfirmRemoveDialogProps = {
   onConfirm: () => void;
 };
 
-function ConfirmRemoveDialog(props: ConfirmRemoveDialogProps) {
+function ConfirmRemoveDialog(props: Props) {
   const confirmLabel = props.confirmLabel ?? "Remove";
   const keepLabel = props.keepLabel ?? "Keep it";
   const pending = props.pending ?? false;
@@ -28,8 +28,10 @@ function ConfirmRemoveDialog(props: ConfirmRemoveDialogProps) {
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="font-draft text-ink text-lg font-bold tracking-[-0.01em]">{props.title}</DialogTitle>
-          <DialogDescription className="text-ink-soft text-sm leading-relaxed">{props.body}</DialogDescription>
+          <DialogTitle className="font-heading text-foreground text-lg font-bold tracking-[-0.01em]">
+            {props.title}
+          </DialogTitle>
+          <DialogDescription className="text-muted-foreground text-sm leading-relaxed">{props.body}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={() => props.onOpenChange(false)}>

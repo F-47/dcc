@@ -29,8 +29,8 @@ function AgentStatus({}: Props) {
       <span
         className={cn(
           "size-2 rounded-full",
-          isCheckingAgent && "animate-pulse bg-yellow-500",
-          agentConnected && "bg-green-500",
+          isCheckingAgent && "animate-pulse bg-warning",
+          agentConnected && "bg-success",
           !isCheckingAgent && !agentConnected && "bg-muted-foreground",
         )}
       />

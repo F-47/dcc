@@ -1,14 +1,22 @@
-import type { GitBranch } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { Card } from "./ui/card";
 
-function OverviewCard({ label, value, icon: Icon }: { label: string; value: string; icon: typeof GitBranch }) {
+type Props = {
+  label: string;
+  value: string;
+  icon: LucideIcon;
+};
+
+function OverviewCard({ label, value, icon: Icon }: Props) {
   return (
-    <div className="border-paper-line space-y-3 rounded-xl border p-4">
-      <div className="text-ink-soft flex items-center gap-2 text-sm">
+    <Card className="border-border space-y-3 rounded-xl border p-4">
+      <div className="text-muted-foreground flex items-center gap-2 text-sm">
         <Icon className="size-4" />
         {label}
       </div>
-      <p className="text-ink truncate text-xl font-semibold">{value}</p>
-    </div>
+
+      <p className="text-foreground truncate text-xl font-semibold">{value}</p>
+    </Card>
   );
 }
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { textField } from "./fields.js";
+import { TPackageManager } from "./dev-servers.js";
 
 export const createProjectPayloadSchema = z.strictObject({
   name: textField("Project name", 100),
@@ -47,3 +48,17 @@ export type TGetProject = TProject & {
 
 export type TCreateProjectPayload = TProject;
 export type TUpdateProjectPayload = z.infer<typeof updateProjectPayloadSchema>;
+
+export type TProjectWorkspace = {
+  name: string;
+  path: string;
+  packageManager: TPackageManager | null;
+  scripts: {
+    name: string;
+    command: string;
+  }[];
+};
+
+export type TProjectScripts = {
+  workspaces: TProjectWorkspace[];
+};

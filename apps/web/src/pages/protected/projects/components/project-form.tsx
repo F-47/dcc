@@ -91,6 +91,8 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
     }
   };
 
+  const isSubmitting = isPending || createProjectMutation.isPending || updateProjectMutation.isPending;
+
   useEffect(() => {
     form.reset({
       name: project?.name ?? "",
@@ -117,7 +119,7 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
             aria-invalid={Boolean(errors.path)}
           />
 
-          <Button type="button" variant="outline" onClick={handleBrowse} disabled={isBrowsing || isPending}>
+          <Button type="button" variant="outline" onClick={handleBrowse} disabled={isBrowsing || isSubmitting}>
             {isBrowsing ? <Loader2 className="size-4 animate-spin" /> : <FolderOpen className="size-4" />}
             {isBrowsing ? "Opening..." : "Browse"}
           </Button>
@@ -127,12 +129,12 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
       </Field>
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>
+        <Button type="button" variant="ghost" disabled={isSubmitting} onClick={() => setIsOpen(false)}>
           Cancel
         </Button>
 
-        <Button type="submit" disabled={isPending}>
-          {isPending ? (isEditing ? "Updating..." : "Creating...") : isEditing ? "Update project" : "Create project"}
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? (isEditing ? "Updating..." : "Creating...") : isEditing ? "Update project" : "Create project"}
         </Button>
       </div>
     </form>
