@@ -42,7 +42,7 @@ function Git({}: Props) {
     );
   }
 
-  if (isProjectPending) return <p className="text-ink-soft p-8 text-sm">Loading project...</p>;
+  if (isProjectPending) return <p className="text-muted-foreground p-8 text-sm">Loading project...</p>;
 
   if (isProjectError || !projectResponse?.data) {
     return (
@@ -76,10 +76,9 @@ function Git({}: Props) {
       </div>
 
       <section className="space-y-4">
-        <h2 className="text-ink text-lg font-semibold">Git overview</h2>
-
+        <h2 className="text-foreground text-lg font-semibold">Git overview</h2>
         {isGitPending ? (
-          <p className="text-ink-soft text-sm">Checking repository...</p>
+          <p className="text-muted-foreground text-sm">Checking repository...</p>
         ) : isGitError ? (
           <QueryErrorState title="Couldn't retrieve Git information" error={gitError} onRetry={() => refetchGit()} />
         ) : !status?.isGitRepository ? (
@@ -92,62 +91,61 @@ function Git({}: Props) {
           <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <OverviewCard label="Current branch" value={status.branch ?? "Detached HEAD"} icon={GitBranch} />
-
               <OverviewCard
                 label="Working tree"
                 value={status.isClean ? "Clean" : `${status.files.length} changed`}
                 icon={FolderGit2}
               />
-
               <OverviewCard label="Ahead" value={String(status.ahead)} icon={GitCommit} />
-
               <OverviewCard label="Behind" value={String(status.behind)} icon={GitCommit} />
             </div>
 
-            <section className="border-paper-line space-y-3 rounded-xl border p-5">
-              <h3 className="text-ink font-semibold">Changed files</h3>
-
+            <section className="border-border space-y-3 rounded-xl border p-5">
+              <h3 className="text-foreground font-semibold">Changed files</h3>
               {status.files.length === 0 ? (
-                <p className="text-ink-soft text-sm">No uncommitted changes.</p>
+                <p className="text-muted-foreground text-sm">No uncommitted changes.</p>
               ) : (
-                <div className="divide-paper-line divide-y">
+                <div className="divide-border divide-y">
                   {status.files.slice(0, 5).map((file, index) => (
                     <div key={`${file.path}-${index}`} className="flex items-center justify-between gap-4 py-3 text-sm">
-                      <span className="text-ink truncate">{file.path}</span>
-                      <span className="text-ink-soft shrink-0">{file.status}</span>
+                      <span className="text-foreground truncate">{file.path}</span>
+                      <span className="text-muted-foreground shrink-0">{file.status}</span>
                     </div>
                   ))}
                 </div>
               )}
             </section>
 
-            <section className="border-paper-line space-y-3 rounded-xl border p-5">
+            <section className="border-border space-y-3 rounded-xl border p-5">
               <div className="flex items-center justify-between">
-                <h3 className="text-ink font-semibold">Recent commits</h3>
+                <h3 className="text-foreground font-semibold">Recent commits</h3>
                 <Button
                   variant="outline"
+                  nativeButton={false}
                   render={
-                    <Link to={`/projects/${projectId}/git/history`} className="text-ink-soft hover:text-ink text-sm">
+                    <Link
+                      to={`/projects/${projectId}/git/history`}
+                      className="text-muted-foreground hover:text-foreground text-sm"
+                    >
                       View history
                     </Link>
                   }
                 />
               </div>
-
               {commits.length === 0 ? (
-                <p className="text-ink-soft text-sm">No commits found.</p>
+                <p className="text-muted-foreground text-sm">No commits found.</p>
               ) : (
-                <div className="divide-paper-line divide-y">
+                <div className="divide-border divide-y">
                   {commits.map((commit) => (
                     <div key={commit.hash} className="flex items-center justify-between gap-4 py-3">
                       <div className="min-w-0">
-                        <p className="text-ink truncate text-sm font-medium">{commit.message}</p>
-                        <p className="text-ink-soft text-xs">
+                        <p className="text-foreground truncate text-sm font-medium">{commit.message}</p>
+                        <p className="text-muted-foreground text-xs">
                           {commit.author} · {formatDateTime(commit.date)}
                         </p>
                       </div>
 
-                      <code className="text-ink-soft shrink-0 text-xs">{commit.shortHash}</code>
+                      <code className="text-muted-foreground shrink-0 text-xs">{commit.shortHash}</code>
                     </div>
                   ))}
                 </div>

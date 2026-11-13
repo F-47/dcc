@@ -14,7 +14,7 @@ function SingleProjectOverview() {
 
   const { data: response, isPending, isError, error, refetch, isFetching } = useGetProjectById(projectId);
 
-  if (isPending) return <p className="text-ink-soft p-8 text-sm">Loading project...</p>;
+  if (isPending) return <p className="text-muted-foreground p-8 text-sm">Loading project...</p>;
 
   if (isError || !response?.data) {
     return (
@@ -40,7 +40,7 @@ function SingleProjectOverview() {
           type="button"
           onClick={() => refetch()}
           disabled={isFetching}
-          className="border-paper-line text-ink-soft hover:text-ink inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-sm transition-colors disabled:opacity-50"
+          className="border-border text-muted-foreground hover:text-foreground inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-sm transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
           Refresh
@@ -58,12 +58,12 @@ function SingleProjectOverview() {
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-ink text-lg font-semibold">Stack</h2>
-                <p className="text-ink-soft text-sm">Detected from the project's files and dependencies.</p>
+                <h2 className="text-foreground text-lg font-semibold">Stack</h2>
+                <p className="text-muted-foreground text-sm">Detected from the project's files and dependencies.</p>
               </div>
 
               {metadata.lastScannedAt && (
-                <span className="text-ink-soft text-xs">Scanned {formatDateTime(metadata.lastScannedAt)}</span>
+                <span className="text-muted-foreground text-xs">Scanned {formatDateTime(metadata.lastScannedAt)}</span>
               )}
             </div>
 
@@ -74,8 +74,8 @@ function SingleProjectOverview() {
               <OverviewCard label="Package manager" value={metadata.packageManager ?? "Unknown"} icon={Package} />
             </div>
 
-            <div className="border-paper-line flex flex-wrap items-center gap-2 rounded-xl border p-4">
-              <span className="text-ink-soft mr-1 text-xs font-medium tracking-widest uppercase">Detected</span>
+            <div className="border-border flex flex-wrap items-center gap-2 rounded-xl border p-4">
+              <span className="text-muted-foreground mr-1 text-xs font-medium tracking-widest uppercase">Detected</span>
               <StackBadges stack={metadata} showEmpty />
             </div>
           </section>
@@ -83,8 +83,8 @@ function SingleProjectOverview() {
           {metadata.isMonorepo && (
             <section className="space-y-4">
               <div>
-                <h2 className="text-ink text-lg font-semibold">Workspace packages</h2>
-                <p className="text-ink-soft text-sm">
+                <h2 className="text-foreground text-lg font-semibold">Workspace packages</h2>
+                <p className="text-muted-foreground text-sm">
                   {packages.length} {packages.length === 1 ? "package" : "packages"} detected in this monorepo.
                 </p>
               </div>
@@ -96,16 +96,16 @@ function SingleProjectOverview() {
                   description="This repository looks like a monorepo, but no nested package.json files were found within the scan limits."
                 />
               ) : (
-                <div className="border-paper-line divide-paper-line divide-y rounded-xl border">
+                <div className="border-border divide-border divide-y rounded-xl border">
                   {packages.map((pkg) => (
                     <div
                       key={pkg.id}
                       className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0 space-y-1">
-                        <p className="text-ink truncate font-medium">
+                        <p className="text-foreground truncate font-medium">
                           <code className="bg-muted/50 mr-2 rounded px-1.5 py-0.5 text-xs">{pkg.path}</code>
-                          {pkg.name ?? <span className="text-ink-soft text-xs">unnamed package</span>}
+                          {pkg.name ?? <span className="text-muted-foreground text-xs">unnamed package</span>}
                         </p>
                       </div>
 
@@ -118,11 +118,11 @@ function SingleProjectOverview() {
           )}
 
           {!metadata.isMonorepo && (
-            <section className="border-paper-line space-y-3 rounded-xl border p-5">
+            <section className="border-border space-y-3 rounded-xl border p-5">
               <div className="flex items-center gap-2">
                 <Badge variant="secondary">Single package</Badge>
               </div>
-              <p className="text-ink-soft text-sm">
+              <p className="text-muted-foreground text-sm">
                 This project is a single package, not a monorepo — its stack is reported at the project level above.
               </p>
             </section>

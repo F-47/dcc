@@ -1,6 +1,8 @@
 import type {
   TCreateProjectPayload,
+  TPackageManager,
   TParsedPaginationQuery,
+  TProjectScripts,
   TUpdateProjectPayload,
 } from '@dcc/shared';
 import {
@@ -11,6 +13,8 @@ import {
 import { execFile } from 'node:child_process';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ProjectMetadataService } from './project-metadata/project-metadata.service.js';
+import { resolve } from 'node:path';
+import { readFile } from 'node:fs/promises';
 
 @Injectable()
 export class ProjectsService {
@@ -19,7 +23,11 @@ export class ProjectsService {
     private readonly projectMetadataService: ProjectMetadataService,
   ) {}
 
-  async findAll({ limit, offset }: TParsedPaginationQuery) {
+  async findAll({ limit, offset, search }: TParsedPaginationQuery) {
+    const where = search
+      ? { OR: [{ name: { contains: search } }, { path: { contains: search } }] }
+      : undefined;
+
     const [items, total] = await this.prisma.$transaction([
       this.prisma.project.findMany({
         include: {
@@ -29,8 +37,9 @@ export class ProjectsService {
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: offset,
         take: limit,
+        where,
       }),
-      this.prisma.project.count(),
+      this.prisma.project.count({ where }),
     ]);
 
     return {
@@ -267,5 +276,88 @@ export class ProjectsService {
         },
       );
     });
+  }
+
+  async findScripts(projectId: number): Promise<TProjectScripts> {
+    const project = await this.findOne(projectId);
+
+    const packageManagers = ['npm', 'pnpm', 'yarn', 'bun'] as const;
+
+    const normalizePackageManager = (
+      value?: string | null,
+    ): TPackageManager | null => {
+      if (!value) return null;
+
+      const manager = value.split('@')[0];
+
+      return packageManagers.includes(manager as TPackageManager)
+        ? (manager as TPackageManager)
+        : null;
+    };
+
+    const workspaces = [
+      {
+        name: 'Root',
+        path: '.',
+        packageManager: project.metadata?.packageManager,
+      },
+      ...project.packages.map((pkg) => ({
+        name: pkg.path,
+        path: pkg.path,
+        packageManager: pkg.packageManager,
+      })),
+    ];
+
+    const results = await Promise.all(
+      workspaces.map(async (workspace) => {
+        try {
+          const packageJsonPath = resolve(
+            project.path,
+            workspace.path,
+            'package.json',
+          );
+
+          const content = await readFile(packageJsonPath, 'utf8');
+
+          const packageJson = JSON.parse(content) as {
+            scripts?: Record<string, string>;
+            packageManager?: string;
+          };
+
+          const scripts = Object.entries(packageJson.scripts ?? {})
+            .filter(
+              (entry): entry is [string, string] =>
+                typeof entry[1] === 'string' && entry[1].trim().length > 0,
+            )
+            .map(([name, command]) => ({
+              name,
+              command,
+            }));
+
+          if (scripts.length === 0) {
+            return null;
+          }
+
+          return {
+            name: workspace.name,
+            path: workspace.path,
+            packageManager:
+              normalizePackageManager(workspace.packageManager) ??
+              normalizePackageManager(packageJson.packageManager) ??
+              normalizePackageManager(project.metadata?.packageManager),
+            scripts,
+          };
+        } catch {
+          return null;
+        }
+      }),
+    );
+
+    return {
+      workspaces: results.filter(
+        (workspace): workspace is NonNullable<typeof workspace> =>
+          workspace !== null,
+      ),
+    };
   }
 }

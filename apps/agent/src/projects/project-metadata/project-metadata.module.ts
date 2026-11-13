@@ -19,6 +19,6 @@ import { WorkspaceScanner } from './scanners/workspace.scanner.js';
     LanguageDetector,
     WorkspaceScanner,
   ],
-  exports: [ProjectMetadataService],
+  exports: [ProjectMetadataService, PackageManagerDetector],
 })
 export class ProjectMetadataModule {}

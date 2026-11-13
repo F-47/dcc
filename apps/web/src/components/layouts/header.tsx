@@ -8,7 +8,7 @@ type Props = {
 
 function Header({ children }: Props) {
   return (
-    <header className="border-paper-line bg-paper z-10 flex h-14 shrink-0 items-center justify-between border-b px-6">
+    <header className="border-border bg-background z-10 flex h-14 shrink-0 items-center justify-between border-b px-6">
       <div className="flex min-w-0 items-center gap-2 overflow-hidden text-sm">{children}</div>
       <div className="flex shrink-0 items-center gap-2">
         <AgentStatus />

@@ -5,20 +5,30 @@ import { AuthGuard } from "./pages/auth/auth-guard";
 import RouteError from "./pages/error";
 import NotFound from "./pages/not-found";
 import Dashboard from "./pages/protected/dashboard/dashboard";
-import GitHistroy from "./pages/protected/git-history/git-histroy";
-import Git from "./pages/protected/git/git";
+import Git from "./pages/protected/projects/git/git";
 import Projects from "./pages/protected/projects/projects";
 import SingleProject from "./pages/protected/projects/single-project";
 import Todos from "./pages/protected/todos/todos";
 import { PairPage } from "./pages/public/pair";
+import RootLayout from "./components/layouts/root-layout";
+import DevServers from "./pages/protected/dev-servers/dev-servers";
+import GitHistory from "./pages/protected/projects/git-history/git-histroy";
+import ProjectsDevServers from "./pages/protected/projects/dev-servers/dev-servers";
 
 export const router = createBrowserRouter([
   {
+    element: <RootLayout />,
     errorElement: <RouteError />,
+    handle: {
+      title: "DCC",
+    },
     children: [
       {
         path: "/pair",
         element: <PairPage />,
+        handle: {
+          title: "Pair",
+        },
       },
       {
         element: <AuthGuard />,
@@ -29,16 +39,32 @@ export const router = createBrowserRouter([
               {
                 path: "/",
                 element: <Dashboard />,
+                handle: {
+                  title: "Dashboard",
+                },
               },
               {
                 path: "/projects",
                 element: <Projects />,
+                handle: {
+                  title: "Projects",
+                },
+              },
+              {
+                path: "/dev-servers",
+                element: <DevServers />,
+                handle: {
+                  title: "Dev Servers",
+                },
               },
             ],
           },
           {
             path: "/projects/:projectId",
             element: <ProjectLayout />,
+            handle: {
+              title: "Project",
+            },
             children: [
               {
                 index: true,
@@ -46,6 +72,9 @@ export const router = createBrowserRouter([
               },
               {
                 path: "git",
+                handle: {
+                  title: "Git",
+                },
                 children: [
                   {
                     index: true,
@@ -53,13 +82,26 @@ export const router = createBrowserRouter([
                   },
                   {
                     path: "history",
-                    element: <GitHistroy />,
+                    element: <GitHistory />,
+                    handle: {
+                      title: "Git History",
+                    },
                   },
                 ],
               },
               {
                 path: "todos",
                 element: <Todos />,
+                handle: {
+                  title: "Todos",
+                },
+              },
+              {
+                path: "dev-servers",
+                element: <ProjectsDevServers />,
+                handle: {
+                  title: "Dev Servers",
+                },
               },
             ],
           },
@@ -68,6 +110,9 @@ export const router = createBrowserRouter([
       {
         path: "*",
         element: <NotFound />,
+        handle: {
+          title: "Not Found",
+        },
       },
     ],
   },

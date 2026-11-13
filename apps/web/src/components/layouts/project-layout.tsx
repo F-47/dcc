@@ -1,5 +1,14 @@
+import AgentOfflineBanner from "@/components/agent-offline-banner";
 import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects";
-import { GitBranch, History, LayoutDashboard, LayoutGridIcon, ListTodo, type LucideIcon } from "lucide-react";
+import {
+  GitBranch,
+  History,
+  LayoutDashboard,
+  LayoutGridIcon,
+  ListTodo,
+  ServerIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
 import AppBreadcrumb, { type TBreadcrumbItem } from "../breadcrumb";
@@ -47,6 +56,11 @@ function ProjectLayout() {
       href: `/projects/${projectId}/todos`,
       icon: ListTodo,
     },
+    {
+      label: "Dev Servers",
+      href: `/projects/${projectId}/dev-servers`,
+      icon: ServerIcon,
+    },
   ];
 
   const { data: response, isPending, isError, error, refetch } = useGetProjectById(projectId);
@@ -61,7 +75,7 @@ function ProjectLayout() {
   }, [projectId, response?.data, markAsOpened]);
 
   if (isPending) {
-    return <div className="text-ink-soft p-8 text-sm">Loading project...</div>;
+    return <div className="text-muted-foreground p-8 text-sm">Loading project...</div>;
   }
 
   if (isError || !response?.data) {
@@ -92,22 +106,22 @@ function ProjectLayout() {
   ];
 
   return (
-    <div className="bg-paper flex h-dvh overflow-hidden">
+    <div className="bg-background flex h-dvh overflow-hidden">
       <Sidebar>
-        <div className="border-paper-line flex shrink-0 items-center gap-3 border-b p-4">
-          <div className="bg-paper border-paper-line flex size-10 shrink-0 items-center justify-center rounded-lg border">
-            <LayoutGridIcon className="text-ink size-5" />
+        <div className="border-border flex shrink-0 items-center gap-3 border-b p-4">
+          <div className="bg-background border-border flex size-10 shrink-0 items-center justify-center rounded-lg border">
+            <LayoutGridIcon className="text-foreground size-5" />
           </div>
 
           <div className="min-w-0">
-            <p className="text-ink truncate text-sm font-semibold">{project.name}</p>
-            <p className="text-ink-soft truncate text-xs">Project workspace</p>
+            <p className="text-foreground truncate text-sm font-semibold">{project.name}</p>
+            <p className="text-muted-foreground truncate text-xs">Project workspace</p>
           </div>
         </div>
 
         <nav className="min-h-0 flex-1 space-y-6 overflow-y-auto p-3">
           <div className="space-y-1">
-            <p className="text-ink-soft px-3 pb-2 text-xs font-medium tracking-widest uppercase">Workspace</p>
+            <p className="text-muted-foreground px-3 pb-2 text-xs font-medium tracking-widest uppercase">Workspace</p>
 
             {navigation.map((item) => (
               <SidebarNavItem key={item.href} item={item} />
@@ -120,6 +134,8 @@ function ProjectLayout() {
         <Header>
           <AppBreadcrumb items={breadcrumbItems} />
         </Header>
+
+        <AgentOfflineBanner />
 
         <main className="mx-auto min-h-0 w-full min-w-0 flex-1 overflow-y-auto p-8">
           <Outlet />
