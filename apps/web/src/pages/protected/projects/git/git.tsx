@@ -10,6 +10,7 @@ import { useGetGitOverview } from "@/services/git";
 import { useGetProjectById } from "@/services/projects";
 import { formatDateTime } from "@/utils/date";
 import { primaryChangeCode } from "@/utils/git-status";
+import { STATE_TONES, TONES } from "@/utils/tone";
 import ChangedFileRow from "./components/changed-file-row";
 
 const CHANGES_PREVIEW_SIZE = 5;
@@ -85,14 +86,20 @@ function Git() {
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <OverviewCard label="Current branch" value={status.branch ?? "Detached HEAD"} icon={GitBranch} />
+              <OverviewCard
+                label="Current branch"
+                value={status.branch ?? "Detached HEAD"}
+                icon={GitBranch}
+                tone={TONES[0]}
+              />
               <OverviewCard
                 label="Working tree"
                 value={status.isClean ? "Clean" : `${status.files.length} changed`}
                 icon={FolderGit2}
+                tone={status.isClean ? STATE_TONES.success : STATE_TONES.warning}
               />
-              <OverviewCard label="Ahead" value={String(status.ahead)} icon={GitCommit} />
-              <OverviewCard label="Behind" value={String(status.behind)} icon={GitCommit} />
+              <OverviewCard label="Ahead" value={String(status.ahead)} icon={GitCommit} tone={TONES[1]} />
+              <OverviewCard label="Behind" value={String(status.behind)} icon={GitCommit} tone={TONES[2]} />
             </div>
 
             <section className="border-border space-y-3 rounded-xl border p-5">
@@ -159,7 +166,9 @@ function Git() {
                         </p>
                       </div>
 
-                      <code className="text-muted-foreground shrink-0 text-xs">{commit.shortHash}</code>
+                      <code className="bg-accent text-accent-foreground shrink-0 rounded-md px-2 py-0.5 text-xs">
+                        {commit.shortHash}
+                      </code>
                     </div>
                   ))}
                 </div>

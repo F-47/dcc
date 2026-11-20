@@ -41,7 +41,7 @@ function RecentProjectsSection() {
           </Button>
         </div>
       ) : projects.length > 0 ? (
-        <ul className="divide-border divide-y overflow-hidden rounded-xl border">
+        <ul className="bg-card divide-border divide-y overflow-hidden rounded-xl border">
           {projects.slice(0, RECENT_LIMIT).map((project) => (
             <RecentProjectRow key={project.id} project={project} />
           ))}

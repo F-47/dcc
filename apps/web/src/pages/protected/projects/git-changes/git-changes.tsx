@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { CheckCircle2, FileDiff, FolderGit2, RefreshCw, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router";
@@ -7,8 +8,16 @@ import QueryFallback from "@/components/query-fallback";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useGetGitStatus } from "@/services/git";
-import { CHANGE_GROUPS, groupGitFiles } from "@/utils/git-status";
+import { CHANGE_GROUPS, groupGitFiles, type TChangeGroup } from "@/utils/git-status";
+import { STATE_TONES } from "@/utils/tone";
 import ChangedFileRow from "../git/components/changed-file-row";
+
+const GROUP_TONES: Record<TChangeGroup, string> = {
+  conflicts: STATE_TONES.destructive,
+  staged: STATE_TONES.success,
+  unstaged: STATE_TONES.warning,
+  untracked: STATE_TONES.neutral,
+};
 
 function GitChanges() {
   const { projectId = "" } = useParams();
@@ -75,9 +84,8 @@ function GitChanges() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-2">
               {CHANGE_GROUPS.map(({ key, label }) => (
-                <span key={key} className="bg-muted/50 rounded-full border px-3 py-1 text-xs">
-                  <span className="text-muted-foreground">{label}</span>{" "}
-                  <span className="font-semibold tabular-nums">{groups[key].length}</span>
+                <span key={key} className={cn("rounded-full border px-3 py-1 text-xs", GROUP_TONES[key])}>
+                  {label} <span className="font-semibold tabular-nums">{groups[key].length}</span>
                 </span>
               ))}
             </div>

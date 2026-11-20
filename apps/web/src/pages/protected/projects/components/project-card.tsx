@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { FolderGit2, GitBranch, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -17,6 +18,7 @@ import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
 import { useDeleteProject } from "@/services/projects";
 import { formatRelativeTime } from "@/utils/date";
+import { getProjectTone } from "@/utils/tone";
 import ProjectForm from "./project-form";
 
 type Props = {
@@ -60,8 +62,8 @@ function ProjectCard({ project }: Props) {
 
         <CardContent className="p-5">
           <div className="flex items-start justify-between gap-3">
-            <div className="bg-muted/50 rounded-lg border p-2.5">
-              <FolderGit2 className="text-muted-foreground size-5" />
+            <div className={cn("rounded-lg border p-2.5", getProjectTone(project.id))}>
+              <FolderGit2 className="size-5" />
             </div>
 
             <DropdownMenu>
@@ -70,7 +72,7 @@ function ProjectCard({ project }: Props) {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="text-muted-foreground hover:text-foreground relative z-20 size-7"
+                    className="text-muted-foreground hover:bg-primary/10 hover:text-primary relative z-20 size-7"
                     aria-label={`Actions for ${project.name}`}
                   >
                     <MoreHorizontal className="size-4" />

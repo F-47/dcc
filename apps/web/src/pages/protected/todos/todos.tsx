@@ -31,6 +31,7 @@ import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
 import { useDeleteTodo, useGetTodos, useSetTodoCompletion } from "@/services/todos";
 import { formatDate, formatDateTime } from "@/utils/date";
+import { STATE_TONES, TONES } from "@/utils/tone";
 import TodoForm from "./components/todo-form";
 
 function isOverdue(todo: TGetTodo): boolean {
@@ -166,10 +167,20 @@ function Todos() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <OverviewCard label="Total" value={String(todos.length)} icon={ListChecks} />
-        <OverviewCard label="Open" value={String(openTodos.length)} icon={Circle} />
-        <OverviewCard label="Completed" value={String(completedTodos.length)} icon={CheckCircle2} />
-        <OverviewCard label="Overdue" value={String(overdueCount)} icon={AlertTriangle} />
+        <OverviewCard label="Total" value={String(todos.length)} icon={ListChecks} tone={TONES[0]} />
+        <OverviewCard label="Open" value={String(openTodos.length)} icon={Circle} tone={TONES[1]} />
+        <OverviewCard
+          label="Completed"
+          value={String(completedTodos.length)}
+          icon={CheckCircle2}
+          tone={STATE_TONES.success}
+        />
+        <OverviewCard
+          label="Overdue"
+          value={String(overdueCount)}
+          icon={AlertTriangle}
+          tone={overdueCount > 0 ? STATE_TONES.destructive : undefined}
+        />
       </div>
 
       {todos.length === 0 ? (

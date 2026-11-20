@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { Clock3, FolderGit2, FolderPlus, GitBranch, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import EmptyState from "@/components/empty-state";
@@ -16,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useGetProjects } from "@/services/projects";
+import { TONES } from "@/utils/tone";
 import ProjectCard from "./components/project-card";
 import ProjectForm from "./components/project-form";
 
@@ -86,9 +88,9 @@ function Projects() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard label="Total projects" value={workspaceTotal} icon={FolderGit2} />
-        <StatCard label="Recently opened" value={openedCount} icon={Clock3} />
-        <StatCard label="Workspace" value="Local" icon={GitBranch} />
+        <StatCard label="Total projects" value={workspaceTotal} icon={FolderGit2} tone={TONES[0]} />
+        <StatCard label="Recently opened" value={openedCount} icon={Clock3} tone={TONES[1]} />
+        <StatCard label="Workspace" value="Local" icon={GitBranch} tone={TONES[2]} />
       </div>
 
       <section className="space-y-5">
@@ -177,7 +179,9 @@ function Projects() {
   );
 }
 
-function StatCard({ label, value, icon: Icon }: { label: string; value: string | number; icon: typeof FolderGit2 }) {
+type TStatCardProps = { label: string; value: string | number; icon: typeof FolderGit2; tone: string };
+
+function StatCard({ label, value, icon: Icon, tone }: TStatCardProps) {
   return (
     <Card>
       <CardContent className="flex items-start justify-between p-5">
@@ -186,8 +190,8 @@ function StatCard({ label, value, icon: Icon }: { label: string; value: string |
           <p className="text-2xl font-semibold tracking-tight">{value}</p>
         </div>
 
-        <div className="bg-muted/50 rounded-lg border p-2">
-          <Icon className="text-muted-foreground size-5" />
+        <div className={cn("rounded-lg border p-2", tone)}>
+          <Icon className="size-5" />
         </div>
       </CardContent>
     </Card>
