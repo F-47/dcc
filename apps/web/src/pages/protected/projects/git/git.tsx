@@ -108,7 +108,14 @@ function Git() {
                   <Button
                     variant="outline"
                     nativeButton={false}
-                    render={<Link to={`/projects/${projectId}/git/changes`}>View all changes</Link>}
+                    render={
+                      <Link
+                        to={`/projects/${projectId}/git/changes`}
+                        className="text-muted-foreground hover:text-foreground text-sm"
+                      >
+                        View all changes
+                      </Link>
+                    }
                   />
                 )}
               </div>
