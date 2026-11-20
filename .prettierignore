@@ -5,3 +5,5 @@ coverage
 .next
 .turbo
 pnpm-lock.yaml
+.impeccable
+**/generated

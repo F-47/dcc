@@ -82,6 +82,7 @@ dcc is the developer's instrument panel for their own machine: a dark-first oper
 Light mode exists as a secondary variant (violet-tinted paper ground, deeper violet for the same roles) and follows the identical role map.
 
 **Key Characteristics:**
+
 - Dark-first (`.dark` is the default theme; light is opt-in)
 - One accent, three jobs: primary actions, active nav, focus
 - Depth by lightness steps and hairlines, not drop shadows
@@ -93,9 +94,11 @@ Light mode exists as a secondary variant (violet-tinted paper ground, deeper vio
 One saturated voice on a charcoal ground; everything else is neutral lightness steps plus three reserved state colors.
 
 ### Primary
+
 - **Signal Violet** (`oklch(0.62 0.21 293)` dark / `oklch(0.48 0.21 293)` light): primary buttons, active sidebar navigation, focus rings, the selected toggle. Its rarity is the message: violet says "the system is listening here."
 
 ### Neutral
+
 - **Charcoal Ground** (`oklch(0.165 0.012 280)` dark): app background. Light variant `oklch(0.985 0.004 290)`.
 - **Raised Graphite** (`oklch(0.215 0.014 280)`): cards, sections, inputs' container surfaces. Light variant: white.
 - **Ink White** (`oklch(0.96 0.006 280)`): primary text and icons.
@@ -103,9 +106,11 @@ One saturated voice on a charcoal ground; everything else is neutral lightness s
 - **Hairline** (`oklch(1 0 0 / 8%)` dark): all borders and dividers. Light variant `oklch(0.90 0.01 290)`.
 
 ### Status
+
 - **Status Green** (`oklch(0.72 0.17 155)`), **Status Amber** (`oklch(0.80 0.16 85)`), **Status Red** (`oklch(0.65 0.20 25)`): process state, agent connection, validation. Reserved strictly for state; never decorative.
 
 ### Named Rules
+
 **The Signal Rule.** Violet appears on ≤10% of any screen — primary action, active nav item, focus ring. Two violet elements must never sit adjacent; if a second element wants violet, it wants emphasis, and emphasis comes from weight and lightness instead.
 
 **The Hairline Rule.** Every separation is a 1px border from the hairline token. No colored border-left accents, no dividers stronger than the hairline.
@@ -120,6 +125,7 @@ One saturated voice on a charcoal ground; everything else is neutral lightness s
 **Character:** One technical workhorse family; hierarchy is carried entirely by weight (400/500/600/700), size steps, and tracking. Section labels use uppercase + wide tracking (`text-xs font-medium tracking-widest`).
 
 ### Hierarchy
+
 - **Display** (700, 1.5rem, tracking -0.01em): page titles (`PageIntro` h1)
 - **Title** (600, 1.125rem): section headings, card titles, dialog titles
 - **Body** (400, 0.875rem): list content, descriptions; measure capped with `max-w-[52ch]` on long prose
@@ -128,6 +134,7 @@ One saturated voice on a charcoal ground; everything else is neutral lightness s
 - **Data** (mono, code elements): commit hashes, pairing codes — the only places monospace appears
 
 ### Named Rules
+
 **The Weight-Is-Hierarchy Rule.** Emphasis comes from weight or size, never color or gradient. No display serif, no secondary accent face.
 
 ## Layout
@@ -139,6 +146,7 @@ Fixed-height app shell (`h-dvh`, `overflow-hidden`): a 256px sidebar (`hidden lg
 Flat by lightness steps. Depth is conveyed by ground → card → popover lightness (0.165 → 0.215 → 0.23 in dark), never by shadows at rest. `shadow-sm`/`shadow-lg` survive only inside overlays (dropdowns, toasts) and the error-state icon tile. No zero-offset colored halos.
 
 ### Named Rules
+
 **The Flat-At-Rest Rule.** Surfaces are flat until they float. If a resting element has a shadow, the element is an overlay — or the shadow is a defect.
 
 ## Shapes
@@ -148,6 +156,7 @@ Rounded-lg (10px) is the control radius (buttons, inputs, nav items); rounded-xl
 ## Components
 
 ### Buttons
+
 - **Shape:** rounded-lg (10px); heights 32px default (28px `lg`… sizes: h-8 default, h-6/h-7/h-9 steps)
 - **Primary:** Signal Violet fill, Ink White text; hover darkens to `bg-primary/80`
 - **Outline:** transparent on ground, hairline border; hover tints `bg-muted`
@@ -156,36 +165,43 @@ Rounded-lg (10px) is the control radius (buttons, inputs, nav items); rounded-xl
 - **Focus:** 3px full-opacity violet ring (`focus-visible:ring-3 ring-ring`); ring is never opacity-reduced
 
 ### Inputs / Fields
+
 - **Style:** transparent fill, hairline border, rounded-lg; `dark:bg-input/30` (white/12%) fill in dark
 - **Focus:** border shifts to violet + 3px violet ring; errors shift to red with `role="alert"` field text below
 
 ### Cards / Containers
+
 - **Corner Style:** rounded-xl (14px)
 - **Background:** Raised Graphite on Charcoal Ground; inner dividers are hairlines (`divide-y divide-border`)
 - **Border:** 1px hairline; dashed variant for empty states
 - **Internal Padding:** p-4 (cards) / p-5 (rich sections)
 
 ### Navigation
+
 - **Style:** 256px sidebar, labeled groups (uppercase micro-labels)
 - **Active:** violet-tinted fill `bg-sidebar-accent` (`oklch(0.30 0.05 293)`) + foreground text + font-medium; no left bars
 - **Hover:** `bg-sidebar-accent/60`; inactive text is Soft Ink
 
 ### Badges / Stack Chips
+
 - **Style:** h-5 pills, rounded-4xl; secondary variant (`bg-secondary text-secondary-foreground`) for detected stack values; outline variant otherwise. Per-value badges with per-category icons.
 
 ### EmptyState / QueryErrorState (signature patterns)
+
 - **EmptyState:** dashed hairline rounded-xl void, muted icon, 1.25rem/700 title, 52ch description, single violet action
 - **QueryErrorState:** full-screen radial destructive-tinted ground, ghosted 4.5rem mono `ERROR` wordmark at 30% opacity behind a card-tile alert icon, API-derived message, Retry (outline) + contextual Back actions, `dcc · DEVELOPER COMMAND CENTER` footer
 
 ## Do's and Don'ts
 
 ### Do:
+
 - **Do** reach for violet only when marking action, activity, or focus — and check the Signal Rule budget.
 - **Do** separate with hairlines (`border-border`, `divide-border`) and step lightness for hierarchy.
 - **Do** express state with the status tokens (`--success`, `--warning`, `--destructive`) and only for real state.
 - **Do** keep focus rings full-opacity violet at 3px — AA non-text contrast is binding.
 
 ### Don't:
+
 - **Don't** introduce a second saturated accent hue.
 - **Don't** use gradient text, hard offset shadows, or colored border-left accents above 1px.
 - **Don't** apply status colors decoratively or as badges-for-attention.
