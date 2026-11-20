@@ -1,23 +1,40 @@
 import { z } from "zod";
 
-export const startServerSchema = z.strictObject({
+const PORT_MESSAGE = "Enter a valid port between 1 and 65535";
+
+export const SCRIPT_NAME_PATTERN = /^[\w.:@/][\w.:@/-]*$/;
+
+export const startDevServerPayloadSchema = z.strictObject({
   workspacePath: z.string().min(1, "Select a workspace"),
-  script: z.string().min(1, "Select a script"),
-  port: z
+  script: z
     .string()
-    .refine(
-      (value) => value === "" || (Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 65535),
-      "Enter a valid port between 1 and 65535",
-    )
-    .transform((value) => (value === "" ? undefined : Number(value))),
+    .min(1, "Select a script")
+    .regex(SCRIPT_NAME_PATTERN, "Script names may only contain letters, digits and . _ : @ / -"),
+  port: z.number(PORT_MESSAGE).int(PORT_MESSAGE).min(1, PORT_MESSAGE).max(65535, PORT_MESSAGE).optional(),
 });
 
-export type TStartDevServerPayload = z.infer<typeof startServerSchema>;
-export type TStartDevServerFormValues = z.input<typeof startServerSchema>;
+export const startDevServerFormSchema = startDevServerPayloadSchema.extend({
+  port: z
+    .string()
+    .trim()
+    .transform((value) => (value === "" ? undefined : Number(value)))
+    .pipe(startDevServerPayloadSchema.shape.port),
+});
+
+export type TStartDevServerPayload = z.infer<typeof startDevServerPayloadSchema>;
+export type TStartDevServerFormValues = z.input<typeof startDevServerFormSchema>;
 
 export type TDevServerStatus = "STARTING" | "RUNNING" | "STOPPING" | "STOPPED" | "CRASHED";
 
-export type TPackageManager = "npm" | "pnpm" | "yarn" | "bun";
+export const PACKAGE_MANAGERS = ["npm", "pnpm", "yarn", "bun"] as const;
+
+export type TPackageManager = (typeof PACKAGE_MANAGERS)[number];
+
+export function parsePackageManager(value?: string | null): TPackageManager | null {
+  const name = value?.split("@")[0];
+
+  return PACKAGE_MANAGERS.find((manager) => manager === name) ?? null;
+}
 
 export type TDevServer = {
   id: string;
@@ -27,9 +44,11 @@ export type TDevServer = {
   script: string;
   packageManager: TPackageManager;
   port: number | null;
+  url: string | null;
   pid: number | null;
   status: TDevServerStatus;
   startedAt: string;
   stoppedAt: string | null;
   error: string | null;
+  output: string[];
 };

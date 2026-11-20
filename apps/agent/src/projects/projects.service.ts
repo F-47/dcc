@@ -1,20 +1,54 @@
-import type {
-  TCreateProjectPayload,
-  TPackageManager,
-  TParsedPaginationQuery,
-  TProjectScripts,
-  TUpdateProjectPayload,
-} from '@dcc/shared';
 import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+  parsePackageManager,
+  type TCreateProjectPayload,
+  type TParsedPaginationQuery,
+  type TProjectScripts,
+  type TUpdateProjectPayload,
+} from '@dcc/shared';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { execFile } from 'node:child_process';
+import { resolve } from 'node:path';
+import { promisify } from 'node:util';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ProjectMetadataService } from './project-metadata/project-metadata.service.js';
-import { resolve } from 'node:path';
-import { readFile } from 'node:fs/promises';
+import { readPackageJson } from './utils/package-json.utils.js';
+
+const execFileAsync = promisify(execFile);
+
+const FOLDER_PICKER_SCRIPT = `
+  Add-Type -AssemblyName System.Windows.Forms
+
+  $owner = New-Object System.Windows.Forms.Form
+  $owner.TopMost = $true
+  $owner.ShowInTaskbar = $false
+  $owner.WindowState = 'Minimized'
+  $owner.Show()
+
+  try {
+    $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
+    $dialog.Description = "Select a project folder"
+    $dialog.ShowNewFolderButton = $false
+
+    if ($dialog.ShowDialog($owner) -eq "OK") {
+      [Console]::Write($dialog.SelectedPath)
+    }
+
+    $dialog.Dispose()
+  }
+  finally {
+    $owner.Dispose()
+  }
+`;
+
+const projectInclude = {
+  metadata: true,
+  packages: {
+    orderBy: {
+      path: 'asc',
+    },
+  },
+} satisfies Prisma.ProjectInclude;
 
 @Injectable()
 export class ProjectsService {
@@ -30,10 +64,7 @@ export class ProjectsService {
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.project.findMany({
-        include: {
-          metadata: true,
-          packages: { orderBy: { path: 'asc' } },
-        },
+        include: projectInclude,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: offset,
         take: limit,
@@ -60,20 +91,14 @@ export class ProjectsService {
       },
       orderBy: [{ lastOpenedAt: 'desc' }, { createdAt: 'desc' }],
       take: limit,
-      include: {
-        metadata: true,
-        packages: { orderBy: { path: 'asc' } },
-      },
+      include: projectInclude,
     });
   }
 
   async findOne(id: number) {
     const project = await this.prisma.project.findUnique({
       where: { id },
-      include: {
-        metadata: true,
-        packages: { orderBy: { path: 'asc' } },
-      },
+      include: projectInclude,
     });
 
     if (!project) {
@@ -84,54 +109,19 @@ export class ProjectsService {
   }
 
   async markAsOpened(id: number) {
-    await this.findOne(id);
-
     return this.prisma.project.update({
       where: { id },
       data: {
         lastOpenedAt: new Date(),
       },
-      include: {
-        metadata: true,
-        packages: { orderBy: { path: 'asc' } },
-      },
+      include: projectInclude,
     });
   }
 
   async create(data: TCreateProjectPayload) {
-    const existingProject = await this.prisma.project.findFirst({
-      where: {
-        OR: [{ name: data.name }, { path: data.path }],
-      },
-      select: { name: true, path: true },
-    });
-
-    if (existingProject?.name === data.name) {
-      throw new ConflictException('A project with this name already exists');
-    }
-
-    if (existingProject?.path === data.path) {
-      throw new ConflictException('A project with this path already exists');
-    }
-
     const stack = await this.projectMetadataService.detect(data.path);
 
     return this.prisma.$transaction(async (tx) => {
-      const duplicate = await tx.project.findFirst({
-        where: {
-          OR: [{ name: data.name }, { path: data.path }],
-        },
-        select: { name: true, path: true },
-      });
-
-      if (duplicate?.name === data.name) {
-        throw new ConflictException('A project with this name already exists');
-      }
-
-      if (duplicate?.path === data.path) {
-        throw new ConflictException('A project with this path already exists');
-      }
-
       const project = await tx.project.create({
         data: {
           ...data,
@@ -143,10 +133,7 @@ export class ProjectsService {
 
       return tx.project.findUniqueOrThrow({
         where: { id: project.id },
-        include: {
-          metadata: true,
-          packages: { orderBy: { path: 'asc' } },
-        },
+        include: projectInclude,
       });
     });
   }
@@ -160,51 +147,6 @@ export class ProjectsService {
         : null;
 
     return this.prisma.$transaction(async (tx) => {
-      const currentProject = await tx.project.findUnique({
-        where: { id },
-      });
-
-      if (!currentProject) {
-        throw new NotFoundException(`Project with ID ${id} not found`);
-      }
-      if (data.path && currentProject.path !== existingProject.path) {
-        throw new ConflictException(
-          'Project path changed. Please retry the update.',
-        );
-      }
-
-      if (data.name && data.name !== currentProject.name) {
-        const duplicate = await tx.project.findFirst({
-          where: {
-            name: data.name,
-            NOT: { id },
-          },
-          select: { id: true },
-        });
-
-        if (duplicate) {
-          throw new ConflictException(
-            'A project with this name already exists',
-          );
-        }
-      }
-
-      if (data.path && data.path !== currentProject.path) {
-        const duplicate = await tx.project.findFirst({
-          where: {
-            path: data.path,
-            NOT: { id },
-          },
-          select: { id: true },
-        });
-
-        if (duplicate) {
-          throw new ConflictException(
-            'A project with this path already exists',
-          );
-        }
-      }
-
       await tx.project.update({
         where: { id },
         data,
@@ -216,84 +158,30 @@ export class ProjectsService {
 
       return tx.project.findUniqueOrThrow({
         where: { id },
-        include: {
-          metadata: true,
-          packages: { orderBy: { path: 'asc' } },
-        },
+        include: projectInclude,
       });
     });
   }
 
   async remove(id: number) {
-    const project = await this.prisma.project.findUnique({
+    return this.prisma.project.delete({
       where: { id },
     });
-
-    if (!project) {
-      throw new NotFoundException(`Project with ID ${id} not found`);
-    }
-
-    return this.prisma.project.delete({ where: { id } });
   }
 
-  selectFolder(): Promise<string | null> {
-    return new Promise((resolve, reject) => {
-      const script = `
-      Add-Type -AssemblyName System.Windows.Forms
+  async selectFolder(): Promise<string | null> {
+    const { stdout } = await execFileAsync('powershell.exe', [
+      '-NoProfile',
+      '-STA',
+      '-Command',
+      FOLDER_PICKER_SCRIPT,
+    ]);
 
-      $owner = New-Object System.Windows.Forms.Form
-      $owner.TopMost = $true
-      $owner.ShowInTaskbar = $false
-      $owner.WindowState = 'Minimized'
-      $owner.Show()
-
-      try {
-        $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
-        $dialog.Description = "Select a project folder"
-        $dialog.ShowNewFolderButton = $false
-
-        if ($dialog.ShowDialog($owner) -eq "OK") {
-          [Console]::Write($dialog.SelectedPath)
-        }
-
-        $dialog.Dispose()
-      }
-      finally {
-        $owner.Dispose()
-      }
-    `;
-
-      execFile(
-        'powershell.exe',
-        ['-NoProfile', '-STA', '-Command', script],
-        (error, stdout, stderr) => {
-          if (error) {
-            console.error('[FolderPicker] Error:', error, stderr);
-            return reject(error);
-          }
-
-          resolve(stdout.trim() || null);
-        },
-      );
-    });
+    return stdout.trim() || null;
   }
 
   async findScripts(projectId: number): Promise<TProjectScripts> {
     const project = await this.findOne(projectId);
-
-    const packageManagers = ['npm', 'pnpm', 'yarn', 'bun'] as const;
-
-    const normalizePackageManager = (
-      value?: string | null,
-    ): TPackageManager | null => {
-      if (!value) return null;
-
-      const manager = value.split('@')[0];
-
-      return packageManagers.includes(manager as TPackageManager)
-        ? (manager as TPackageManager)
-        : null;
-    };
 
     const workspaces = [
       {
@@ -311,20 +199,11 @@ export class ProjectsService {
     const results = await Promise.all(
       workspaces.map(async (workspace) => {
         try {
-          const packageJsonPath = resolve(
-            project.path,
-            workspace.path,
-            'package.json',
+          const packageJson = await readPackageJson(
+            resolve(project.path, workspace.path),
           );
 
-          const content = await readFile(packageJsonPath, 'utf8');
-
-          const packageJson = JSON.parse(content) as {
-            scripts?: Record<string, string>;
-            packageManager?: string;
-          };
-
-          const scripts = Object.entries(packageJson.scripts ?? {})
+          const scripts = Object.entries(packageJson?.scripts ?? {})
             .filter(
               (entry): entry is [string, string] =>
                 typeof entry[1] === 'string' && entry[1].trim().length > 0,
@@ -341,10 +220,7 @@ export class ProjectsService {
           return {
             name: workspace.name,
             path: workspace.path,
-            packageManager:
-              normalizePackageManager(workspace.packageManager) ??
-              normalizePackageManager(packageJson.packageManager) ??
-              normalizePackageManager(project.metadata?.packageManager),
+            packageManager: parsePackageManager(workspace.packageManager),
             scripts,
           };
         } catch {

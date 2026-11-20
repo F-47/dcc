@@ -1,16 +1,10 @@
-import {
-  Body,
-  Controller,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Post,
-} from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { Public } from '../common/decorators/public.decorator.js';
 import { CurrentSession } from '../common/decorators/current-session.decorator.js';
 import type { AgentSession } from '../../generated/prisma/client.js';
-import type { TPairPayload } from '@dcc/shared';
+import { pairPayloadSchema, type TPairPayload } from '@dcc/shared';
+import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
 
 @Controller('auth')
 export class AuthController {
@@ -18,8 +12,11 @@ export class AuthController {
 
   @Public()
   @Post('pair')
-  pair(@Body() payload: TPairPayload) {
-    return this.authService.pair(payload);
+  pair(
+    @ZodBody(pairPayloadSchema)
+    data: TPairPayload,
+  ) {
+    return this.authService.pair(data);
   }
 
   @Get('me')

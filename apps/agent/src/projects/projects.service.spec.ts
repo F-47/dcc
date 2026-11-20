@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { ProjectMetadataService } from './project-metadata.service.js';
+import { ProjectMetadataService } from './project-metadata/project-metadata.service.js';
 import { ProjectsService } from './projects.service.js';
 
 describe('ProjectsService', () => {

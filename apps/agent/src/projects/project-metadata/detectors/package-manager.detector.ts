@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { parsePackageManager, type TPackageManager } from '@dcc/shared';
 import type { TPackageJson } from '../types/project-metadata.types.js';
-import { TPackageManager } from '@dcc/shared';
 
 @Injectable()
 export class PackageManagerDetector {
@@ -8,18 +8,8 @@ export class PackageManagerDetector {
     packageJson: TPackageJson | null,
     files: Set<string>,
   ): TPackageManager | null {
-    if (packageJson?.packageManager) {
-      const manager = packageJson.packageManager.split('@')[0];
-
-      if (
-        manager === 'npm' ||
-        manager === 'pnpm' ||
-        manager === 'yarn' ||
-        manager === 'bun'
-      ) {
-        return manager;
-      }
-    }
+    const declared = parsePackageManager(packageJson?.packageManager);
+    if (declared) return declared;
 
     if (files.has('pnpm-lock.yaml')) return 'pnpm';
     if (files.has('yarn.lock')) return 'yarn';

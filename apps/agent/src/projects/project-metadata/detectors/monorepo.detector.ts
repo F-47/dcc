@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { TPackageJson } from '../types/project-metadata.types';
+import type { TPackageJson } from '../types/project-metadata.types.js';
 
 @Injectable()
 export class MonorepoDetector {

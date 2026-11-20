@@ -1,90 +1,60 @@
 import {
   ForbiddenException,
   Injectable,
-  InternalServerErrorException,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { execFile } from 'node:child_process';
 import { stat } from 'node:fs/promises';
+import { promisify } from 'node:util';
+
+const execFileAsync = promisify(execFile);
 
 @Injectable()
 export class GitCommands {
   async run(args: string[], cwd: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      execFile(
-        'git',
-        args,
-        {
-          cwd,
-          encoding: 'utf8',
-          windowsHide: true,
-          maxBuffer: 1024 * 1024,
-        },
-        (error, stdout, stderr) => {
-          if (error) {
-            if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-              void this.ensureProjectDirectory(cwd).then(() => {
-                reject(
-                  new ServiceUnavailableException(
-                    'Git is not installed or is not available in PATH.',
-                  ),
-                );
-              }, reject);
+    try {
+      const { stdout } = await execFileAsync('git', args, {
+        cwd,
+        encoding: 'utf8',
+        windowsHide: true,
+        maxBuffer: 1024 * 1024,
+      });
 
-              return;
-            }
+      return stdout;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        throw new ServiceUnavailableException(
+          'Git is not installed or is not available in PATH.',
+        );
+      }
 
-            Object.assign(error, { stderr });
-            reject(error);
-            return;
-          }
-
-          resolve(stdout);
-        },
-      );
-    });
+      throw error;
+    }
   }
 
   getStderr(error: unknown): string {
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'stderr' in error &&
-      typeof error.stderr === 'string'
-    ) {
-      return error.stderr;
-    }
+    const { stderr } = (error ?? {}) as { stderr?: unknown };
 
-    return '';
+    return typeof stderr === 'string' ? stderr : '';
   }
 
   async ensureProjectDirectory(path: string): Promise<void> {
-    try {
-      const directory = await stat(path);
-
-      if (!directory.isDirectory()) {
-        throw new NotFoundException(
-          'The registered project path is not a directory.',
-        );
-      }
-    } catch (error) {
-      if (error instanceof NotFoundException) {
-        throw error;
-      }
-
-      const code = (error as NodeJS.ErrnoException).code;
-
-      if (code === 'ENOENT' || code === 'ENOTDIR') {
+    const directory = await stat(path).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
         throw new NotFoundException('The project directory does not exist.');
       }
 
-      if (code === 'EACCES' || code === 'EPERM') {
+      if (error.code === 'EACCES' || error.code === 'EPERM') {
         throw new ForbiddenException('Cannot access the project directory.');
       }
 
-      throw new InternalServerErrorException(
-        'Failed to access the project directory.',
+      throw error;
+    });
+
+    if (!directory.isDirectory()) {
+      throw new NotFoundException(
+        'The registered project path is not a directory.',
       );
     }
   }

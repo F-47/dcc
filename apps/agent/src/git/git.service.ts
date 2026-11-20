@@ -6,9 +6,7 @@ import type {
 } from '@dcc/shared';
 import {
   ConflictException,
-  HttpException,
   Injectable,
-  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { createPaginatedResponse } from '../common/utils/pagination.utils.js';
@@ -20,6 +18,18 @@ import {
   parseGitStatus,
 } from './git.parser.js';
 
+const RECENT_COMMITS_QUERY = { limit: 5, offset: 0 };
+
+const NOT_A_REPOSITORY_STATUS: TGitStatus = {
+  isGitRepository: false,
+  branch: null,
+  isDetached: false,
+  isClean: null,
+  ahead: 0,
+  behind: 0,
+  files: [],
+};
+
 @Injectable()
 export class GitService {
   constructor(
@@ -28,115 +38,102 @@ export class GitService {
   ) {}
 
   async overview(projectId: number): Promise<TGitOverview> {
-    const status = await this.status(projectId);
+    const path = await this.getProjectPath(projectId);
 
-    if (!status.isGitRepository) {
+    if (!(await this.isGitRepository(path))) {
       return {
-        status,
-        recentCommits: createPaginatedResponse([], {
-          limit: 5,
-          offset: 0,
-        }),
+        status: NOT_A_REPOSITORY_STATUS,
+        recentCommits: createPaginatedResponse([], RECENT_COMMITS_QUERY),
       };
     }
 
-    const recentCommits = await this.commits(projectId, {
-      limit: 5,
-      offset: 0,
-    });
+    const [status, recentCommits] = await Promise.all([
+      this.readStatus(path),
+      this.readCommits(path, RECENT_COMMITS_QUERY),
+    ]);
 
     return { status, recentCommits };
   }
 
   async status(projectId: number): Promise<TGitStatus> {
-    const project = await this.projectsService.findOne(projectId);
+    const path = await this.getProjectPath(projectId);
 
-    await this.gitCommands.ensureProjectDirectory(project.path);
-
-    try {
-      await this.gitCommands.run(
-        ['rev-parse', '--is-inside-work-tree'],
-        project.path,
-      );
-    } catch (error) {
-      if (this.gitCommands.getStderr(error).includes('not a git repository')) {
-        return {
-          isGitRepository: false,
-          branch: null,
-          isDetached: false,
-          isClean: null,
-          ahead: 0,
-          behind: 0,
-          files: [],
-        };
-      }
-
-      if (error instanceof HttpException) {
-        throw error;
-      }
-
-      throw new InternalServerErrorException('Failed to check Git repository.');
-    }
-
-    try {
-      const output = await this.gitCommands.run(
-        ['status', '--porcelain=v1', '-z', '--branch'],
-        project.path,
-      );
-
-      return parseGitStatus(output);
-    } catch (error) {
-      if (error instanceof HttpException) {
-        throw error;
-      }
-
-      throw new InternalServerErrorException('Failed to retrieve Git status.');
-    }
+    return (await this.isGitRepository(path))
+      ? this.readStatus(path)
+      : NOT_A_REPOSITORY_STATUS;
   }
 
   async branches(projectId: number): Promise<TGitBranch[]> {
-    const project = await this.projectsService.findOne(projectId);
+    const path = await this.getRepositoryPath(projectId);
 
-    await this.gitCommands.ensureProjectDirectory(project.path);
-    await this.ensureGitRepository(project.path);
+    const [localOutput, remoteOutput, currentBranch] = await Promise.all([
+      this.gitCommands.run(
+        ['for-each-ref', '--format=%(refname:short)', 'refs/heads/'],
+        path,
+      ),
+      this.gitCommands.run(
+        ['for-each-ref', '--format=%(refname:short)', 'refs/remotes/'],
+        path,
+      ),
+      this.gitCommands.run(['branch', '--show-current'], path),
+    ]);
 
-    try {
-      const [localOutput, remoteOutput, currentBranch] = await Promise.all([
-        this.gitCommands.run(
-          ['for-each-ref', '--format=%(refname:short)', 'refs/heads/'],
-          project.path,
-        ),
-        this.gitCommands.run(
-          ['for-each-ref', '--format=%(refname:short)', 'refs/remotes/'],
-          project.path,
-        ),
-        this.gitCommands.run(['branch', '--show-current'], project.path),
-      ]);
-
-      return parseGitBranches(localOutput, remoteOutput, currentBranch);
-    } catch (error) {
-      if (error instanceof HttpException) {
-        throw error;
-      }
-
-      throw new InternalServerErrorException(
-        'Failed to retrieve Git branches.',
-      );
-    }
+    return parseGitBranches(localOutput, remoteOutput, currentBranch);
   }
 
   async commits(projectId: number, query: TGitCommitsQuery) {
-    const project = await this.projectsService.findOne(projectId);
+    const path = await this.getRepositoryPath(projectId);
 
-    await this.gitCommands.ensureProjectDirectory(project.path);
-    await this.ensureGitRepository(project.path);
+    return this.readCommits(path, query);
+  }
 
+  private async getProjectPath(projectId: number): Promise<string> {
+    const { path } = await this.projectsService.findOne(projectId);
+
+    await this.gitCommands.ensureProjectDirectory(path);
+
+    return path;
+  }
+
+  private async getRepositoryPath(projectId: number): Promise<string> {
+    const path = await this.getProjectPath(projectId);
+
+    if (!(await this.isGitRepository(path))) {
+      throw new ConflictException('The project is not a Git repository.');
+    }
+
+    return path;
+  }
+
+  private async isGitRepository(path: string): Promise<boolean> {
     try {
-      const revision = query.branch
-        ? await this.resolveBranch(query.branch, project.path)
-        : 'HEAD';
+      await this.gitCommands.run(['rev-parse', '--is-inside-work-tree'], path);
+      return true;
+    } catch (error) {
+      if (this.gitCommands.getStderr(error).includes('not a git repository')) {
+        return false;
+      }
 
-      const args = [
+      throw error;
+    }
+  }
+
+  private async readStatus(path: string): Promise<TGitStatus> {
+    const output = await this.gitCommands.run(
+      ['status', '--porcelain=v1', '-z', '--branch'],
+      path,
+    );
+
+    return parseGitStatus(output);
+  }
+
+  private async readCommits(path: string, query: TGitCommitsQuery) {
+    const revision = query.branch
+      ? await this.resolveBranch(query.branch, path)
+      : 'HEAD';
+
+    const output = await this.gitCommands.run(
+      [
         'log',
         '--format=%x1e%H%x00%h%x00%s%x00%an%x00%ae%x00%aI',
         '-n',
@@ -145,65 +142,32 @@ export class GitService {
         String(query.offset),
         '--end-of-options',
         revision,
-      ];
+      ],
+      path,
+    );
 
-      const output = await this.gitCommands.run(args, project.path);
-      const commits = parseGitCommits(output);
-
-      return createPaginatedResponse(commits, query);
-    } catch (error) {
-      if (error instanceof HttpException) {
-        throw error;
-      }
-
-      throw new InternalServerErrorException('Failed to retrieve Git commits.');
-    }
-  }
-
-  private async ensureGitRepository(path: string): Promise<void> {
-    try {
-      await this.gitCommands.run(['rev-parse', '--is-inside-work-tree'], path);
-    } catch (error) {
-      if (this.gitCommands.getStderr(error).includes('not a git repository')) {
-        throw new ConflictException('The project is not a Git repository.');
-      }
-
-      if (error instanceof HttpException) {
-        throw error;
-      }
-
-      throw new InternalServerErrorException('Failed to check Git repository.');
-    }
+    return createPaginatedResponse(parseGitCommits(output), query);
   }
 
   private async resolveBranch(branch: string, cwd: string): Promise<string> {
-    try {
-      await this.gitCommands.run(['check-ref-format', '--branch', branch], cwd);
-    } catch (error) {
-      if (error instanceof HttpException) {
-        throw error;
-      }
+    const notFound = new NotFoundException(
+      `Git branch "${branch}" was not found.`,
+    );
 
-      throw new NotFoundException(`Git branch "${branch}" was not found.`);
+    await this.gitCommands
+      .run(['check-ref-format', '--branch', branch], cwd)
+      .catch(() => {
+        throw notFound;
+      });
+
+    for (const ref of [`refs/heads/${branch}`, `refs/remotes/${branch}`]) {
+      const hash = await this.gitCommands
+        .run(['rev-parse', '--verify', '--quiet', '--end-of-options', ref], cwd)
+        .catch(() => null);
+
+      if (hash) return hash.trim();
     }
 
-    const refs = [`refs/heads/${branch}`, `refs/remotes/${branch}`];
-
-    for (const ref of refs) {
-      try {
-        const output = await this.gitCommands.run(
-          ['rev-parse', '--verify', '--quiet', '--end-of-options', ref],
-          cwd,
-        );
-
-        return output.trim();
-      } catch (error) {
-        if (error instanceof HttpException) {
-          throw error;
-        }
-      }
-    }
-
-    throw new NotFoundException(`Git branch "${branch}" was not found.`);
+    throw notFound;
   }
 }

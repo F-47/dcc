@@ -1,6 +1,7 @@
 export type TPackageJson = {
   name?: string;
   packageManager?: string;
+  scripts?: Record<string, string>;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
   workspaces?: string[] | { packages?: string[] };
