@@ -1,9 +1,3 @@
-import PageIntro from "@/components/page-intro";
-import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { describeApiError } from "@/services/axios";
-import { useGetGitBranches, useGetGitCommits } from "@/services/git";
-import { formatDateTime } from "@/utils/date";
 import {
   AlertCircle,
   ChevronLeft,
@@ -16,6 +10,12 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router";
+import PageIntro from "@/components/page-intro";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { describeApiError } from "@/services/axios";
+import { useGetGitBranches, useGetGitCommits } from "@/services/git";
+import { formatDateTime } from "@/utils/date";
 
 const PAGE_SIZE = 20;
 
@@ -33,9 +33,9 @@ function GitHistory() {
     ...(branch && { branch }),
   });
 
-  const commits = commitsQuery.data?.data.items ?? [];
-  const pagination = commitsQuery.data?.data.pagination;
-  const branches = branchesQuery.data?.data ?? [];
+  const commits = commitsQuery.data?.items ?? [];
+  const pagination = commitsQuery.data?.pagination;
+  const branches = branchesQuery.data ?? [];
 
   const currentPage = Math.floor(offset / PAGE_SIZE) + 1;
 

@@ -1,6 +1,6 @@
-import { Button } from "@/components/ui/button";
 import { AlertTriangle, ArrowLeft, Home } from "lucide-react";
 import { isRouteErrorResponse, Link, useRouteError } from "react-router";
+import { Button } from "@/components/ui/button";
 
 function RouteError() {
   const error = useRouteError();

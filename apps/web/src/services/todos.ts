@@ -1,11 +1,11 @@
-import type { TCreateTodoPayload, TGetTodo, TSetTodoCompletionPayload, TUpdateTodoPayload } from "@dcc/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { TCreateTodoPayload, TGetTodo, TSetTodoCompletionPayload, TUpdateTodoPayload } from "@dcc/shared";
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
 export async function getTodos(projectId: string) {
   const response = await api.get<TApiEnvelope<TGetTodo[]>>(`/projects/${projectId}/todos`);
-  return response.data;
+  return response.data.data;
 }
 
 export function useGetTodos(projectId: string) {
@@ -18,7 +18,7 @@ export function useGetTodos(projectId: string) {
 
 export async function createTodo(projectId: string, todo: TCreateTodoPayload) {
   const response = await api.post<TApiEnvelope<TGetTodo>>(`/projects/${projectId}/todos`, todo);
-  return response.data;
+  return response.data.data;
 }
 
 export function useCreateTodo(projectId: string) {
@@ -34,7 +34,7 @@ export function useCreateTodo(projectId: string) {
 
 export async function updateTodo(projectId: string, todoId: number, todo: TUpdateTodoPayload) {
   const response = await api.patch<TApiEnvelope<TGetTodo>>(`/projects/${projectId}/todos/${todoId}`, todo);
-  return response.data;
+  return response.data.data;
 }
 
 export function useUpdateTodo(projectId: string) {
@@ -53,7 +53,7 @@ export async function setTodoCompletion(projectId: string, todoId: number, paylo
     `/projects/${projectId}/todos/${todoId}/completion`,
     payload,
   );
-  return response.data;
+  return response.data.data;
 }
 
 export function useSetTodoCompletion(projectId: string) {
@@ -70,7 +70,7 @@ export function useSetTodoCompletion(projectId: string) {
 
 export async function deleteTodo(projectId: string, todoId: number) {
   const response = await api.delete<TApiEnvelope<null>>(`/projects/${projectId}/todos/${todoId}`);
-  return response.data;
+  return response.data.data;
 }
 
 export function useDeleteTodo(projectId: string) {

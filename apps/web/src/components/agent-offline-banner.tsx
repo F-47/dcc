@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { PlugZap, X } from "lucide-react";
-import { useGetHealth } from "@/services/health";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useGetHealth } from "@/services/health";
 
 function AgentOfflineBanner() {
   const [isDismissed, setIsDismissed] = useState(false);
@@ -15,7 +15,7 @@ function AgentOfflineBanner() {
       className="border-border bg-warning/10 flex items-center justify-between gap-3 border-b px-4 py-2.5 sm:px-6"
     >
       <div className="flex min-w-0 items-center gap-2.5">
-        <PlugZap className="text-warning shrink-0 size-4" aria-hidden />
+        <PlugZap className="text-warning size-4 shrink-0" aria-hidden />
         <p className="text-foreground truncate text-sm">
           <span className="font-medium">Agent is offline.</span>{" "}
           <span className="text-muted-foreground">Project data can't be reached until it's back.</span>

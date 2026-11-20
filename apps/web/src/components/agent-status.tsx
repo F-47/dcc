@@ -1,20 +1,17 @@
-import { useGetHealth } from "@/services/health";
-import { Button } from "./ui/button";
 import { cn } from "cn";
 import { RefreshCcw } from "lucide-react";
+import { useGetHealth } from "@/services/health";
+import { Button } from "./ui/button";
 
-type Props = {};
-
-function AgentStatus({}: Props) {
+function AgentStatus() {
   const {
-    data: health,
+    data: agentStatus,
     isPending: isCheckingAgent,
     isError: isAgentDisconnected,
     refetch: refetchHealth,
     isFetching: isRefreshingHealth,
   } = useGetHealth();
 
-  const agentStatus = health?.data;
   const agentConnected = !isCheckingAgent && !isAgentDisconnected && agentStatus?.status === "ok";
   const agentLabel = isCheckingAgent ? "Checking..." : agentConnected ? "Connected" : "Disconnected";
 
@@ -29,7 +26,7 @@ function AgentStatus({}: Props) {
       <span
         className={cn(
           "size-2 rounded-full",
-          isCheckingAgent && "animate-pulse bg-warning",
+          isCheckingAgent && "bg-warning animate-pulse",
           agentConnected && "bg-success",
           !isCheckingAgent && !agentConnected && "bg-muted-foreground",
         )}

@@ -1,4 +1,4 @@
-import axios, { type AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from "axios";
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { getToken } from "./token-storage";
 
 const apiBaseURL = import.meta.env.VITE_API_URL ?? "/api";
@@ -11,34 +11,9 @@ export const api = axios.create({
 export type ApiError = {
   status: number;
   message: string | string[];
-  errorCode?: string;
 };
 
-function toApiError(status: number, message: string | string[], errorCode?: string): ApiError {
-  return { status, message, errorCode };
-}
-
-export function extractMessage(data: unknown, fallback: string): string | string[] {
-  if (typeof data === "string" && data.trim()) {
-    return data;
-  }
-  if (data && typeof data === "object" && "message" in data) {
-    const message = (data as { message: unknown }).message;
-    if (typeof message === "string" && message.trim()) {
-      return message;
-    }
-    if (Array.isArray(message) && message.length) {
-      return message.map((entry) => String(entry));
-    }
-    if (message && typeof message === "object" && "message" in message) {
-      const nested = (message as { message: unknown }).message;
-      if (typeof nested === "string" && nested.trim()) {
-        return nested;
-      }
-    }
-  }
-  return fallback;
-}
+type TApiErrorBody = { message?: string | string[] };
 
 function attachToken(config: InternalAxiosRequestConfig) {
   if (config.url?.endsWith("/auth/pair")) {
@@ -54,36 +29,26 @@ function attachToken(config: InternalAxiosRequestConfig) {
   return config;
 }
 
-async function normalizeError(error: AxiosError): Promise<never> {
-  const status = error.response?.status ?? error.status ?? 0;
+function normalizeError(error: AxiosError<TApiErrorBody>): Promise<never> {
+  const fallback = error.code === "ECONNABORTED" ? "The agent took too long to respond." : "Can't reach the dcc agent.";
 
-  const message = extractMessage(
-    error.response?.data,
-    error.code === "ECONNABORTED" ? "The agent took too long to respond." : "Can't reach the dcc agent.",
-  );
+  const apiError: ApiError = {
+    status: error.response?.status ?? 0,
+    message: error.response?.data?.message || fallback,
+  };
 
-  const data = error.response?.data as { errorCode?: string } | undefined;
-
-  return Promise.reject(toApiError(status, message, data?.errorCode));
+  return Promise.reject(apiError);
 }
 
-function withInterceptors(client: AxiosInstance): AxiosInstance {
-  client.interceptors.request.use(attachToken);
-  client.interceptors.response.use(undefined, normalizeError);
-  return client;
-}
-
-withInterceptors(api);
+api.interceptors.request.use(attachToken);
+api.interceptors.response.use(undefined, normalizeError);
 
 export function describeApiError(error: unknown, fallback: string): string {
-  if (error && typeof error === "object" && "message" in error) {
-    const message = (error as { message: unknown }).message;
-    if (typeof message === "string" && message.trim()) {
-      return message;
-    }
-    if (Array.isArray(message) && message.length) {
-      return message.map((entry) => String(entry)).join(" · ");
-    }
+  const { message } = (error ?? {}) as { message?: unknown };
+
+  if (Array.isArray(message)) {
+    return message.join(" · ") || fallback;
   }
-  return fallback;
+
+  return typeof message === "string" && message.trim() ? message : fallback;
 }

@@ -1,3 +1,7 @@
+import { FolderGit2, GitBranch, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router";
+import type { TGetProject } from "@dcc/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import StackBadges from "@/components/stack-badges";
 import { Button } from "@/components/ui/button";
@@ -12,10 +16,7 @@ import {
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
 import { useDeleteProject } from "@/services/projects";
-import type { TGetProject } from "@dcc/shared";
-import { FolderGit2, GitBranch, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
-import { useState } from "react";
-import { Link } from "react-router";
+import { formatRelativeTime } from "@/utils/date";
 import ProjectForm from "./project-form";
 
 type Props = {
@@ -108,7 +109,7 @@ function ProjectCard({ project }: Props) {
             </span>
 
             <span className="text-muted-foreground text-xs">
-              {project.lastOpenedAt ? "Recently opened" : "Not opened yet"}
+              {project.lastOpenedAt ? `Opened ${formatRelativeTime(project.lastOpenedAt)}` : "Not opened yet"}
             </span>
           </div>
 
