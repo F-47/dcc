@@ -3,10 +3,12 @@ import {
   type TParsedPaginationQuery,
   type TStartDevServerPayload,
   type TUpdateProjectPayload,
+  createProjectPayloadSchema,
   paginationQuerySchema,
+  startDevServerPayloadSchema,
+  updateProjectPayloadSchema,
 } from '@dcc/shared';
 import {
-  Body,
   Controller,
   Delete,
   Get,
@@ -15,7 +17,10 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import { ZodQuery } from '../common/decorators/zod-query.decorator.js';
+import {
+  ZodBody,
+  ZodQuery,
+} from '../common/decorators/zod-validation.decorator.js';
 import { DevServersService } from './dev-servers/dev-servers.service.js';
 import { ProjectsService } from './projects.service.js';
 
@@ -32,7 +37,10 @@ export class ProjectsController {
   }
 
   @Post()
-  create(@Body() data: TCreateProjectPayload) {
+  create(
+    @ZodBody(createProjectPayloadSchema)
+    data: TCreateProjectPayload,
+  ) {
     return this.projectsService.create(data);
   }
 
@@ -64,19 +72,34 @@ export class ProjectsController {
   @Post(':projectId/dev-servers')
   startDevServer(
     @Param('projectId', ParseIntPipe) projectId: number,
-    @Body() data: TStartDevServerPayload,
+    @ZodBody(startDevServerPayloadSchema)
+    data: TStartDevServerPayload,
   ) {
     return this.devServersService.start(projectId, data);
   }
 
   @Post(':projectId/dev-servers/:serverId/stop')
-  stopDevServer(@Param('serverId') serverId: string) {
-    return this.devServersService.stop(serverId);
+  stopDevServer(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Param('serverId') serverId: string,
+  ) {
+    return this.devServersService.stop(projectId, serverId);
   }
 
   @Post(':projectId/dev-servers/:serverId/restart')
-  restartDevServer(@Param('serverId') serverId: string) {
-    return this.devServersService.restart(serverId);
+  restartDevServer(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Param('serverId') serverId: string,
+  ) {
+    return this.devServersService.restart(projectId, serverId);
+  }
+
+  @Delete(':projectId/dev-servers/:serverId')
+  removeDevServer(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Param('serverId') serverId: string,
+  ) {
+    return this.devServersService.remove(projectId, serverId);
   }
 
   @Get(':id')
@@ -92,7 +115,8 @@ export class ProjectsController {
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() data: TUpdateProjectPayload,
+    @ZodBody(updateProjectPayloadSchema)
+    data: TUpdateProjectPayload,
   ) {
     return this.projectsService.update(id, data);
   }

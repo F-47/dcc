@@ -14,6 +14,7 @@ async function bootstrap() {
     origin: app.get(ConfigService).get<string[]>('corsOrigins'),
   });
   app.setGlobalPrefix('api');
+  app.enableShutdownHooks();
 
   await app.listen(app.get(ConfigService).get<number>('port')!, '127.0.0.1');
 }

@@ -1,14 +1,14 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { readdir, readFile, stat } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readdir, stat } from 'node:fs/promises';
 import { Prisma } from '../../../generated/prisma/client.js';
+import { readPackageJson } from '../utils/package-json.utils.js';
 import { BuildToolDetector } from './detectors/build-tool.detector.js';
 import { FrameworkDetector } from './detectors/framework.detector.js';
 import { LanguageDetector } from './detectors/language.detector.js';
 import { MonorepoDetector } from './detectors/monorepo.detector.js';
 import { PackageManagerDetector } from './detectors/package-manager.detector.js';
 import { WorkspaceScanner } from './scanners/workspace.scanner.js';
-import {
+import type {
   TDetectedPackage,
   TPackageJson,
   TProjectStack,
@@ -24,10 +24,6 @@ export class ProjectMetadataService {
     private readonly languageDetector: LanguageDetector,
     private readonly workspaceScanner: WorkspaceScanner,
   ) {}
-
-  async detect(projectPath: string): Promise<TProjectStack> {
-    return this.detectStack(projectPath);
-  }
 
   async save(
     projectId: number,
@@ -62,7 +58,7 @@ export class ProjectMetadataService {
     });
   }
 
-  private async detectStack(projectPath: string): Promise<TProjectStack> {
+  async detect(projectPath: string): Promise<TProjectStack> {
     let entries: string[];
 
     try {
@@ -157,13 +153,7 @@ export class ProjectMetadataService {
     relPath: string,
     rootPackageManager: string | null,
   ): Promise<TDetectedPackage> {
-    let entries: string[] = [];
-
-    try {
-      entries = await readdir(dir);
-    } catch {
-      // Keep going with an empty listing; detection degrades to nulls.
-    }
+    const entries = await readdir(dir).catch((): string[] => []);
 
     const files = new Set(entries);
     const packageJson = await this.readPackageJson(dir);
@@ -187,25 +177,13 @@ export class ProjectMetadataService {
     };
   }
 
-  private async readPackageJson(
-    projectPath: string,
-  ): Promise<TPackageJson | null> {
-    let content: string;
-
+  private async readPackageJson(dir: string): Promise<TPackageJson | null> {
     try {
-      content = await readFile(join(projectPath, 'package.json'), 'utf8');
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-        return null;
-      }
-
-      throw new BadRequestException('Could not read package.json file');
-    }
-
-    try {
-      return JSON.parse(content) as TPackageJson;
+      return await readPackageJson(dir);
     } catch {
-      throw new BadRequestException('Invalid package.json file');
+      throw new BadRequestException(
+        `Invalid or unreadable package.json in ${dir}`,
+      );
     }
   }
 

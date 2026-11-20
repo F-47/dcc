@@ -1,9 +1,5 @@
-import {
-  BadRequestException,
-  Injectable,
-  Logger,
-  UnauthorizedException,
-} from '@nestjs/common';
+import type { TPairPayload } from '@dcc/shared';
+import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -30,11 +26,7 @@ export class AuthService {
     this.generatePairingCode();
   }
 
-  async pair(payload: { code: string }) {
-    if (!payload || typeof payload.code !== 'string') {
-      throw new BadRequestException('A pairing code is required.');
-    }
-
+  async pair(payload: TPairPayload) {
     if (!this.pairingCode || Date.now() > this.pairingCodeExpiresAt) {
       throw new UnauthorizedException(
         'Pairing code expired. Restart the agent to generate a new one.',

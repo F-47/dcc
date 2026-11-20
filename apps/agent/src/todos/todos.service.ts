@@ -33,58 +33,6 @@ export class TodosService {
   }
 
   async findOne(projectId: number, todoId: number) {
-    return this.findTodoOrThrow(projectId, todoId);
-  }
-
-  async update(projectId: number, todoId: number, data: TUpdateTodoPayload) {
-    await this.findTodoOrThrow(projectId, todoId);
-
-    return this.prisma.projectTodo.update({
-      where: { id: todoId },
-      data: {
-        ...(data.title !== undefined && { title: data.title }),
-        ...(data.description !== undefined && {
-          description: data.description,
-        }),
-        ...(data.dueDate !== undefined && {
-          dueDate: data.dueDate ? new Date(data.dueDate) : null,
-        }),
-      },
-    });
-  }
-
-  async setCompletion(projectId: number, todoId: number, isCompleted: boolean) {
-    await this.findTodoOrThrow(projectId, todoId);
-
-    return this.prisma.projectTodo.update({
-      where: { id: todoId },
-      data: {
-        isCompleted,
-        completedAt: isCompleted ? new Date() : null,
-      },
-    });
-  }
-
-  async remove(projectId: number, todoId: number) {
-    await this.findTodoOrThrow(projectId, todoId);
-
-    return this.prisma.projectTodo.delete({
-      where: { id: todoId },
-    });
-  }
-
-  private async ensureProjectExists(projectId: number) {
-    const project = await this.prisma.project.findUnique({
-      where: { id: projectId },
-      select: { id: true },
-    });
-
-    if (!project) {
-      throw new NotFoundException(`Project with ID ${projectId} not found`);
-    }
-  }
-
-  private async findTodoOrThrow(projectId: number, todoId: number) {
     const todo = await this.prisma.projectTodo.findFirst({
       where: {
         id: todoId,
@@ -99,5 +47,47 @@ export class TodosService {
     }
 
     return todo;
+  }
+
+  async update(projectId: number, todoId: number, data: TUpdateTodoPayload) {
+    return this.prisma.projectTodo.update({
+      where: { id: todoId, projectId },
+      data: {
+        ...(data.title !== undefined && { title: data.title }),
+        ...(data.description !== undefined && {
+          description: data.description,
+        }),
+        ...(data.dueDate !== undefined && {
+          dueDate: data.dueDate ? new Date(data.dueDate) : null,
+        }),
+      },
+    });
+  }
+
+  async setCompletion(projectId: number, todoId: number, isCompleted: boolean) {
+    return this.prisma.projectTodo.update({
+      where: { id: todoId, projectId },
+      data: {
+        isCompleted,
+        completedAt: isCompleted ? new Date() : null,
+      },
+    });
+  }
+
+  async remove(projectId: number, todoId: number) {
+    return this.prisma.projectTodo.delete({
+      where: { id: todoId, projectId },
+    });
+  }
+
+  private async ensureProjectExists(projectId: number) {
+    const project = await this.prisma.project.findUnique({
+      where: { id: projectId },
+      select: { id: true },
+    });
+
+    if (!project) {
+      throw new NotFoundException(`Project with ID ${projectId} not found`);
+    }
   }
 }

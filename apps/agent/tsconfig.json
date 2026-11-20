@@ -1,8 +1,9 @@
 {
   "compilerOptions": {
-    "module": "ESNext",
-    "moduleResolution": "bundler",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "resolvePackageJsonExports": true,
+    "verbatimModuleSyntax": true,
     "esModuleInterop": true,
     "isolatedModules": true,
     "declaration": true,

@@ -1,9 +1,13 @@
-import { Module } from '@nestjs/common';
+import {
+  Module,
+  type MiddlewareConsumer,
+  type NestModule,
+} from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module.js';
 import { ApiExceptionsFilter } from './common/filters/api-exceptions.filter.js';
+import { LocalHostMiddleware } from './common/middlewares/local-host.middleware.js';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor.js';
 import configuration from './config/configuration.js';
 import validateEnv from './config/validate-env.js';
@@ -21,25 +25,6 @@ import { TodosModule } from './todos/todos.module.js';
       load: [configuration],
       validate: validateEnv,
     }),
-    ThrottlerModule.forRoot({
-      throttlers: [
-        {
-          name: 'short',
-          ttl: 1000,
-          limit: 3,
-        },
-        {
-          name: 'medium',
-          ttl: 10000,
-          limit: 20,
-        },
-        {
-          name: 'long',
-          ttl: 60000,
-          limit: 100,
-        },
-      ],
-    }),
     PrismaModule,
     HealthModule,
     ProjectsModule,
@@ -48,10 +33,13 @@ import { TodosModule } from './todos/todos.module.js';
     TodosModule,
   ],
   providers: [
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_INTERCEPTOR, useClass: TransformInterceptor },
     { provide: APP_FILTER, useClass: ApiExceptionsFilter },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(LocalHostMiddleware).forRoutes('{*path}');
+  }
+}

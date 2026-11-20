@@ -1,6 +1,6 @@
 import { z } from "zod";
+import type { TPackageManager } from "./dev-servers.js";
 import { textField } from "./fields.js";
-import { TPackageManager } from "./dev-servers.js";
 
 export const createProjectPayloadSchema = z.strictObject({
   name: textField("Project name", 100),

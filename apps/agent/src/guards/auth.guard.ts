@@ -1,14 +1,14 @@
 import {
-  CanActivate,
-  ExecutionContext,
   Injectable,
   UnauthorizedException,
+  type ExecutionContext,
+  type CanActivate,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { createHash } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { IS_PUBLIC_KEY } from '../common/decorators/public.decorator.js';
-import { AgentSession } from '../../generated/prisma/client.js';
+import type { AgentSession } from '../../generated/prisma/client.js';
 
 export type TAuthenticatedRequest = {
   headers: {

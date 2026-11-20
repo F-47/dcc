@@ -1,10 +1,12 @@
 import {
-  type TSetTodoCompletionPayload,
   type TCreateTodoPayload,
+  type TSetTodoCompletionPayload,
   type TUpdateTodoPayload,
+  createTodoPayloadSchema,
+  setTodoCompletionSchema,
+  updateTodoPayloadSchema,
 } from '@dcc/shared';
 import {
-  Body,
   Controller,
   Delete,
   Get,
@@ -13,6 +15,7 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
+import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
 import { TodosService } from './todos.service.js';
 
 @Controller('projects/:projectId/todos')
@@ -22,7 +25,8 @@ export class TodosController {
   @Post()
   create(
     @Param('projectId', ParseIntPipe) projectId: number,
-    @Body() data: TCreateTodoPayload,
+    @ZodBody(createTodoPayloadSchema)
+    data: TCreateTodoPayload,
   ) {
     return this.todosService.create(projectId, data);
   }
@@ -44,7 +48,8 @@ export class TodosController {
   update(
     @Param('projectId', ParseIntPipe) projectId: number,
     @Param('todoId', ParseIntPipe) todoId: number,
-    @Body() data: TUpdateTodoPayload,
+    @ZodBody(updateTodoPayloadSchema)
+    data: TUpdateTodoPayload,
   ) {
     return this.todosService.update(projectId, todoId, data);
   }
@@ -53,9 +58,10 @@ export class TodosController {
   complete(
     @Param('projectId', ParseIntPipe) projectId: number,
     @Param('todoId', ParseIntPipe) todoId: number,
-    @Body() body: TSetTodoCompletionPayload,
+    @ZodBody(setTodoCompletionSchema)
+    data: TSetTodoCompletionPayload,
   ) {
-    return this.todosService.setCompletion(projectId, todoId, body.isCompleted);
+    return this.todosService.setCompletion(projectId, todoId, data.isCompleted);
   }
 
   @Delete(':todoId')
