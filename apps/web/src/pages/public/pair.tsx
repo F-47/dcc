@@ -1,11 +1,11 @@
-import { toast } from "@/components/ui/toast";
-import { pair } from "@/services/auth";
-import { describeApiError } from "@/services/axios";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "@/components/ui/toast";
+import { pair } from "@/services/auth";
+import { describeApiError } from "@/services/axios";
 
-export function PairPage() {
+function PairPage() {
   const [code, setCode] = useState("");
   const navigate = useNavigate();
 
@@ -27,13 +27,15 @@ export function PairPage() {
     <main className="bg-background flex min-h-screen items-center justify-center px-4">
       <div className="bg-card border-border w-full max-w-md rounded-2xl border p-8 shadow-sm">
         <div className="mb-8 text-center">
-          <div className="bg-primary mx-auto mb-4 flex size-14 items-center justify-center rounded-xl text-xl font-bold text-primary-foreground">
+          <div className="bg-primary text-primary-foreground mx-auto mb-4 flex size-14 items-center justify-center rounded-xl text-xl font-bold">
             D
           </div>
 
           <h1 className="text-foreground text-2xl font-semibold">Connect your dcc Agent</h1>
 
-          <p className="text-muted-foreground mt-2 text-sm">Pair this browser with the agent running on your machine.</p>
+          <p className="text-muted-foreground mt-2 text-sm">
+            Pair this browser with the agent running on your machine.
+          </p>
         </div>
 
         <div className="bg-muted mb-6 rounded-lg p-4">
@@ -75,7 +77,7 @@ export function PairPage() {
           <button
             type="submit"
             disabled={code.length !== 6 || mutation.isPending}
-            className="bg-primary hover:bg-primary/90 mt-5 w-full rounded-lg px-4 py-3 text-sm font-medium text-primary-foreground transition disabled:cursor-not-allowed disabled:opacity-50"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground mt-5 w-full rounded-lg px-4 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
           >
             {mutation.isPending ? "Connecting..." : "Connect agent"}
           </button>
@@ -84,3 +86,5 @@ export function PairPage() {
     </main>
   );
 }
+
+export default PairPage;

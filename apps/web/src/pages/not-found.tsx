@@ -1,6 +1,6 @@
-import { Button } from "@/components/ui/button";
 import { ArrowLeft, ArrowRight, Compass } from "lucide-react";
 import { Link } from "react-router";
+import { Button } from "@/components/ui/button";
 
 function NotFound() {
   return (

@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { LoaderCircle, LogOut } from "lucide-react";
 import { useNavigate } from "react-router";
-import { LogOut, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { logout } from "@/services/auth";
-import { clearToken } from "@/services/token-storage";
 import { describeApiError } from "@/services/axios";
+import { clearToken } from "@/services/token-storage";
 
 function Logout() {
   const navigate = useNavigate();

@@ -11,6 +11,8 @@ export default defineConfig({
     },
   },
   server: {
+    port: 4173,
+    strictPort: true,
     proxy: {
       "/agent": {
         target: "http://localhost:3000",

@@ -1,14 +1,14 @@
-import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { toast } from "@/components/ui/toast";
-import { api, describeApiError } from "@/services/axios";
-import { useCreateProject, useUpdateProject } from "@/services/projects";
-import { createProjectPayloadSchema, type TCreateProjectPayload, type TGetProject } from "@dcc/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FolderOpen, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { createProjectPayloadSchema, type TCreateProjectPayload, type TGetProject } from "@dcc/shared";
+import { Button } from "@/components/ui/button";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { toast } from "@/components/ui/toast";
+import { describeApiError } from "@/services/axios";
+import { selectProjectFolder, useCreateProject, useUpdateProject } from "@/services/projects";
 
 type Props = {
   project?: TGetProject;
@@ -68,9 +68,7 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
     setIsBrowsing(true);
 
     try {
-      const response = await api.post("/projects/select-folder", {}, { timeout: 0 });
-
-      const selectedPath = response.data.data;
+      const selectedPath = await selectProjectFolder();
 
       if (!selectedPath) return;
 

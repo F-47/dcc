@@ -1,27 +1,12 @@
-import AgentOfflineBanner from "@/components/agent-offline-banner";
-import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects";
-import {
-  GitBranch,
-  History,
-  LayoutDashboard,
-  LayoutGridIcon,
-  ListTodo,
-  ServerIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { FileDiff, GitBranch, History, LayoutDashboard, LayoutGridIcon, ListTodo, ServerIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
+import AgentOfflineBanner from "@/components/agent-offline-banner";
+import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects";
 import AppBreadcrumb, { type TBreadcrumbItem } from "../breadcrumb";
-import QueryErrorState from "../query-error-state";
+import QueryFallback from "../query-fallback";
 import Header from "./header";
-import Sidebar, { SidebarNavItem } from "./siderbar";
-
-type TNavItem = {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-  children?: TNavItem[];
-};
+import Sidebar, { SidebarNavItem, type TNavItem } from "./sidebar";
 
 function ProjectLayout() {
   const { projectId = "" } = useParams();
@@ -45,6 +30,11 @@ function ProjectLayout() {
           icon: GitBranch,
         },
         {
+          label: "Changes",
+          href: `/projects/${projectId}/git/changes`,
+          icon: FileDiff,
+        },
+        {
           label: "History",
           href: `/projects/${projectId}/git/history`,
           icon: History,
@@ -63,50 +53,51 @@ function ProjectLayout() {
     },
   ];
 
-  const { data: response, isPending, isError, error, refetch } = useGetProjectById(projectId);
+  const projectQuery = useGetProjectById(projectId);
+  const project = projectQuery.data;
   const { mutate: markAsOpened } = useMarkProjectAsOpened(projectId);
 
   useEffect(() => {
-    if (!projectId || !response?.data) return;
+    if (!projectId || !project) return;
     if (openedProjectId.current === projectId) return;
 
     openedProjectId.current = projectId;
     markAsOpened();
-  }, [projectId, response?.data, markAsOpened]);
+  }, [projectId, project, markAsOpened]);
 
-  if (isPending) {
-    return <div className="text-muted-foreground p-8 text-sm">Loading project...</div>;
-  }
-
-  if (isError || !response?.data) {
+  if (!project) {
     return (
-      <div className="p-8">
-        <QueryErrorState
-          title="Couldn't load project"
-          error={error}
-          fallback="We couldn't retrieve this project."
-          onRetry={() => refetch()}
-          backTo={{ to: "/projects", label: "Back to projects" }}
-        />
-      </div>
+      <QueryFallback
+        query={projectQuery}
+        loadingLabel="Loading project..."
+        errorTitle="Couldn't load project"
+        errorFallback="We couldn't retrieve this project."
+        backTo={{ to: "/projects", label: "Back to projects" }}
+      />
     );
   }
 
-  const project = response.data;
   const basePath = `/projects/${projectId}`;
+
+  const gitCrumb = { label: "Git", href: `${basePath}/git` };
+  const sectionCrumbs: Record<string, TBreadcrumbItem[]> = {
+    "": [{ label: "Overview" }],
+    "/git": [{ label: "Git" }],
+    "/git/changes": [gitCrumb, { label: "Changes" }],
+    "/git/history": [gitCrumb, { label: "History" }],
+    "/todos": [{ label: "Todos" }],
+    "/dev-servers": [{ label: "Dev Servers" }],
+  };
+  const section = pathname.slice(basePath.length).replace(/\/$/, "");
 
   const breadcrumbItems: TBreadcrumbItem[] = [
     { label: "Projects", href: "/projects" },
     { label: project.name, href: basePath },
-    ...(pathname.endsWith("/git/history")
-      ? [{ label: "Git", href: `${basePath}/git` }, { label: "History" }]
-      : pathname.endsWith("/git")
-        ? [{ label: "Git" }]
-        : [{ label: "Overview" }]),
+    ...(sectionCrumbs[section] ?? []),
   ];
 
   return (
-    <div className="bg-background flex h-dvh overflow-hidden">
+    <div className="bg-background flex min-h-dvh">
       <Sidebar>
         <div className="border-border flex shrink-0 items-center gap-3 border-b p-4">
           <div className="bg-background border-border flex size-10 shrink-0 items-center justify-center rounded-lg border">
@@ -130,14 +121,14 @@ function ProjectLayout() {
         </nav>
       </Sidebar>
 
-      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <Header>
           <AppBreadcrumb items={breadcrumbItems} />
         </Header>
 
         <AgentOfflineBanner />
 
-        <main className="mx-auto min-h-0 w-full min-w-0 flex-1 overflow-y-auto p-8">
+        <main className="mx-auto w-full min-w-0 flex-1 p-8">
           <Outlet />
         </main>
       </div>

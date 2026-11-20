@@ -2,7 +2,7 @@ import { Clock3, FolderGit2, FolderPlus, GitBranch, Plus, Search } from "lucide-
 import { useState } from "react";
 import EmptyState from "@/components/empty-state";
 import PageIntro from "@/components/page-intro";
-import QueryErrorState from "@/components/query-error-state";
+import QueryFallback from "@/components/query-fallback";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -20,6 +20,7 @@ import ProjectCard from "./components/project-card";
 import ProjectForm from "./components/project-form";
 
 const PAGE_SIZE = 12;
+const STATS_SAMPLE_SIZE = 100;
 
 function Projects() {
   const [searchInput, setSearchInput] = useState("");
@@ -29,38 +30,31 @@ function Projects() {
   const search = useDebouncedValue(searchInput.trim(), 300);
   const isSearching = search.length > 0;
 
-  const {
-    data: response,
-    isPending,
-    isError,
-    error,
-    refetch,
-  } = useGetProjects({
+  const projectsQuery = useGetProjects({
     limit: PAGE_SIZE,
     offset,
     ...(isSearching ? { search } : {}),
   });
+  const response = projectsQuery.data;
 
-  const projects = response?.data.items ?? [];
-  const pagination = response?.data.pagination;
-  const totalProjects = pagination?.total ?? 0;
+  const { data: workspace } = useGetProjects({ limit: STATS_SAMPLE_SIZE, offset: 0 });
 
-  if (isPending) {
-    return <div className="text-muted-foreground p-8 text-sm">Loading projects...</div>;
-  }
-
-  if (isError) {
+  if (!response) {
     return (
-      <div className="p-8">
-        <QueryErrorState
-          title="Couldn't load projects"
-          error={error}
-          fallback="We couldn't retrieve your projects."
-          onRetry={refetch}
-        />
-      </div>
+      <QueryFallback
+        query={projectsQuery}
+        loadingLabel="Loading projects..."
+        errorTitle="Couldn't load projects"
+        errorFallback="We couldn't retrieve your projects."
+      />
     );
   }
+
+  const projects = response.items;
+  const pagination = response.pagination;
+  const totalProjects = pagination.total ?? 0;
+  const workspaceTotal = workspace?.pagination.total ?? 0;
+  const openedCount = workspace?.items.filter((project) => project.lastOpenedAt).length ?? 0;
 
   return (
     <div className="space-y-8">
@@ -92,12 +86,8 @@ function Projects() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard label="Total projects" value={totalProjects} icon={FolderGit2} />
-        <StatCard
-          label="Recently opened"
-          value={projects.filter((project) => project.lastOpenedAt).length}
-          icon={Clock3}
-        />
+        <StatCard label="Total projects" value={workspaceTotal} icon={FolderGit2} />
+        <StatCard label="Recently opened" value={openedCount} icon={Clock3} />
         <StatCard label="Workspace" value="Local" icon={GitBranch} />
       </div>
 

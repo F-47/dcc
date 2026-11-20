@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { ChevronDown, type LucideIcon } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 
 type Props = {
@@ -9,7 +9,7 @@ type Props = {
 
 function Sidebar({ children }: Props) {
   return (
-    <aside className="border-border bg-sidebar hidden h-full w-64 shrink-0 flex-col overflow-y-auto border-r lg:flex">
+    <aside className="border-border bg-sidebar sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r lg:flex">
       <div className="border-border flex h-14 shrink-0 items-center border-b px-5">
         <Link to="/" className="text-foreground flex items-center gap-2 font-semibold">
           DCC
@@ -64,13 +64,13 @@ export function SidebarNavItem({ item }: { item: TNavItem }) {
   const isChildActive = Boolean(item.children?.some((child) => location.pathname === child.href));
 
   const [isOpen, setIsOpen] = useState(isChildActive);
+  const [wasChildActive, setWasChildActive] = useState(isChildActive);
   const Icon = item.icon;
 
-  useEffect(() => {
-    if (isChildActive) {
-      setIsOpen(true);
-    }
-  }, [isChildActive]);
+  if (isChildActive !== wasChildActive) {
+    setWasChildActive(isChildActive);
+    if (isChildActive) setIsOpen(true);
+  }
 
   if (!hasChildren) {
     return <SidebarNavLink label={item.label} href={item.href} icon={item.icon} />;

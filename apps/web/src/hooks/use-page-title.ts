@@ -7,7 +7,7 @@ type TRouteHandle = {
 
 const APP_NAME = "DCC";
 
-export default function PageTitle() {
+export function usePageTitle() {
   const matches = useMatches();
 
   const title = [...matches]
@@ -18,6 +18,4 @@ export default function PageTitle() {
   useEffect(() => {
     document.title = title ? `${title} | ${APP_NAME}` : APP_NAME;
   }, [title]);
-
-  return null;
 }

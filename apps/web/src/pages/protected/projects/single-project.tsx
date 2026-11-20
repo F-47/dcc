@@ -3,7 +3,7 @@ import { useParams } from "react-router";
 import EmptyState from "@/components/empty-state";
 import OverviewCard from "@/components/overview-card";
 import PageIntro from "@/components/page-intro";
-import QueryErrorState from "@/components/query-error-state";
+import QueryFallback from "@/components/query-fallback";
 import StackBadges from "@/components/stack-badges";
 import { Badge } from "@/components/ui/badge";
 import { useGetProjectById } from "@/services/projects";
@@ -12,28 +12,26 @@ import { formatDateTime } from "@/utils/date";
 function SingleProjectOverview() {
   const { projectId = "" } = useParams();
 
-  const { data: response, isPending, isError, error, refetch, isFetching } = useGetProjectById(projectId);
+  const projectQuery = useGetProjectById(projectId);
+  const { data: project, refetch, isFetching } = projectQuery;
 
-  if (isPending) return <p className="text-muted-foreground p-8 text-sm">Loading project...</p>;
-
-  if (isError || !response?.data) {
+  if (!project) {
     return (
-      <QueryErrorState
-        title="Couldn't load project"
-        error={error}
-        fallback="We couldn't retrieve this project."
-        onRetry={() => refetch()}
+      <QueryFallback
+        query={projectQuery}
+        loadingLabel="Loading project..."
+        errorTitle="Couldn't load project"
+        errorFallback="We couldn't retrieve this project."
         backTo={{ to: "/projects", label: "Back to projects" }}
       />
     );
   }
 
-  const project = response.data;
   const metadata = project.metadata;
   const packages = project.packages ?? [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <PageIntro icon={FolderGit2} category="Project" title={project.name} description={project.path} />
         <button

@@ -2,7 +2,7 @@ import { Navigate, Outlet } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
 import AgentConnection from "../agent-connection";
 
-export function AuthGuard() {
+function AuthGuard() {
   const { status, query } = useAuth();
 
   if (status === "unauthenticated") {
@@ -19,3 +19,5 @@ export function AuthGuard() {
 
   return <Outlet />;
 }
+
+export default AuthGuard;

@@ -2,7 +2,6 @@ import type { TAuthSession, TPairPayload, TPairResponse } from "@dcc/shared";
 import { api } from "./axios";
 import { setToken } from "./token-storage";
 import type { TApiEnvelope } from "./types";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export async function pair(code: string) {
   const payload: TPairPayload = { code };
@@ -20,15 +19,4 @@ export async function me() {
 
 export async function logout(): Promise<void> {
   return await api.post("/auth/logout");
-}
-
-export function uselogout() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: logout,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
-    },
-  });
 }

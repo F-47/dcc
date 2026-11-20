@@ -1,12 +1,12 @@
-import AgentOfflineBanner from "@/components/agent-offline-banner";
 import { FolderKanban, LayoutDashboard, ServerNasIcon } from "lucide-react";
 import { Outlet } from "react-router";
+import AgentOfflineBanner from "@/components/agent-offline-banner";
 import Header from "./header";
-import Sidebar, { SidebarNavLink } from "./siderbar";
+import Sidebar, { SidebarNavLink } from "./sidebar";
 
 function DashboardLayout() {
   return (
-    <div className="bg-background flex h-dvh overflow-hidden">
+    <div className="bg-background flex min-h-dvh">
       <Sidebar>
         <nav className="min-h-0 flex-1 space-y-6 overflow-y-auto p-3">
           <div className="space-y-1">
@@ -18,10 +18,10 @@ function DashboardLayout() {
         </nav>
       </Sidebar>
 
-      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <Header />
         <AgentOfflineBanner />
-        <main className="min-h-0 w-full min-w-0 flex-1 overflow-y-auto p-8">
+        <main className="w-full min-w-0 flex-1 p-8">
           <Outlet />
         </main>
       </div>

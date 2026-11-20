@@ -1,8 +1,22 @@
+import {
+  AlertTriangle,
+  CalendarClock,
+  CheckCircle2,
+  Circle,
+  ListChecks,
+  ListTodo,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import { useState } from "react";
+import { Link, useParams } from "react-router";
+import type { TGetTodo } from "@dcc/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import EmptyState from "@/components/empty-state";
 import OverviewCard from "@/components/overview-card";
 import PageIntro from "@/components/page-intro";
-import QueryErrorState from "@/components/query-error-state";
+import QueryFallback from "@/components/query-fallback";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,23 +31,7 @@ import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
 import { useDeleteTodo, useGetTodos, useSetTodoCompletion } from "@/services/todos";
 import { formatDate, formatDateTime } from "@/utils/date";
-import type { TGetTodo } from "@dcc/shared";
-import {
-  AlertTriangle,
-  CalendarClock,
-  CheckCircle2,
-  Circle,
-  ListChecks,
-  ListTodo,
-  Pencil,
-  Plus,
-  Trash2,
-} from "lucide-react";
-import { useState } from "react";
-import { Link, useParams } from "react-router";
 import TodoForm from "./components/todo-form";
-
-type Props = {};
 
 function isOverdue(todo: TGetTodo): boolean {
   if (!todo.dueDate || todo.isCompleted) return false;
@@ -41,10 +39,11 @@ function isOverdue(todo: TGetTodo): boolean {
   return new Date(todo.dueDate).getTime() < Date.now();
 }
 
-function Todos({}: Props) {
+function Todos() {
   const { projectId = "" } = useParams();
 
-  const { data: response, isPending, isError, error, refetch } = useGetTodos(projectId);
+  const todosQuery = useGetTodos(projectId);
+  const todos = todosQuery.data;
 
   const completionMutation = useSetTodoCompletion(projectId);
   const deleteMutation = useDeleteTodo(projectId);
@@ -75,21 +74,18 @@ function Todos({}: Props) {
     );
   }
 
-  if (isPending) return <p className="text-muted-foreground p-8 text-sm">Loading todos...</p>;
-
-  if (isError) {
+  if (!todos) {
     return (
-      <QueryErrorState
-        title="Couldn't load todos"
-        error={error}
-        fallback="We couldn't retrieve this project's todos."
-        onRetry={() => refetch()}
+      <QueryFallback
+        query={todosQuery}
+        loadingLabel="Loading todos..."
+        errorTitle="Couldn't load todos"
+        errorFallback="We couldn't retrieve this project's todos."
         backTo={{ to: `/projects/${projectId}`, label: "Back to project" }}
       />
     );
   }
 
-  const todos = response?.data ?? [];
   const openTodos = todos.filter((todo) => !todo.isCompleted);
   const completedTodos = todos.filter((todo) => todo.isCompleted);
   const overdueCount = openTodos.filter((todo) => isOverdue(todo)).length;
@@ -136,7 +132,7 @@ function Todos({}: Props) {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <PageIntro
           icon={ListChecks}

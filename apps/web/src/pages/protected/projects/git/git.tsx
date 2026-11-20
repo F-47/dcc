@@ -1,29 +1,27 @@
+import { FolderGit, FolderGit2, GitBranch, GitCommit, RefreshCw } from "lucide-react";
+import { Link, useParams } from "react-router";
 import EmptyState from "@/components/empty-state";
 import OverviewCard from "@/components/overview-card";
 import PageIntro from "@/components/page-intro";
 import QueryErrorState from "@/components/query-error-state";
+import QueryFallback from "@/components/query-fallback";
 import { Button } from "@/components/ui/button";
 import { useGetGitOverview } from "@/services/git";
 import { useGetProjectById } from "@/services/projects";
 import { formatDateTime } from "@/utils/date";
-import { FolderGit, FolderGit2, GitBranch, GitCommit, RefreshCw } from "lucide-react";
-import { Link, useParams } from "react-router";
+import { primaryChangeCode } from "@/utils/git-status";
+import ChangedFileRow from "./components/changed-file-row";
 
-type Props = {};
+const CHANGES_PREVIEW_SIZE = 5;
 
-function Git({}: Props) {
+function Git() {
   const { projectId } = useParams();
 
-  const {
-    data: projectResponse,
-    isPending: isProjectPending,
-    isError: isProjectError,
-    error: projectError,
-    refetch: refetchProject,
-  } = useGetProjectById(projectId ?? "");
+  const projectQuery = useGetProjectById(projectId ?? "");
+  const project = projectQuery.data;
 
   const {
-    data: gitResponse,
+    data: overview,
     isPending: isGitPending,
     isError: isGitError,
     error: gitError,
@@ -42,21 +40,18 @@ function Git({}: Props) {
     );
   }
 
-  if (isProjectPending) return <p className="text-muted-foreground p-8 text-sm">Loading project...</p>;
-
-  if (isProjectError || !projectResponse?.data) {
+  if (!project) {
     return (
-      <QueryErrorState
-        title="Couldn't load project"
-        error={projectError}
-        fallback="We couldn't retrieve this project."
-        onRetry={() => refetchProject()}
+      <QueryFallback
+        query={projectQuery}
+        loadingLabel="Loading project..."
+        errorTitle="Couldn't load project"
+        errorFallback="We couldn't retrieve this project."
         backTo={{ to: "/projects", label: "Back to projects" }}
       />
     );
   }
 
-  const overview = gitResponse?.data;
   const status = overview?.status;
   const commits = overview?.recentCommits.items ?? [];
 
@@ -101,18 +96,30 @@ function Git({}: Props) {
             </div>
 
             <section className="border-border space-y-3 rounded-xl border p-5">
-              <h3 className="text-foreground font-semibold">Changed files</h3>
+              <div className="flex items-center justify-between">
+                <h3 className="text-foreground font-semibold">
+                  Changed files (
+                  {status.files.length > 0 && (
+                    <span className="text-muted-foreground text-sm font-normal">{status.files.length}</span>
+                  )}
+                  )
+                </h3>
+                {status.files.length > 0 && (
+                  <Button
+                    variant="outline"
+                    nativeButton={false}
+                    render={<Link to={`/projects/${projectId}/git/changes`}>View all changes</Link>}
+                  />
+                )}
+              </div>
               {status.files.length === 0 ? (
                 <p className="text-muted-foreground text-sm">No uncommitted changes.</p>
               ) : (
-                <div className="divide-border divide-y">
-                  {status.files.slice(0, 5).map((file, index) => (
-                    <div key={`${file.path}-${index}`} className="flex items-center justify-between gap-4 py-3 text-sm">
-                      <span className="text-foreground truncate">{file.path}</span>
-                      <span className="text-muted-foreground shrink-0">{file.status}</span>
-                    </div>
+                <ul className="divide-border -mx-4 divide-y">
+                  {status.files.slice(0, CHANGES_PREVIEW_SIZE).map((file) => (
+                    <ChangedFileRow key={file.path} file={file} code={primaryChangeCode(file)} />
                   ))}
-                </div>
+                </ul>
               )}
             </section>
 

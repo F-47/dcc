@@ -1,0 +1,62 @@
+import { ChevronRight, FolderGit2, GitBranch, ListTodo, Server, type LucideIcon } from "lucide-react";
+import { Link } from "react-router";
+import type { TGetProject } from "@dcc/shared";
+import StackBadges from "@/components/stack-badges";
+import { Button } from "@/components/ui/button";
+import { formatRelativeTime } from "@/utils/date";
+
+type Props = {
+  project: TGetProject;
+};
+
+const SHORTCUTS: Array<{ label: string; path: string; icon: LucideIcon }> = [
+  { label: "Git", path: "git", icon: GitBranch },
+  { label: "Todos", path: "todos", icon: ListTodo },
+  { label: "Dev servers", path: "dev-servers", icon: Server },
+];
+
+function RecentProjectRow({ project }: Props) {
+  const basePath = `/projects/${project.id}`;
+
+  return (
+    <li className="group hover:bg-muted/40 relative flex items-center gap-4 px-4 py-3 transition-colors">
+      <div className="bg-muted/50 shrink-0 rounded-lg border p-2">
+        <FolderGit2 className="text-muted-foreground size-4" />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium">{project.name}</p>
+        <p className="text-muted-foreground truncate font-mono text-xs" title={project.path}>
+          {project.path}
+        </p>
+      </div>
+
+      <StackBadges stack={project.metadata} maxItems={2} className="hidden lg:flex" />
+
+      <span className="text-muted-foreground hidden w-28 shrink-0 text-right text-xs sm:block">
+        {project.lastOpenedAt ? formatRelativeTime(project.lastOpenedAt) : "Never opened"}
+      </span>
+
+      <div className="relative z-20 flex shrink-0 items-center gap-1">
+        {SHORTCUTS.map(({ label, path, icon: Icon }) => (
+          <Button
+            key={path}
+            variant="ghost"
+            size="icon"
+            className="text-muted-foreground hover:text-foreground size-8"
+            nativeButton={false}
+            render={<Link to={`${basePath}/${path}`} aria-label={`${label} for ${project.name}`} title={label} />}
+          >
+            <Icon className="size-4" />
+          </Button>
+        ))}
+      </div>
+
+      <ChevronRight className="text-muted-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+
+      <Link to={basePath} className="absolute inset-0 z-10" aria-label={`Open ${project.name}`} />
+    </li>
+  );
+}
+
+export default RecentProjectRow;

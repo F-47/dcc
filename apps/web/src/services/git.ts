@@ -12,7 +12,7 @@ import type { TApiEnvelope } from "./types";
 
 export async function getGitOverview(projectId: string) {
   const response = await api.get<TApiEnvelope<TGitOverview>>(`/projects/${projectId}/git/overview`);
-  return response.data;
+  return response.data.data;
 }
 
 export function useGetGitOverview(projectId: string) {
@@ -20,12 +20,13 @@ export function useGetGitOverview(projectId: string) {
     queryKey: ["projects", projectId, "git", "overview"],
     queryFn: () => getGitOverview(projectId),
     enabled: Boolean(projectId),
+    refetchOnWindowFocus: true,
   });
 }
 
 export async function getGitStatus(projectId: string) {
   const response = await api.get<TApiEnvelope<TGitStatus>>(`/projects/${projectId}/git/status`);
-  return response.data;
+  return response.data.data;
 }
 
 export function useGetGitStatus(projectId: string) {
@@ -33,12 +34,13 @@ export function useGetGitStatus(projectId: string) {
     queryKey: ["projects", projectId, "git", "status"],
     queryFn: () => getGitStatus(projectId),
     enabled: Boolean(projectId),
+    refetchOnWindowFocus: true,
   });
 }
 
 export async function getGitBranches(projectId: string) {
   const response = await api.get<TApiEnvelope<TGitBranch[]>>(`/projects/${projectId}/git/branches`);
-  return response.data;
+  return response.data.data;
 }
 
 export function useGetGitBranches(projectId: string) {
@@ -54,7 +56,7 @@ export async function getGitCommits(projectId: string, params?: TGitCommitsQuery
     params,
   });
 
-  return response.data;
+  return response.data.data;
 }
 
 export function useGetGitCommits(projectId: string, params?: TGitCommitsQuery) {

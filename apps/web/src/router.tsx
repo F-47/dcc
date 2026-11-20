@@ -1,19 +1,20 @@
 import { createBrowserRouter } from "react-router";
 import DashboardLayout from "./components/layouts/dashboard-layout";
 import ProjectLayout from "./components/layouts/project-layout";
-import { AuthGuard } from "./pages/auth/auth-guard";
+import RootLayout from "./components/layouts/root-layout";
+import AuthGuard from "./pages/auth/auth-guard";
 import RouteError from "./pages/error";
 import NotFound from "./pages/not-found";
 import Dashboard from "./pages/protected/dashboard/dashboard";
+import DevServers from "./pages/protected/dev-servers/dev-servers";
+import ProjectsDevServers from "./pages/protected/projects/dev-servers/dev-servers";
+import GitChanges from "./pages/protected/projects/git-changes/git-changes";
+import GitHistory from "./pages/protected/projects/git-history/git-history";
 import Git from "./pages/protected/projects/git/git";
 import Projects from "./pages/protected/projects/projects";
 import SingleProject from "./pages/protected/projects/single-project";
 import Todos from "./pages/protected/todos/todos";
-import { PairPage } from "./pages/public/pair";
-import RootLayout from "./components/layouts/root-layout";
-import DevServers from "./pages/protected/dev-servers/dev-servers";
-import GitHistory from "./pages/protected/projects/git-history/git-histroy";
-import ProjectsDevServers from "./pages/protected/projects/dev-servers/dev-servers";
+import PairPage from "./pages/public/pair";
 
 export const router = createBrowserRouter([
   {
@@ -79,6 +80,13 @@ export const router = createBrowserRouter([
                   {
                     index: true,
                     element: <Git />,
+                  },
+                  {
+                    path: "changes",
+                    element: <GitChanges />,
+                    handle: {
+                      title: "Git Changes",
+                    },
                   },
                   {
                     path: "history",
