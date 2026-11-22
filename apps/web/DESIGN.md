@@ -109,6 +109,17 @@ One saturated voice on a charcoal ground; everything else is neutral lightness s
 
 - **Status Green** (`oklch(0.72 0.17 155)`), **Status Amber** (`oklch(0.80 0.16 85)`), **Status Red** (`oklch(0.65 0.20 25)`): process state, agent connection, validation. Reserved strictly for state; never decorative.
 
+### Violet Family (identity tones)
+
+All tile classes live in `src/utils/tone.ts`; never write them inline.
+
+- **Identity Tones** (`TONES`, from `--chart-1`…`--chart-5`: violet 293, indigo 275, blue 255, magenta 320, slate-blue 260): rendered only as small icon tiles (`bg-chart-n/15 text-chart-n border-chart-n/25`). Never on text, buttons, or backgrounds. No page-level gradients or glows.
+  - **Projects:** `getProjectTone(project.id)` gives each project a stable tone. It is used on the dashboard row, the project card and the project sidebar header, so a project keeps its colour everywhere.
+  - **Stat tiles** (`OverviewCard`, Projects `StatCard`): neutral facts step through `TONES[0..3]` in order.
+- **State Tones** (`STATE_TONES`: success / warning / destructive / neutral): a stat tile or chip uses these instead when its value *is* state, for example a clean or dirty working tree, completed or overdue todos, or staged, not staged and conflict file groups. Overdue falls back to neutral at 0.
+- **Violet accents:** page-intro icons are `text-primary`, and the empty-state icon is `text-primary/60`. Commit hashes sit on `bg-accent text-accent-foreground` chips.
+- **Violet hover:** row hovers use `bg-accent/40–50`, and icon buttons hover to `text-primary` on `bg-primary/10`. The rest state stays neutral.
+
 ### Named Rules
 
 **The Signal Rule.** Violet appears on ≤10% of any screen — primary action, active nav item, focus ring. Two violet elements must never sit adjacent; if a second element wants violet, it wants emphasis, and emphasis comes from weight and lightness instead.
@@ -202,7 +213,7 @@ Rounded-lg (10px) is the control radius (buttons, inputs, nav items); rounded-xl
 
 ### Don't:
 
-- **Don't** introduce a second saturated accent hue.
+- **Don't** introduce a hue outside the violet family (293 ± ~40°) for accent or identity.
 - **Don't** use gradient text, hard offset shadows, or colored border-left accents above 1px.
 - **Don't** apply status colors decoratively or as badges-for-attention.
 - **Don't** reduce ring opacity (`ring-ring/50` is retired — it failed 3:1 on light ground).

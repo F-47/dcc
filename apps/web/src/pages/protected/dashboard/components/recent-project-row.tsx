@@ -1,9 +1,11 @@
+import { cn } from "cn";
 import { ChevronRight, FolderGit2, GitBranch, ListTodo, Server, type LucideIcon } from "lucide-react";
 import { Link } from "react-router";
 import type { TGetProject } from "@dcc/shared";
 import StackBadges from "@/components/stack-badges";
 import { Button } from "@/components/ui/button";
 import { formatRelativeTime } from "@/utils/date";
+import { getProjectTone } from "@/utils/tone";
 
 type Props = {
   project: TGetProject;
@@ -19,9 +21,9 @@ function RecentProjectRow({ project }: Props) {
   const basePath = `/projects/${project.id}`;
 
   return (
-    <li className="group hover:bg-muted/40 relative flex items-center gap-4 px-4 py-3 transition-colors">
-      <div className="bg-muted/50 shrink-0 rounded-lg border p-2">
-        <FolderGit2 className="text-muted-foreground size-4" />
+    <li className="group hover:bg-accent/50 relative flex items-center gap-4 px-4 py-3 transition-colors">
+      <div className={cn("shrink-0 rounded-lg border p-2", getProjectTone(project.id))}>
+        <FolderGit2 className="size-4" />
       </div>
 
       <div className="min-w-0 flex-1">
@@ -43,7 +45,7 @@ function RecentProjectRow({ project }: Props) {
             key={path}
             variant="ghost"
             size="icon"
-            className="text-muted-foreground hover:text-foreground size-8"
+            className="text-muted-foreground hover:bg-primary/10 hover:text-primary size-8"
             nativeButton={false}
             render={<Link to={`${basePath}/${path}`} aria-label={`${label} for ${project.name}`} title={label} />}
           >
@@ -52,7 +54,7 @@ function RecentProjectRow({ project }: Props) {
         ))}
       </div>
 
-      <ChevronRight className="text-muted-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+      <ChevronRight className="text-muted-foreground group-hover:text-primary size-4 shrink-0 transition-[color,transform] group-hover:translate-x-0.5" />
 
       <Link to={basePath} className="absolute inset-0 z-10" aria-label={`Open ${project.name}`} />
     </li>

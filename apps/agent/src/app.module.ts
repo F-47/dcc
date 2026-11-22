@@ -12,6 +12,7 @@ import { TransformInterceptor } from './common/interceptors/transform.intercepto
 import configuration from './config/configuration.js';
 import validateEnv from './config/validate-env.js';
 import { GitModule } from './git/git.module.js';
+import { DevServersModule } from './dev-servers/dev-servers.module.js';
 import { AuthGuard } from './guards/auth.guard.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -31,6 +32,7 @@ import { TodosModule } from './todos/todos.module.js';
     AuthModule,
     GitModule,
     TodosModule,
+    DevServersModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },

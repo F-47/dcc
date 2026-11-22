@@ -8,6 +8,7 @@ import StackBadges from "@/components/stack-badges";
 import { Badge } from "@/components/ui/badge";
 import { useGetProjectById } from "@/services/projects";
 import { formatDateTime } from "@/utils/date";
+import { TONES } from "@/utils/tone";
 
 function SingleProjectOverview() {
   const { projectId = "" } = useParams();
@@ -66,10 +67,25 @@ function SingleProjectOverview() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <OverviewCard label="Language" value={metadata.language ?? "Unknown"} icon={Languages} />
-              <OverviewCard label="Framework" value={metadata.framework ?? "None detected"} icon={Layers} />
-              <OverviewCard label="Build tool" value={metadata.buildTool ?? "None detected"} icon={Hammer} />
-              <OverviewCard label="Package manager" value={metadata.packageManager ?? "Unknown"} icon={Package} />
+              <OverviewCard label="Language" value={metadata.language ?? "Unknown"} icon={Languages} tone={TONES[0]} />
+              <OverviewCard
+                label="Framework"
+                value={metadata.framework ?? "None detected"}
+                icon={Layers}
+                tone={TONES[1]}
+              />
+              <OverviewCard
+                label="Build tool"
+                value={metadata.buildTool ?? "None detected"}
+                icon={Hammer}
+                tone={TONES[2]}
+              />
+              <OverviewCard
+                label="Package manager"
+                value={metadata.packageManager ?? "Unknown"}
+                icon={Package}
+                tone={TONES[3]}
+              />
             </div>
 
             <div className="border-border flex flex-wrap items-center gap-2 rounded-xl border p-4">

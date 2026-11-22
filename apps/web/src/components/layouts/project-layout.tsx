@@ -1,8 +1,10 @@
+import { cn } from "cn";
 import { FileDiff, GitBranch, History, LayoutDashboard, LayoutGridIcon, ListTodo, ServerIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
 import AgentOfflineBanner from "@/components/agent-offline-banner";
 import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects";
+import { getProjectTone } from "@/utils/tone";
 import AppBreadcrumb, { type TBreadcrumbItem } from "../breadcrumb";
 import QueryFallback from "../query-fallback";
 import Header from "./header";
@@ -100,8 +102,13 @@ function ProjectLayout() {
     <div className="bg-background flex min-h-dvh">
       <Sidebar>
         <div className="border-border flex shrink-0 items-center gap-3 border-b p-4">
-          <div className="bg-background border-border flex size-10 shrink-0 items-center justify-center rounded-lg border">
-            <LayoutGridIcon className="text-foreground size-5" />
+          <div
+            className={cn(
+              "flex size-10 shrink-0 items-center justify-center rounded-lg border",
+              getProjectTone(project.id),
+            )}
+          >
+            <LayoutGridIcon className="size-5" />
           </div>
 
           <div className="min-w-0">

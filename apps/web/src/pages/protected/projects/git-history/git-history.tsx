@@ -159,10 +159,10 @@ function GitHistory() {
             {commits.map((commit) => (
               <div
                 key={commit.hash}
-                className="group hover:bg-muted/30 flex items-start gap-4 px-5 py-5 transition-colors"
+                className="group hover:bg-accent/40 flex items-start gap-4 px-5 py-5 transition-colors"
               >
                 <div className="relative flex flex-col items-center">
-                  <div className="bg-background border-border text-muted-foreground group-hover:text-foreground flex size-9 items-center justify-center rounded-full border transition-colors">
+                  <div className="bg-background border-border text-muted-foreground group-hover:border-primary/40 group-hover:text-primary flex size-9 items-center justify-center rounded-full border transition-colors">
                     <GitCommitHorizontal className="size-4" />
                   </div>
                 </div>
@@ -186,7 +186,7 @@ function GitHistory() {
                   </div>
                 </div>
 
-                <code className="bg-muted text-muted-foreground shrink-0 rounded-md px-2 py-1 font-mono text-xs">
+                <code className="bg-accent text-accent-foreground shrink-0 rounded-md px-2 py-1 font-mono text-xs">
                   {commit.shortHash}
                 </code>
               </div>

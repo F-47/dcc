@@ -10,7 +10,8 @@
     "dev:agent": "pnpm --filter agent start:dev",
     "build:agent": "pnpm --filter agent build",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "build:shared": "pnpm --filter @dcc/shared build"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}": [
