@@ -21,8 +21,8 @@ import {
   type TDevServer,
   type TStartDevServerPayload,
 } from '@dcc/shared';
-import { ProjectsService } from '../projects.service.js';
-import { readPackageJson } from '../utils/package-json.utils.js';
+import { ProjectsService } from '../projects/projects.service.js';
+import { readPackageJson } from '../projects/utils/package-json.utils.js';
 import {
   appendOutput,
   buildRunArgs,
@@ -55,11 +55,14 @@ function isActive(server: TManagedDevServer): boolean {
 export class DevServersService implements OnApplicationShutdown {
   private readonly logger = new Logger(DevServersService.name);
   private readonly servers = new Map<string, TManagedDevServer>();
+  private get serversValue(): TManagedDevServer[] {
+    return [...this.servers.values()];
+  }
 
   constructor(private readonly projectsService: ProjectsService) {}
 
   async onApplicationShutdown(): Promise<void> {
-    const active = [...this.servers.values()].filter(isActive);
+    const active = this.serversValue.filter(isActive);
 
     await Promise.allSettled(
       active.map((server) => this.stop(server.projectId, server.id)),
@@ -67,11 +70,11 @@ export class DevServersService implements OnApplicationShutdown {
   }
 
   findAll(): TDevServer[] {
-    return [...this.servers.values()].map((server) => this.toResponse(server));
+    return this.serversValue.map((server) => this.toResponse(server));
   }
 
   findAllByProject(projectId: number): TDevServer[] {
-    return [...this.servers.values()]
+    return this.serversValue
       .filter((server) => server.projectId === projectId)
       .map((server) => this.toResponse(server));
   }
@@ -153,6 +156,8 @@ export class DevServersService implements OnApplicationShutdown {
             shell: true,
           })
         : spawn(packageManager, args, spawnOptions);
+
+    console.log(child);
 
     const server: TManagedDevServer = {
       id,
@@ -294,7 +299,7 @@ export class DevServersService implements OnApplicationShutdown {
   }
 
   private async ensurePortAvailable(port: number): Promise<void> {
-    const owner = [...this.servers.values()].find(
+    const owner = this.serversValue.find(
       (server) => server.port === port && isActive(server),
     );
 

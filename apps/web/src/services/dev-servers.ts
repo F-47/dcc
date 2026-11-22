@@ -18,7 +18,7 @@ function pollInterval(query: Query<TDevServer[]>) {
 }
 
 export async function getDevServers() {
-  const response = await api.get<TApiEnvelope<TDevServer[]>>("/projects/dev-servers");
+  const response = await api.get<TApiEnvelope<TDevServer[]>>("/dev-servers");
   return response.data.data;
 }
 
