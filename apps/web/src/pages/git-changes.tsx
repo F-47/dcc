@@ -7,10 +7,10 @@ import PageIntro from "@/components/page-intro";
 import QueryFallback from "@/components/query-fallback";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import ChangedFileRow from "@/features/git/changed-file-row";
+import { CHANGE_GROUPS, groupGitFiles, type TChangeGroup } from "@/features/git/git-status";
 import { useGetGitStatus } from "@/services/git";
-import { CHANGE_GROUPS, groupGitFiles, type TChangeGroup } from "@/utils/git-status";
 import { STATE_TONES } from "@/utils/tone";
-import ChangedFileRow from "../git/components/changed-file-row";
 
 const GROUP_TONES: Record<TChangeGroup, string> = {
   conflicts: STATE_TONES.destructive,
@@ -19,7 +19,7 @@ const GROUP_TONES: Record<TChangeGroup, string> = {
   untracked: STATE_TONES.neutral,
 };
 
-function GitChanges() {
+function GitChangesPage() {
   const { projectId = "" } = useParams();
   const [filter, setFilter] = useState("");
 
@@ -130,4 +130,4 @@ function GitChanges() {
   );
 }
 
-export default GitChanges;
+export default GitChangesPage;

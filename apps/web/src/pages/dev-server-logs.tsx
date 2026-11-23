@@ -2,10 +2,10 @@ import { ArrowLeft, ScrollText } from "lucide-react";
 import { Link, useParams } from "react-router";
 import PageIntro from "@/components/page-intro";
 import { Button } from "@/components/ui/button";
-import DevServerStatusBadge from "@/pages/protected/dev-servers/components/dev-server-status-badge";
+import DevServerStatusBadge from "@/features/dev-servers/dev-server-status-badge";
+import LogViewer from "@/features/dev-servers/log-viewer";
 import { useDevServerLogs, type TLogConnection } from "@/services/dev-server-logs";
 import { useGetProjectDevServers } from "@/services/dev-servers";
-import LogViewer from "./components/log-viewer";
 
 const CONNECTION_LABELS: Record<TLogConnection, string> = {
   connecting: "Connecting...",
@@ -21,7 +21,7 @@ const CONNECTION_DOTS: Record<TLogConnection, string> = {
   closed: "bg-muted-foreground",
 };
 
-function DevServerLogs() {
+function DevServerLogsPage() {
   const { projectId = "", serverId = "" } = useParams<{ projectId: string; serverId: string }>();
   const serversQuery = useGetProjectDevServers(projectId);
   const { logs, connection, error } = useDevServerLogs(projectId, serverId);
@@ -68,4 +68,4 @@ function DevServerLogs() {
   );
 }
 
-export default DevServerLogs;
+export default DevServerLogsPage;

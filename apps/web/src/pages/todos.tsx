@@ -28,11 +28,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
+import TodoForm from "@/features/todos/todo-form";
 import { describeApiError } from "@/services/axios";
 import { useDeleteTodo, useGetTodos, useSetTodoCompletion } from "@/services/todos";
 import { formatDate } from "@/utils/date";
 import { STATE_TONES, TONES } from "@/utils/tone";
-import TodoForm from "./components/todo-form";
 
 function isOverdue(todo: TGetTodo): boolean {
   if (!todo.dueDate || todo.isCompleted) return false;
@@ -40,7 +40,7 @@ function isOverdue(todo: TGetTodo): boolean {
   return new Date(todo.dueDate).getTime() < Date.now();
 }
 
-function Todos() {
+function TodosPage() {
   const { projectId = "" } = useParams();
 
   const todosQuery = useGetTodos(projectId);
@@ -295,4 +295,4 @@ function Todos() {
   );
 }
 
-export default Todos;
+export default TodosPage;

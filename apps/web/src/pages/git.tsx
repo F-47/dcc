@@ -6,16 +6,16 @@ import PageIntro from "@/components/page-intro";
 import QueryErrorState from "@/components/query-error-state";
 import QueryFallback from "@/components/query-fallback";
 import { Button } from "@/components/ui/button";
+import ChangedFileRow from "@/features/git/changed-file-row";
+import { primaryChangeCode } from "@/features/git/git-status";
 import { useGetGitOverview } from "@/services/git";
 import { useGetProjectById } from "@/services/projects";
 import { formatDate } from "@/utils/date";
-import { primaryChangeCode } from "@/utils/git-status";
 import { STATE_TONES, TONES } from "@/utils/tone";
-import ChangedFileRow from "./components/changed-file-row";
 
 const CHANGES_PREVIEW_SIZE = 5;
 
-function Git() {
+function GitPage() {
   const { projectId } = useParams();
 
   const projectQuery = useGetProjectById(projectId ?? "");
@@ -181,4 +181,4 @@ function Git() {
   );
 }
 
-export default Git;
+export default GitPage;

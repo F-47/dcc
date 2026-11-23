@@ -15,16 +15,16 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import ProjectCard from "@/features/projects/project-card";
+import ProjectForm from "@/features/projects/project-form";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useGetProjects } from "@/services/projects";
 import { TONES } from "@/utils/tone";
-import ProjectCard from "./components/project-card";
-import ProjectForm from "./components/project-form";
 
 const PAGE_SIZE = 12;
 const STATS_SAMPLE_SIZE = 100;
 
-function Projects() {
+function ProjectsPage() {
   const [searchInput, setSearchInput] = useState("");
   const [offset, setOffset] = useState(0);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -198,4 +198,4 @@ function StatCard({ label, value, icon: Icon, tone }: TStatCardProps) {
   );
 }
 
-export default Projects;
+export default ProjectsPage;

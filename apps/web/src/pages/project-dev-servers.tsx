@@ -1,11 +1,11 @@
 import { Server } from "lucide-react";
 import { useParams } from "react-router";
 import PageIntro from "@/components/page-intro";
-import DevServersPanel from "@/pages/protected/dev-servers/components/dev-servers-panel";
-import StartDevServerDialog from "@/pages/protected/dev-servers/components/start-dev-server-dialog";
+import DevServersPanel from "@/features/dev-servers/dev-servers-panel";
+import StartDevServerDialog from "@/features/dev-servers/start-dev-server-dialog";
 import { useGetProjectDevServers } from "@/services/dev-servers";
 
-function DevServers() {
+function ProjectDevServersPage() {
   const { projectId = "" } = useParams<{ projectId: string }>();
   const serversQuery = useGetProjectDevServers(projectId);
 
@@ -29,4 +29,4 @@ function DevServers() {
   );
 }
 
-export default DevServers;
+export default ProjectDevServersPage;

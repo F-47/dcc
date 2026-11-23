@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
-import AgentConnection from "../agent-connection";
+import AgentConnection from "./agent-connection";
 
 function AuthGuard() {
   const { status, query } = useAuth();

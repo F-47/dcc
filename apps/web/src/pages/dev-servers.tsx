@@ -1,10 +1,10 @@
 import { Server } from "lucide-react";
 import PageIntro from "@/components/page-intro";
+import DevServersPanel from "@/features/dev-servers/dev-servers-panel";
+import StartDevServerDialog from "@/features/dev-servers/start-dev-server-dialog";
 import { useGetDevServers } from "@/services/dev-servers";
-import DevServersPanel from "./components/dev-servers-panel";
-import StartDevServerDialog from "./components/start-dev-server-dialog";
 
-function DevServers() {
+function DevServersPage() {
   const serversQuery = useGetDevServers();
 
   return (
@@ -28,4 +28,4 @@ function DevServers() {
   );
 }
 
-export default DevServers;
+export default DevServersPage;
