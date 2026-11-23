@@ -1,13 +1,13 @@
-export function formatDateTime(date: string | Date): string {
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(date));
+const DATE_FORMATS = {
+  dateTime: { dateStyle: "medium", timeStyle: "short" },
+  date: { dateStyle: "medium" },
+  time: { timeStyle: "medium", hour12: false },
+} satisfies Record<string, Intl.DateTimeFormatOptions>;
+
+export function formatDate(date: string | Date, format: keyof typeof DATE_FORMATS = "dateTime"): string {
+  return new Intl.DateTimeFormat(undefined, DATE_FORMATS[format]).format(new Date(date));
 }
 
-export function formatDate(date: string | Date): string {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(date));
-}
 const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
   ["year", 365 * 24 * 60 * 60],
   ["month", 30 * 24 * 60 * 60],

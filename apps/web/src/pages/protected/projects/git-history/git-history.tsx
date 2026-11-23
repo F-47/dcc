@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { describeApiError } from "@/services/axios";
 import { useGetGitBranches, useGetGitCommits } from "@/services/git";
-import { formatDateTime } from "@/utils/date";
+import { formatDate } from "@/utils/date";
 
 const PAGE_SIZE = 20;
 
@@ -175,7 +175,7 @@ function GitHistory() {
 
                     <span>·</span>
 
-                    <span>{formatDateTime(commit.date)}</span>
+                    <span>{formatDate(commit.date)}</span>
 
                     {commit.authorEmail && (
                       <>

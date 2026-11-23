@@ -11,7 +11,6 @@ function Dashboard() {
         </div>
         <WorkspaceSummary />
       </div>
-
       <RecentProjectsSection />
     </div>
   );

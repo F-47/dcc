@@ -7,7 +7,7 @@ import QueryFallback from "@/components/query-fallback";
 import StackBadges from "@/components/stack-badges";
 import { Badge } from "@/components/ui/badge";
 import { useGetProjectById } from "@/services/projects";
-import { formatDateTime } from "@/utils/date";
+import { formatDate } from "@/utils/date";
 import { TONES } from "@/utils/tone";
 
 function SingleProjectOverview() {
@@ -62,7 +62,7 @@ function SingleProjectOverview() {
               </div>
 
               {metadata.lastScannedAt && (
-                <span className="text-muted-foreground text-xs">Scanned {formatDateTime(metadata.lastScannedAt)}</span>
+                <span className="text-muted-foreground text-xs">Scanned {formatDate(metadata.lastScannedAt)}</span>
               )}
             </div>
 
