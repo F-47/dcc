@@ -6,40 +6,13 @@ import {
   type TUpdateProjectPayload,
 } from '@dcc/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { execFile } from 'node:child_process';
+import { pickFolder } from 'native-folder-picker';
 import { resolve } from 'node:path';
-import { promisify } from 'node:util';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ProjectMetadataService } from './project-metadata/project-metadata.service.js';
+import { toFolderPickerException } from './utils/folder-picker.utils.js';
 import { readPackageJson } from './utils/package-json.utils.js';
-
-const execFileAsync = promisify(execFile);
-
-const FOLDER_PICKER_SCRIPT = `
-  Add-Type -AssemblyName System.Windows.Forms
-
-  $owner = New-Object System.Windows.Forms.Form
-  $owner.TopMost = $true
-  $owner.ShowInTaskbar = $false
-  $owner.WindowState = 'Minimized'
-  $owner.Show()
-
-  try {
-    $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
-    $dialog.Description = "Select a project folder"
-    $dialog.ShowNewFolderButton = $false
-
-    if ($dialog.ShowDialog($owner) -eq "OK") {
-      [Console]::Write($dialog.SelectedPath)
-    }
-
-    $dialog.Dispose()
-  }
-  finally {
-    $owner.Dispose()
-  }
-`;
 
 const projectInclude = {
   metadata: true,
@@ -169,15 +142,14 @@ export class ProjectsService {
     });
   }
 
-  async selectFolder(): Promise<string | null> {
-    const { stdout } = await execFileAsync('powershell.exe', [
-      '-NoProfile',
-      '-STA',
-      '-Command',
-      FOLDER_PICKER_SCRIPT,
-    ]);
+  async selectFolder(signal: AbortSignal): Promise<string | null> {
+    try {
+      return await pickFolder({ title: 'Select a project folder', signal });
+    } catch (error) {
+      if (signal.aborted) return null;
 
-    return stdout.trim() || null;
+      throw toFolderPickerException(error);
+    }
   }
 
   async findScripts(projectId: number): Promise<TProjectScripts> {

@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FolderOpen, Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { createProjectPayloadSchema, type TCreateProjectPayload, type TGetProject } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
   const updateProjectMutation = useUpdateProject(String(project?.id ?? ""));
 
   const [isBrowsing, setIsBrowsing] = useState(false);
+  const browseController = useRef<AbortController | null>(null);
 
   const form = useForm<TCreateProjectPayload>({
     resolver: zodResolver(createProjectPayloadSchema),
@@ -65,10 +66,12 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
   };
 
   const handleBrowse = async () => {
+    const controller = new AbortController();
+    browseController.current = controller;
     setIsBrowsing(true);
 
     try {
-      const selectedPath = await selectProjectFolder();
+      const selectedPath = await selectProjectFolder(controller.signal);
 
       if (!selectedPath) return;
 
@@ -79,6 +82,8 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
 
       form.setValue("name", selectedPath.split(/[\\/]/).pop() ?? "");
     } catch (error) {
+      if (controller.signal.aborted) return;
+
       toast.add({
         title: "Folder selection failed",
         description: describeApiError(error, "Couldn't select folder"),
@@ -97,6 +102,8 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
       path: project?.path ?? "",
     });
   }, [project, form]);
+
+  useEffect(() => () => browseController.current?.abort(), []);
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">

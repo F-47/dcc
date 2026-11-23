@@ -136,7 +136,7 @@ export function useDeleteProject() {
   });
 }
 
-export async function selectProjectFolder() {
-  const response = await api.post<TApiEnvelope<string | null>>("/projects/select-folder", {}, { timeout: 0 });
+export async function selectProjectFolder(signal: AbortSignal) {
+  const response = await api.post<TApiEnvelope<string | null>>("/projects/select-folder", {}, { timeout: 0, signal });
   return response.data.data;
 }

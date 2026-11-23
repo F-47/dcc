@@ -202,6 +202,9 @@ importers:
       dotenv:
         specifier: ^18.0.9
         version: 18.0.10
+      native-folder-picker:
+        specifier: 0.1.0
+        version: 0.1.0
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -3091,6 +3094,10 @@ packages:
 
   napi-build-utils@2.0.0:
     resolution: {integrity: sha512-GEbrYkbfF7MoNaoh2iGG84Mnf/WZfB0GdGEsM8wz7Expx/LlWf5U8t9nvJKXSp3qr5IsEbK04cBGhol/KwOsWA==}
+
+  native-folder-picker@0.1.0:
+    resolution: {integrity: sha512-X9cNyjA32jxnrkp2e9FhHkrGgPD9V0rGgZ9nzAVvlgWCClDL8LOBAoSUV6a0QiEh5ZLcLTp/rAM8PG7+/faY6g==}
+    engines: {node: '>=22'}
 
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
@@ -6591,6 +6598,8 @@ snapshots:
   nanoid@3.3.20: {}
 
   napi-build-utils@2.0.0: {}
+
+  native-folder-picker@0.1.0: {}
 
   natural-compare@1.4.0: {}
 

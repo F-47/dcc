@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { readdir, stat } from 'node:fs/promises';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { readPackageJson } from '../utils/package-json.utils.js';
+import { isLocalAbsolutePath } from '../utils/project-path.utils.js';
 import { BuildToolDetector } from './detectors/build-tool.detector.js';
 import { FrameworkDetector } from './detectors/framework.detector.js';
 import { LanguageDetector } from './detectors/language.detector.js';
@@ -59,6 +60,12 @@ export class ProjectMetadataService {
   }
 
   async detect(projectPath: string): Promise<TProjectStack> {
+    if (!isLocalAbsolutePath(projectPath)) {
+      throw new BadRequestException(
+        'Project path must be a full path on this computer, not a relative or network path',
+      );
+    }
+
     let entries: string[];
 
     try {
