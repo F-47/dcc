@@ -1,0 +1,71 @@
+import { ArrowLeft, ScrollText } from "lucide-react";
+import { Link, useParams } from "react-router";
+import PageIntro from "@/components/page-intro";
+import { Button } from "@/components/ui/button";
+import DevServerStatusBadge from "@/pages/protected/dev-servers/components/dev-server-status-badge";
+import { useDevServerLogs, type TLogConnection } from "@/services/dev-server-logs";
+import { useGetProjectDevServers } from "@/services/dev-servers";
+import LogViewer from "./components/log-viewer";
+
+const CONNECTION_LABELS: Record<TLogConnection, string> = {
+  connecting: "Connecting...",
+  live: "Live",
+  reconnecting: "Reconnecting...",
+  closed: "Disconnected",
+};
+
+const CONNECTION_DOTS: Record<TLogConnection, string> = {
+  connecting: "bg-warning",
+  live: "bg-success",
+  reconnecting: "bg-warning",
+  closed: "bg-muted-foreground",
+};
+
+function DevServerLogs() {
+  const { projectId = "", serverId = "" } = useParams<{ projectId: string; serverId: string }>();
+  const serversQuery = useGetProjectDevServers(projectId);
+  const { logs, connection, error } = useDevServerLogs(projectId, serverId);
+
+  const server = serversQuery.data?.find((item) => item.id === serverId);
+
+  return (
+    <main className="space-y-4">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <PageIntro
+          icon={ScrollText}
+          category="Development"
+          title={server ? `${server.script} logs` : "Server logs"}
+          description={
+            server
+              ? `${server.packageManager} run ${server.script}${server.workspacePath === "." ? "" : ` · ${server.workspacePath}`}`
+              : "Live output from this development server."
+          }
+        />
+        <Button variant="outline" nativeButton={false} render={<Link to={`/projects/${projectId}/dev-servers`} />}>
+          <ArrowLeft className="size-4" />
+          Dev servers
+        </Button>
+      </div>
+
+      <div className="border-border bg-card flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border p-4">
+        {server && <DevServerStatusBadge status={server.status} />}
+        <div className="flex items-center gap-2" role="status">
+          <span className={`size-2 rounded-full ${CONNECTION_DOTS[connection]}`} />
+          <span className="text-muted-foreground text-sm">{CONNECTION_LABELS[connection]}</span>
+        </div>
+        <span className="text-muted-foreground ml-auto text-sm tabular-nums">{logs.length} lines</span>
+      </div>
+
+      {error && <p className="text-destructive text-sm">{error}</p>}
+      {server?.error && <p className="text-destructive text-sm">{server.error}</p>}
+
+      <LogViewer
+        key={serverId}
+        logs={logs}
+        emptyMessage={connection === "live" ? "No output yet." : CONNECTION_LABELS[connection]}
+      />
+    </main>
+  );
+}
+
+export default DevServerLogs;

@@ -1,21 +1,14 @@
 import { AlertCircle, ExternalLink, Loader2, Play, RotateCw, Square, Trash2 } from "lucide-react";
 import { useState } from "react";
+// import { Link } from "react-router";
 import type { TDevServer } from "@dcc/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { TDevServerAction } from "@/services/dev-servers";
 import { formatDate } from "@/utils/date";
+import DevServerStatusBadge from "./dev-server-status-badge";
 
-const STATUS_STYLES: Record<TDevServer["status"], string> = {
-  RUNNING: "border-emerald-500/20 bg-emerald-500/10 text-emerald-600",
-  STARTING: "border-amber-500/20 bg-amber-500/10 text-amber-600",
-  STOPPING: "border-amber-500/20 bg-amber-500/10 text-amber-600",
-  CRASHED: "border-destructive/20 bg-destructive/10 text-destructive",
-  STOPPED: "border-border bg-muted text-muted-foreground",
-};
-
-const COLUMNS = "md:grid md:grid-cols-[96px_minmax(0,1fr)_140px_72px_150px_240px] md:items-center md:gap-4";
+const COLUMNS = "md:grid md:grid-cols-[96px_minmax(0,1fr)_140px_64px_110px_300px] md:items-center md:gap-4";
 
 type TAction = TDevServerAction["action"];
 
@@ -73,9 +66,7 @@ function DevServerRow({ server, showProject, onAction, pendingAction }: RowProps
   return (
     <li className={`flex flex-col gap-3 px-5 py-4 ${COLUMNS}`}>
       <div>
-        <Badge variant="outline" className={STATUS_STYLES[server.status]}>
-          {server.status.toLowerCase()}
-        </Badge>
+        <DevServerStatusBadge status={server.status} />
       </div>
 
       <div className="min-w-0">
@@ -93,14 +84,6 @@ function DevServerRow({ server, showProject, onAction, pendingAction }: RowProps
             {server.error}
           </p>
         )}
-        {server.status === "CRASHED" && server.output.length > 0 && (
-          <details className="mt-1 text-xs">
-            <summary className="text-muted-foreground hover:text-foreground cursor-pointer">Show output</summary>
-            <pre className="bg-muted/50 mt-2 max-h-60 overflow-auto rounded-md border p-2 font-mono whitespace-pre-wrap">
-              {server.output.join("\n")}
-            </pre>
-          </details>
-        )}
       </div>
 
       <Address server={server} />
@@ -116,6 +99,18 @@ function DevServerRow({ server, showProject, onAction, pendingAction }: RowProps
       </p>
 
       <div className="flex justify-start gap-2 md:justify-end">
+        {/* Logs button hidden for now. To restore it, also restore the ScrollText and Link imports.
+        <Button
+          size="sm"
+          variant="outline"
+          nativeButton={false}
+          render={<Link to={`/projects/${server.projectId}/dev-servers/${server.id}/logs`} />}
+        >
+          <ScrollText className="size-4" />
+          Logs
+        </Button>
+        */}
+
         {isRunning && (
           <>
             <Button size="sm" variant="outline" disabled={isBusy} onClick={() => onAction(server, "restart")}>

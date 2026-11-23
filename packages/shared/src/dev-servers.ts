@@ -36,6 +36,36 @@ export function parsePackageManager(value?: string | null): TPackageManager | nu
   return PACKAGE_MANAGERS.find((manager) => manager === name) ?? null;
 }
 
+export type TDevServerLog = {
+  seq: number;
+  stream: "stdout" | "stderr";
+  text: string;
+  timestamp: string;
+};
+
+export const AGENT_SOCKET_PATH = "/api/socket.io";
+
+export const DEV_SERVER_LOG_LIMIT = 1_000;
+
+export const DEV_SERVER_LOG_EVENTS = {
+  subscribe: "dev-server-logs:subscribe",
+  append: "dev-server-logs:append",
+} as const;
+
+export const subscribeDevServerLogsSchema = z.strictObject({
+  projectId: z.number().int().positive(),
+  serverId: z.uuid(),
+});
+
+export type TSubscribeDevServerLogsPayload = z.infer<typeof subscribeDevServerLogsSchema>;
+
+export type TSubscribeDevServerLogsReply = { ok: true; logs: TDevServerLog[] } | { ok: false; message: string };
+
+export type TDevServerLogsAppended = {
+  serverId: string;
+  logs: TDevServerLog[];
+};
+
 export type TDevServer = {
   id: string;
   projectId: number;
@@ -50,5 +80,4 @@ export type TDevServer = {
   startedAt: string;
   stoppedAt: string | null;
   error: string | null;
-  output: string[];
 };

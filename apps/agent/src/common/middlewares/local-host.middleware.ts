@@ -5,19 +5,14 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-
-const LOCAL_HOSTNAMES = ['localhost', '127.0.0.1', '[::1]'];
+import { getLocalHosts } from '../utils/local-host.utils.js';
 
 @Injectable()
 export class LocalHostMiddleware implements NestMiddleware {
   private readonly allowedHosts: Set<string>;
 
   constructor(config: ConfigService) {
-    const port = config.get<number>('port');
-
-    this.allowedHosts = new Set(
-      LOCAL_HOSTNAMES.map((hostname) => `${hostname}:${port}`),
-    );
+    this.allowedHosts = getLocalHosts(config.get<number>('port'));
   }
 
   use(request: IncomingMessage, _response: ServerResponse, next: () => void) {

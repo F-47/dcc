@@ -1,6 +1,7 @@
 import type { TPairPayload } from '@dcc/shared';
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
+import type { AgentSession } from '../../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
@@ -60,6 +61,32 @@ export class AuthService {
       token,
       expiresAt,
     };
+  }
+
+  async findSession(token: unknown): Promise<AgentSession> {
+    if (typeof token !== 'string' || !token) {
+      throw new UnauthorizedException('Authentication required.');
+    }
+
+    const tokenHash = createHash('sha256').update(token).digest('hex');
+
+    const session = await this.prisma.agentSession.findUnique({
+      where: { tokenHash },
+    });
+
+    if (!session) {
+      throw new UnauthorizedException('Invalid session.');
+    }
+
+    if (session.expiresAt <= new Date()) {
+      await this.prisma.agentSession.deleteMany({
+        where: { id: session.id },
+      });
+
+      throw new UnauthorizedException('Session expired.');
+    }
+
+    return session;
   }
 
   async logout(sessionId: string) {

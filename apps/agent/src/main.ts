@@ -1,6 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import { LocalSocketAdapter } from './common/adapters/local-socket.adapter.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -13,6 +14,7 @@ async function bootstrap() {
   app.enableCors({
     origin: app.get(ConfigService).get<string[]>('corsOrigins'),
   });
+  app.useWebSocketAdapter(new LocalSocketAdapter(app));
   app.setGlobalPrefix('api');
   app.enableShutdownHooks();
 

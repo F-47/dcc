@@ -7,6 +7,7 @@ import RouteError from "./pages/error";
 import NotFound from "./pages/not-found";
 import Dashboard from "./pages/protected/dashboard/dashboard";
 import DevServers from "./pages/protected/dev-servers/dev-servers";
+import DevServerLogs from "./pages/protected/projects/dev-server-logs/dev-server-logs";
 import ProjectsDevServers from "./pages/protected/projects/dev-servers/dev-servers";
 import GitChanges from "./pages/protected/projects/git-changes/git-changes";
 import GitHistory from "./pages/protected/projects/git-history/git-history";
@@ -109,6 +110,13 @@ export const router = createBrowserRouter([
                 element: <ProjectsDevServers />,
                 handle: {
                   title: "Dev Servers",
+                },
+              },
+              {
+                path: "dev-servers/:serverId/logs",
+                element: <DevServerLogs />,
+                handle: {
+                  title: "Server Logs",
                 },
               },
             ],
