@@ -19,7 +19,7 @@ import { formatDate } from "@/utils/date";
 
 const PAGE_SIZE = 20;
 
-function GitHistory() {
+function GitHistoryPage() {
   const { projectId } = useParams();
 
   const [branch, setBranch] = useState("");
@@ -224,4 +224,4 @@ function GitHistory() {
   );
 }
 
-export default GitHistory;
+export default GitHistoryPage;

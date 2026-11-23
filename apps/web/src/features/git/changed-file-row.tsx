@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import type { TGitFile } from "@dcc/shared";
-import { changeLabel } from "@/utils/git-status";
+import { changeLabel } from "./git-status";
 
 const CODE_STYLES: Record<string, string> = {
   M: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400",

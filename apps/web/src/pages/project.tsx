@@ -10,7 +10,7 @@ import { useGetProjectById } from "@/services/projects";
 import { formatDate } from "@/utils/date";
 import { TONES } from "@/utils/tone";
 
-function SingleProjectOverview() {
+function ProjectPage() {
   const { projectId = "" } = useParams();
 
   const projectQuery = useGetProjectById(projectId);
@@ -147,4 +147,4 @@ function SingleProjectOverview() {
   );
 }
 
-export default SingleProjectOverview;
+export default ProjectPage;

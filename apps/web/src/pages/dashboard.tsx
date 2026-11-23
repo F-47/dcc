@@ -1,7 +1,7 @@
-import RecentProjectsSection from "./components/recent-projects-section";
-import WorkspaceSummary from "./components/workspace-summary";
+import RecentProjectsSection from "@/features/dashboard/recent-projects-section";
+import WorkspaceSummary from "@/features/dashboard/workspace-summary";
 
-function Dashboard() {
+function DashboardPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-4">
@@ -16,4 +16,4 @@ function Dashboard() {
   );
 }
 
-export default Dashboard;
+export default DashboardPage;
