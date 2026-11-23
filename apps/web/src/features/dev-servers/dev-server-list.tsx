@@ -1,6 +1,6 @@
-import { AlertCircle, ExternalLink, Loader2, Play, RotateCw, Square, Trash2 } from "lucide-react";
+import { AlertCircle, ExternalLink, Loader2, Play, RotateCw, ScrollText, Square, Trash2 } from "lucide-react";
 import { useState } from "react";
-// import { Link } from "react-router";
+import { Link } from "react-router";
 import type { TDevServer } from "@dcc/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import { Button } from "@/components/ui/button";
@@ -99,7 +99,6 @@ function DevServerRow({ server, showProject, onAction, pendingAction }: RowProps
       </p>
 
       <div className="flex justify-start gap-2 md:justify-end">
-        {/* Logs button hidden for now. To restore it, also restore the ScrollText and Link imports.
         <Button
           size="sm"
           variant="outline"
@@ -109,7 +108,6 @@ function DevServerRow({ server, showProject, onAction, pendingAction }: RowProps
           <ScrollText className="size-4" />
           Logs
         </Button>
-        */}
 
         {isRunning && (
           <>
