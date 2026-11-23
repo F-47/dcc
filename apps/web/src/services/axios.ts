@@ -1,7 +1,7 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { getToken } from "./token-storage";
 
-const apiBaseURL = import.meta.env.VITE_API_URL ?? "/api";
+export const apiBaseURL = import.meta.env.VITE_API_URL ?? "/api";
 
 export const api = axios.create({
   baseURL: apiBaseURL,

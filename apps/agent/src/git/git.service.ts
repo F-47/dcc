@@ -9,7 +9,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { createPaginatedResponse } from '../common/utils/pagination.utils.js';
+import { createPaginatedResponse } from '../common/pagination.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { GitCommands } from './git.commands.js';
 import {

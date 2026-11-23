@@ -16,20 +16,25 @@ import {
 import { randomUUID } from 'node:crypto';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
+import { Subject } from 'rxjs';
 import {
   parsePackageManager,
   type TDevServer,
+  type TDevServerLog,
+  type TDevServerLogsAppended,
   type TStartDevServerPayload,
 } from '@dcc/shared';
 import { ProjectsService } from '../projects/projects.service.js';
-import { readPackageJson } from '../projects/utils/package-json.utils.js';
+import { readPackageJson } from '../common/package-json.js';
+import { buildRunArgs, findLocalUrl } from './dev-server.command.js';
 import {
   appendOutput,
-  buildRunArgs,
-  completeLines,
-  findLocalUrl,
-} from './utils/dev-server.utils.js';
-import { isPortInUse } from './utils/port.utils.js';
+  createLogBuffer,
+  flushPending,
+  type TLogBuffer,
+  type TLogStream,
+} from './dev-server.logs.js';
+import { isPortInUse } from './port.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -41,20 +46,28 @@ function signalProcessGroup(pid: number, signal: NodeJS.Signals): void {
   }
 }
 
-type TManagedDevServer = Omit<TDevServer, 'startedAt' | 'stoppedAt'> & {
-  startedAt: Date;
-  stoppedAt: Date | null;
-  process: ChildProcess;
-};
+type TManagedDevServer = Omit<TDevServer, 'startedAt' | 'stoppedAt'> &
+  TLogBuffer & {
+    startedAt: Date;
+    stoppedAt: Date | null;
+    process: ChildProcess;
+  };
 
 function isActive(server: TManagedDevServer): boolean {
   return server.status === 'STARTING' || server.status === 'RUNNING';
+}
+
+function isFinished(server: Pick<TDevServer, 'status'>): boolean {
+  return server.status === 'STOPPED' || server.status === 'CRASHED';
 }
 
 @Injectable()
 export class DevServersService implements OnApplicationShutdown {
   private readonly logger = new Logger(DevServersService.name);
   private readonly servers = new Map<string, TManagedDevServer>();
+  private readonly logsAppended = new Subject<TDevServerLogsAppended>();
+  readonly logsAppended$ = this.logsAppended.asObservable();
+
   private get serversValue(): TManagedDevServer[] {
     return [...this.servers.values()];
   }
@@ -79,9 +92,21 @@ export class DevServersService implements OnApplicationShutdown {
       .map((server) => this.toResponse(server));
   }
 
-  async start(
+  getLogs(projectId: number, serverId: string): TDevServerLog[] {
+    return [...this.getServer(projectId, serverId).logs];
+  }
+
+  start(
     projectId: number,
     options: TStartDevServerPayload,
+  ): Promise<TDevServer> {
+    return this.launch(projectId, options);
+  }
+
+  private async launch(
+    projectId: number,
+    options: TStartDevServerPayload,
+    previous?: TManagedDevServer,
   ): Promise<TDevServer> {
     const project = await this.projectsService.findOne(projectId);
     const projectPath = resolve(project.path);
@@ -130,7 +155,13 @@ export class DevServersService implements OnApplicationShutdown {
       await this.ensurePortAvailable(options.port);
     }
 
-    const id = randomUUID();
+    if (previous && this.servers.get(previous.id) !== previous) {
+      throw new ConflictException(
+        'Development server changed while it was restarting',
+      );
+    }
+
+    const id = previous?.id ?? randomUUID();
 
     const spawnOptions: SpawnOptions = {
       cwd: workspacePath,
@@ -157,8 +188,6 @@ export class DevServersService implements OnApplicationShutdown {
           })
         : spawn(packageManager, args, spawnOptions);
 
-    console.log(child);
-
     const server: TManagedDevServer = {
       id,
       projectId,
@@ -173,21 +202,23 @@ export class DevServersService implements OnApplicationShutdown {
       startedAt: new Date(),
       stoppedAt: null,
       error: null,
-      output: [],
+      ...createLogBuffer(previous),
       process: child,
     };
+
+    const firstSeq = server.nextSeq;
 
     this.removeFinishedRuns(server);
     this.servers.set(id, server);
 
-    const onOutput = (chunk: Buffer) => {
-      const text = chunk.toString();
+    const onOutput = (stream: TLogStream, chunk: string) => {
+      const logs = appendOutput(server, stream, chunk);
 
-      appendOutput(server.output, text);
+      this.publishLogs(server, logs);
 
       if (server.url) return;
 
-      const url = findLocalUrl(text);
+      const url = findLocalUrl(logs.map((log) => log.text).join('\n'));
 
       if (url) {
         server.url = url.href;
@@ -195,8 +226,10 @@ export class DevServersService implements OnApplicationShutdown {
       }
     };
 
-    child.stdout?.on('data', onOutput);
-    child.stderr?.on('data', onOutput);
+    child.stdout?.setEncoding('utf8');
+    child.stderr?.setEncoding('utf8');
+    child.stdout?.on('data', (chunk: string) => onOutput('stdout', chunk));
+    child.stderr?.on('data', (chunk: string) => onOutput('stderr', chunk));
 
     child.once('spawn', () => {
       if (server.status === 'STARTING') {
@@ -212,6 +245,7 @@ export class DevServersService implements OnApplicationShutdown {
 
     child.once('close', (code, signal) => {
       server.stoppedAt ??= new Date();
+      this.publishLogs(server, flushPending(server));
 
       if (server.status === 'CRASHED') return;
 
@@ -225,7 +259,10 @@ export class DevServersService implements OnApplicationShutdown {
       }
 
       const reason = `Process exited with ${code !== null ? `code ${code}` : `signal ${signal}`}`;
-      const lastLine = completeLines(server.output).at(-1)?.trim();
+      const lastLine = server.logs
+        .filter((log) => log.seq >= firstSeq)
+        .at(-1)
+        ?.text.trim();
 
       server.status = 'CRASHED';
       server.error = lastLine ? `${reason}: ${lastLine}` : reason;
@@ -237,7 +274,7 @@ export class DevServersService implements OnApplicationShutdown {
   async stop(projectId: number, serverId: string): Promise<TDevServer> {
     const server = this.getServer(projectId, serverId);
 
-    if (server.status === 'STOPPED' || server.status === 'CRASHED') {
+    if (isFinished(server)) {
       return this.toResponse(server);
     }
 
@@ -286,16 +323,28 @@ export class DevServersService implements OnApplicationShutdown {
   }
 
   async restart(projectId: number, serverId: string): Promise<TDevServer> {
-    const { workspacePath, script, port } = this.getServer(projectId, serverId);
+    const previous = this.getServer(projectId, serverId);
+    const { workspacePath, script, port } = previous;
 
-    await this.stop(projectId, serverId);
-    this.servers.delete(serverId);
+    const stopped = await this.stop(projectId, serverId);
 
-    return this.start(projectId, {
-      workspacePath,
-      script,
-      port: port ?? undefined,
-    });
+    if (!isFinished(stopped)) {
+      throw new ConflictException("Couldn't stop the development server");
+    }
+
+    return this.launch(
+      projectId,
+      { workspacePath, script, port: port ?? undefined },
+      previous,
+    );
+  }
+
+  private publishLogs(server: TManagedDevServer, logs: TDevServerLog[]): void {
+    const isCurrentRun = this.servers.get(server.id) === server;
+
+    if (logs.length > 0 && isCurrentRun) {
+      this.logsAppended.next({ serverId: server.id, logs });
+    }
   }
 
   private async ensurePortAvailable(port: number): Promise<void> {
@@ -339,10 +388,8 @@ export class DevServersService implements OnApplicationShutdown {
         server.projectId === next.projectId &&
         server.workspacePath === next.workspacePath &&
         server.script === next.script;
-      const isFinished =
-        server.status === 'STOPPED' || server.status === 'CRASHED';
 
-      if (isSameScript && isFinished) {
+      if (isSameScript && isFinished(server)) {
         this.servers.delete(id);
       }
     }
@@ -386,7 +433,6 @@ export class DevServersService implements OnApplicationShutdown {
       startedAt: server.startedAt.toISOString(),
       stoppedAt: server.stoppedAt?.toISOString() ?? null,
       error: server.error,
-      output: completeLines(server.output),
     };
   }
 }

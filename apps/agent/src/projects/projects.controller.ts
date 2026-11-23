@@ -14,7 +14,9 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Res,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import {
   ZodBody,
   ZodQuery,
@@ -26,8 +28,11 @@ export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
 
   @Post('select-folder')
-  selectFolder() {
-    return this.projectsService.selectFolder();
+  selectFolder(@Res({ passthrough: true }) response: Response) {
+    const controller = new AbortController();
+    response.once('close', () => controller.abort());
+
+    return this.projectsService.selectFolder(controller.signal);
   }
 
   @Post()

@@ -43,7 +43,7 @@ A single local dashboard for the developer's own machine: the web UI pairs with 
 ## Evidence on Hand
 
 - README.md and plan.md (architecture draft v0.4) at the repo root describe the product, MVP scope, and non-goals.
-- Working UI exists for dashboard, projects, git, git-history, todos, and the pairing flow (apps/web/src/pages). No testimonials, case studies, press, or marketing assets exist; none may be fabricated.
+- Working UI exists for dashboard, projects, git, git-history, todos, and the pairing flow (apps/web/src/pages and apps/web/src/features). No testimonials, case studies, press, or marketing assets exist; none may be fabricated.
 
 ## Product Principles
 

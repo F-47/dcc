@@ -2,19 +2,20 @@ import { createBrowserRouter } from "react-router";
 import DashboardLayout from "./components/layouts/dashboard-layout";
 import ProjectLayout from "./components/layouts/project-layout";
 import RootLayout from "./components/layouts/root-layout";
-import AuthGuard from "./pages/auth/auth-guard";
+import AuthGuard from "./pages/auth-guard";
+import DashboardPage from "./pages/dashboard";
+import DevServerLogsPage from "./pages/dev-server-logs";
+import DevServersPage from "./pages/dev-servers";
 import RouteError from "./pages/error";
+import GitPage from "./pages/git";
+import GitChangesPage from "./pages/git-changes";
+import GitHistoryPage from "./pages/git-history";
 import NotFound from "./pages/not-found";
-import Dashboard from "./pages/protected/dashboard/dashboard";
-import DevServers from "./pages/protected/dev-servers/dev-servers";
-import ProjectsDevServers from "./pages/protected/projects/dev-servers/dev-servers";
-import GitChanges from "./pages/protected/projects/git-changes/git-changes";
-import GitHistory from "./pages/protected/projects/git-history/git-history";
-import Git from "./pages/protected/projects/git/git";
-import Projects from "./pages/protected/projects/projects";
-import SingleProject from "./pages/protected/projects/single-project";
-import Todos from "./pages/protected/todos/todos";
-import PairPage from "./pages/public/pair";
+import PairPage from "./pages/pair";
+import ProjectPage from "./pages/project";
+import ProjectDevServersPage from "./pages/project-dev-servers";
+import ProjectsPage from "./pages/projects";
+import TodosPage from "./pages/todos";
 
 export const router = createBrowserRouter([
   {
@@ -39,21 +40,21 @@ export const router = createBrowserRouter([
             children: [
               {
                 path: "/",
-                element: <Dashboard />,
+                element: <DashboardPage />,
                 handle: {
                   title: "Dashboard",
                 },
               },
               {
                 path: "/projects",
-                element: <Projects />,
+                element: <ProjectsPage />,
                 handle: {
                   title: "Projects",
                 },
               },
               {
                 path: "/dev-servers",
-                element: <DevServers />,
+                element: <DevServersPage />,
                 handle: {
                   title: "Dev Servers",
                 },
@@ -69,7 +70,7 @@ export const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                element: <SingleProject />,
+                element: <ProjectPage />,
               },
               {
                 path: "git",
@@ -79,18 +80,18 @@ export const router = createBrowserRouter([
                 children: [
                   {
                     index: true,
-                    element: <Git />,
+                    element: <GitPage />,
                   },
                   {
                     path: "changes",
-                    element: <GitChanges />,
+                    element: <GitChangesPage />,
                     handle: {
                       title: "Git Changes",
                     },
                   },
                   {
                     path: "history",
-                    element: <GitHistory />,
+                    element: <GitHistoryPage />,
                     handle: {
                       title: "Git History",
                     },
@@ -99,16 +100,23 @@ export const router = createBrowserRouter([
               },
               {
                 path: "todos",
-                element: <Todos />,
+                element: <TodosPage />,
                 handle: {
                   title: "Todos",
                 },
               },
               {
                 path: "dev-servers",
-                element: <ProjectsDevServers />,
+                element: <ProjectDevServersPage />,
                 handle: {
                   title: "Dev Servers",
+                },
+              },
+              {
+                path: "dev-servers/:serverId/logs",
+                element: <DevServerLogsPage />,
+                handle: {
+                  title: "Server Logs",
                 },
               },
             ],

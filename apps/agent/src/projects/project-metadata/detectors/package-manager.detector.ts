@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { parsePackageManager, type TPackageManager } from '@dcc/shared';
-import type { TPackageJson } from '../types/project-metadata.types.js';
+import type { TPackageJson } from '../../../common/package-json.js';
 
 @Injectable()
 export class PackageManagerDetector {

@@ -5,7 +5,7 @@ import { extname, join } from 'node:path';
 import {
   IGNORED_DIRS,
   LANGUAGE_BY_EXTENSION,
-} from '../constants/project-metadata.constants.js';
+} from '../project-metadata.constants.js';
 
 const MAX_LANGUAGE_SCAN_DEPTH = 12;
 const MAX_LANGUAGE_SCAN_FILES = 4000;
