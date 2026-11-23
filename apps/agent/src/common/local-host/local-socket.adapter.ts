@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { IoAdapter } from '@nestjs/platform-socket.io';
 import type { IncomingMessage } from 'node:http';
 import type { ServerOptions } from 'socket.io';
-import { getLocalHosts } from '../utils/local-host.utils.js';
+import { getLocalHosts } from './local-hosts.js';
 
 // Sockets skip Express, so CORS and LocalHostMiddleware never see them.
 export class LocalSocketAdapter extends IoAdapter {

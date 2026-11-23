@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   BUILD_TOOLS,
   BUNDLER_OWNED_FRAMEWORKS,
-} from '../constants/project-metadata.constants.js';
+} from '../project-metadata.constants.js';
 
 @Injectable()
 export class BuildToolDetector {

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { LANGUAGE_PRIORITY } from '../constants/project-metadata.constants.js';
+import { LANGUAGE_PRIORITY } from '../project-metadata.constants.js';
 import { LanguageScanner } from '../scanners/language.scanner.js';
 
 @Injectable()

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { readdir } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
-import { IGNORED_DIRS } from '../constants/project-metadata.constants.js';
+import { IGNORED_DIRS } from '../project-metadata.constants.js';
 
 const MAX_PACKAGE_DEPTH = 4;
 const MAX_PACKAGES = 50;

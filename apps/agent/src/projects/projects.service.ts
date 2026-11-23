@@ -11,8 +11,8 @@ import { resolve } from 'node:path';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ProjectMetadataService } from './project-metadata/project-metadata.service.js';
-import { toFolderPickerException } from './utils/folder-picker.utils.js';
-import { readPackageJson } from './utils/package-json.utils.js';
+import { toFolderPickerException } from './folder-picker.errors.js';
+import { readPackageJson } from '../common/package-json.js';
 
 const projectInclude = {
   metadata: true,

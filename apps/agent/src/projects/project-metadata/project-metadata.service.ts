@@ -1,8 +1,11 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { readdir, stat } from 'node:fs/promises';
 import { Prisma } from '../../../generated/prisma/client.js';
-import { readPackageJson } from '../utils/package-json.utils.js';
-import { isLocalAbsolutePath } from '../utils/project-path.utils.js';
+import {
+  readPackageJson,
+  type TPackageJson,
+} from '../../common/package-json.js';
+import { isLocalAbsolutePath } from '../project-path.js';
 import { BuildToolDetector } from './detectors/build-tool.detector.js';
 import { FrameworkDetector } from './detectors/framework.detector.js';
 import { LanguageDetector } from './detectors/language.detector.js';
@@ -11,9 +14,8 @@ import { PackageManagerDetector } from './detectors/package-manager.detector.js'
 import { WorkspaceScanner } from './scanners/workspace.scanner.js';
 import type {
   TDetectedPackage,
-  TPackageJson,
   TProjectStack,
-} from './types/project-metadata.types.js';
+} from './project-metadata.types.js';
 
 @Injectable()
 export class ProjectMetadataService {

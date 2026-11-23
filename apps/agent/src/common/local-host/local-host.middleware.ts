@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { getLocalHosts } from '../utils/local-host.utils.js';
+import { getLocalHosts } from './local-hosts.js';
 
 @Injectable()
 export class LocalHostMiddleware implements NestMiddleware {

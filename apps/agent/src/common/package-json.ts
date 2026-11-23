@@ -1,6 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { TPackageJson } from '../project-metadata/types/project-metadata.types.js';
+
+export type TPackageJson = {
+  name?: string;
+  packageManager?: string;
+  scripts?: Record<string, string>;
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+  workspaces?: string[] | { packages?: string[] };
+};
 
 export async function readPackageJson(
   dir: string,

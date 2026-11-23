@@ -5,7 +5,7 @@ import {
   type CanActivate,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { AuthService } from '../auth/auth.service.js';
+import { AuthService } from './auth.service.js';
 import { IS_PUBLIC_KEY } from '../common/decorators/public.decorator.js';
 import type { AgentSession } from '../../generated/prisma/client.js';
 

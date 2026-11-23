@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import { LocalSocketAdapter } from './common/adapters/local-socket.adapter.js';
+import { LocalSocketAdapter } from './common/local-host/local-socket.adapter.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
