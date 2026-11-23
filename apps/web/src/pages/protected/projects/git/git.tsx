@@ -8,7 +8,7 @@ import QueryFallback from "@/components/query-fallback";
 import { Button } from "@/components/ui/button";
 import { useGetGitOverview } from "@/services/git";
 import { useGetProjectById } from "@/services/projects";
-import { formatDateTime } from "@/utils/date";
+import { formatDate } from "@/utils/date";
 import { primaryChangeCode } from "@/utils/git-status";
 import { STATE_TONES, TONES } from "@/utils/tone";
 import ChangedFileRow from "./components/changed-file-row";
@@ -162,7 +162,7 @@ function Git() {
                       <div className="min-w-0">
                         <p className="text-foreground truncate text-sm font-medium">{commit.message}</p>
                         <p className="text-muted-foreground text-xs">
-                          {commit.author} · {formatDateTime(commit.date)}
+                          {commit.author} · {formatDate(commit.date)}
                         </p>
                       </div>
 

@@ -30,7 +30,7 @@ import {
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
 import { useDeleteTodo, useGetTodos, useSetTodoCompletion } from "@/services/todos";
-import { formatDate, formatDateTime } from "@/utils/date";
+import { formatDate } from "@/utils/date";
 import { STATE_TONES, TONES } from "@/utils/tone";
 import TodoForm from "./components/todo-form";
 
@@ -236,7 +236,7 @@ function Todos() {
                         {todo.dueDate && (
                           <Badge variant={overdue ? "destructive" : "outline"} className="gap-1">
                             <CalendarClock className="size-3" />
-                            {overdue ? "Overdue" : "Due"} {formatDate(todo.dueDate)}
+                            {overdue ? "Overdue" : "Due"} {formatDate(todo.dueDate, "date")}
                           </Badge>
                         )}
 
@@ -248,7 +248,7 @@ function Todos() {
                       )}
 
                       {todo.isCompleted && todo.completedAt && (
-                        <p className="text-muted-foreground text-xs">Completed {formatDateTime(todo.completedAt)}</p>
+                        <p className="text-muted-foreground text-xs">Completed {formatDate(todo.completedAt)}</p>
                       )}
                     </div>
                   </button>

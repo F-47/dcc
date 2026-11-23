@@ -5,7 +5,7 @@ import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { TDevServerAction } from "@/services/dev-servers";
-import { formatDateTime } from "@/utils/date";
+import { formatDate } from "@/utils/date";
 
 const STATUS_STYLES: Record<TDevServer["status"], string> = {
   RUNNING: "border-emerald-500/20 bg-emerald-500/10 text-emerald-600",
@@ -112,7 +112,7 @@ function DevServerRow({ server, showProject, onAction, pendingAction }: RowProps
 
       <p className="text-muted-foreground text-xs">
         <span className="md:hidden">Started </span>
-        {formatDateTime(server.startedAt)}
+        {formatDate(server.startedAt)}
       </p>
 
       <div className="flex justify-start gap-2 md:justify-end">
