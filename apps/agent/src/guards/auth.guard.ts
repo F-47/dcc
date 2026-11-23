@@ -5,8 +5,7 @@ import {
   type CanActivate,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { createHash } from 'node:crypto';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { AuthService } from '../auth/auth.service.js';
 import { IS_PUBLIC_KEY } from '../common/decorators/public.decorator.js';
 import type { AgentSession } from '../../generated/prisma/client.js';
 
@@ -21,7 +20,7 @@ export type TAuthenticatedRequest = {
 export class AuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    private readonly prisma: PrismaService,
+    private readonly authService: AuthService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -31,6 +30,15 @@ export class AuthGuard implements CanActivate {
     ]);
 
     if (isPublic) return true;
+
+    // Sockets are authenticated once, when they connect.
+    if (context.getType() === 'ws') {
+      const { data } = context
+        .switchToWs()
+        .getClient<{ data?: { session?: AgentSession } }>();
+
+      return Boolean(data?.session);
+    }
 
     const request = context.switchToHttp().getRequest<TAuthenticatedRequest>();
 
@@ -42,25 +50,7 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException('Authentication required.');
     }
 
-    const tokenHash = createHash('sha256').update(token).digest('hex');
-
-    const session = await this.prisma.agentSession.findUnique({
-      where: { tokenHash },
-    });
-
-    if (!session) {
-      throw new UnauthorizedException('Invalid session.');
-    }
-
-    if (session.expiresAt <= new Date()) {
-      await this.prisma.agentSession.delete({
-        where: { id: session.id },
-      });
-
-      throw new UnauthorizedException('Session expired.');
-    }
-
-    request.session = session;
+    request.session = await this.authService.findSession(token);
 
     return true;
   }

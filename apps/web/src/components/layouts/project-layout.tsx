@@ -52,6 +52,7 @@ function ProjectLayout() {
       label: "Dev Servers",
       href: `/projects/${projectId}/dev-servers`,
       icon: ServerIcon,
+      end: false,
     },
   ];
 
@@ -89,8 +90,12 @@ function ProjectLayout() {
     "/git/history": [gitCrumb, { label: "History" }],
     "/todos": [{ label: "Todos" }],
     "/dev-servers": [{ label: "Dev Servers" }],
+    "/dev-servers/logs": [{ label: "Dev Servers", href: `${basePath}/dev-servers` }, { label: "Logs" }],
   };
-  const section = pathname.slice(basePath.length).replace(/\/$/, "");
+  const section = pathname
+    .slice(basePath.length)
+    .replace(/\/$/, "")
+    .replace(/^\/dev-servers\/[^/]+\/logs$/, "/dev-servers/logs");
 
   const breadcrumbItems: TBreadcrumbItem[] = [
     { label: "Projects", href: "/projects" },

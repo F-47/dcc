@@ -54,6 +54,7 @@ export type TNavItem = {
   label: string;
   href: string;
   icon: LucideIcon;
+  end?: boolean;
   children?: TNavItem[];
 };
 
@@ -73,7 +74,7 @@ export function SidebarNavItem({ item }: { item: TNavItem }) {
   }
 
   if (!hasChildren) {
-    return <SidebarNavLink label={item.label} href={item.href} icon={item.icon} />;
+    return <SidebarNavLink label={item.label} href={item.href} icon={item.icon} end={item.end} />;
   }
 
   return (
