@@ -25,17 +25,16 @@ import {
   type TStartDevServerPayload,
 } from '@dcc/shared';
 import { ProjectsService } from '../projects/projects.service.js';
-import { readPackageJson } from '../projects/utils/package-json.utils.js';
+import { readPackageJson } from '../common/package-json.js';
+import { buildRunArgs, findLocalUrl } from './dev-server.command.js';
 import {
   appendOutput,
-  buildRunArgs,
   createLogBuffer,
-  findLocalUrl,
   flushPending,
   type TLogBuffer,
   type TLogStream,
-} from './utils/dev-server.utils.js';
-import { isPortInUse } from './utils/port.utils.js';
+} from './dev-server.logs.js';
+import { isPortInUse } from './port.js';
 
 const execFileAsync = promisify(execFile);
 

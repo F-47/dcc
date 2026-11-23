@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { FRAMEWORKS } from '../constants/project-metadata.constants.js';
+import { FRAMEWORKS } from '../project-metadata.constants.js';
 
 @Injectable()
 export class FrameworkDetector {
