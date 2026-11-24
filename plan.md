@@ -338,6 +338,20 @@ PostgreSQL will store application metadata and configuration. It will not store 
 | createdAt | Registration timestamp     |
 | updatedAt | Last metadata update       |
 
+**GitAccount**
+
+| Field     | Purpose                                |
+| --------- | -------------------------------------- |
+| id        | Unique identifier                      |
+| host      | Site of the login, such as github.com  |
+| username  | Username on that site, unique per host |
+| name      | Commit name, if set                    |
+| email     | Commit email, if set                   |
+| createdAt | Creation timestamp                     |
+| updatedAt | Last update                            |
+
+A project refers to its selected account through `gitAccountId`. No passwords or tokens are stored.
+
 **ProcessSession**
 
 | Field       | Purpose                               |
@@ -400,6 +414,33 @@ These endpoints are a draft. Request schemas, response formats, validation rules
 
 Stop and other terminal lifecycle actions use POST action endpoints rather than DELETE, reserving DELETE for resource deletion only.
 
+### 8.1.1 Git Accounts
+
+One repository has one selected Git account, used for its commits and for its HTTPS authentication. An account is a `host` and `username` that is signed in on this device. Every response uses the standard `data` envelope.
+
+| Method | Endpoint                                     | Input                                 | `data`                       | Errors             |
+| ------ | -------------------------------------------- | ------------------------------------- | ---------------------------- | ------------------ |
+| GET    | `/api/git-accounts`                          | -                                     | `TGitAccount[]`              | -                  |
+| GET    | `/api/git-accounts/identity-options`         | query: `host`, `username`             | `TGitIdentityOption[]`       | 400, 404           |
+| PUT    | `/api/git-accounts/identity`                 | `host`, `username`, `name`, `email`   | `TGitAccount`                | 400, 404           |
+| GET    | `/api/git-accounts/global`                   | -                                     | `TGitGlobalIdentity`         | 500                |
+| PUT    | `/api/git-accounts/global`                   | `host`, `username`                    | `TGitGlobalIdentity`         | 400, 404, 409, 503 |
+| DELETE | `/api/git-accounts/login`                    | query: `host`, `username`, `source`   | null                         | 400, 404, 503      |
+| GET    | `/api/projects/:projectId/git/account`       | -                                     | `TRepositoryAccount` or null | 404                |
+| PUT    | `/api/projects/:projectId/git/account`       | `host`, `username`, `replaceExisting` | `TRepositoryAccount`         | 400, 404, 409      |
+| DELETE | `/api/projects/:projectId/git/account`       | -                                     | `TRepositoryAccount`         | 404, 409           |
+| POST   | `/api/projects/:projectId/git/account/check` | -                                     | `TGitConnectionCheck`        | 404, 409           |
+
+- Detection is read-only and returns host, username, and source, never a token. A missing tool is skipped.
+- `identity-options` asks the provider through its CLI. When it reports nothing, the global Git identity is returned with `isFallback`. Neither is assumed; the user chooses.
+- Selecting writes only the repository's local Git config: `user.name`, `user.email`, and `credential.<origin>.helper` and `.username` for its HTTP(S) remotes on the account's host. No token is stored. Selecting never changes global config or remote URLs.
+- Values DCC replaces are kept in `dcc.previousconfig` in the same local config and are put back by DELETE.
+- PUT returns 409 when the account is signed out, has no commit email, has no matching remote, or would replace the repository's own config without `replaceExisting`.
+- PUT `global` is the only operation that changes global config: it replaces `user.name` and `user.email`, and makes a GitHub CLI account the active one. Both are undone together when a step fails.
+- SSH remotes keep using the user's SSH key. Only the commit identity applies to them.
+- No login is configured for a plain HTTP remote, except on the loopback interface.
+- `check` contacts the remote with an empty dry-run push, which needs a login even for a public repository, and runs only on request.
+
 ### 8.2 WebSocket Events
 
 The WebSocket gateway will support real-time process information.
@@ -456,6 +497,7 @@ The MVP will use the installed Git CLI to inspect local repositories.
 - Retrieve the current branch.
 - Retrieve working-tree status and changed-file counts.
 - Display recent commits.
+- Select the Git account a project commits and authenticates with.
 - Report Git errors in a user-friendly format.
 
 ### 10.2 Constraints
