@@ -8,5 +8,6 @@ import { GitCommands } from './git.commands.js';
   imports: [ProjectsModule],
   controllers: [GitController],
   providers: [GitService, GitCommands],
+  exports: [GitService, GitCommands],
 })
 export class GitModule {}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { TGitAccountKey } from "./git-accounts.js";
 import { paginationQuerySchema, type TPaginatedResponse } from "./pagination.js";
 
 export type TGitFile = {
@@ -41,3 +42,28 @@ export const gitCommitsQuerySchema = paginationQuerySchema.extend({
 });
 
 export type TGitCommitsQuery = z.infer<typeof gitCommitsQuerySchema>;
+
+export type TRepositoryRemote = {
+  name: string;
+  host: string;
+  // How Git authenticates: the selected account, an SSH key, the remote URL itself, or the default of this device.
+  // "insecure" is plain HTTP, which no login is configured for.
+  auth: "account" | "ssh-key" | "url" | "insecure" | "default";
+};
+
+export type TRepositoryAccount = {
+  account: TGitAccountKey | null;
+  // "changed" means the config of the repository no longer matches the selected account.
+  state: "none" | "active" | "changed" | "signed-out";
+  name: string | null;
+  email: string | null;
+  isLocal: boolean;
+  hasCustomConfig: boolean;
+  remotes: TRepositoryRemote[];
+};
+
+export type TGitConnectionCheck = {
+  isConnected: boolean;
+  remote: string;
+  message: string | null;
+};

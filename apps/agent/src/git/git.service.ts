@@ -87,7 +87,7 @@ export class GitService {
     return this.readCommits(path, query);
   }
 
-  private async getProjectPath(projectId: number): Promise<string> {
+  async getProjectPath(projectId: number): Promise<string> {
     const { path } = await this.projectsService.findOne(projectId);
 
     await this.gitCommands.ensureProjectDirectory(path);
@@ -95,7 +95,7 @@ export class GitService {
     return path;
   }
 
-  private async getRepositoryPath(projectId: number): Promise<string> {
+  async getRepositoryPath(projectId: number): Promise<string> {
     const path = await this.getProjectPath(projectId);
 
     if (!(await this.isGitRepository(path))) {
@@ -105,7 +105,7 @@ export class GitService {
     return path;
   }
 
-  private async isGitRepository(path: string): Promise<boolean> {
+  async isGitRepository(path: string): Promise<boolean> {
     try {
       await this.gitCommands.run(['rev-parse', '--is-inside-work-tree'], path);
       return true;

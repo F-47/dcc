@@ -1,0 +1,54 @@
+import type { TGitAccount } from '@dcc/shared';
+import type { TGitConfig } from './git-config.service.js';
+
+type TToolPaths = { gh: string | null; glab: string | null };
+
+// The repository settings that make Git commit and authenticate as one account.
+export function buildAccountConfig(
+  account: TGitAccount & { name: string; email: string },
+  origins: string[],
+  tools: TToolPaths,
+): TGitConfig | null {
+  const helper = buildCredentialHelper(account, tools);
+
+  if (!helper) return null;
+
+  const config: TGitConfig = {
+    'user.name': [account.name],
+    'user.email': [account.email],
+  };
+
+  for (const origin of origins) {
+    // The empty value stops Git from also asking helpers set for the whole machine.
+    config[`credential.${origin}.helper`] = ['', helper];
+    config[`credential.${origin}.username`] = [account.username];
+  }
+
+  return config;
+}
+
+// No helper stores a token: each asks the tool that owns the login when Git needs it.
+// Host and username are restricted to characters that are inert in a shell.
+function buildCredentialHelper(
+  { host, username, sources }: TGitAccount,
+  { gh, glab }: TToolPaths,
+): string | null {
+  if (sources.includes('GitHub CLI') && gh) {
+    // Unlike `gh auth git-credential`, this does not depend on the active account.
+    return `!f() { test "$1" = get || exit 0; t=$(${quote(gh)} auth token --hostname ${host} --user ${username}) && printf 'username=%s\\npassword=%s\\n' ${username} "$t"; }; f`;
+  }
+
+  if (sources.includes('GitLab CLI') && glab) {
+    // glab keeps one account per host, so a different one must not be used silently.
+    return `!f() { test "$1" = get || exit 0; test "$(${quote(glab)} config get user --host ${host})" = ${username} || exit 0; ${quote(glab)} auth git-credential get; }; f`;
+  }
+
+  return sources.includes('Windows Credential Manager') ||
+    sources.includes('Git Credential Manager')
+    ? 'manager'
+    : null;
+}
+
+function quote(path: string) {
+  return `'${path.replaceAll("'", "'\\''")}'`;
+}

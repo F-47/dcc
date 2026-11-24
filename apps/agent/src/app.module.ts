@@ -17,6 +17,7 @@ import { DevServersModule } from './dev-servers/dev-servers.module.js';
 import { AuthGuard } from './auth/auth.guard.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { ProjectGitAccountModule } from './project-git-account/project-git-account.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { TodosModule } from './todos/todos.module.js';
 
@@ -33,6 +34,7 @@ import { TodosModule } from './todos/todos.module.js';
     AuthModule,
     GitModule,
     GitAccountsModule,
+    ProjectGitAccountModule,
     TodosModule,
     DevServersModule,
   ],
