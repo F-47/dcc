@@ -1,5 +1,5 @@
 import type { TRepositoryAccount } from '@dcc/shared';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import { GitCommands } from './git.commands.js';
 
@@ -97,6 +97,30 @@ export class GitConfigService {
       localKeys: [...new Set(local.map(({ key }) => key))],
       backup: parseBackup(local.find(({ key }) => key === BACKUP_KEY)?.value),
     };
+  }
+
+  // Subfolders and worktrees of one repository share their local config, so they have the same store.
+  async findStore(path: string): Promise<string | null> {
+    try {
+      await this.gitCommands.ensureProjectDirectory(path);
+
+      const store = await this.gitCommands.run(
+        ['rev-parse', '--path-format=absolute', '--git-common-dir'],
+        path,
+      );
+
+      return process.platform === 'win32'
+        ? store.trim().toLowerCase()
+        : store.trim();
+    } catch (error) {
+      if (error instanceof NotFoundException) return null;
+
+      if (this.gitCommands.getStderr(error).includes('not a git repository')) {
+        return null;
+      }
+
+      throw error;
+    }
   }
 
   private async readBackup(path: string): Promise<TGitConfig | null> {
