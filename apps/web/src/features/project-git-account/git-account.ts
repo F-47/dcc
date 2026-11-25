@@ -1,4 +1,11 @@
-import type { TGitAccount, TGitAccountKey, TRepositoryAccount, TRepositoryRemote } from "@dcc/shared";
+import type {
+  TGitAccount,
+  TGitAccountKey,
+  TGitGlobalDefault,
+  TRepositoryAccount,
+  TRepositoryRemote,
+} from "@dcc/shared";
+import { isGlobalDefault } from "../git-accounts/account-status";
 
 export function findUsableAccounts(accounts: TGitAccount[], remotes: TRepositoryRemote[]) {
   return accounts.filter(
@@ -7,21 +14,85 @@ export function findUsableAccounts(accounts: TGitAccount[], remotes: TRepository
   );
 }
 
-// Without its own settings a project uses the device's defaults, which can already be an account.
-// The commit details say nothing about who pushes, so it must be the only account on that site.
-export function findDefaultAccount(accounts: TGitAccount[], repository: TRepositoryAccount) {
-  const { account: selected, name, email, isLocal, hasCustomConfig, remotes } = repository;
-  const hasLoginInUrl = remotes.some((remote) => remote.auth === "url");
-
-  if (selected || isLocal || hasCustomConfig || hasLoginInUrl || remotes.length === 0) return null;
-
-  const [account, ...others] = findUsableAccounts(accounts, remotes);
-  const isMatch = account && account.name === name && account.email === email?.toLowerCase();
-
-  return isMatch && others.length === 0 ? account : null;
+// The account a project acts as on the global default, so selecting it would change nothing.
+export function findGlobalAccount(
+  accounts: TGitAccount[],
+  repository: TRepositoryAccount,
+  globalDefault: TGitGlobalDefault | undefined,
+) {
+  return findOnly(
+    findUsableAccounts(accounts, repository.remotes).filter(
+      (account) =>
+        isGlobalDefault(account, globalDefault) && pushesWithoutSelecting(account, repository, globalDefault),
+    ),
+  );
 }
 
-export function describeRepository({ account, state, hasCustomConfig, remotes }: TRepositoryAccount) {
+// The account whose commit identity the project has in its own Git config.
+export function findMatchingAccount(accounts: TGitAccount[], repository: TRepositoryAccount) {
+  const { account: selected, isLocal, name, email, remotes } = repository;
+
+  if (selected || !isLocal) return null;
+
+  return findOnly(
+    findUsableAccounts(accounts, remotes).filter(
+      (account) => account.name === name && account.email === email?.toLowerCase(),
+    ),
+  );
+}
+
+// SSH keys and logins in the URL push without an account. Otherwise the login for the whole machine
+// decides, unless the project has credential settings of its own.
+export function pushesWithoutSelecting(
+  account: TGitAccount,
+  { remotes, hasCustomLogin }: TRepositoryAccount,
+  globalDefault: TGitGlobalDefault | undefined,
+) {
+  const needsLogin = remotes.some(({ auth }) => auth === "account" || auth === "default");
+  const isMachineLogin = globalDefault?.pushers.some((key) => isSameAccount(account, key)) ?? false;
+
+  return !needsLogin || (!hasCustomLogin && isMachineLogin);
+}
+
+function findOnly(accounts: TGitAccount[]) {
+  return accounts.length === 1 ? accounts[0] : null;
+}
+
+export function isSameAccount(account: TGitAccountKey, other: TGitAccountKey | null) {
+  return account.host === other?.host && account.username === other.username;
+}
+
+// The project's commits follow the global config, even when that cannot be matched to one account.
+export function isUsingGlobalDefault({ account, isLocal, hasCustomConfig }: TRepositoryAccount) {
+  return !account && !isLocal && !hasCustomConfig;
+}
+
+// None of these is an account, so none may read like one.
+export function describeOwnSettings({ account, isLocal }: TRepositoryAccount) {
+  if (account) return "Previous project settings";
+
+  return isLocal ? "Other name and email" : "Other Git settings";
+}
+
+// The same short answer wherever a project is shown.
+export function describeCurrentAccount(
+  repository: TRepositoryAccount,
+  accounts: TGitAccount[],
+  globalDefault: TGitGlobalDefault | undefined,
+) {
+  if (repository.account) return repository.account.username;
+  if (isUsingGlobalDefault(repository)) {
+    return describeGlobalDefault(findGlobalAccount(accounts, repository, globalDefault));
+  }
+
+  return findMatchingAccount(accounts, repository)?.username ?? describeOwnSettings(repository);
+}
+
+export function describeGlobalDefault(account: TGitAccount | null) {
+  return account ? `${account.username} (default)` : "Global default";
+}
+
+export function describeRepository({ account, state, remotes }: TRepositoryAccount) {
   const notes: string[] = [];
 
   if (state === "changed") {
@@ -31,8 +102,6 @@ export function describeRepository({ account, state, hasCustomConfig, remotes }:
   if (state === "signed-out") {
     notes.push("This account is signed out on this device. Sign in again to push and pull.");
   }
-
-  if (hasCustomConfig) notes.push("This project has its own Git settings.");
 
   for (const remote of remotes) {
     const note = describeRemote(remote, account);

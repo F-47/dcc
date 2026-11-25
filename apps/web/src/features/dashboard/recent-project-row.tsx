@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { ChevronRight, FolderGit2, GitBranch, ListTodo, Server, type LucideIcon } from "lucide-react";
 import { Link } from "react-router";
 import type { TGetProject } from "@dcc/shared";
+import ProjectGitAccountLabel from "@/components/project-git-account-label";
 import StackBadges from "@/components/stack-badges";
 import { Button } from "@/components/ui/button";
 import { formatRelativeTime } from "@/utils/date";
@@ -34,6 +35,8 @@ function RecentProjectRow({ project }: Props) {
       </div>
 
       <StackBadges stack={project.metadata} maxItems={2} className="hidden lg:flex" />
+
+      <ProjectGitAccountLabel project={project} className="hidden w-36 shrink-0 md:flex" />
 
       <span className="text-muted-foreground hidden w-28 shrink-0 text-right text-xs sm:block">
         {project.lastOpenedAt ? formatRelativeTime(project.lastOpenedAt) : "Never opened"}
