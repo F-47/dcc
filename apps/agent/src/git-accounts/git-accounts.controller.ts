@@ -1,12 +1,14 @@
 import {
   type TGitAccountKey,
+  type TManualGitAccountPayload,
   type TRemoveGitLoginQuery,
   type TSetGitAccountIdentityPayload,
   gitAccountKeySchema,
+  manualGitAccountSchema,
   removeGitLoginQuerySchema,
   setGitAccountIdentitySchema,
 } from '@dcc/shared';
-import { Controller, Delete, Get, Put } from '@nestjs/common';
+import { Controller, Delete, Get, Post, Put } from '@nestjs/common';
 import {
   ZodBody,
   ZodQuery,
@@ -24,6 +26,24 @@ export class GitAccountsController {
   @Get()
   findAll() {
     return this.gitAccountsService.findAll();
+  }
+
+  @Post()
+  add(@ZodBody(manualGitAccountSchema) data: TManualGitAccountPayload) {
+    return this.gitAccountsService.add(data);
+  }
+
+  @Put()
+  update(
+    @ZodQuery(gitAccountKeySchema) key: TGitAccountKey,
+    @ZodBody(manualGitAccountSchema) data: TManualGitAccountPayload,
+  ) {
+    return this.gitAccountsService.update(key, data);
+  }
+
+  @Delete()
+  remove(@ZodQuery(gitAccountKeySchema) key: TGitAccountKey) {
+    return this.gitAccountsService.remove(key);
   }
 
   @Get('identity-options')

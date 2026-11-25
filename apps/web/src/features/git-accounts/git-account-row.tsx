@@ -1,6 +1,6 @@
 import { Globe, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import type { TGitAccount, TGitAccountSource, TGitGlobalIdentity } from "@dcc/shared";
+import { MANUAL_GIT_SOURCE, type TGitAccount, type TGitGlobalIdentity, type TGitLoginSource } from "@dcc/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ type Props = {
 };
 
 function GitAccountRow({ account, globalIdentity, onEdit }: Props) {
-  const [sourceToRemove, setSourceToRemove] = useState<TGitAccountSource | null>(null);
+  const [sourceToRemove, setSourceToRemove] = useState<TGitLoginSource | null>(null);
 
   const [isGlobalOpen, setIsGlobalOpen] = useState(false);
 
@@ -31,6 +31,7 @@ function GitAccountRow({ account, globalIdentity, onEdit }: Props) {
 
   const { host, username, name, email, sources } = account;
   const isSignedIn = sources.length > 0;
+  const loginSources = sources.filter((source): source is TGitLoginSource => source !== MANUAL_GIT_SOURCE);
   const isGlobal =
     Boolean(name && email) && name === globalIdentity?.name && email === globalIdentity?.email?.toLowerCase();
   const canBeGlobal = isSignedIn && Boolean(name && email) && !isGlobal;
@@ -111,7 +112,7 @@ function GitAccountRow({ account, globalIdentity, onEdit }: Props) {
                 Use globally
               </DropdownMenuItem>
             )}
-            {sources.map((source) => (
+            {loginSources.map((source) => (
               <DropdownMenuItem key={source} variant="destructive" onClick={() => setSourceToRemove(source)}>
                 <Trash2 />
                 Sign out of {source}

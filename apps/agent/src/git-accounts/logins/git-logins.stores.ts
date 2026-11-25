@@ -1,4 +1,4 @@
-import type { TGitAccountKey, TGitAccountSource } from '@dcc/shared';
+import type { TGitAccountKey, TGitLoginSource } from '@dcc/shared';
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -12,7 +12,7 @@ import {
 } from './git-logins.parser.js';
 
 export type TGitLoginStore = {
-  source: TGitAccountSource;
+  source: TGitLoginSource;
   find: () => Promise<TGitAccountKey[]>;
   remove: (login: TGitAccountKey) => Promise<void>;
 };
