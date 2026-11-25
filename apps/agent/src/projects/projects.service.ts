@@ -21,6 +21,9 @@ const projectInclude = {
       path: 'asc',
     },
   },
+  gitAccount: {
+    select: { host: true, username: true },
+  },
 } satisfies Prisma.ProjectInclude;
 
 @Injectable()

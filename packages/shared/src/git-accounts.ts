@@ -80,6 +80,11 @@ export type TGitGlobalIdentity = {
   email: string | null;
 };
 
+// `pushers` holds the accounts that projects without a login of their own push as, as far as DCC can tell.
+export type TGitGlobalDefault = TGitGlobalIdentity & {
+  pushers: TGitAccountKey[];
+};
+
 // A fallback is not tied to the account in any way, so it is offered only when nothing else is found.
 export type TGitIdentityOption = TGitCommitIdentity & {
   source: string;

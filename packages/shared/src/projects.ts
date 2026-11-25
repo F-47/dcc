@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { TPackageManager } from "./dev-servers.js";
 import { textField } from "./fields.js";
+import type { TGitAccountKey } from "./git-accounts.js";
 
 export const createProjectPayloadSchema = z.strictObject({
   name: textField("Project name", 100),
@@ -44,6 +45,7 @@ export type TGetProject = TProject & {
   updatedAt: string;
   metadata: TProjectMetadata | null;
   packages: TProjectPackage[];
+  gitAccount: TGitAccountKey | null;
 };
 
 export type TCreateProjectPayload = TProject;
