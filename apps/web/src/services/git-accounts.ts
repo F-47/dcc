@@ -2,13 +2,26 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   TGitAccount,
   TGitAccountKey,
+  TGitGlobalDefault,
   TGitGlobalIdentity,
   TGitIdentityOption,
+  TManualGitAccountPayload,
   TRemoveGitLoginQuery,
   TSetGitAccountIdentityPayload,
 } from "@dcc/shared";
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
+
+// Accounts decide what projects use, so a change to one refreshes both. Nothing waits for it, because
+// a removed account's row would be gone before it could report the result.
+function useInvalidateGitAccounts() {
+  const queryClient = useQueryClient();
+
+  return () => {
+    queryClient.invalidateQueries({ queryKey: ["projects"] });
+    queryClient.invalidateQueries({ queryKey: ["git-accounts"] });
+  };
+}
 
 export async function getGitAccounts() {
   const response = await api.get<TApiEnvelope<TGitAccount[]>>("/git-accounts");
@@ -20,6 +33,53 @@ export function useGetGitAccounts() {
     queryKey: ["git-accounts"],
     queryFn: getGitAccounts,
     refetchOnWindowFocus: true,
+  });
+}
+
+export async function addGitAccount(payload: TManualGitAccountPayload) {
+  const response = await api.post<TApiEnvelope<TGitAccount>>("/git-accounts", payload);
+  return response.data.data;
+}
+
+export function useAddGitAccount() {
+  const invalidateGitAccounts = useInvalidateGitAccounts();
+
+  return useMutation({
+    mutationFn: addGitAccount,
+    onSuccess: invalidateGitAccounts,
+  });
+}
+
+type TUpdateGitAccount = {
+  account: TGitAccountKey;
+  payload: TManualGitAccountPayload;
+};
+
+export async function updateGitAccount({ account: { host, username }, payload }: TUpdateGitAccount) {
+  const response = await api.put<TApiEnvelope<TGitAccount>>("/git-accounts", payload, { params: { host, username } });
+  return response.data.data;
+}
+
+export function useUpdateGitAccount() {
+  const invalidateGitAccounts = useInvalidateGitAccounts();
+
+  return useMutation({
+    mutationFn: updateGitAccount,
+    onSuccess: invalidateGitAccounts,
+  });
+}
+
+export async function removeGitAccount({ host, username }: TGitAccountKey) {
+  const response = await api.delete<TApiEnvelope<null>>("/git-accounts", { params: { host, username } });
+  return response.data.data;
+}
+
+export function useRemoveGitAccount() {
+  const invalidateGitAccounts = useInvalidateGitAccounts();
+
+  return useMutation({
+    mutationFn: removeGitAccount,
+    onSuccess: invalidateGitAccounts,
   });
 }
 
@@ -37,15 +97,15 @@ export function useGetGitIdentityOptions({ host, username }: TGitAccountKey) {
   });
 }
 
-export async function getGlobalGitIdentity() {
-  const response = await api.get<TApiEnvelope<TGitGlobalIdentity>>("/git-accounts/global");
+export async function getGlobalGitDefault() {
+  const response = await api.get<TApiEnvelope<TGitGlobalDefault>>("/git-accounts/global");
   return response.data.data;
 }
 
-export function useGetGlobalGitIdentity() {
+export function useGetGlobalGitDefault() {
   return useQuery({
     queryKey: ["git-accounts", "global"],
-    queryFn: getGlobalGitIdentity,
+    queryFn: getGlobalGitDefault,
     refetchOnWindowFocus: true,
   });
 }
@@ -56,14 +116,11 @@ export async function setGlobalGitAccount(key: TGitAccountKey) {
 }
 
 export function useSetGlobalGitAccount() {
-  const queryClient = useQueryClient();
+  const invalidateGitAccounts = useInvalidateGitAccounts();
 
   return useMutation({
     mutationFn: setGlobalGitAccount,
-    onSuccess: (identity) => {
-      queryClient.setQueryData(["git-accounts", "global"], identity);
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
-    },
+    onSuccess: invalidateGitAccounts,
   });
 }
 
@@ -73,14 +130,11 @@ export async function setGitAccountIdentity(payload: TSetGitAccountIdentityPaylo
 }
 
 export function useSetGitAccountIdentity() {
-  const queryClient = useQueryClient();
+  const invalidateGitAccounts = useInvalidateGitAccounts();
 
   return useMutation({
     mutationFn: setGitAccountIdentity,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
-      return queryClient.invalidateQueries({ queryKey: ["git-accounts"] });
-    },
+    onSuccess: invalidateGitAccounts,
   });
 }
 
@@ -90,13 +144,10 @@ export async function removeGitLogin(params: TRemoveGitLoginQuery) {
 }
 
 export function useRemoveGitLogin() {
-  const queryClient = useQueryClient();
+  const invalidateGitAccounts = useInvalidateGitAccounts();
 
   return useMutation({
     mutationFn: removeGitLogin,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
-      queryClient.invalidateQueries({ queryKey: ["git-accounts"] });
-    },
+    onSuccess: invalidateGitAccounts,
   });
 }

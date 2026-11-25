@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import {
   gitCommitIdentitySchema,
@@ -32,13 +33,21 @@ function GitIdentityForm({ account, onClose, onSaved }: Props) {
   });
 
   const errors = form.formState.errors;
-  const hasAccountOptions = options.some((option) => !option.isFallback);
+  const accountOption = options.find((option) => !option.isFallback);
+  const hasAccountOptions = accountOption !== undefined;
   const isPending = setIdentityMutation.isPending;
 
   const handlePick = ({ name, email }: TGitIdentityOption) => {
     form.setValue("name", name, { shouldDirty: true, shouldValidate: true });
     form.setValue("email", email, { shouldDirty: true, shouldValidate: true });
   };
+
+  // A first identity starts from what the site reports, unless something was typed meanwhile.
+  useEffect(() => {
+    const { name, email } = form.getValues();
+
+    if (accountOption && !name && !email) form.reset({ name: accountOption.name, email: accountOption.email });
+  }, [accountOption, form]);
 
   const onSubmit = (identity: TGitCommitIdentity) => {
     setIdentityMutation.mutate(
@@ -50,8 +59,8 @@ function GitIdentityForm({ account, onClose, onSaved }: Props) {
         },
         onError: (error) => {
           toast.add({
-            title: "Error saving commit details",
-            description: describeApiError(error, "Couldn't save the commit details"),
+            title: "Error saving commit identity",
+            description: describeApiError(error, "Couldn't save the commit identity"),
             type: "error",
           });
         },

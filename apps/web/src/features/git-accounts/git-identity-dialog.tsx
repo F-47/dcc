@@ -18,9 +18,11 @@ function GitIdentityDialog({ account, onClose, onSaved }: Props) {
     >
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Commit details for {account?.username}</DialogTitle>
+          <DialogTitle>Commit identity of {account?.username}</DialogTitle>
           <DialogDescription>
-            The name and email on commits made with this account. Use an email that belongs to it on {account?.host}.
+            The name and email on commits made with this account, applied when you select it for a project. Use an email
+            that belongs to it on {account?.host}. Projects that already use it keep the old one until you select it
+            again.
           </DialogDescription>
         </DialogHeader>
 

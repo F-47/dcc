@@ -30,7 +30,7 @@ function GitGlobalDialog({ account, current, isOpen, onClose }: Props) {
       {
         onSuccess: () => {
           toast.add({
-            title: "Global account changed",
+            title: "Global default changed",
             description: `Your computer now commits as ${name} (${email}) by default.`,
             type: "success",
           });
@@ -39,8 +39,8 @@ function GitGlobalDialog({ account, current, isOpen, onClose }: Props) {
         },
         onError: (error) => {
           toast.add({
-            title: "Error changing global account",
-            description: describeApiError(error, "Couldn't change the global account"),
+            title: "Error changing global default",
+            description: describeApiError(error, "Couldn't change the global default"),
             type: "error",
           });
         },
@@ -57,7 +57,7 @@ function GitGlobalDialog({ account, current, isOpen, onClose }: Props) {
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Use {username} globally?</DialogTitle>
+          <DialogTitle>Set {username} as global default?</DialogTitle>
           <DialogDescription>
             This changes your global Git config. Every project on this computer without its own account will commit as{" "}
             {name} ({email}) instead of {current?.name ?? "no name"} ({current?.email ?? "no email"}).
@@ -73,7 +73,7 @@ function GitGlobalDialog({ account, current, isOpen, onClose }: Props) {
             Cancel
           </Button>
           <Button type="button" disabled={isPending} onClick={handleConfirm}>
-            {isPending ? "Changing..." : "Use globally"}
+            {isPending ? "Changing..." : "Set as global default"}
           </Button>
         </DialogFooter>
       </DialogContent>
