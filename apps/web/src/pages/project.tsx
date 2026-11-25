@@ -5,7 +5,6 @@ import OverviewCard from "@/components/overview-card";
 import PageIntro from "@/components/page-intro";
 import QueryFallback from "@/components/query-fallback";
 import StackBadges from "@/components/stack-badges";
-import { Badge } from "@/components/ui/badge";
 import { useGetProjectById } from "@/services/projects";
 import { formatDate } from "@/utils/date";
 import { TONES } from "@/utils/tone";
@@ -128,17 +127,6 @@ function ProjectPage() {
                   ))}
                 </div>
               )}
-            </section>
-          )}
-
-          {!metadata.isMonorepo && (
-            <section className="border-border space-y-3 rounded-xl border p-5">
-              <div className="flex items-center gap-2">
-                <Badge variant="secondary">Single package</Badge>
-              </div>
-              <p className="text-muted-foreground text-sm">
-                This project is a single package, not a monorepo — its stack is reported at the project level above.
-              </p>
             </section>
           )}
         </>
