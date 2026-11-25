@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FolderOpen, Loader2 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { createProjectPayloadSchema, type TCreateProjectPayload, type TGetProject } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
 import { selectProjectFolder, useCreateProject, useUpdateProject } from "@/services/projects";
-import GitAccountSuggestion from "../project-git-account/git-account-suggestion";
 
 type Props = {
   project?: TGetProject;
@@ -22,7 +21,6 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
   const createProjectMutation = useCreateProject();
   const updateProjectMutation = useUpdateProject(String(project?.id ?? ""));
 
-  const [createdProject, setCreatedProject] = useState<TGetProject | null>(null);
   const [isBrowsing, setIsBrowsing] = useState(false);
   const browseController = useRef<AbortController | null>(null);
 
@@ -35,7 +33,6 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
   });
 
   const errors = form.formState.errors;
-  const close = useCallback(() => setIsOpen(false), [setIsOpen]);
 
   const handleSuccess = (payload: TCreateProjectPayload) => {
     toast.add({
@@ -43,6 +40,8 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
       description: `Project "${payload.name}" has been ${isEditing ? "updated" : "created"} successfully.`,
       type: "success",
     });
+
+    setIsOpen(false);
   };
 
   const handleError = (error: Error) => {
@@ -54,22 +53,15 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
   };
 
   const onSubmit = (payload: TCreateProjectPayload) => {
+    const options = {
+      onSuccess: () => handleSuccess(payload),
+      onError: handleError,
+    };
+
     if (isEditing) {
-      updateProjectMutation.mutate(payload, {
-        onSuccess: () => {
-          handleSuccess(payload);
-          close();
-        },
-        onError: handleError,
-      });
+      updateProjectMutation.mutate(payload, options);
     } else {
-      createProjectMutation.mutate(payload, {
-        onSuccess: (created) => {
-          handleSuccess(payload);
-          setCreatedProject(created);
-        },
-        onError: handleError,
-      });
+      createProjectMutation.mutate(payload, options);
     }
   };
 
@@ -113,8 +105,6 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
 
   useEffect(() => () => browseController.current?.abort(), []);
 
-  if (createdProject) return <GitAccountSuggestion project={createdProject} onDone={close} />;
-
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
       <Field>
@@ -144,7 +134,7 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
       </Field>
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" disabled={isSubmitting} onClick={close}>
+        <Button type="button" variant="ghost" disabled={isSubmitting} onClick={() => setIsOpen(false)}>
           Cancel
         </Button>
 

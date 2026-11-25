@@ -1,9 +1,10 @@
 import { cn } from "cn";
-import { FolderGit2, GitBranch, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { FolderGit2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import type { TGetProject } from "@dcc/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
+import ProjectGitAccountLabel from "@/components/project-git-account-label";
 import StackBadges from "@/components/stack-badges";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -104,13 +105,10 @@ function ProjectCard({ project }: Props) {
             <StackBadges stack={project.metadata} maxItems={3} />
           </div>
 
-          <div className="mt-5 flex items-center justify-between border-t pt-4">
-            <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
-              <GitBranch className="size-3.5" />
-              Local project
-            </span>
+          <div className="mt-5 flex items-center justify-between gap-3 border-t pt-4">
+            <ProjectGitAccountLabel project={project} />
 
-            <span className="text-muted-foreground text-xs">
+            <span className="text-muted-foreground shrink-0 text-xs">
               {project.lastOpenedAt ? `Opened ${formatRelativeTime(project.lastOpenedAt)}` : "Not opened yet"}
             </span>
           </div>

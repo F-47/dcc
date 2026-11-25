@@ -34,8 +34,9 @@ function GitAccountDialogs({ repository, selection }: Props) {
             <DialogTitle>Replace this project's Git settings?</DialogTitle>
             <DialogDescription>
               This project already has its own Git settings and commits as {repository.name ?? "no name"} (
-              {repository.email ?? "no email"}). They'll be replaced with {accountToConfirm?.username} and put back if
-              you stop using the account.
+              {repository.email ?? "no email"}). It'll commit as {accountToConfirm?.name} ({accountToConfirm?.email})
+              and use the login of {accountToConfirm?.username}. The current settings are put back if you stop using the
+              account.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

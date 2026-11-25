@@ -6,12 +6,8 @@ import { useSelectRepositoryAccount } from "@/services/git";
 
 export type TGitAccountSelection = ReturnType<typeof useGitAccountSelection>;
 
-// Selecting may first need a commit email, or a confirmation to replace the project's own settings.
-export function useGitAccountSelection(
-  projectId: string,
-  repository: TRepositoryAccount | null | undefined,
-  onSelected?: () => void,
-) {
+// Selecting may first need a commit identity, or a confirmation to replace the project's own settings.
+export function useGitAccountSelection(projectId: string, repository: TRepositoryAccount | null | undefined) {
   const [accountToComplete, setAccountToComplete] = useState<TGitAccount | null>(null);
   const [accountToConfirm, setAccountToConfirm] = useState<TGitAccount | null>(null);
 
@@ -28,7 +24,6 @@ export function useGitAccountSelection(
             description: `This project now uses ${username} on ${host}.`,
             type: "success",
           });
-          onSelected?.();
         },
         onError: (error) => {
           toast.add({

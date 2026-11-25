@@ -1,5 +1,6 @@
 import { cn } from "cn";
-import { Check, ChevronDown, CircleUser, PlugZap, RotateCcw, Settings2, TriangleAlert } from "lucide-react";
+import { Check, ChevronDown, CircleUser, PlugZap, Settings2, TriangleAlert } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router";
 import type { TRepositoryRemote } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
@@ -12,11 +13,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
 import { useCheckRepositoryAccount, useGetRepositoryAccount, useResetRepositoryAccount } from "@/services/git";
-import { useGetGitAccounts } from "@/services/git-accounts";
-import { describeRepository, findDefaultAccount, findUsableAccounts } from "./git-account";
+import { useGetGitAccounts, useGetGlobalGitDefault } from "@/services/git-accounts";
+import { useGetProjectById } from "@/services/projects";
+import { isAddedManually } from "../git-accounts/account-status";
+import { buildAccountItems, type TAccountItem } from "./account-items";
+import {
+  describeCurrentAccount,
+  describeRepository,
+  findUsableAccounts,
+  isSameAccount,
+  isUsingGlobalDefault,
+} from "./git-account";
 import GitAccountDialogs from "./git-account-dialogs";
 import { useGitAccountSelection } from "./use-git-account-selection";
 
@@ -25,22 +36,31 @@ type Props = {
 };
 
 function GitAccountMenu({ projectId }: Props) {
-  const { data: repository } = useGetRepositoryAccount(projectId);
+  const { data: project } = useGetProjectById(projectId);
+  const { data: repository, isPending: isLoading } = useGetRepositoryAccount(projectId);
   const { data: accounts = [] } = useGetGitAccounts();
+  const { data: globalDefault } = useGetGlobalGitDefault();
   const selection = useGitAccountSelection(projectId, repository);
   const resetMutation = useResetRepositoryAccount(projectId);
   const checkMutation = useCheckRepositoryAccount(projectId);
+  const [verifiedKey, setVerifiedKey] = useState<string | null>(null);
 
+  if (isLoading) return <GitAccountPlaceholder username={project?.gitAccount?.username} />;
   if (!repository) return null;
 
   const { account: selected, state, remotes } = repository;
   const isPending = selection.isPending || resetMutation.isPending || checkMutation.isPending;
   const needsAttention = state === "changed" || state === "signed-out";
   const notes = describeRepository(repository);
+  const hasUsableAccount = findUsableAccounts(accounts, remotes).length > 0;
 
-  const usableAccounts = findUsableAccounts(accounts, remotes);
-  const defaultAccount = findDefaultAccount(accounts, repository);
-  const current = selected ?? defaultAccount;
+  const selectedAccount = accounts.find((account) => isSameAccount(account, selected));
+  const selectedKey = selected && `${projectId}/${selected.host}/${selected.username}`;
+  const isVerified = state === "active" && selectedKey !== null && verifiedKey === selectedKey;
+
+  if (selectedAccount && isAddedManually(selectedAccount)) {
+    notes.unshift(isVerified ? "Connection verified" : "Added manually");
+  }
 
   const handleError = (error: Error) => {
     toast.add({
@@ -52,10 +72,12 @@ function GitAccountMenu({ projectId }: Props) {
 
   const handleReset = () => {
     resetMutation.mutate(undefined, {
-      onSuccess: () => {
+      onSuccess: (updated) => {
         toast.add({
           title: "Git account removed from project",
-          description: "The project's previous Git settings were put back.",
+          description: isUsingGlobalDefault(updated)
+            ? "This project now uses the global default."
+            : "This project's own Git settings were put back.",
           type: "success",
         });
       },
@@ -63,9 +85,18 @@ function GitAccountMenu({ projectId }: Props) {
     });
   };
 
+  const handleItem = ({ account }: TAccountItem) => {
+    if (account) selection.select(account);
+    else if (selected) handleReset();
+  };
+
   const handleCheck = () => {
     checkMutation.mutate(undefined, {
       onSuccess: ({ isConnected, remote, message }) => {
+        // An SSH key or a login in the URL can connect too, which says nothing about this account.
+        const usesAccount = remotes.filter(({ name }) => name === remote).every(({ auth }) => auth === "account");
+
+        setVerifiedKey(isConnected && usesAccount ? selectedKey : null);
         toast.add({
           title: isConnected ? "Connection works" : "Connection failed",
           description: isConnected ? `Git can push to ${remote}.` : (message ?? `Git couldn't push to ${remote}.`),
@@ -88,58 +119,41 @@ function GitAccountMenu({ projectId }: Props) {
               aria-label="Git account for this project"
             >
               {needsAttention ? <TriangleAlert className="text-warning size-4" /> : <CircleUser className="size-4" />}
-              <span className="truncate">{isPending ? "Working..." : (current?.username ?? "Select Git account")}</span>
+              <span className="truncate">
+                {isPending ? "Working..." : describeCurrentAccount(repository, accounts, globalDefault)}
+              </span>
               <ChevronDown className="text-muted-foreground size-4" />
             </Button>
           }
         />
 
         <DropdownMenuContent align="end" className="w-80">
-          <div className="space-y-1 px-1.5 py-1 text-xs">
-            <p className="text-sm font-medium">
-              {current ? `${current.username} on ${current.host}` : "No account selected"}
-            </p>
-            {defaultAccount && <p className="text-muted-foreground">Using your computer's default Git account</p>}
-            <p className="text-muted-foreground break-all">
-              Commits as {repository.name ?? "no name"} · {repository.email ?? "no email"}
-            </p>
-            {notes.map((note) => (
-              <p key={note} className="text-muted-foreground">
-                {note}
-              </p>
-            ))}
-          </div>
+          {notes.length > 0 && (
+            <>
+              <div className="text-muted-foreground space-y-1 px-1.5 py-1 text-xs">
+                {notes.map((note) => (
+                  <p key={note}>{note}</p>
+                ))}
+              </div>
 
-          <DropdownMenuSeparator />
+              <DropdownMenuSeparator />
+            </>
+          )}
 
           <DropdownMenuGroup>
-            <DropdownMenuLabel>{current ? "Switch account" : "Select account"}</DropdownMenuLabel>
-            {usableAccounts.length === 0 && (
+            <DropdownMenuLabel>Account for this project</DropdownMenuLabel>
+            {buildAccountItems({ repository, accounts, globalDefault }).map((item) => (
+              <AccountItem
+                key={item.account ? `${item.account.host}/${item.account.username}` : "none"}
+                item={item}
+                onClick={() => handleItem(item)}
+              />
+            ))}
+            {!hasUsableAccount && (
               <p className="text-muted-foreground px-1.5 py-1 text-xs">
                 No signed-in account matches {describeHosts(remotes)}.
               </p>
             )}
-            {usableAccounts.map((account) => {
-              const isCurrent = current?.host === account.host && current.username === account.username;
-
-              return (
-                <DropdownMenuItem
-                  key={`${account.host}/${account.username}`}
-                  onClick={() => account !== defaultAccount && selection.select(account)}
-                >
-                  <Check className={cn(!isCurrent && "invisible")} />
-                  <span className="min-w-0">
-                    <span className="block truncate">
-                      {account.username}
-                      {isCurrent && <span className="sr-only"> (current)</span>}
-                    </span>
-                    <span className="text-muted-foreground block truncate text-xs">
-                      {account.host} · {account.email ?? "no commit email yet"}
-                    </span>
-                  </span>
-                </DropdownMenuItem>
-              );
-            })}
           </DropdownMenuGroup>
 
           <DropdownMenuSeparator />
@@ -148,12 +162,6 @@ function GitAccountMenu({ projectId }: Props) {
             <DropdownMenuItem onClick={handleCheck}>
               <PlugZap />
               Check connection
-            </DropdownMenuItem>
-          )}
-          {selected && (
-            <DropdownMenuItem onClick={handleReset}>
-              <RotateCcw />
-              Use default account
             </DropdownMenuItem>
           )}
           <DropdownMenuItem render={<Link to="/git-accounts" />}>
@@ -165,6 +173,39 @@ function GitAccountMenu({ projectId }: Props) {
 
       <GitAccountDialogs repository={repository} selection={selection} />
     </>
+  );
+}
+
+function GitAccountPlaceholder({ username }: { username: string | undefined }) {
+  if (!username) return <Skeleton className="h-8.5 w-36" />;
+
+  return (
+    <Button variant="outline" className="h-auto max-w-56 gap-2 px-3 py-1.5 disabled:opacity-100" disabled>
+      <CircleUser className="size-4" />
+      <span className="truncate">{username}</span>
+      <ChevronDown className="text-muted-foreground size-4 animate-pulse" />
+    </Button>
+  );
+}
+
+type TAccountItemProps = {
+  item: TAccountItem;
+  onClick: () => void;
+};
+
+function AccountItem({ item: { label, detail, hint, isChecked }, onClick }: TAccountItemProps) {
+  return (
+    <DropdownMenuItem onClick={onClick}>
+      <Check className={cn(!isChecked && "invisible")} />
+      <span className="min-w-0">
+        <span className="block truncate">
+          {label}
+          {isChecked && <span className="sr-only"> (current)</span>}
+        </span>
+        <span className="text-muted-foreground block truncate text-xs">{detail}</span>
+        {hint && <span className="text-muted-foreground block text-xs">{hint}</span>}
+      </span>
+    </DropdownMenuItem>
   );
 }
 
