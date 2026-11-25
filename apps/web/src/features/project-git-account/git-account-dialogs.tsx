@@ -1,0 +1,55 @@
+import type { TRepositoryAccount } from "@dcc/shared";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import GitIdentityDialog from "../git-accounts/git-identity-dialog";
+import type { TGitAccountSelection } from "./use-git-account-selection";
+
+type Props = {
+  repository: TRepositoryAccount;
+  selection: TGitAccountSelection;
+};
+
+function GitAccountDialogs({ repository, selection }: Props) {
+  const { accountToComplete, accountToConfirm, isPending, select, confirm, cancelComplete, cancelConfirm } = selection;
+
+  return (
+    <>
+      <GitIdentityDialog account={accountToComplete} onClose={cancelComplete} onSaved={select} />
+
+      <Dialog
+        open={accountToConfirm !== null}
+        onOpenChange={(open) => {
+          if (!open && !isPending) cancelConfirm();
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Replace this project's Git settings?</DialogTitle>
+            <DialogDescription>
+              This project already has its own Git settings and commits as {repository.name ?? "no name"} (
+              {repository.email ?? "no email"}). They'll be replaced with {accountToConfirm?.username} and put back if
+              you stop using the account.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="ghost" disabled={isPending} onClick={cancelConfirm}>
+              Keep current settings
+            </Button>
+            <Button type="button" disabled={isPending} onClick={confirm}>
+              {isPending ? "Replacing..." : "Replace settings"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+export default GitAccountDialogs;

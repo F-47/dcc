@@ -1,11 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   TGitBranch,
   TGitCommit,
   TGitCommitsQuery,
+  TGitConnectionCheck,
   TGitOverview,
   TGitStatus,
   TPaginatedResponse,
+  TRepositoryAccount,
+  TSelectGitAccountPayload,
 } from "@dcc/shared";
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
@@ -35,6 +38,63 @@ export function useGetGitStatus(projectId: string) {
     queryFn: () => getGitStatus(projectId),
     enabled: Boolean(projectId),
     refetchOnWindowFocus: true,
+  });
+}
+
+export async function getRepositoryAccount(projectId: string) {
+  const response = await api.get<TApiEnvelope<TRepositoryAccount | null>>(`/projects/${projectId}/git/account`);
+  return response.data.data;
+}
+
+export function useGetRepositoryAccount(projectId: string) {
+  return useQuery({
+    queryKey: ["projects", projectId, "git", "account"],
+    queryFn: () => getRepositoryAccount(projectId),
+    enabled: Boolean(projectId),
+    refetchOnWindowFocus: true,
+  });
+}
+
+export async function selectRepositoryAccount(projectId: string, payload: TSelectGitAccountPayload) {
+  const response = await api.put<TApiEnvelope<TRepositoryAccount>>(`/projects/${projectId}/git/account`, payload);
+  return response.data.data;
+}
+
+export function useSelectRepositoryAccount(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: TSelectGitAccountPayload) => selectRepositoryAccount(projectId, payload),
+    onSuccess: (repository) => {
+      queryClient.setQueryData(["projects", projectId, "git", "account"], repository);
+    },
+  });
+}
+
+export async function resetRepositoryAccount(projectId: string) {
+  const response = await api.delete<TApiEnvelope<TRepositoryAccount>>(`/projects/${projectId}/git/account`);
+  return response.data.data;
+}
+
+export function useResetRepositoryAccount(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => resetRepositoryAccount(projectId),
+    onSuccess: (repository) => {
+      queryClient.setQueryData(["projects", projectId, "git", "account"], repository);
+    },
+  });
+}
+
+export async function checkRepositoryAccount(projectId: string) {
+  const response = await api.post<TApiEnvelope<TGitConnectionCheck>>(`/projects/${projectId}/git/account/check`);
+  return response.data.data;
+}
+
+export function useCheckRepositoryAccount(projectId: string) {
+  return useMutation({
+    mutationFn: () => checkRepositoryAccount(projectId),
   });
 }
 

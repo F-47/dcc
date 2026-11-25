@@ -3,6 +3,7 @@ import { FileDiff, GitBranch, History, LayoutDashboard, LayoutGridIcon, ListTodo
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
 import AgentOfflineBanner from "@/components/agent-offline-banner";
+import GitAccountMenu from "@/features/project-git-account/git-account-menu";
 import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects";
 import { getProjectTone } from "@/utils/tone";
 import AppBreadcrumb, { type TBreadcrumbItem } from "../breadcrumb";
@@ -134,7 +135,7 @@ function ProjectLayout() {
       </Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header>
+        <Header actions={<GitAccountMenu projectId={projectId} />}>
           <AppBreadcrumb items={breadcrumbItems} />
         </Header>
 
