@@ -8,6 +8,7 @@ import DevServerLogsPage from "./pages/dev-server-logs";
 import DevServersPage from "./pages/dev-servers";
 import RouteError from "./pages/error";
 import GitPage from "./pages/git";
+import GitAccountsPage from "./pages/git-accounts";
 import GitChangesPage from "./pages/git-changes";
 import GitHistoryPage from "./pages/git-history";
 import NotFound from "./pages/not-found";
@@ -57,6 +58,13 @@ export const router = createBrowserRouter([
                 element: <DevServersPage />,
                 handle: {
                   title: "Dev Servers",
+                },
+              },
+              {
+                path: "/git-accounts",
+                element: <GitAccountsPage />,
+                handle: {
+                  title: "Git Accounts",
                 },
               },
             ],
