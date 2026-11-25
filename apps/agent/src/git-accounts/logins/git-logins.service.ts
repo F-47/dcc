@@ -17,8 +17,22 @@ export type TGitLogin = TGitAccountKey & Pick<TGitAccount, 'sources'>;
 @Injectable()
 export class GitLoginsService {
   private readonly logger = new Logger(GitLoginsService.name);
+  private currentSearch: Promise<TGitLogin[]> | null = null;
 
-  async findAll(): Promise<TGitLogin[]> {
+  // Asking every tool is slow, and opening a project needs the answer several times at once.
+  findAll(): Promise<TGitLogin[]> {
+    const search =
+      this.currentSearch ??
+      this.search().finally(() => {
+        if (this.currentSearch === search) this.currentSearch = null;
+      });
+
+    this.currentSearch = search;
+
+    return search;
+  }
+
+  private async search(): Promise<TGitLogin[]> {
     const found = await Promise.all(
       GIT_LOGIN_STORES.map(async (store) =>
         (await this.findInStore(store)).map((login) => ({
@@ -62,6 +76,9 @@ export class GitLoginsService {
       () => null,
       (error: unknown) => describeCode(error),
     );
+
+    // A search that started before this still has the removed login.
+    this.currentSearch = null;
 
     if (failure !== null || (await this.isInStore(store, login))) {
       this.logger.warn(`${source} failed to remove a login (${failure})`);

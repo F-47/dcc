@@ -105,16 +105,17 @@ function githubCliConfigDirectory() {
   return join(homedir(), '.config', 'gh');
 }
 
+// The same order as glab, which uses the first file it finds.
 async function readGitlabCliConfig() {
   const { GLAB_CONFIG_DIR, XDG_CONFIG_HOME, LOCALAPPDATA } = process.env;
 
   const directories = GLAB_CONFIG_DIR
     ? [GLAB_CONFIG_DIR]
     : [
+        join(homedir(), '.config', 'glab-cli'),
         XDG_CONFIG_HOME && join(XDG_CONFIG_HOME, 'glab-cli'),
         LOCALAPPDATA && join(LOCALAPPDATA, 'glab-cli'),
         join(homedir(), 'Library', 'Application Support', 'glab-cli'),
-        join(homedir(), '.config', 'glab-cli'),
       ];
 
   for (const directory of directories) {
