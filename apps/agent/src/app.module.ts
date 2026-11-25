@@ -11,6 +11,7 @@ import { LocalHostMiddleware } from './common/local-host/local-host.middleware.j
 import { TransformInterceptor } from './common/interceptors/transform.interceptor.js';
 import configuration from './config/configuration.js';
 import validateEnv from './config/validate-env.js';
+import { GitAccountsModule } from './git-accounts/git-accounts.module.js';
 import { GitModule } from './git/git.module.js';
 import { DevServersModule } from './dev-servers/dev-servers.module.js';
 import { AuthGuard } from './auth/auth.guard.js';
@@ -31,6 +32,7 @@ import { TodosModule } from './todos/todos.module.js';
     ProjectsModule,
     AuthModule,
     GitModule,
+    GitAccountsModule,
     TodosModule,
     DevServersModule,
   ],
