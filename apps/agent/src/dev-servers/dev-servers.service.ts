@@ -167,6 +167,8 @@ export class DevServersService implements OnApplicationShutdown {
       cwd: workspacePath,
       env: {
         ...process.env,
+        // Set for the agent in main.ts. A project's own scripts keep Windows' normal lookup.
+        NoDefaultCurrentDirectoryInExePath: undefined,
         ...(options.port !== undefined ? { PORT: String(options.port) } : {}),
       },
       detached: process.platform !== 'win32',

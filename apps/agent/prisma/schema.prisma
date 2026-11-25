@@ -13,9 +13,11 @@ model Project {
   name      String   @unique
   path      String   @unique
   lastOpenedAt DateTime?
+  gitAccountId Int?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  gitAccount GitAccount? @relation(fields: [gitAccountId], references: [id], onDelete: SetNull)
   metadata  ProjectMetadata?
   packages  ProjectPackage[]
   todos     ProjectTodo[]
@@ -70,6 +72,20 @@ model ProjectTodo {
 
   @@index([projectId, isCompleted])
   @@index([projectId, order])
+}
+
+model GitAccount {
+  id        Int       @id @default(autoincrement())
+  host      String
+  username  String
+  name      String?
+  email     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  projects  Project[]
+
+  @@unique([host, username])
 }
 
 model AgentSession {
