@@ -59,6 +59,10 @@ export type TRepositoryAccount = {
   email: string | null;
   isLocal: boolean;
   hasCustomConfig: boolean;
+  // Credential settings are in the project, so the login for the whole machine may not be used.
+  hasCustomLogin: boolean;
+  // The project had settings of its own before an account was selected, which a reset puts back.
+  hasPreviousConfig: boolean;
   remotes: TRepositoryRemote[];
 };
 

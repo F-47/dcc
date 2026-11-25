@@ -1,8 +1,18 @@
+import type { TRepositoryAccount } from '@dcc/shared';
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
-import { GitCommands } from '../git/git.commands.js';
+import { GitCommands } from './git.commands.js';
 
 export type TGitConfig = Record<string, string[]>;
+
+export type TGitConfigSnapshot = {
+  user: Pick<TRepositoryAccount, 'name' | 'email' | 'isLocal'>;
+  localKeys: string[];
+  // What DCC replaced, or null when it does not manage the repository.
+  backup: TGitConfig | null;
+};
+
+type TGitConfigEntry = { scope: string; key: string; value: string };
 
 // Exit codes Git uses to say "there is no such value", as opposed to a real failure.
 const KEY_NOT_FOUND = 1;
@@ -72,37 +82,27 @@ export class GitConfigService {
     return Object.fromEntries(entries);
   }
 
-  async readUser(path: string) {
-    const [name, email] = await Promise.all([
-      this.readEffective(path, 'user.name'),
-      this.readEffective(path, 'user.email'),
-    ]);
+  // Everything needed to describe a project in one command, because project lists ask for many at once.
+  async readSnapshot(path: string): Promise<TGitConfigSnapshot> {
+    const entries = parseConfigList(
+      await this.gitCommands.run(
+        ['config', '-z', '--show-scope', '--list'],
+        path,
+      ),
+    );
+    const local = entries.filter(({ scope }) => scope === 'local');
 
     return {
-      name: name?.value ?? null,
-      email: email?.value ?? null,
-      isLocal: [name, email].some((entry) => entry?.isLocal),
+      user: findUser(entries),
+      localKeys: [...new Set(local.map(({ key }) => key))],
+      backup: parseBackup(local.find(({ key }) => key === BACKUP_KEY)?.value),
     };
-  }
-
-  private async readEffective(path: string, key: string) {
-    const output = await this.runOrNull(
-      ['config', '-z', '--show-scope', '--get', key],
-      path,
-      KEY_NOT_FOUND,
-    );
-
-    if (output === null) return null;
-
-    const [scope, value] = output.split('\0');
-
-    return value ? { value, isLocal: LOCAL_SCOPES.includes(scope) } : null;
   }
 
   private async readBackup(path: string): Promise<TGitConfig | null> {
     const [value] = (await this.readLocal(path, [BACKUP_KEY]))[BACKUP_KEY];
 
-    return value ? backupSchema.parse(JSON.parse(value)) : null;
+    return parseBackup(value);
   }
 
   private async writeChanges(
@@ -147,6 +147,38 @@ export class GitConfigService {
       throw error;
     }
   }
+}
+
+// `scope NUL key LF value NUL`. A key without a value has no line feed.
+function parseConfigList(output: string): TGitConfigEntry[] {
+  const fields = output.split('\0').slice(0, -1);
+  const entries: TGitConfigEntry[] = [];
+
+  for (let i = 0; i < fields.length; i += 2) {
+    const [key, ...lines] = fields[i + 1].split('\n');
+
+    entries.push({ scope: fields[i], key, value: lines.join('\n') });
+  }
+
+  return entries;
+}
+
+// Git uses the last value of a key.
+function findUser(entries: TGitConfigEntry[]): TGitConfigSnapshot['user'] {
+  const name = entries.findLast(({ key }) => key === 'user.name');
+  const email = entries.findLast(({ key }) => key === 'user.email');
+
+  return {
+    name: name?.value || null,
+    email: email?.value || null,
+    isLocal: [name, email].some(
+      (entry) => entry && entry.value && LOCAL_SCOPES.includes(entry.scope),
+    ),
+  };
+}
+
+function parseBackup(value: string | undefined): TGitConfig | null {
+  return value ? backupSchema.parse(JSON.parse(value)) : null;
 }
 
 export function isSameValues(a: string[], b: string[]) {

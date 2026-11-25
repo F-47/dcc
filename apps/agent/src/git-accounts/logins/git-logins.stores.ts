@@ -6,6 +6,7 @@ import { runTool } from '../../common/run-tool.js';
 import {
   parseCmdkeyList,
   parseCredentialManagerAccounts,
+  parseGithubCliActiveUsers,
   parseGithubCliHosts,
   parseGitlabCliConfig,
   toAccountId,
@@ -19,10 +20,7 @@ export type TGitLoginStore = {
 
 const githubCli: TGitLoginStore = {
   source: 'GitHub CLI',
-  find: async () =>
-    parseGithubCliHosts(
-      await readFile(join(githubCliConfigDirectory(), 'hosts.yml'), 'utf8'),
-    ),
+  find: async () => parseGithubCliHosts(await readGithubCliHosts()),
   remove: async ({ host, username }) => {
     await runTool('gh', [
       'auth',
@@ -75,6 +73,22 @@ export const GIT_LOGIN_STORES = [
   gitCredentialManager,
   windowsCredentialManager,
 ];
+
+export async function findGithubCliActiveUsers() {
+  try {
+    return parseGithubCliActiveUsers(await readGithubCliHosts());
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return new Map<string, string>();
+    }
+
+    throw error;
+  }
+}
+
+function readGithubCliHosts() {
+  return readFile(join(githubCliConfigDirectory(), 'hosts.yml'), 'utf8');
+}
 
 // gh reports success but keeps the stored token of an account that is not active.
 async function removeLeftoverGithubToken(target: string) {

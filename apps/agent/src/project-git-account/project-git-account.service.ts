@@ -18,7 +18,7 @@ import {
   GitConfigService,
   isSameValues,
   type TGitConfig,
-} from './git-config.service.js';
+} from '../git/git-config.service.js';
 import { GitRemotesService, type TNamedRemote } from './git-remotes.service.js';
 import { buildAccountConfig } from './project-git-account.config.js';
 
@@ -140,28 +140,37 @@ export class ProjectGitAccountService {
     projectId: number,
     path: string,
   ): Promise<TRepositoryAccount> {
-    const [project, user, remotes, isManaged, localConfig] = await Promise.all([
+    const [project, config, remotes] = await Promise.all([
       this.prisma.project.findUniqueOrThrow({
         where: { id: projectId },
         select: { gitAccount: { select: { host: true, username: true } } },
       }),
-      this.gitConfig.readUser(path),
+      this.gitConfig.readSnapshot(path),
       this.gitRemotes.findAll(path),
-      this.gitConfig.isManaged(path),
-      this.gitConfig.readLocal(path, ['user.name', 'user.email']),
     ]);
     const selected = project.gitAccount;
-    const credentialConfig = await this.gitConfig.readLocal(
-      path,
-      credentialOrigins(remotes).flatMap(credentialKeys),
-    );
+    const { user, localKeys, backup } = config;
+    const identityAndLoginKeys = [
+      'user.name',
+      'user.email',
+      ...credentialOrigins(remotes).flatMap(credentialKeys),
+    ];
 
     return {
       account: selected,
       state: selected ? await this.readState(path, selected, remotes) : 'none',
       ...user,
       hasCustomConfig:
-        !isManaged && !isEmpty({ ...localConfig, ...credentialConfig }),
+        backup === null &&
+        identityAndLoginKeys.some((key) => localKeys.includes(key)),
+      hasCustomLogin: localKeys.some(
+        (key) =>
+          key.startsWith('credential.') &&
+          !(selected && backup && key in backup),
+      ),
+      hasPreviousConfig: Object.values(backup ?? {}).some(
+        (values) => values.length > 0,
+      ),
       remotes: remotes.map((remote) => toRepositoryRemote(remote, selected)),
     };
   }
@@ -282,10 +291,6 @@ function credentialOrigins(remotes: TNamedRemote[]) {
 
 function credentialKeys(origin: string) {
   return [`credential.${origin}.helper`, `credential.${origin}.username`];
-}
-
-function isEmpty(config: TGitConfig) {
-  return Object.values(config).every((values) => values.length === 0);
 }
 
 function isSameConfig(a: TGitConfig, b: TGitConfig) {

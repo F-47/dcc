@@ -1,6 +1,7 @@
 import {
   type TGitAccount,
   type TGitAccountKey,
+  type TGitGlobalDefault,
   type TGitGlobalIdentity,
   type TGitIdentityOption,
   type TManualGitAccountPayload,
@@ -20,6 +21,7 @@ import {
   readGlobalIdentity,
   replaceGlobalIdentity,
 } from './git-global-identity.js';
+import { findGlobalPushers } from './git-global-pushers.js';
 import { readProviderIdentities } from './git-identity-providers.js';
 import { toAccountId } from './logins/git-logins.parser.js';
 import { GitLoginsService } from './logins/git-logins.service.js';
@@ -168,8 +170,14 @@ export class GitAccountsService {
       : [];
   }
 
-  async findGlobal(): Promise<TGitGlobalIdentity> {
-    return readGlobalIdentity();
+  async findGlobal(): Promise<TGitGlobalDefault> {
+    const [identity, all] = await Promise.all([
+      readGlobalIdentity(),
+      this.findAll(),
+    ]);
+    const signedIn = all.filter(({ sources }) => sources.length > 0);
+
+    return { ...identity, pushers: await findGlobalPushers(signedIn) };
   }
 
   async setGlobal(key: TGitAccountKey): Promise<TGitGlobalIdentity> {

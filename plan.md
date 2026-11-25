@@ -427,7 +427,7 @@ One repository has one selected Git account, used for its commits and for its HT
 | DELETE | `/api/git-accounts`                          | query: `host`, `username`             | null                         | 400, 404, 409      |
 | GET    | `/api/git-accounts/identity-options`         | query: `host`, `username`             | `TGitIdentityOption[]`       | 400, 404           |
 | PUT    | `/api/git-accounts/identity`                 | `host`, `username`, `name`, `email`   | `TGitAccount`                | 400, 404           |
-| GET    | `/api/git-accounts/global`                   | -                                     | `TGitGlobalIdentity`         | 500                |
+| GET    | `/api/git-accounts/global`                   | -                                     | `TGitGlobalDefault`          | 500                |
 | PUT    | `/api/git-accounts/global`                   | `host`, `username`                    | `TGitGlobalIdentity`         | 400, 404, 409, 503 |
 | DELETE | `/api/git-accounts/login`                    | query: `host`, `username`, `source`   | null                         | 400, 404, 503      |
 | GET    | `/api/projects/:projectId/git/account`       | -                                     | `TRepositoryAccount` or null | 404                |

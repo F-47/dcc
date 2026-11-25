@@ -28,7 +28,7 @@ import type { GitAccountsService } from '../git-accounts/git-accounts.service.js
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { ProjectsService } from '../projects/projects.service.js';
 import { ProjectGitAccountService } from './project-git-account.service.js';
-import { GitConfigService } from './git-config.service.js';
+import { GitConfigService } from '../git/git-config.service.js';
 import { GitRemotesService } from './git-remotes.service.js';
 import { GitCommands } from '../git/git.commands.js';
 import { GitService } from '../git/git.service.js';

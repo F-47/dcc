@@ -1,5 +1,5 @@
 import { type TGitAccount, MANUAL_GIT_SOURCE } from '@dcc/shared';
-import type { TGitConfig } from './git-config.service.js';
+import type { TGitConfig } from '../git/git-config.service.js';
 
 type TToolPaths = { gh: string | null; glab: string | null };
 

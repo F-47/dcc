@@ -28,6 +28,18 @@ export function parseGithubCliHosts(content: string): TGitAccountKey[] {
   );
 }
 
+// The account GitHub CLI answers Git with, by host.
+export function parseGithubCliActiveUsers(content: string) {
+  return new Map(
+    readYamlKeys(content)
+      .filter(({ path }) => path.length === 2 && path[1] === 'user')
+      .map(({ path, value }): [string, string] => [
+        path[0].toLowerCase(),
+        value,
+      ]),
+  );
+}
+
 // GitLab CLI's config.yml: `hosts: { host: { user, token or use_keyring } }`, one account per host.
 // Signing out removes the token but keeps the user, so a user alone is not signed in.
 export function parseGitlabCliConfig(content: string): TGitAccountKey[] {
