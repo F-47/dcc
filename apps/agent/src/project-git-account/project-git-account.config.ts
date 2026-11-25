@@ -1,4 +1,4 @@
-import type { TGitAccount } from '@dcc/shared';
+import { type TGitAccount, MANUAL_GIT_SOURCE } from '@dcc/shared';
 import type { TGitConfig } from './git-config.service.js';
 
 type TToolPaths = { gh: string | null; glab: string | null };
@@ -9,9 +9,9 @@ export function buildAccountConfig(
   origins: string[],
   tools: TToolPaths,
 ): TGitConfig | null {
-  const helper = buildCredentialHelper(account, tools);
+  const helpers = buildCredentialHelpers(account, tools);
 
-  if (!helper) return null;
+  if (!helpers) return null;
 
   const config: TGitConfig = {
     'user.name': [account.name],
@@ -19,12 +19,24 @@ export function buildAccountConfig(
   };
 
   for (const origin of origins) {
-    // The empty value stops Git from also asking helpers set for the whole machine.
-    config[`credential.${origin}.helper`] = ['', helper];
+    config[`credential.${origin}.helper`] = helpers;
     config[`credential.${origin}.username`] = [account.username];
   }
 
   return config;
+}
+
+function buildCredentialHelpers(
+  account: TGitAccount,
+  tools: TToolPaths,
+): string[] | null {
+  // Without a value of its own, the project uses the helpers set for the whole machine.
+  if (account.sources.includes(MANUAL_GIT_SOURCE)) return [];
+
+  const helper = buildCredentialHelper(account, tools);
+
+  // The empty value stops Git from also asking helpers set for the whole machine.
+  return helper ? ['', helper] : null;
 }
 
 // No helper stores a token: each asks the tool that owns the login when Git needs it.

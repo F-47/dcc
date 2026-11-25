@@ -1,11 +1,14 @@
-import type {
-  TGitAccount,
-  TGitAccountKey,
-  TGitGlobalIdentity,
-  TGitIdentityOption,
-  TSetGitAccountIdentityPayload,
+import {
+  type TGitAccount,
+  type TGitAccountKey,
+  type TGitGlobalIdentity,
+  type TGitIdentityOption,
+  type TManualGitAccountPayload,
+  type TSetGitAccountIdentityPayload,
+  MANUAL_GIT_SOURCE,
 } from '@dcc/shared';
 import {
+  ConflictException,
   Injectable,
   NotFoundException,
   ServiceUnavailableException,
@@ -37,13 +40,13 @@ export class GitAccountsService {
 
     const accounts = new Map<string, TGitAccount>();
 
-    for (const { host, username, name, email } of stored) {
+    for (const { host, username, name, email, isManual } of stored) {
       accounts.set(toAccountId({ host, username }), {
         host,
         username,
         name,
         email,
-        sources: [],
+        sources: isManual ? [MANUAL_GIT_SOURCE] : [],
       });
     }
 
@@ -64,9 +67,7 @@ export class GitAccountsService {
   }
 
   async findOne(key: TGitAccountKey): Promise<TGitAccount> {
-    const account = (await this.findAll()).find(
-      (item) => toAccountId(item) === toAccountId(key),
-    );
+    const account = await this.findKnown(key);
 
     if (!account) {
       throw new NotFoundException(
@@ -77,6 +78,58 @@ export class GitAccountsService {
     return account;
   }
 
+  // For a login DCC cannot detect. It only describes the account, so it signs nobody in.
+  async add({
+    name,
+    email,
+    ...key
+  }: TManualGitAccountPayload): Promise<TGitAccount> {
+    const known = await this.findKnown(key);
+
+    if (known && known.sources.length > 0) throw alreadyKnown(known);
+
+    const { host, username } = known ?? key;
+
+    await this.prisma.gitAccount.upsert({
+      where: toUniqueKey({ host, username }),
+      create: { host, username, name, email, isManual: true },
+      update: { name, email, isManual: true },
+    });
+
+    return this.findOne(key);
+  }
+
+  async update(
+    key: TGitAccountKey,
+    data: TManualGitAccountPayload,
+  ): Promise<TGitAccount> {
+    const account = await this.findManual(key);
+
+    if (toAccountId(account) !== toAccountId(data)) {
+      const known = await this.findKnown(data);
+
+      if (known) throw alreadyKnown(known);
+
+      await this.requireUnused(account);
+    }
+
+    await this.prisma.gitAccount.update({
+      where: toUniqueKey(account),
+      data,
+    });
+
+    return this.findOne(data);
+  }
+
+  async remove(key: TGitAccountKey): Promise<null> {
+    const account = await this.findManual(key);
+
+    await this.requireUnused(account);
+    await this.prisma.gitAccount.delete({ where: toUniqueKey(account) });
+
+    return null;
+  }
+
   async setIdentity({
     name,
     email,
@@ -85,7 +138,7 @@ export class GitAccountsService {
     const { host, username } = await this.findOne(key);
 
     await this.prisma.gitAccount.upsert({
-      where: { host_username: { host, username } },
+      where: toUniqueKey({ host, username }),
       create: { host, username, name, email },
       update: { name, email },
     });
@@ -130,6 +183,50 @@ export class GitAccountsService {
 
     return readGlobalIdentity();
   }
+
+  private async findKnown(key: TGitAccountKey) {
+    const accounts = await this.findAll();
+
+    return accounts.find((item) => toAccountId(item) === toAccountId(key));
+  }
+
+  private async findManual(key: TGitAccountKey) {
+    const account = await this.findOne(key);
+
+    if (!account.sources.includes(MANUAL_GIT_SOURCE)) {
+      throw new ConflictException(
+        `${account.username} on ${account.host} was not added manually.`,
+      );
+    }
+
+    return account;
+  }
+
+  // A project that uses the account keeps its settings, so it has to let go of the account first.
+  private async requireUnused(account: TGitAccount) {
+    const { projects } = await this.prisma.gitAccount.findUniqueOrThrow({
+      where: toUniqueKey(account),
+      select: { projects: { select: { name: true } } },
+    });
+
+    if (projects.length === 0) return;
+
+    const names = projects.map((project) => project.name).join(', ');
+
+    throw new ConflictException(
+      `${account.username} is used by ${names}. Choose another account there first.`,
+    );
+  }
+}
+
+function toUniqueKey({ host, username }: TGitAccountKey) {
+  return { host_username: { host, username } };
+}
+
+function alreadyKnown({ host, username }: TGitAccountKey) {
+  return new ConflictException(
+    `${username} on ${host} is already in your Git accounts.`,
+  );
 }
 
 async function makeActiveInGithubCli({ host, username }: TGitAccountKey) {

@@ -33,16 +33,32 @@ export const setGitAccountIdentitySchema = gitAccountKeySchema.extend(gitCommitI
 
 export type TSetGitAccountIdentityPayload = z.infer<typeof setGitAccountIdentitySchema>;
 
-const gitAccountSourceSchema = z.enum([
+// People paste the address of the site, so only its host is kept.
+export const manualGitAccountSchema = setGitAccountIdentitySchema.extend({
+  host: z
+    .string()
+    .trim()
+    .transform((value) => value.replace(/^https?:\/\//i, "").replace(/\/.*$/, ""))
+    .pipe(gitAccountKeySchema.shape.host),
+});
+
+export type TManualGitAccountPayload = z.infer<typeof manualGitAccountSchema>;
+
+const gitLoginSourceSchema = z.enum([
   "GitHub CLI",
   "GitLab CLI",
   "Git Credential Manager",
   "Windows Credential Manager",
 ]);
 
-export type TGitAccountSource = z.infer<typeof gitAccountSourceSchema>;
+export type TGitLoginSource = z.infer<typeof gitLoginSourceSchema>;
 
-export const removeGitLoginQuerySchema = gitAccountKeySchema.extend({ source: gitAccountSourceSchema });
+// Added by the user because no login was detected. Git asks its own helper, so DCC cannot know if it is signed in.
+export const MANUAL_GIT_SOURCE = "Git credential helper";
+
+export type TGitAccountSource = TGitLoginSource | typeof MANUAL_GIT_SOURCE;
+
+export const removeGitLoginQuerySchema = gitAccountKeySchema.extend({ source: gitLoginSourceSchema });
 
 export type TRemoveGitLoginQuery = z.infer<typeof removeGitLoginQuerySchema>;
 

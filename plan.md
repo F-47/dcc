@@ -347,6 +347,7 @@ PostgreSQL will store application metadata and configuration. It will not store 
 | username  | Username on that site, unique per host |
 | name      | Commit name, if set                    |
 | email     | Commit email, if set                   |
+| isManual  | Added by the user, not detected        |
 | createdAt | Creation timestamp                     |
 | updatedAt | Last update                            |
 
@@ -416,11 +417,14 @@ Stop and other terminal lifecycle actions use POST action endpoints rather than 
 
 ### 8.1.1 Git Accounts
 
-One repository has one selected Git account, used for its commits and for its HTTPS authentication. An account is a `host` and `username` that is signed in on this device. Every response uses the standard `data` envelope.
+One repository has one selected Git account, used for its commits and for its HTTPS authentication. An account is a `host` and `username` that is signed in on this device or was added manually. Every response uses the standard `data` envelope.
 
 | Method | Endpoint                                     | Input                                 | `data`                       | Errors             |
 | ------ | -------------------------------------------- | ------------------------------------- | ---------------------------- | ------------------ |
 | GET    | `/api/git-accounts`                          | -                                     | `TGitAccount[]`              | -                  |
+| POST   | `/api/git-accounts`                          | `host`, `username`, `name`, `email`   | `TGitAccount`                | 400, 409           |
+| PUT    | `/api/git-accounts`                          | query: `host`, `username`; body as POST | `TGitAccount`                | 400, 404, 409      |
+| DELETE | `/api/git-accounts`                          | query: `host`, `username`             | null                         | 400, 404, 409      |
 | GET    | `/api/git-accounts/identity-options`         | query: `host`, `username`             | `TGitIdentityOption[]`       | 400, 404           |
 | PUT    | `/api/git-accounts/identity`                 | `host`, `username`, `name`, `email`   | `TGitAccount`                | 400, 404           |
 | GET    | `/api/git-accounts/global`                   | -                                     | `TGitGlobalIdentity`         | 500                |
@@ -432,6 +436,8 @@ One repository has one selected Git account, used for its commits and for its HT
 | POST   | `/api/projects/:projectId/git/account/check` | -                                     | `TGitConnectionCheck`        | 404, 409           |
 
 - Detection is read-only and returns host, username, and source, never a token. A missing tool is skipped.
+- A manual account covers a login DCC cannot detect, on any OS. No helper is written for it, so Git uses the helpers of the machine, and DCC cannot know if it is signed in. A detected login takes precedence.
+- PUT and DELETE `/api/git-accounts` change a manual account in DCC only. Both return 409 for a detected account. While a project uses the account, it cannot be removed and its host and username cannot change.
 - `identity-options` asks the provider through its CLI. When it reports nothing, the global Git identity is returned with `isFallback`. Neither is assumed; the user chooses.
 - Selecting writes only the repository's local Git config: `user.name`, `user.email`, and `credential.<origin>.helper` and `.username` for its HTTP(S) remotes on the account's host. No token is stored. Selecting never changes global config or remote URLs.
 - Values DCC replaces are kept in `dcc.previousconfig` in the same local config and are put back by DELETE.

@@ -80,6 +80,7 @@ model GitAccount {
   username  String
   name      String?
   email     String?
+  isManual  Boolean   @default(false)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
