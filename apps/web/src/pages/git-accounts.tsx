@@ -1,19 +1,25 @@
-import { CircleUser } from "lucide-react";
+import { CircleUser, Plus } from "lucide-react";
 import { useState } from "react";
 import type { TGitAccount } from "@dcc/shared";
 import EmptyState from "@/components/empty-state";
 import PageIntro from "@/components/page-intro";
 import QueryFallback from "@/components/query-fallback";
+import { Button } from "@/components/ui/button";
+import { isAddedManually } from "@/features/git-accounts/account-status";
 import GitAccountRow from "@/features/git-accounts/git-account-row";
 import GitIdentityDialog from "@/features/git-accounts/git-identity-dialog";
-import { useGetGitAccounts, useGetGlobalGitIdentity } from "@/services/git-accounts";
+import ManualAccountDialog from "@/features/git-accounts/manual-account-dialog";
+import { useGetGitAccounts, useGetGlobalGitDefault } from "@/services/git-accounts";
 
 function GitAccountsPage() {
   const [accountToEdit, setAccountToEdit] = useState<TGitAccount | null>(null);
+  const [isAddOpen, setIsAddOpen] = useState(false);
 
   const accountsQuery = useGetGitAccounts();
-  const { data: globalIdentity } = useGetGlobalGitIdentity();
+  const { data: globalIdentity } = useGetGlobalGitDefault();
   const accounts = accountsQuery.data;
+
+  const isEditingManual = accountToEdit !== null && isAddedManually(accountToEdit);
 
   if (!accounts) {
     return (
@@ -28,18 +34,25 @@ function GitAccountsPage() {
 
   return (
     <div className="space-y-8">
-      <PageIntro
-        icon={CircleUser}
-        category="Version control"
-        title="Git accounts"
-        description="Accounts signed in on this device. Choose one per project from the project's header."
-      />
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <PageIntro
+          icon={CircleUser}
+          category="Version control"
+          title="Git accounts"
+          description="Accounts found on this device or added by you. Choose one per project from the project's header."
+        />
+
+        <Button onClick={() => setIsAddOpen(true)}>
+          <Plus className="size-4" />
+          Add account
+        </Button>
+      </div>
 
       {accounts.length === 0 ? (
         <EmptyState
           icon={CircleUser}
           title="No Git accounts found"
-          description="Sign in with GitHub CLI, GitLab CLI, or your credential manager, then come back. DCC never asks for a password or token."
+          description="Sign in with GitHub CLI, GitLab CLI, or your credential manager, then come back, or add an account yourself. DCC never asks for a password or token."
         />
       ) : (
         <ul className="border-border divide-border divide-y rounded-xl border">
@@ -54,7 +67,14 @@ function GitAccountsPage() {
         </ul>
       )}
 
-      <GitIdentityDialog account={accountToEdit} onClose={() => setAccountToEdit(null)} />
+      <GitIdentityDialog account={isEditingManual ? null : accountToEdit} onClose={() => setAccountToEdit(null)} />
+      <ManualAccountDialog mode="add" account={null} isOpen={isAddOpen} onClose={() => setIsAddOpen(false)} />
+      <ManualAccountDialog
+        mode="edit"
+        account={accountToEdit}
+        isOpen={isEditingManual}
+        onClose={() => setAccountToEdit(null)}
+      />
     </div>
   );
 }

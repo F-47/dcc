@@ -1,0 +1,123 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { manualGitAccountSchema, type TGitAccount, type TManualGitAccountPayload } from "@dcc/shared";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { toast } from "@/components/ui/toast";
+import { describeApiError } from "@/services/axios";
+import { useAddGitAccount, useUpdateGitAccount } from "@/services/git-accounts";
+
+const FIELDS = [
+  { name: "host", label: "Git host", placeholder: "gitlab.com" },
+  { name: "username", label: "Username", placeholder: "ada" },
+  { name: "name", label: "Commit name", placeholder: "Ada Lovelace" },
+  { name: "email", label: "Commit email", placeholder: "ada@example.com" },
+] as const;
+
+type Props = {
+  mode: "add" | "edit";
+  account: TGitAccount | null;
+  isOpen: boolean;
+  onClose: () => void;
+};
+
+function ManualAccountDialog({ mode, account, isOpen, onClose }: Props) {
+  return (
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>{mode === "edit" ? "Edit Git account" : "Add Git account"}</DialogTitle>
+          <DialogDescription>
+            For an account DCC can't detect. Its commit name and email are applied when you select it for a project.
+            This doesn't sign you in: Git asks the credential helper on this computer, so DCC never needs your password
+            or token.
+          </DialogDescription>
+        </DialogHeader>
+
+        {isOpen && <ManualAccountForm account={account} onClose={onClose} />}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ManualAccountForm({ account, onClose }: Pick<Props, "account" | "onClose">) {
+  const addMutation = useAddGitAccount();
+  const updateMutation = useUpdateGitAccount();
+  const isPending = addMutation.isPending || updateMutation.isPending;
+
+  const form = useForm<TManualGitAccountPayload>({
+    resolver: zodResolver(manualGitAccountSchema),
+    defaultValues: {
+      host: account?.host ?? "",
+      username: account?.username ?? "",
+      name: account?.name ?? "",
+      email: account?.email ?? "",
+    },
+  });
+
+  const errors = form.formState.errors;
+
+  const handleSuccess = ({ username, host }: TGitAccount) => {
+    toast.add({
+      title: account ? "Git account updated" : "Git account added",
+      description: account
+        ? `${username} on ${host} was saved. Select it again in projects that use it.`
+        : `Choose ${username} on ${host} in a project, then check its connection.`,
+      type: "success",
+    });
+
+    onClose();
+  };
+
+  const handleError = (error: Error) => {
+    toast.add({
+      title: "Error saving Git account",
+      description: describeApiError(error, "Couldn't save the Git account"),
+      type: "error",
+    });
+  };
+
+  const onSubmit = (payload: TManualGitAccountPayload) => {
+    const options = { onSuccess: handleSuccess, onError: handleError };
+
+    if (account) updateMutation.mutate({ account, payload }, options);
+    else addMutation.mutate(payload, options);
+  };
+
+  return (
+    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
+      {FIELDS.map(({ name, label, placeholder }) => (
+        <Field key={name}>
+          <FieldLabel htmlFor={name}>{label}</FieldLabel>
+          <Input
+            id={name}
+            type={name === "email" ? "email" : "text"}
+            {...form.register(name)}
+            placeholder={placeholder}
+            aria-invalid={Boolean(errors[name])}
+          />
+          {errors[name] && <FieldError errors={[errors[name]]} />}
+        </Field>
+      ))}
+
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="ghost" disabled={isPending} onClick={onClose}>
+          Cancel
+        </Button>
+
+        <Button type="submit" disabled={isPending}>
+          {isPending ? "Saving..." : account ? "Save" : "Add account"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export default ManualAccountDialog;
