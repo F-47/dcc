@@ -440,7 +440,7 @@ One repository has one selected Git account, used for its commits and for its HT
 - PUT and DELETE `/api/git-accounts` change a manual account in DCC only. Both return 409 for a detected account. While a project uses the account, it cannot be removed and its host and username cannot change.
 - `identity-options` asks the provider through its CLI. When it reports nothing, the global Git identity is returned with `isFallback`. Neither is assumed; the user chooses.
 - Selecting writes only the repository's local Git config: `user.name`, `user.email`, and `credential.<origin>.helper` and `.username` for its HTTP(S) remotes on the account's host. No token is stored. Selecting never changes global config or remote URLs.
-- Values DCC replaces are kept in `dcc.previousconfig` in the same local config and are put back by DELETE.
+- Values DCC replaces are kept in `dcc.previousconfig` in the same local config and are put back by DELETE, and when the project is deleted from DCC.
 - PUT returns 409 when the account is signed out, has no commit email, has no matching remote, or would replace the repository's own config without `replaceExisting`.
 - PUT `global` is the only operation that changes global config: it replaces `user.name` and `user.email`, and makes a GitHub CLI account the active one. Both are undone together when a step fails.
 - SSH remotes keep using the user's SSH key. Only the commit identity applies to them.
