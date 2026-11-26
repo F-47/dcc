@@ -10,7 +10,8 @@ import { isGlobalDefault } from "../git-accounts/account-status";
 export function findUsableAccounts(accounts: TGitAccount[], remotes: TRepositoryRemote[]) {
   return accounts.filter(
     (account) =>
-      account.sources.length > 0 && (remotes.length === 0 || remotes.some((remote) => remote.host === account.host)),
+      account.sources.length > 0 &&
+      (remotes.length === 0 || remotes.some(({ host, urlHost }) => [host, urlHost].includes(account.host))),
   );
 }
 
@@ -92,7 +93,7 @@ export function describeGlobalDefault(account: TGitAccount | null) {
   return account ? `${account.username} (default)` : "Global default";
 }
 
-export function describeRepository({ account, state, remotes }: TRepositoryAccount) {
+export function describeRepository({ state, remotes }: TRepositoryAccount, selectedAccount: TGitAccount | undefined) {
   const notes: string[] = [];
 
   if (state === "changed") {
@@ -104,7 +105,7 @@ export function describeRepository({ account, state, remotes }: TRepositoryAccou
   }
 
   for (const remote of remotes) {
-    const note = describeRemote(remote, account);
+    const note = describeRemote(remote, selectedAccount);
 
     if (note && !notes.includes(note)) notes.push(note);
   }
@@ -112,8 +113,15 @@ export function describeRepository({ account, state, remotes }: TRepositoryAccou
   return notes;
 }
 
-function describeRemote({ name, host, auth }: TRepositoryRemote, account: TGitAccountKey | null) {
-  if (auth === "ssh-key") return `${name} uses SSH, so your SSH key decides who pushes, not the selected account.`;
+function describeRemote({ name, host, urlHost, auth }: TRepositoryRemote, account: TGitAccount | undefined) {
+  if (auth === "ssh-key") {
+    const canUseKey = account && account.host === urlHost && !account.hasSshKey;
+
+    return canUseKey
+      ? `${name} uses SSH. Set up SSH for ${account.username} under Manage accounts to push as it.`
+      : `${name} uses SSH, so your own SSH settings decide who pushes.`;
+  }
+
   if (auth === "url") return `The URL of ${name} contains its own login, which Git uses instead of an account.`;
   if (auth === "insecure") return `${name} uses plain http, so DCC doesn't send a login over it. Use https instead.`;
   if (account && auth === "default") return `${name} is on ${host}, so ${account.username} isn't used for it.`;

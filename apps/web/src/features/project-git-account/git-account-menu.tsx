@@ -51,10 +51,10 @@ function GitAccountMenu({ projectId }: Props) {
   const { account: selected, state, remotes } = repository;
   const isPending = selection.isPending || resetMutation.isPending || checkMutation.isPending;
   const needsAttention = state === "changed" || state === "signed-out";
-  const notes = describeRepository(repository);
   const hasUsableAccount = findUsableAccounts(accounts, remotes).length > 0;
 
   const selectedAccount = accounts.find((account) => isSameAccount(account, selected));
+  const notes = describeRepository(repository, selectedAccount);
   const selectedKey = selected && `${projectId}/${selected.host}/${selected.username}`;
   const isVerified = state === "active" && selectedKey !== null && verifiedKey === selectedKey;
 

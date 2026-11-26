@@ -8,6 +8,7 @@ export type TGitConfig = Record<string, string[]>;
 export type TGitConfigSnapshot = {
   user: Pick<TRepositoryAccount, 'name' | 'email' | 'isLocal'>;
   localKeys: string[];
+  sshCommand: string | null;
   backup: TGitConfig | null;
 };
 
@@ -90,6 +91,8 @@ export class GitConfigService {
     return {
       user: findUser(entries),
       localKeys: [...new Set(local.map(({ key }) => key))],
+      sshCommand:
+        local.findLast(({ key }) => key === 'core.sshcommand')?.value ?? null,
       backup: parseBackup(local.find(({ key }) => key === BACKUP_KEY)?.value),
     };
   }

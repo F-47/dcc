@@ -38,7 +38,6 @@ export function useGetSshKey({ host, username }: TGitAccountKey) {
   });
 }
 
-// The key list, the accounts that say if they have a key, and the projects that use it.
 function useInvalidateSshKeys() {
   const queryClient = useQueryClient();
 

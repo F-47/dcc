@@ -6,7 +6,7 @@ import { parseGitRemote, type TParsedRemote } from './git-remote.parser.js';
 // Host names end up in the user's SSH config, which may run commands that contain them.
 const PLAIN_HOST = /^[a-z0-9][a-z0-9._-]*$/;
 
-export type TNamedRemote = TParsedRemote & { name: string };
+export type TNamedRemote = TParsedRemote & { name: string; urlHost: string };
 
 @Injectable()
 export class GitRemotesService {
@@ -36,7 +36,7 @@ export class GitRemotesService {
     const remotes = [...new Set([...fetchUrls, ...pushUrls])].flatMap((url) => {
       const remote = parseGitRemote(url);
 
-      return remote ? [{ ...remote, name }] : [];
+      return remote ? [{ ...remote, name, urlHost: remote.host }] : [];
     });
 
     return Promise.all(remotes.map(resolveSshAlias));
