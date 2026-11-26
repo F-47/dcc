@@ -106,8 +106,9 @@ export class GitAccountsService {
     data: TManualGitAccountPayload,
   ): Promise<TGitAccount> {
     const account = await this.findManual(key);
+    const isOtherAccount = toAccountId(account) !== toAccountId(data);
 
-    if (toAccountId(account) !== toAccountId(data)) {
+    if (isOtherAccount) {
       const known = await this.findKnown(data);
 
       if (known) throw alreadyKnown(known);
@@ -117,7 +118,8 @@ export class GitAccountsService {
 
     await this.prisma.gitAccount.update({
       where: toUniqueKey(account),
-      data,
+      // An SSH key belongs to the old account, so it must not follow.
+      data: isOtherAccount ? { ...data, sshKeyPath: null } : data,
     });
 
     return this.findOne(data);
