@@ -2,7 +2,9 @@ import type {
   TChooseSshKeyPayload,
   TGitAccountKey,
   TGitSshKey,
+  TSshKeyCheck,
   TSshKeyFile,
+  TTrustSshHostPayload,
 } from '@dcc/shared';
 import {
   ConflictException,
@@ -11,6 +13,9 @@ import {
 } from '@nestjs/common';
 import { GitAccountsService } from '../git-accounts/git-accounts.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { findConnection, writeAccountConfig } from './ssh-account.config.js';
+import { scanHostKey, trustHostKey } from './ssh-host-keys.js';
+import { checkKey } from './ssh-key.check.js';
 import { findKeyFiles, generateKey, inspectKey } from './ssh-key.files.js';
 
 @Injectable()
@@ -58,6 +63,42 @@ export class GitSshKeysService {
     return this.save(account, path);
   }
 
+  // Contacts the site, so it only runs when the user asks for it.
+  async check(key: TGitAccountKey): Promise<TSshKeyCheck> {
+    const account = await this.gitAccountsService.findOne(key);
+    const path = await this.findPath(account);
+
+    if (path === null) {
+      throw new ConflictException(
+        `${account.username} has no SSH key to check.`,
+      );
+    }
+
+    // The way to reach the site may have changed since the key was chosen.
+    await writeAccountConfig(account, path);
+
+    return checkKey(account);
+  }
+
+  // The user confirmed a fingerprint, so only a server that still has it is trusted.
+  async trustHost({
+    hostFingerprint,
+    ...key
+  }: TTrustSshHostPayload): Promise<TSshKeyCheck> {
+    const account = await this.gitAccountsService.findOne(key);
+    const hostKey = await scanHostKey(await findConnection(account));
+
+    if (hostKey?.fingerprint !== hostFingerprint) {
+      throw new ConflictException(
+        `${account.host} now shows another fingerprint, so it was not trusted.`,
+      );
+    }
+
+    await trustHostKey(hostKey);
+
+    return this.check(account);
+  }
+
   // Only the account lets go of the key. Its files stay where they are.
   async forget(key: TGitAccountKey): Promise<null> {
     const { host, username } = await this.gitAccountsService.findOne(key);
@@ -98,6 +139,7 @@ export class GitSshKeysService {
       create: { host, username, sshKeyPath },
       update: { sshKeyPath },
     });
+    await writeAccountConfig({ host, username }, sshKeyPath);
 
     return inspectKey(sshKeyPath);
   }

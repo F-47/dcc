@@ -1,8 +1,10 @@
 import {
   type TChooseSshKeyPayload,
   type TGitAccountKey,
+  type TTrustSshHostPayload,
   chooseSshKeySchema,
   gitAccountKeySchema,
+  trustSshHostSchema,
 } from '@dcc/shared';
 import { Controller, Delete, Get, Post, Put } from '@nestjs/common';
 import {
@@ -33,6 +35,16 @@ export class GitSshKeysController {
   @Put('account')
   choose(@ZodBody(chooseSshKeySchema) data: TChooseSshKeyPayload) {
     return this.gitSshKeysService.choose(data);
+  }
+
+  @Post('account/check')
+  check(@ZodBody(gitAccountKeySchema) key: TGitAccountKey) {
+    return this.gitSshKeysService.check(key);
+  }
+
+  @Post('account/trust-host')
+  trustHost(@ZodBody(trustSshHostSchema) data: TTrustSshHostPayload) {
+    return this.gitSshKeysService.trustHost(data);
   }
 
   @Delete('account')

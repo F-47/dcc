@@ -47,6 +47,9 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
 
   const dcc = (...names: string[]) => join(home, '.ssh', 'dcc', ...names);
 
+  const keyFiles = async () =>
+    (await readdir(dcc())).filter((name) => name.includes('_ed25519'));
+
   const createUserKey = async (name: string, passphrase = '') => {
     await mkdir(join(home, '.ssh'), { recursive: true, mode: 0o700 });
     const path = join(home, '.ssh', name);
@@ -135,7 +138,7 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
     expect(
       new Set([alice.fingerprint, bob.fingerprint, gitlab.fingerprint]),
     ).toHaveLength(3);
-    expect(await readdir(dcc())).toHaveLength(6);
+    expect(await keyFiles()).toHaveLength(6);
     expect(await service.findForAccount(ALICE)).toEqual(alice);
   });
 
@@ -201,7 +204,7 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
     expect(await service.findForAccount(ALICE)).toMatchObject({
       state: 'ready',
     });
-    expect(await readdir(dcc())).toHaveLength(2);
+    expect(await keyFiles()).toHaveLength(2);
   });
 
   it('does not generate while the account has a key', async () => {

@@ -14,6 +14,7 @@ import {
   createKeyDirectory,
   dccKeyDirectory,
   sshDirectory,
+  toFileName,
 } from './ssh-key.directory.js';
 import { runSshKeygen } from './ssh-keygen.js';
 import { parsePublicKey } from './ssh-public-key.js';
@@ -34,7 +35,8 @@ export async function generateKey({
   username,
 }: TGitAccountKey): Promise<string> {
   const directory = await createKeyDirectory();
-  const path = join(directory, toFileName({ host, username }));
+  // The suffix also keeps names that end in a dot valid on Windows.
+  const path = join(directory, `${toFileName({ host, username })}_ed25519`);
   const workspace = await mkdtemp(join(directory, '.new-'));
 
   try {
@@ -156,11 +158,6 @@ function describe(
     publicKey: key?.publicKey ?? null,
     fingerprint: key?.fingerprint ?? null,
   };
-}
-
-// The suffix keeps names that end in a dot valid on Windows.
-function toFileName({ host, username }: TGitAccountKey) {
-  return `${host.replace(':', '_')}-${username}_ed25519`;
 }
 
 function exists(path: string) {

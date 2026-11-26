@@ -21,3 +21,17 @@ export type TGitSshKey = {
   publicKey: string | null;
   fingerprint: string | null;
 };
+
+export const trustSshHostSchema = gitAccountKeySchema.extend({
+  hostFingerprint: z.string().regex(/^SHA256:[A-Za-z0-9+/]{43}$/, "Invalid fingerprint"),
+});
+
+export type TTrustSshHostPayload = z.infer<typeof trustSshHostSchema>;
+
+export type TSshKeyCheck = {
+  // "connected" has no username when the site does not say who signed in.
+  state: "connected" | "other-account" | "rejected" | "unknown-host" | "changed-host" | "unreachable";
+  username: string | null;
+  // Of an unknown host, for the user to compare with what the site publishes.
+  hostFingerprint: string | null;
+};
