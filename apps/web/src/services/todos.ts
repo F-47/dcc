@@ -3,7 +3,7 @@ import type { TCreateTodoPayload, TGetTodo, TSetTodoCompletionPayload, TUpdateTo
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
-export async function getTodos(projectId: string) {
+async function getTodos(projectId: string) {
   const response = await api.get<TApiEnvelope<TGetTodo[]>>(`/projects/${projectId}/todos`);
   return response.data.data;
 }
@@ -16,7 +16,7 @@ export function useGetTodos(projectId: string) {
   });
 }
 
-export async function createTodo(projectId: string, todo: TCreateTodoPayload) {
+async function createTodo(projectId: string, todo: TCreateTodoPayload) {
   const response = await api.post<TApiEnvelope<TGetTodo>>(`/projects/${projectId}/todos`, todo);
   return response.data.data;
 }
@@ -32,7 +32,7 @@ export function useCreateTodo(projectId: string) {
   });
 }
 
-export async function updateTodo(projectId: string, todoId: number, todo: TUpdateTodoPayload) {
+async function updateTodo(projectId: string, todoId: number, todo: TUpdateTodoPayload) {
   const response = await api.patch<TApiEnvelope<TGetTodo>>(`/projects/${projectId}/todos/${todoId}`, todo);
   return response.data.data;
 }
@@ -48,7 +48,7 @@ export function useUpdateTodo(projectId: string) {
   });
 }
 
-export async function setTodoCompletion(projectId: string, todoId: number, payload: TSetTodoCompletionPayload) {
+async function setTodoCompletion(projectId: string, todoId: number, payload: TSetTodoCompletionPayload) {
   const response = await api.patch<TApiEnvelope<TGetTodo>>(
     `/projects/${projectId}/todos/${todoId}/completion`,
     payload,
@@ -68,7 +68,7 @@ export function useSetTodoCompletion(projectId: string) {
   });
 }
 
-export async function deleteTodo(projectId: string, todoId: number) {
+async function deleteTodo(projectId: string, todoId: number) {
   const response = await api.delete<TApiEnvelope<null>>(`/projects/${projectId}/todos/${todoId}`);
   return response.data.data;
 }

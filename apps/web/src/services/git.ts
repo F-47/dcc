@@ -14,7 +14,7 @@ import type {
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
-export async function getGitOverview(projectId: string) {
+async function getGitOverview(projectId: string) {
   const response = await api.get<TApiEnvelope<TGitOverview>>(`/projects/${projectId}/git/overview`);
   return response.data.data;
 }
@@ -28,7 +28,7 @@ export function useGetGitOverview(projectId: string) {
   });
 }
 
-export async function getGitStatus(projectId: string) {
+async function getGitStatus(projectId: string) {
   const response = await api.get<TApiEnvelope<TGitStatus>>(`/projects/${projectId}/git/status`);
   return response.data.data;
 }
@@ -42,7 +42,7 @@ export function useGetGitStatus(projectId: string) {
   });
 }
 
-export async function getRepositoryAccount(projectId: string) {
+async function getRepositoryAccount(projectId: string) {
   const response = await api.get<TApiEnvelope<TRepositoryAccount | null>>(`/projects/${projectId}/git/account`);
   return response.data.data;
 }
@@ -56,64 +56,66 @@ export function useGetRepositoryAccount(projectId: string) {
   });
 }
 
-export async function selectRepositoryAccount(projectId: string, payload: TSelectGitAccountPayload) {
+function useStoreRepositoryAccount(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return (repository: TRepositoryAccount) => {
+    queryClient.invalidateQueries({ queryKey: ["projects"], refetchType: "none" });
+    queryClient.invalidateQueries({ queryKey: ["git-ssh-keys"] });
+    queryClient.setQueryData(["projects", projectId, "git", "account"], repository);
+  };
+}
+
+async function selectRepositoryAccount(projectId: string, payload: TSelectGitAccountPayload) {
   const response = await api.put<TApiEnvelope<TRepositoryAccount>>(`/projects/${projectId}/git/account`, payload);
   return response.data.data;
 }
 
 export function useSelectRepositoryAccount(projectId: string) {
-  const queryClient = useQueryClient();
+  const storeRepositoryAccount = useStoreRepositoryAccount(projectId);
 
   return useMutation({
     mutationFn: (payload: TSelectGitAccountPayload) => selectRepositoryAccount(projectId, payload),
-    onSuccess: (repository) => {
-      queryClient.invalidateQueries({ queryKey: ["projects"], refetchType: "none" });
-      queryClient.invalidateQueries({ queryKey: ["git-ssh-keys"] });
-      queryClient.setQueryData(["projects", projectId, "git", "account"], repository);
-    },
+    onSuccess: storeRepositoryAccount,
   });
 }
 
-export async function resetRepositoryAccount(projectId: string) {
+async function resetRepositoryAccount(projectId: string) {
   const response = await api.delete<TApiEnvelope<TRepositoryAccount>>(`/projects/${projectId}/git/account`);
   return response.data.data;
 }
 
 export function useResetRepositoryAccount(projectId: string) {
-  const queryClient = useQueryClient();
+  const storeRepositoryAccount = useStoreRepositoryAccount(projectId);
 
   return useMutation({
     mutationFn: () => resetRepositoryAccount(projectId),
-    onSuccess: (repository) => {
-      queryClient.invalidateQueries({ queryKey: ["projects"], refetchType: "none" });
-      queryClient.invalidateQueries({ queryKey: ["git-ssh-keys"] });
-      queryClient.setQueryData(["projects", projectId, "git", "account"], repository);
-    },
+    onSuccess: storeRepositoryAccount,
   });
 }
 
-export async function switchRemoteProtocol(projectId: string, payload: TSwitchRemoteProtocolPayload) {
+async function switchRemoteProtocol(projectId: string, payload: TSwitchRemoteProtocolPayload) {
   // Switching to SSH signs in with the key first, which can take longer than other requests.
-  const response = await api.put<TApiEnvelope<TRepositoryAccount>>(`/projects/${projectId}/git/account/remote`, payload, {
-    timeout: 45_000,
-  });
+  const response = await api.put<TApiEnvelope<TRepositoryAccount>>(
+    `/projects/${projectId}/git/account/remote`,
+    payload,
+    {
+      timeout: 45_000,
+    },
+  );
   return response.data.data;
 }
 
 export function useSwitchRemoteProtocol(projectId: string) {
-  const queryClient = useQueryClient();
+  const storeRepositoryAccount = useStoreRepositoryAccount(projectId);
 
   return useMutation({
     mutationFn: (payload: TSwitchRemoteProtocolPayload) => switchRemoteProtocol(projectId, payload),
-    onSuccess: (repository) => {
-      queryClient.invalidateQueries({ queryKey: ["projects"], refetchType: "none" });
-      queryClient.invalidateQueries({ queryKey: ["git-ssh-keys"] });
-      queryClient.setQueryData(["projects", projectId, "git", "account"], repository);
-    },
+    onSuccess: storeRepositoryAccount,
   });
 }
 
-export async function checkRepositoryAccount(projectId: string) {
+async function checkRepositoryAccount(projectId: string) {
   // Signing in over SSH first can take longer than other requests.
   const response = await api.post<TApiEnvelope<TGitConnectionCheck>>(
     `/projects/${projectId}/git/account/check`,
@@ -129,7 +131,7 @@ export function useCheckRepositoryAccount(projectId: string) {
   });
 }
 
-export async function getGitBranches(projectId: string) {
+async function getGitBranches(projectId: string) {
   const response = await api.get<TApiEnvelope<TGitBranch[]>>(`/projects/${projectId}/git/branches`);
   return response.data.data;
 }
@@ -142,7 +144,7 @@ export function useGetGitBranches(projectId: string) {
   });
 }
 
-export async function getGitCommits(projectId: string, params?: TGitCommitsQuery) {
+async function getGitCommits(projectId: string, params?: TGitCommitsQuery) {
   const response = await api.get<TApiEnvelope<TPaginatedResponse<TGitCommit>>>(`/projects/${projectId}/git/commits`, {
     params,
   });
