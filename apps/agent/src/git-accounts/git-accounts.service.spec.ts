@@ -58,6 +58,7 @@ describe('GitAccountsService', () => {
         sources: ['GitHub CLI'],
         name: null,
         email: null,
+        hasSshKey: false,
       },
     ]);
   });

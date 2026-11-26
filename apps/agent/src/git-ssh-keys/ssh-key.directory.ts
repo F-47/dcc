@@ -1,3 +1,4 @@
+import type { TGitAccountKey } from '@dcc/shared';
 import { chmod, mkdir, rmdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -13,6 +14,11 @@ export function sshDirectory() {
 // DCC's own keys live apart from the user's, so it never has to change those.
 export function dccKeyDirectory() {
   return join(sshDirectory(), 'dcc');
+}
+
+// A prefix for the files of one account.
+export function toFileName({ host, username }: TGitAccountKey) {
+  return `${host.replace(':', '_')}-${username}`;
 }
 
 // Only the current user may read what is created in here.

@@ -1,4 +1,4 @@
-import { Globe, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Globe, KeyRound, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import type { TGitAccount, TGitGlobalIdentity, TGitLoginSource } from "@dcc/shared";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +14,7 @@ import { findLoginSources, isAddedManually, isGlobalDefault } from "./account-st
 import GitGlobalDialog from "./git-global-dialog";
 import RemoveAccountDialog from "./remove-account-dialog";
 import SignOutDialog from "./sign-out-dialog";
+import SshKeyDialog from "./ssh-key-dialog";
 
 type Props = {
   account: TGitAccount;
@@ -25,8 +26,9 @@ function GitAccountRow({ account, globalIdentity, onEdit }: Props) {
   const [sourceToRemove, setSourceToRemove] = useState<TGitLoginSource | null>(null);
   const [isRemoveOpen, setIsRemoveOpen] = useState(false);
   const [isGlobalOpen, setIsGlobalOpen] = useState(false);
+  const [isSshOpen, setIsSshOpen] = useState(false);
 
-  const { host, username, name, email, sources } = account;
+  const { host, username, name, email, sources, hasSshKey } = account;
   const loginSources = findLoginSources(account);
   const isManual = isAddedManually(account);
   const isUsable = sources.length > 0;
@@ -64,6 +66,7 @@ function GitAccountRow({ account, globalIdentity, onEdit }: Props) {
         {loginSources.length > 0 && (
           <p className="text-muted-foreground truncate text-xs">Signed in with {loginSources.join(", ")}</p>
         )}
+        {hasSshKey && <p className="text-muted-foreground truncate text-xs">SSH key set up</p>}
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
@@ -86,6 +89,10 @@ function GitAccountRow({ account, globalIdentity, onEdit }: Props) {
             <DropdownMenuItem onClick={() => onEdit(account)}>
               <Pencil />
               {isManual ? "Edit account" : "Edit identity"}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setIsSshOpen(true)}>
+              <KeyRound />
+              {hasSshKey ? "SSH key" : "Set up SSH"}
             </DropdownMenuItem>
             {canBeGlobal && (
               <DropdownMenuItem onClick={() => setIsGlobalOpen(true)}>
@@ -116,6 +123,7 @@ function GitAccountRow({ account, globalIdentity, onEdit }: Props) {
         onClose={() => setIsGlobalOpen(false)}
       />
 
+      <SshKeyDialog account={account} isOpen={isSshOpen} onClose={() => setIsSshOpen(false)} />
       <SignOutDialog account={account} source={sourceToRemove} onClose={() => setSourceToRemove(null)} />
       <RemoveAccountDialog account={account} isOpen={isRemoveOpen} onClose={() => setIsRemoveOpen(false)} />
     </li>

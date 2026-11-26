@@ -42,13 +42,16 @@ export class GitAccountsService {
 
     const accounts = new Map<string, TGitAccount>();
 
-    for (const { host, username, name, email, isManual } of stored) {
+    for (const account of stored) {
+      const { host, username, name, email, isManual, sshKeyPath } = account;
+
       accounts.set(toAccountId({ host, username }), {
         host,
         username,
         name,
         email,
         sources: isManual ? [MANUAL_GIT_SOURCE] : [],
+        hasSshKey: Boolean(sshKeyPath),
       });
     }
 
@@ -60,6 +63,7 @@ export class GitAccountsService {
         username: known?.username ?? login.username,
         name: known?.name ?? null,
         email: known?.email ?? null,
+        hasSshKey: known?.hasSshKey ?? false,
       });
     }
 

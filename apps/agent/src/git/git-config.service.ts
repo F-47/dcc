@@ -8,17 +8,14 @@ export type TGitConfig = Record<string, string[]>;
 export type TGitConfigSnapshot = {
   user: Pick<TRepositoryAccount, 'name' | 'email' | 'isLocal'>;
   localKeys: string[];
-  // What DCC replaced, or null when it does not manage the repository.
   backup: TGitConfig | null;
 };
 
 type TGitConfigEntry = { scope: string; key: string; value: string };
 
-// Exit codes Git uses to say "there is no such value", as opposed to a real failure.
 const KEY_NOT_FOUND = 1;
 const NOTHING_TO_UNSET = 5;
 
-// What DCC replaced, kept in the repository itself so it can always be put back.
 const BACKUP_KEY = 'dcc.previousconfig';
 
 const LOCAL_SCOPES = ['local', 'worktree'];
@@ -29,7 +26,6 @@ const backupSchema = z.record(z.string(), z.array(z.string()));
 export class GitConfigService {
   constructor(private readonly gitCommands: GitCommands) {}
 
-  // Writes `config`, and puts back every key DCC managed before that is not in it.
   async apply(path: string, config: TGitConfig): Promise<void> {
     const backup = (await this.readBackup(path)) ?? {};
     const nextBackup: TGitConfig = {
@@ -82,7 +78,6 @@ export class GitConfigService {
     return Object.fromEntries(entries);
   }
 
-  // Everything needed to describe a project in one command, because project lists ask for many at once.
   async readSnapshot(path: string): Promise<TGitConfigSnapshot> {
     const entries = parseConfigList(
       await this.gitCommands.run(
@@ -99,7 +94,6 @@ export class GitConfigService {
     };
   }
 
-  // Subfolders and worktrees of one repository share their local config, so they have the same store.
   async findStore(path: string): Promise<string | null> {
     try {
       await this.gitCommands.ensureProjectDirectory(path);
@@ -173,7 +167,6 @@ export class GitConfigService {
   }
 }
 
-// `scope NUL key LF value NUL`. A key without a value has no line feed.
 function parseConfigList(output: string): TGitConfigEntry[] {
   const fields = output.split('\0').slice(0, -1);
   const entries: TGitConfigEntry[] = [];
@@ -187,7 +180,6 @@ function parseConfigList(output: string): TGitConfigEntry[] {
   return entries;
 }
 
-// Git uses the last value of a key.
 function findUser(entries: TGitConfigEntry[]): TGitConfigSnapshot['user'] {
   const name = entries.findLast(({ key }) => key === 'user.name');
   const email = entries.findLast(({ key }) => key === 'user.email');

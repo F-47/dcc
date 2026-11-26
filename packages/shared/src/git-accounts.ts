@@ -73,6 +73,7 @@ export type TGitAccount = TGitAccountKey & {
   name: string | null;
   email: string | null;
   sources: TGitAccountSource[];
+  hasSshKey: boolean;
 };
 
 export type TGitGlobalIdentity = {

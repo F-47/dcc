@@ -82,6 +82,7 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
       name: `${username} name`,
       email: `${username}@example.com`,
       sources: [source],
+      hasSshKey: false,
       ...overrides,
     };
 
