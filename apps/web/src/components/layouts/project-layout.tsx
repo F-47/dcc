@@ -3,6 +3,7 @@ import { FileDiff, GitBranch, History, LayoutDashboard, LayoutGridIcon, ListTodo
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
 import AgentOfflineBanner from "@/components/agent-offline-banner";
+import PageLoading from "@/components/page-loading";
 import GitAccountMenu from "@/features/project-git-account/git-account-menu";
 import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects";
 import { getProjectTone } from "@/utils/tone";
@@ -68,6 +69,14 @@ function ProjectLayout() {
     openedProjectId.current = projectId;
     markAsOpened();
   }, [projectId, project, markAsOpened]);
+
+  if (projectQuery.isPending) {
+    return (
+      <div className="p-8">
+        <PageLoading label="Loading project..." />
+      </div>
+    );
+  }
 
   if (!project) {
     return (

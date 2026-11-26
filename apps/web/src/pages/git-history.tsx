@@ -13,6 +13,7 @@ import { useParams } from "react-router";
 import PageIntro from "@/components/page-intro";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { describeApiError } from "@/services/axios";
 import { useGetGitBranches, useGetGitCommits } from "@/services/git";
 import { formatDate } from "@/utils/date";
@@ -117,13 +118,13 @@ function GitHistoryPage() {
       )}
 
       {commitsQuery.isPending && !commitsQuery.isError && (
-        <div className="border-border rounded-xl border">
+        <div role="status" aria-label="Loading commits" className="border-border rounded-xl border">
           {Array.from({ length: 6 }).map((_, index) => (
             <div key={index} className="border-border flex items-start gap-4 border-b p-5 last:border-0">
-              <div className="bg-muted mt-1 size-8 animate-pulse rounded-full" />
+              <Skeleton className="mt-1 size-8 rounded-full" />
               <div className="flex-1 space-y-3">
-                <div className="bg-muted h-4 w-2/3 animate-pulse rounded" />
-                <div className="bg-muted h-3 w-1/3 animate-pulse rounded" />
+                <Skeleton className="h-4 w-2/3 rounded" />
+                <Skeleton className="h-3 w-1/3 rounded" />
               </div>
             </div>
           ))}
