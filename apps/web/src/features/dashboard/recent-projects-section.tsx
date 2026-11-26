@@ -2,6 +2,7 @@ import { AlertCircle, ArrowRight, FolderGit2, FolderPlus, RotateCcw } from "luci
 import { Link } from "react-router";
 import EmptyState from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { describeApiError } from "@/services/axios";
 import { useGetRecentProjects } from "@/services/projects";
 import RecentProjectRow from "./recent-project-row";
@@ -26,9 +27,15 @@ function RecentProjectsSection() {
       </div>
 
       {isPending ? (
-        <p role="status" className="text-muted-foreground py-10 text-center text-sm">
-          Loading projects...
-        </p>
+        <div
+          role="status"
+          aria-label="Loading projects"
+          className="divide-border space-y-px overflow-hidden rounded-xl border"
+        >
+          {Array.from({ length: 3 }).map((_, index) => (
+            <Skeleton key={index} className="h-16 rounded-none" />
+          ))}
+        </div>
       ) : isError ? (
         <div className="border-destructive/30 bg-destructive/5 flex items-center justify-between gap-4 rounded-xl border p-4">
           <p className="text-destructive flex items-center gap-2 text-sm">
