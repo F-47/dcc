@@ -7,5 +7,6 @@ import { GitSshKeysService } from './git-ssh-keys.service.js';
   imports: [GitAccountsModule],
   controllers: [GitSshKeysController],
   providers: [GitSshKeysService],
+  exports: [GitSshKeysService],
 })
 export class GitSshKeysModule {}

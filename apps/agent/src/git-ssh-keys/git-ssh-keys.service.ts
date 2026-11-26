@@ -13,7 +13,13 @@ import {
 } from '@nestjs/common';
 import { GitAccountsService } from '../git-accounts/git-accounts.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { findConnection, writeAccountConfig } from './ssh-account.config.js';
+import {
+  accountConfigPath,
+  findConnection,
+  isAccountConfigCurrent,
+  writeAccountConfig,
+} from './ssh-account.config.js';
+import { findSshCommand, quote } from './ssh-client.js';
 import { scanHostKey, trustHostKey } from './ssh-host-keys.js';
 import { checkKey } from './ssh-key.check.js';
 import { findKeyFiles, generateKey, inspectKey } from './ssh-key.files.js';
@@ -97,6 +103,45 @@ export class GitSshKeysService {
     await trustHostKey(hostKey);
 
     return this.check(account);
+  }
+
+  // What makes Git sign in with the key of the account, or null when it has none.
+  async findCommand(account: TGitAccountKey): Promise<string | null> {
+    if ((await this.findPath(account)) === null) return null;
+
+    const config = accountConfigPath(account).replaceAll('\\', '/');
+
+    return `${await findSshCommand()} -F ${quote(config)}`;
+  }
+
+  // Makes the command of the account work, or says why it cannot.
+  async prepare(account: TGitAccountKey): Promise<void> {
+    const path = await this.findPath(account);
+
+    if (path === null) return;
+
+    const { state } = await inspectKey(path);
+
+    if (state !== 'ready' && state !== 'passphrase') {
+      throw new ConflictException(
+        `The SSH key of ${account.username} cannot be used (${state}).`,
+      );
+    }
+
+    await writeAccountConfig(account, path);
+  }
+
+  async isPrepared(account: TGitAccountKey): Promise<boolean> {
+    const path = await this.findPath(account);
+
+    if (path === null) return true;
+
+    const { state } = await inspectKey(path);
+
+    return (
+      (state === 'ready' || state === 'passphrase') &&
+      (await isAccountConfigCurrent(account, path))
+    );
   }
 
   // Only the account lets go of the key. Its files stay where they are.

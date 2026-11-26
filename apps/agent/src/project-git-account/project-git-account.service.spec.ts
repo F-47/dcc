@@ -32,6 +32,7 @@ import { GitConfigService } from '../git/git-config.service.js';
 import { GitRemotesService } from './git-remotes.service.js';
 import { GitCommands } from '../git/git.commands.js';
 import { GitService } from '../git/git.service.js';
+import type { GitSshKeysService } from '../git-ssh-keys/git-ssh-keys.service.js';
 
 const run = promisify(execFile);
 
@@ -58,6 +59,12 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
     { host: string; username: string } | null
   >();
   const accounts = new Map<string, TGitAccount>();
+  const sshKeys = {
+    findCommand: vi.fn<GitSshKeysService['findCommand']>(),
+    prepare: vi.fn<GitSshKeysService['prepare']>(),
+    isPrepared: vi.fn<GitSshKeysService['isPrepared']>(),
+    check: vi.fn<GitSshKeysService['check']>(),
+  };
 
   let directory: string;
   let server: Server;
@@ -285,6 +292,7 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
       },
     } as unknown as GitAccountsService;
 
+    sshKeys.findCommand.mockReset().mockResolvedValue(null);
     service = new ProjectGitAccountService(
       prisma,
       gitService,
@@ -292,6 +300,7 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
       new GitConfigService(gitCommands),
       new GitRemotesService(gitCommands),
       gitCommands,
+      sshKeys as unknown as GitSshKeysService,
     );
   });
 
@@ -555,6 +564,129 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
       await expect(
         git(PROJECT_A, 'config', '--local', '--get', 'core.sshCommand'),
       ).rejects.toThrow();
+    });
+
+    describe('with an SSH key', () => {
+      const COMMAND = "ssh -F '/keys/alice.config'";
+      const key = { host: 'git.example.com', username: 'alice' };
+      const selectAlice = (replaceExisting = false) =>
+        service.select(PROJECT_A, { ...key, replaceExisting });
+      const readCommand = () =>
+        git(PROJECT_A, 'config', '--local', '--get', 'core.sshCommand');
+      const setRemote = (url: string) =>
+        git(PROJECT_A, 'remote', 'set-url', 'origin', url);
+
+      beforeEach(async () => {
+        addAccount('alice', { ...key, hasSshKey: true });
+        await setRemote('git@git.example.com:team/repo.git');
+        sshKeys.findCommand.mockResolvedValue(COMMAND);
+        sshKeys.prepare.mockResolvedValue();
+        sshKeys.isPrepared.mockResolvedValue(true);
+      });
+
+      it('signs in with the key of the account', async () => {
+        expect(await selectAlice()).toMatchObject({
+          state: 'active',
+          remotes: [{ auth: 'account' }],
+        });
+        expect(sshKeys.prepare).toHaveBeenCalled();
+        expect(await readCommand()).toBe(COMMAND);
+      });
+
+      it('puts back what the project had', async () => {
+        await selectAlice();
+        await service.reset(PROJECT_A);
+
+        await expect(readCommand()).rejects.toThrow();
+      });
+
+      it("asks before it replaces the project's own SSH command", async () => {
+        await git(PROJECT_A, 'config', 'core.sshCommand', 'ssh -i mine');
+
+        await expect(selectAlice()).rejects.toThrow(ConflictException);
+        expect(await readCommand()).toBe('ssh -i mine');
+
+        await selectAlice(true);
+        expect(await readCommand()).toBe(COMMAND);
+        expect(await service.reset(PROJECT_A)).toMatchObject({
+          hasCustomConfig: true,
+        });
+        expect(await readCommand()).toBe('ssh -i mine');
+      });
+
+      it('changes nothing when the key cannot be used', async () => {
+        sshKeys.prepare.mockRejectedValue(new ConflictException());
+
+        await expect(selectAlice()).rejects.toThrow(ConflictException);
+        await expect(readCommand()).rejects.toThrow();
+      });
+
+      it.each([
+        [
+          'the key file is gone',
+          () => sshKeys.isPrepared.mockResolvedValue(false),
+        ],
+        [
+          'the account let go of its key',
+          () => sshKeys.findCommand.mockResolvedValue(null),
+        ],
+        [
+          'another key was chosen',
+          () => sshKeys.findCommand.mockResolvedValue('ssh -F other'),
+        ],
+      ])('notices when %s', async (_case, change) => {
+        await selectAlice();
+        change();
+
+        expect(await service.find(PROJECT_A)).toMatchObject({
+          state: 'changed',
+        });
+      });
+
+      it('takes the key away with an account that has none', async () => {
+        addAccount('bob', { host: key.host });
+        await selectAlice();
+        sshKeys.findCommand.mockResolvedValue(null);
+
+        expect(
+          await service.select(PROJECT_A, {
+            host: key.host,
+            username: 'bob',
+            replaceExisting: false,
+          }),
+        ).toMatchObject({ state: 'active', remotes: [{ auth: 'ssh-key' }] });
+        await expect(readCommand()).rejects.toThrow();
+      });
+
+      it.each([
+        'https://git.example.com/team/repo.git',
+        'git@other.example.com:team/repo.git',
+      ])('does not apply the key to %s alone', async (url) => {
+        await setRemote(url);
+        await selectAlice().catch(() => undefined);
+
+        await expect(readCommand()).rejects.toThrow();
+      });
+
+      it.each([
+        [
+          { state: 'other-account', username: 'mallory' },
+          'signs in as mallory, not as alice',
+        ],
+        [{ state: 'rejected', username: null }, 'does not accept the SSH key'],
+        [{ state: 'unknown-host', username: null }, 'not trusted yet'],
+        [{ state: 'changed-host', username: null }, 'another identity'],
+        [{ state: 'unreachable', username: null }, 'could not be reached'],
+      ] as const)('explains a failed sign-in: %j', async (result, message) => {
+        await selectAlice();
+        sshKeys.check.mockResolvedValue({ ...result, hostFingerprint: null });
+
+        expect(await service.check(PROJECT_A)).toEqual({
+          isConnected: false,
+          remote: 'origin',
+          message: expect.stringContaining(message) as string,
+        });
+      });
     });
 
     it('configures no login for a plain HTTP remote', async () => {

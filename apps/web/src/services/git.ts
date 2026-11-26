@@ -90,7 +90,12 @@ export function useResetRepositoryAccount(projectId: string) {
 }
 
 export async function checkRepositoryAccount(projectId: string) {
-  const response = await api.post<TApiEnvelope<TGitConnectionCheck>>(`/projects/${projectId}/git/account/check`);
+  // Signing in over SSH first can take longer than other requests.
+  const response = await api.post<TApiEnvelope<TGitConnectionCheck>>(
+    `/projects/${projectId}/git/account/check`,
+    undefined,
+    { timeout: 45_000 },
+  );
   return response.data.data;
 }
 

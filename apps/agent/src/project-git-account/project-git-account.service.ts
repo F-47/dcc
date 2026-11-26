@@ -5,6 +5,7 @@ import type {
   TRepositoryAccount,
   TRepositoryRemote,
   TSelectGitAccountPayload,
+  TSshKeyCheck,
 } from '@dcc/shared';
 import { ConflictException, Injectable } from '@nestjs/common';
 import { findExecutable, runTool } from '../common/run-tool.js';
@@ -18,15 +19,20 @@ import {
   GitConfigService,
   isSameValues,
   type TGitConfig,
+  type TGitConfigSnapshot,
 } from '../git/git-config.service.js';
+import { GitSshKeysService } from '../git-ssh-keys/git-ssh-keys.service.js';
+import { toSshHost } from '../git-ssh-keys/ssh-account.config.js';
 import { GitRemotesService, type TNamedRemote } from './git-remotes.service.js';
 import { buildAccountConfig } from './project-git-account.config.js';
 
 const CHECK_TIMEOUT_MS = 12_000;
+const SSH_COMMAND = 'core.sshCommand';
 const LOOPBACK_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 
-// Reading a public repository needs no login, pushing always does. This dry run matches no ref,
-// so it authenticates for a push without sending anything.
+// Reading a public repository needs no login, pushing always does. This dry run would delete a ref that
+// does not exist, so it signs in for a push without sending anything. A pattern that matches no ref would
+// fail over SSH while the repository has no branches.
 const CHECK_ARGS = [
   'push',
   '--dry-run',
@@ -34,7 +40,7 @@ const CHECK_ARGS = [
   '--no-verify',
   '--end-of-options',
 ];
-const NO_REFS = 'refs/dcc/none/*:refs/dcc/none/*';
+const NO_REFS = ':refs/dcc/none';
 
 @Injectable()
 export class ProjectGitAccountService {
@@ -45,6 +51,7 @@ export class ProjectGitAccountService {
     private readonly gitConfig: GitConfigService,
     private readonly gitRemotes: GitRemotesService,
     private readonly gitCommands: GitCommands,
+    private readonly gitSshKeys: GitSshKeysService,
   ) {}
 
   async find(projectId: number): Promise<TRepositoryAccount | null> {
@@ -69,6 +76,8 @@ export class ProjectGitAccountService {
         'This repository already has its own Git identity or credentials. Confirm to replace them.',
       );
     }
+
+    if (SSH_COMMAND in config) await this.gitSshKeys.prepare(account);
 
     await this.gitConfig.apply(path, config);
     await this.prisma.project.update({
@@ -100,25 +109,48 @@ export class ProjectGitAccountService {
   // Contacts the remote, so it only runs when the user asks for it.
   async check(projectId: number): Promise<TGitConnectionCheck> {
     const path = await this.gitService.getRepositoryPath(projectId);
-    const [remote] = await this.gitRemotes.findAll(path);
+    const { account, remotes } = await this.read(projectId, path);
+    const [remote] = remotes;
 
     if (!remote) {
       throw new ConflictException('This repository has no remote to check.');
     }
 
+    // Git only says that it was refused. The site says who it takes the key for.
+    const usesSshKey = remote.protocol === 'ssh' && remote.auth === 'account';
+    const signIn =
+      account && usesSshKey ? await this.gitSshKeys.check(account) : null;
+
+    if (account && signIn && signIn.state !== 'connected') {
+      return {
+        isConnected: false,
+        remote: remote.name,
+        message: describeSignIn(signIn, account),
+      };
+    }
+
+    const failure = await this.findPushFailure(path, remote.name);
+    const message =
+      failure !== null && signIn?.username
+        ? `Signed in as ${signIn.username}, but Git was refused: ${failure}`
+        : failure;
+
+    return { isConnected: failure === null, remote: remote.name, message };
+  }
+
+  private async findPushFailure(
+    path: string,
+    remote: string,
+  ): Promise<string | null> {
     try {
-      await runTool('git', [...CHECK_ARGS, remote.name, NO_REFS], {
+      await runTool('git', [...CHECK_ARGS, remote, NO_REFS], {
         cwd: path,
         timeout: CHECK_TIMEOUT_MS,
       });
 
-      return { isConnected: true, remote: remote.name, message: null };
+      return null;
     } catch (error) {
-      return {
-        isConnected: false,
-        remote: remote.name,
-        message: this.describeCheckFailure(error),
-      };
+      return this.describeCheckFailure(error);
     }
   }
 
@@ -150,15 +182,21 @@ export class ProjectGitAccountService {
     ]);
     const selected = project.gitAccount;
     const { user, localKeys, backup } = config;
+    const usesSshKey = hasSshKeyApplied(config);
     const identityAndLoginKeys = [
       'user.name',
       'user.email',
       ...credentialOrigins(remotes).flatMap(credentialKeys),
+      ...(remotes.some(({ protocol }) => protocol === 'ssh')
+        ? [SSH_COMMAND.toLowerCase()]
+        : []),
     ];
 
     return {
       account: selected,
-      state: selected ? await this.readState(path, selected, remotes) : 'none',
+      state: selected
+        ? await this.readState(path, selected, remotes, usesSshKey)
+        : 'none',
       ...user,
       hasCustomConfig:
         backup === null &&
@@ -171,7 +209,9 @@ export class ProjectGitAccountService {
       hasPreviousConfig: Object.values(backup ?? {}).some(
         (values) => values.length > 0,
       ),
-      remotes: remotes.map((remote) => toRepositoryRemote(remote, selected)),
+      remotes: remotes.map((remote) =>
+        toRepositoryRemote(remote, selected, usesSshKey),
+      ),
     };
   }
 
@@ -179,6 +219,7 @@ export class ProjectGitAccountService {
     path: string,
     key: TGitAccountKey,
     remotes: TNamedRemote[],
+    usesSshKey: boolean,
   ): Promise<TRepositoryAccount['state']> {
     const account = await this.gitAccountsService.findOne(key);
 
@@ -187,8 +228,13 @@ export class ProjectGitAccountService {
     try {
       const config = await this.buildConfig(account, remotes);
       const current = await this.gitConfig.readLocal(path, Object.keys(config));
+      const needsSshKey = SSH_COMMAND in config;
+      const isApplied =
+        isSameConfig(current, config) &&
+        usesSshKey === needsSshKey &&
+        (!needsSshKey || (await this.gitSshKeys.isPrepared(account)));
 
-      return isSameConfig(current, config) ? 'active' : 'changed';
+      return isApplied ? 'active' : 'changed';
     } catch (error) {
       // The account can no longer be applied here, for example after its remote was replaced.
       if (error instanceof ConflictException) return 'changed';
@@ -214,7 +260,13 @@ export class ProjectGitAccountService {
       );
     }
 
-    return config;
+    const sshCommand = remotes.some((remote) => isSshRemoteOf(remote, account))
+      ? await this.gitSshKeys.findCommand(account)
+      : null;
+
+    return sshCommand === null
+      ? config
+      : { ...config, [SSH_COMMAND]: [sshCommand] };
   }
 
   private async wouldReplace(path: string, config: TGitConfig) {
@@ -229,10 +281,14 @@ export class ProjectGitAccountService {
   }
 }
 
-function findOrigins({ host }: TGitAccountKey, remotes: TNamedRemote[]) {
+function findOrigins(account: TGitAccountKey, remotes: TNamedRemote[]) {
+  const { host } = account;
+
   if (remotes.length === 0) return [`https://${host}`];
 
-  const matching = remotes.filter((remote) => remote.host === host);
+  const matching = remotes.filter(
+    (remote) => remote.host === host || isSshRemoteOf(remote, account),
+  );
 
   if (matching.length === 0) {
     throw new ConflictException(`This repository has no remote on ${host}.`);
@@ -244,19 +300,66 @@ function findOrigins({ host }: TGitAccountKey, remotes: TNamedRemote[]) {
 function toRepositoryRemote(
   remote: TNamedRemote,
   selected: TGitAccountKey | null,
+  usesSshKey: boolean,
 ): TRepositoryRemote {
   return {
     name: remote.name,
+    protocol: remote.protocol,
     host: remote.host,
-    auth: readAuth(remote, selected),
+    urlHost: remote.urlHost,
+    auth: readAuth(remote, selected, usesSshKey),
   };
 }
 
+// An alias keeps the key the user gave it, so only the host itself gets the key of the account.
+function isSshRemoteOf(
+  { protocol, urlHost }: TNamedRemote,
+  account: TGitAccountKey,
+) {
+  return protocol === 'ssh' && urlHost === toSshHost(account);
+}
+
+// Whether the SSH command in the repository is the one DCC wrote, not what it replaced.
+function hasSshKeyApplied({ backup, sshCommand }: TGitConfigSnapshot) {
+  return (
+    backup !== null &&
+    SSH_COMMAND in backup &&
+    sshCommand !== null &&
+    !isSameValues([sshCommand], backup[SSH_COMMAND])
+  );
+}
+
+function describeSignIn(
+  { state, username }: TSshKeyCheck,
+  account: TGitAccountKey,
+) {
+  switch (state) {
+    case 'other-account':
+      return `The SSH key signs in as ${username}, not as ${account.username}.`;
+    case 'rejected':
+      return `${account.host} does not accept the SSH key of ${account.username}. Add its public key there.`;
+    case 'unknown-host':
+      return `${account.host} is not trusted yet. Test the SSH key on the Git accounts page first.`;
+    case 'changed-host':
+      return `${account.host} shows another identity than before, so it was not connected.`;
+    default:
+      return `${account.host} could not be reached over SSH.`;
+  }
+}
+
 function readAuth(
-  { protocol, host, username, hasPassword }: TNamedRemote,
+  remote: TNamedRemote,
   selected: TGitAccountKey | null,
+  usesSshKey: boolean,
 ): TRepositoryRemote['auth'] {
-  if (protocol === 'ssh') return 'ssh-key';
+  const { protocol, host, username, hasPassword } = remote;
+
+  if (protocol === 'ssh') {
+    return usesSshKey && selected && isSshRemoteOf(remote, selected)
+      ? 'account'
+      : 'ssh-key';
+  }
+
   if (hasPassword) return 'url';
   if (!isSafeForLogin({ protocol, host })) return 'insecure';
   if (!selected || selected.host !== host) return 'default';

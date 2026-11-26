@@ -45,7 +45,10 @@ export type TGitCommitsQuery = z.infer<typeof gitCommitsQuerySchema>;
 
 export type TRepositoryRemote = {
   name: string;
+  protocol: "http" | "https" | "ssh";
   host: string;
+  // The host in the URL, which for SSH may be an alias of `host`.
+  urlHost: string;
   // How Git authenticates: the selected account, an SSH key, the remote URL itself, or the default of this device.
   // "insecure" is plain HTTP, which no login is configured for.
   auth: "account" | "ssh-key" | "url" | "insecure" | "default";

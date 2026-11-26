@@ -453,7 +453,7 @@ One repository has one selected Git account, used for its commits and for its HT
 - Values DCC replaces are kept in `dcc.previousconfig` in the same local config and are put back by DELETE, and when the project is deleted from DCC.
 - PUT returns 409 when the account is signed out, has no commit email, has no matching remote, or would replace the repository's own config without `replaceExisting`.
 - PUT `global` is the only operation that changes global config: it replaces `user.name` and `user.email`, and makes a GitHub CLI account the active one. Both are undone together when a step fails.
-- SSH remotes keep using the user's SSH key. Only the commit identity applies to them.
+- An SSH remote on the account's host uses the account's SSH key, if it has one, through `core.sshCommand` with the account's own SSH config. SSH aliases, other hosts, and accounts without a key keep the user's SSH settings; only the commit identity applies to them.
 - No login is configured for a plain HTTP remote, except on the loopback interface.
 - `check` contacts the remote with an empty dry-run push, which needs a login even for a public repository, and runs only on request.
 
