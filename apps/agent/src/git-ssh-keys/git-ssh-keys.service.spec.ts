@@ -1,5 +1,5 @@
 import { chooseSshKeySchema, gitAccountKeySchema } from '@dcc/shared';
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { execFile } from 'node:child_process';
 import {
   chmod,
@@ -16,6 +16,8 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { GitAccountsService } from '../git-accounts/git-accounts.service.js';
+import { GitCommands } from '../git/git.commands.js';
+import { GitConfigService } from '../git/git-config.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { GitSshKeysService } from './git-ssh-keys.service.js';
 import { runSshKeygen } from './ssh-keygen.js';
@@ -85,6 +87,8 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
                   row.username !== where.NOT.username,
               ) ?? null,
             ),
+          findMany: () =>
+            Promise.resolve(rows.filter((row) => row.sshKeyPath !== null)),
           upsert: ({ create }: { create: TRow }) => {
             rows = rows.filter((row) => row !== find(create));
             rows.push(create);
@@ -95,10 +99,16 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
             where,
             data,
           }: {
-            where: TRow;
+            where: Partial<TRow>;
             data: Partial<TRow>;
           }) => {
-            Object.assign(find(where) ?? {}, data);
+            rows
+              .filter((row) =>
+                Object.entries(where).every(
+                  ([name, value]) => row[name as keyof TRow] === value,
+                ),
+              )
+              .forEach((row) => Object.assign(row, data));
 
             return Promise.resolve();
           },
@@ -115,6 +125,7 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
             : Promise.reject(new NotFoundException());
         },
       } as unknown as GitAccountsService,
+      new GitConfigService(new GitCommands()),
     );
   });
 
@@ -184,10 +195,16 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
       await mkdir(dcc(), { recursive: true });
       await writeFile(dcc(name), 'precious');
 
-      await expect(service.generate(ALICE)).rejects.toThrow(ConflictException);
+      expect(await service.generate(ALICE)).toMatchObject({
+        path: dcc('github.com-alice_ed25519_2'),
+        state: 'ready',
+      });
       expect(await readFile(dcc(name), 'utf8')).toBe('precious');
-      expect(await readdir(dcc())).toEqual([name]);
-      expect(rows).toEqual([]);
+      expect(await keyFiles()).toEqual([
+        name,
+        'github.com-alice_ed25519_2',
+        'github.com-alice_ed25519_2.pub',
+      ]);
     },
   );
 
@@ -275,6 +292,65 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
     await expect(service.choose({ ...ALICE, path })).resolves.toMatchObject({
       state: 'ready',
     });
+  });
+
+  it('generates another key after the first one was let go', async () => {
+    const first = await service.generate(ALICE);
+    await service.forget(ALICE);
+    const second = await service.generate(ALICE);
+
+    expect(second.path).toBe(`${first.path}_2`);
+    expect(second.fingerprint).not.toBe(first.fingerprint);
+    expect(await service.findFiles()).toHaveLength(2);
+  });
+
+  it('deletes a generated key and only that one', async () => {
+    const alice = await service.generate(ALICE);
+    const bob = await service.generate(BOB);
+
+    expect(await service.findFiles()).toMatchObject([
+      { path: alice.path, isGenerated: true, usedBy: [ALICE] },
+      { path: bob.path, isGenerated: true, usedBy: [BOB] },
+    ]);
+
+    await service.deleteFile({ path: alice.path });
+
+    expect(await keyFiles()).toEqual([
+      'github.com-bob_ed25519',
+      'github.com-bob_ed25519.pub',
+    ]);
+    expect(await service.findForAccount(ALICE)).toBeNull();
+    expect(await service.findForAccount(BOB)).toEqual(bob);
+    expect((await service.generate(ALICE)).path).toBe(alice.path);
+  });
+
+  it('never deletes a key of the user, also while an account uses it', async () => {
+    const path = await createUserKey('id_work');
+    await service.choose({ ...ALICE, path });
+
+    expect(await service.findFiles()).toMatchObject([{ isGenerated: false }]);
+    await expect(service.deleteFile({ path })).rejects.toThrow(
+      ForbiddenException,
+    );
+    expect(await service.findForAccount(ALICE)).toMatchObject({
+      state: 'ready',
+    });
+  });
+
+  it.each([
+    ['the config of an account', () => dcc('github.com-alice.config')],
+    ['the public half', () => dcc('github.com-alice_ed25519.pub')],
+    ['a file through its parent', () => dcc() + '/../id_work'],
+    ['a file elsewhere', () => join(home, 'secret')],
+  ])('does not delete %s', async (_case, path) => {
+    await service.generate(ALICE);
+    await createUserKey('id_work');
+    await writeFile(join(home, 'secret'), 'x');
+
+    await expect(service.deleteFile({ path: path() })).rejects.toThrow(
+      NotFoundException,
+    );
+    expect(await keyFiles()).toHaveLength(2);
   });
 
   it('tells a key with a passphrase apart', async () => {

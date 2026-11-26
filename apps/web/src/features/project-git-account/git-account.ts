@@ -93,11 +93,12 @@ export function describeGlobalDefault(account: TGitAccount | null) {
   return account ? `${account.username} (default)` : "Global default";
 }
 
-export function describeRepository({ state, remotes }: TRepositoryAccount, selectedAccount: TGitAccount | undefined) {
+export function describeRepository(repository: TRepositoryAccount, selectedAccount: TGitAccount | undefined) {
+  const { state, remotes } = repository;
   const notes: string[] = [];
 
   if (state === "changed") {
-    notes.push("This project's Git settings no longer match this account. Select it again to apply them.");
+    notes.push(describeChange(repository, selectedAccount));
   }
 
   if (state === "signed-out") {
@@ -113,12 +114,28 @@ export function describeRepository({ state, remotes }: TRepositoryAccount, selec
   return notes;
 }
 
+function describeChange({ name, email }: TRepositoryAccount, account: TGitAccount | undefined) {
+  if (!account) return "This project's Git settings no longer match its account. Select it again to apply them.";
+
+  const { username } = account;
+
+  return account.name === name && account.email === email?.toLowerCase()
+    ? `This project's login settings no longer match ${username}. Select it again to apply them.`
+    : `${username} now commits as ${account.name ?? "no name"} · ${account.email ?? "no email"}. Select it again to use that here.`;
+}
+
+export function canSetUpSsh(account: TGitAccount, remotes: TRepositoryRemote[]) {
+  return remotes.some(({ auth, urlHost }) => auth === "ssh-key" && needsSshKey(account, urlHost));
+}
+
+function needsSshKey(account: TGitAccount, urlHost: string) {
+  return account.host === urlHost && !account.hasSshKey;
+}
+
 function describeRemote({ name, host, urlHost, auth }: TRepositoryRemote, account: TGitAccount | undefined) {
   if (auth === "ssh-key") {
-    const canUseKey = account && account.host === urlHost && !account.hasSshKey;
-
-    return canUseKey
-      ? `${name} uses SSH. Set up SSH for ${account.username} under Manage accounts to push as it.`
+    return account && needsSshKey(account, urlHost)
+      ? `${name} uses SSH. Set up SSH for ${account.username} to push as it.`
       : `${name} uses SSH, so your own SSH settings decide who pushes.`;
   }
 

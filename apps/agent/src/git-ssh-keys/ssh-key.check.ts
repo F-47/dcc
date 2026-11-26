@@ -5,7 +5,13 @@ import {
   toSshHost,
 } from './ssh-account.config.js';
 import { runSsh } from './ssh-client.js';
-import { scanHostKey } from './ssh-host-keys.js';
+import {
+  isImpostor,
+  isPublished,
+  isTrustedByDcc,
+  scanHostKey,
+  trustHostKey,
+} from './ssh-host-keys.js';
 
 // How GitHub, GitLab and Gitea greet whoever signed in.
 const GREETINGS = [
@@ -35,17 +41,40 @@ export async function checkKey(account: TGitAccountKey): Promise<TSshKeyCheck> {
   }
 
   if (isSuccess) return toCheck('connected');
-  if (/IDENTIFICATION HAS CHANGED/.test(output)) return toCheck('changed-host');
+  if (/IDENTIFICATION HAS CHANGED/.test(output)) {
+    const canForgetHost = await isTrustedByDcc(await findConnection(account));
+
+    return toCheck('changed-host', { canForgetHost });
+  }
   if (/Permission denied/.test(output)) return toCheck('rejected');
   if (!/Host key verification failed/.test(output)) {
     return toCheck('unreachable');
   }
 
-  const hostKey = await scanHostKey(await findConnection(account));
+  return checkUnknownHost(account);
+}
 
-  return hostKey
-    ? toCheck('unknown-host', { hostFingerprint: hostKey.fingerprint })
-    : toCheck('unreachable');
+// Well-known sites are compared with what they publish, so the user has nothing to compare.
+async function checkUnknownHost(
+  account: TGitAccountKey,
+): Promise<TSshKeyCheck> {
+  const connection = await findConnection(account);
+  const hostKey = await scanHostKey(connection);
+
+  if (!hostKey) return toCheck('unreachable');
+
+  const host = toSshHost(account);
+
+  if (isImpostor(host, hostKey)) return toCheck('changed-host');
+
+  // Trusted already and still refused, so asking SSH again would not end.
+  if (isPublished(host, hostKey) && !(await isTrustedByDcc(connection))) {
+    await trustHostKey(hostKey);
+
+    return checkKey(account);
+  }
+
+  return toCheck('unknown-host', { hostFingerprint: hostKey.fingerprint });
 }
 
 function findGreeted(output: string): string | null {
@@ -62,5 +91,11 @@ function toCheck(
   state: TSshKeyCheck['state'],
   details: Partial<TSshKeyCheck> = {},
 ): TSshKeyCheck {
-  return { state, username: null, hostFingerprint: null, ...details };
+  return {
+    state,
+    username: null,
+    hostFingerprint: null,
+    canForgetHost: false,
+    ...details,
+  };
 }

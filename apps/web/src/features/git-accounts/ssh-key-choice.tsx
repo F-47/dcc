@@ -1,18 +1,28 @@
-import { KeyRound, Plus } from "lucide-react";
-import type { TGitAccount } from "@dcc/shared";
+import { KeyRound, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import type { TGitAccount, TSshKeyFile } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
-import { useChooseSshKey, useGenerateSshKey, useGetSshKeyFiles } from "@/services/git-ssh-keys";
+import { useChooseSshKey, useGenerateSshKey } from "@/services/git-ssh-keys";
+import DeleteSshKeyDialog from "./delete-ssh-key-dialog";
+import ShareSshKeyDialog from "./share-ssh-key-dialog";
+import { describeUsers, toFileName } from "./ssh-key";
 
 type Props = {
   account: TGitAccount;
+  files: TSshKeyFile[];
 };
 
-function SshKeyChoice({ account: { host, username } }: Props) {
-  const { data: files = [] } = useGetSshKeyFiles();
+function SshKeyChoice({ account, files }: Props) {
+  const { host, username } = account;
+
   const generateMutation = useGenerateSshKey();
   const chooseMutation = useChooseSshKey();
+  // A site accepts a key for one account only.
+  const availableFiles = files.filter(({ usedBy }) => usedBy.every((account) => account.host !== host));
+  const [fileToDelete, setFileToDelete] = useState<TSshKeyFile | null>(null);
+  const [fileToShare, setFileToShare] = useState<TSshKeyFile | null>(null);
   const isPending = generateMutation.isPending || chooseMutation.isPending;
 
   const handleError = (error: Error) => {
@@ -21,6 +31,10 @@ function SshKeyChoice({ account: { host, username } }: Props) {
       description: describeApiError(error, "Couldn't set up the SSH key"),
       type: "error",
     });
+  };
+
+  const handleChoose = ({ path }: TSshKeyFile) => {
+    chooseMutation.mutate({ host, username, path }, { onError: handleError });
   };
 
   return (
@@ -33,34 +47,64 @@ function SshKeyChoice({ account: { host, username } }: Props) {
         {generateMutation.isPending ? "Generating..." : "Generate a new key"}
       </Button>
 
-      {files.length > 0 && (
+      {availableFiles.length > 0 && (
         <div className="min-w-0 space-y-2">
           <p className="text-muted-foreground text-xs">Or use a key you already have</p>
 
           <ul className="grid max-h-52 gap-2 overflow-y-auto">
-            {files.map(({ path, fingerprint }) => (
-              <li key={path} className="min-w-0">
+            {availableFiles.map((file) => (
+              <li key={file.path} className="flex min-w-0 items-center gap-2">
                 <Button
                   variant="outline"
-                  className="h-auto w-full justify-start gap-3 py-2"
+                  className="h-auto min-w-0 flex-1 justify-start gap-3 py-2"
                   disabled={isPending}
-                  onClick={() => chooseMutation.mutate({ host, username, path }, { onError: handleError })}
+                  onClick={() => (file.usedBy.length > 0 ? setFileToShare(file) : handleChoose(file))}
                 >
                   <KeyRound />
                   <span className="min-w-0 text-left">
-                    <span className="block truncate" title={path}>
-                      {path.split(/[\\/]/).at(-1)}
+                    <span className="block truncate" title={file.path}>
+                      {toFileName(file.path)}
                     </span>
                     <span className="text-muted-foreground block truncate font-mono text-xs font-normal">
-                      {fingerprint}
+                      {file.fingerprint}
                     </span>
+                    {file.usedBy.length > 0 && (
+                      <span className="text-muted-foreground block truncate text-xs font-normal">
+                        Used by {describeUsers(file.usedBy)}
+                      </span>
+                    )}
                   </span>
                 </Button>
+
+                {file.isGenerated && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-muted-foreground hover:text-destructive shrink-0"
+                    disabled={isPending}
+                    aria-label={`Delete ${toFileName(file.path)}`}
+                    onClick={() => setFileToDelete(file)}
+                  >
+                    <Trash2 />
+                  </Button>
+                )}
               </li>
             ))}
           </ul>
         </div>
       )}
+
+      <ShareSshKeyDialog
+        account={account}
+        file={fileToShare}
+        onConfirm={handleChoose}
+        onClose={() => setFileToShare(null)}
+      />
+      <DeleteSshKeyDialog
+        path={fileToDelete?.path ?? null}
+        usedBy={fileToDelete?.usedBy ?? []}
+        onClose={() => setFileToDelete(null)}
+      />
     </div>
   );
 }

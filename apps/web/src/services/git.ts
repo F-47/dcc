@@ -67,6 +67,7 @@ export function useSelectRepositoryAccount(projectId: string) {
     mutationFn: (payload: TSelectGitAccountPayload) => selectRepositoryAccount(projectId, payload),
     onSuccess: (repository) => {
       queryClient.invalidateQueries({ queryKey: ["projects"], refetchType: "none" });
+      queryClient.invalidateQueries({ queryKey: ["git-ssh-keys"] });
       queryClient.setQueryData(["projects", projectId, "git", "account"], repository);
     },
   });
@@ -84,6 +85,7 @@ export function useResetRepositoryAccount(projectId: string) {
     mutationFn: () => resetRepositoryAccount(projectId),
     onSuccess: (repository) => {
       queryClient.invalidateQueries({ queryKey: ["projects"], refetchType: "none" });
+      queryClient.invalidateQueries({ queryKey: ["git-ssh-keys"] });
       queryClient.setQueryData(["projects", projectId, "git", "account"], repository);
     },
   });

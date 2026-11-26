@@ -16,15 +16,15 @@ function GitAccountsPage() {
   const [isAddOpen, setIsAddOpen] = useState(false);
 
   const accountsQuery = useGetGitAccounts();
-  const { data: globalIdentity } = useGetGlobalGitDefault();
+  const globalQuery = useGetGlobalGitDefault();
   const accounts = accountsQuery.data;
 
   const isEditingManual = accountToEdit !== null && isAddedManually(accountToEdit);
 
-  if (!accounts) {
+  if (!accounts || globalQuery.isPending) {
     return (
       <QueryFallback
-        query={accountsQuery}
+        query={accounts ? globalQuery : accountsQuery}
         loadingLabel="Looking for Git accounts..."
         errorTitle="Couldn't load Git accounts"
         errorFallback="We couldn't retrieve your Git accounts."
@@ -60,7 +60,7 @@ function GitAccountsPage() {
             <GitAccountRow
               key={`${account.host}/${account.username}`}
               account={account}
-              globalIdentity={globalIdentity}
+              globalIdentity={globalQuery.data}
               onEdit={setAccountToEdit}
             />
           ))}

@@ -1,8 +1,10 @@
 import {
   type TChooseSshKeyPayload,
+  type TDeleteSshKeyQuery,
   type TGitAccountKey,
   type TTrustSshHostPayload,
   chooseSshKeySchema,
+  deleteSshKeyQuerySchema,
   gitAccountKeySchema,
   trustSshHostSchema,
 } from '@dcc/shared';
@@ -20,6 +22,11 @@ export class GitSshKeysController {
   @Get()
   findFiles() {
     return this.gitSshKeysService.findFiles();
+  }
+
+  @Delete()
+  deleteFile(@ZodQuery(deleteSshKeyQuerySchema) query: TDeleteSshKeyQuery) {
+    return this.gitSshKeysService.deleteFile(query);
   }
 
   @Get('account')
@@ -45,6 +52,16 @@ export class GitSshKeysController {
   @Post('account/trust-host')
   trustHost(@ZodBody(trustSshHostSchema) data: TTrustSshHostPayload) {
     return this.gitSshKeysService.trustHost(data);
+  }
+
+  @Post('account/forget-host')
+  forgetHost(@ZodBody(gitAccountKeySchema) key: TGitAccountKey) {
+    return this.gitSshKeysService.forgetHost(key);
+  }
+
+  @Get('account/usage')
+  findUsage(@ZodQuery(gitAccountKeySchema) key: TGitAccountKey) {
+    return this.gitSshKeysService.findUsage(key);
   }
 
   @Delete('account')

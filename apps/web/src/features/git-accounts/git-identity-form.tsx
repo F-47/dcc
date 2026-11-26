@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
 import { useGetGitIdentityOptions, useSetGitAccountIdentity } from "@/services/git-accounts";
@@ -88,21 +89,21 @@ function GitIdentityForm({ account, onClose, onSaved }: Props) {
         {errors.email && <FieldError errors={[errors.email]} />}
       </Field>
 
-      {isLoadingOptions && (
-        <p className="text-muted-foreground text-xs">Asking {account.host} for this account's emails...</p>
-      )}
+      <div className="h-38 space-y-2">
+        {isLoadingOptions && <IdentityOptionsSkeleton host={account.host} />}
 
-      {!isLoadingOptions && !hasAccountOptions && (
-        <p className="text-muted-foreground text-xs">
-          No emails found for this account. Enter the one it uses on {account.host}.
-        </p>
-      )}
+        {!isLoadingOptions && !hasAccountOptions && (
+          <p className="text-muted-foreground text-xs">
+            No emails found for this account. Enter the one it uses on {account.host}.
+          </p>
+        )}
 
-      <IdentityOptions
-        label={hasAccountOptions ? `From ${account.host}` : "Your global Git identity, if it belongs to this account"}
-        options={options}
-        onPick={handlePick}
-      />
+        <IdentityOptions
+          label={hasAccountOptions ? `From ${account.host}` : "Your global Git identity, if it belongs to this account"}
+          options={options}
+          onPick={handlePick}
+        />
+      </div>
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" disabled={isPending} onClick={onClose}>
@@ -114,6 +115,16 @@ function GitIdentityForm({ account, onClose, onSaved }: Props) {
         </Button>
       </div>
     </form>
+  );
+}
+
+function IdentityOptionsSkeleton({ host }: { host: string }) {
+  return (
+    <div className="space-y-2" role="status">
+      <p className="text-muted-foreground text-xs">Asking {host} for this account's emails...</p>
+      <Skeleton className="h-14 w-full" />
+      <Skeleton className="h-14 w-full" />
+    </div>
   );
 }
 

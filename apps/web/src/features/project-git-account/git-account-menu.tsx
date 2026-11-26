@@ -1,8 +1,8 @@
 import { cn } from "cn";
-import { Check, ChevronDown, CircleUser, PlugZap, Settings2, TriangleAlert } from "lucide-react";
+import { Check, ChevronDown, CircleUser, KeyRound, Loader2, PlugZap, Settings2, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
-import type { TRepositoryRemote } from "@dcc/shared";
+import type { TGitAccount, TRepositoryRemote } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -13,15 +13,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
 import { useCheckRepositoryAccount, useGetRepositoryAccount, useResetRepositoryAccount } from "@/services/git";
 import { useGetGitAccounts, useGetGlobalGitDefault } from "@/services/git-accounts";
 import { useGetProjectById } from "@/services/projects";
 import { isAddedManually } from "../git-accounts/account-status";
+import SshKeyDialog from "../git-accounts/ssh-key-dialog";
 import { buildAccountItems, type TAccountItem } from "./account-items";
 import {
+  canSetUpSsh,
   describeCurrentAccount,
   describeRepository,
   findUsableAccounts,
@@ -37,16 +38,20 @@ type Props = {
 
 function GitAccountMenu({ projectId }: Props) {
   const { data: project } = useGetProjectById(projectId);
-  const { data: repository, isPending: isLoading } = useGetRepositoryAccount(projectId);
-  const { data: accounts = [] } = useGetGitAccounts();
-  const { data: globalDefault } = useGetGlobalGitDefault();
+  const { data: repository, isPending: isRepositoryPending } = useGetRepositoryAccount(projectId);
+  const { data: accounts = [], isPending: areAccountsPending } = useGetGitAccounts();
+  const { data: globalDefault, isPending: isGlobalPending } = useGetGlobalGitDefault();
   const selection = useGitAccountSelection(projectId, repository);
   const resetMutation = useResetRepositoryAccount(projectId);
   const checkMutation = useCheckRepositoryAccount(projectId);
   const [verifiedKey, setVerifiedKey] = useState<string | null>(null);
+  const [isSshOpen, setIsSshOpen] = useState(false);
 
-  if (isLoading) return <GitAccountPlaceholder username={project?.gitAccount?.username} />;
-  if (!repository) return null;
+  if (!repository && !isRepositoryPending) return null;
+
+  if (!repository || areAccountsPending || isGlobalPending) {
+    return <GitAccountPending username={project?.gitAccount?.username} />;
+  }
 
   const { account: selected, state, remotes } = repository;
   const isPending = selection.isPending || resetMutation.isPending || checkMutation.isPending;
@@ -85,6 +90,12 @@ function GitAccountMenu({ projectId }: Props) {
     });
   };
 
+  const handleSshConnected = (account: TGitAccount) => {
+    const isUnused = remotes.some(({ auth, urlHost }) => auth === "ssh-key" && urlHost === account.host);
+
+    if (isUnused) selection.select(account);
+  };
+
   const handleItem = ({ account }: TAccountItem) => {
     if (account) selection.select(account);
     else if (selected) handleReset();
@@ -118,7 +129,7 @@ function GitAccountMenu({ projectId }: Props) {
               disabled={isPending}
               aria-label="Git account for this project"
             >
-              {needsAttention ? <TriangleAlert className="text-warning size-4" /> : <CircleUser className="size-4" />}
+              <TriggerIcon isPending={isPending} needsAttention={needsAttention} />
               <span className="truncate">
                 {isPending ? "Working..." : describeCurrentAccount(repository, accounts, globalDefault)}
               </span>
@@ -164,6 +175,12 @@ function GitAccountMenu({ projectId }: Props) {
               Check connection
             </DropdownMenuItem>
           )}
+          {selectedAccount && canSetUpSsh(selectedAccount, remotes) && (
+            <DropdownMenuItem onClick={() => setIsSshOpen(true)}>
+              <KeyRound />
+              Set up SSH for {selectedAccount.username}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem render={<Link to="/git-accounts" />}>
             <Settings2 />
             Manage accounts
@@ -172,20 +189,40 @@ function GitAccountMenu({ projectId }: Props) {
       </DropdownMenu>
 
       <GitAccountDialogs repository={repository} selection={selection} />
+      {selectedAccount && (
+        <SshKeyDialog
+          account={selectedAccount}
+          isOpen={isSshOpen}
+          onClose={() => setIsSshOpen(false)}
+          onConnected={() => handleSshConnected(selectedAccount)}
+        />
+      )}
     </>
   );
 }
 
-function GitAccountPlaceholder({ username }: { username: string | undefined }) {
-  if (!username) return <Skeleton className="h-8.5 w-36" />;
-
+function GitAccountPending({ username }: { username: string | undefined }) {
   return (
-    <Button variant="outline" className="h-auto max-w-56 gap-2 px-3 py-1.5 disabled:opacity-100" disabled>
-      <CircleUser className="size-4" />
-      <span className="truncate">{username}</span>
-      <ChevronDown className="text-muted-foreground size-4 animate-pulse" />
-    </Button>
+    <span className="cursor-progress" title="Checking the Git account of this project">
+      <Button
+        variant="outline"
+        className="text-muted-foreground h-auto max-w-56 gap-2 px-3 py-1.5 disabled:opacity-100"
+        disabled
+        aria-busy="true"
+        aria-label={`Checking Git account${username ? ` ${username}` : ""}`}
+      >
+        <Loader2 className="size-4 animate-spin" />
+        <span className="truncate">{username ?? "Checking account..."}</span>
+      </Button>
+    </span>
   );
+}
+
+function TriggerIcon({ isPending, needsAttention }: { isPending: boolean; needsAttention: boolean }) {
+  if (isPending) return <Loader2 className="size-4 animate-spin" />;
+  if (needsAttention) return <TriangleAlert className="text-warning size-4" />;
+
+  return <CircleUser className="size-4" />;
 }
 
 type TAccountItemProps = {

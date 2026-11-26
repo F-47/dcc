@@ -1,4 +1,4 @@
-import type { TGitAccount, TGitSshKey, TSshKeyCheck } from "@dcc/shared";
+import type { TGitAccount, TGitAccountKey, TGitSshKey, TSshKeyCheck } from "@dcc/shared";
 
 export const KEY_STATES: Record<TGitSshKey["state"], string> = {
   ready: "Ready to use",
@@ -7,6 +7,14 @@ export const KEY_STATES: Record<TGitSshKey["state"], string> = {
   missing: "The key file is missing.",
   invalid: "The two key files don't belong together or can't be read.",
 };
+
+export function describeUsers(accounts: TGitAccountKey[]) {
+  return accounts.map(({ host, username }) => `${username} on ${host}`).join(" and ");
+}
+
+export function toFileName(path: string) {
+  return path.split(/[\\/]/).at(-1);
+}
 
 // Where a site lets the user add a public key.
 export function findSshSettingsUrl({ host, sources }: TGitAccount) {
@@ -17,7 +25,7 @@ export function findSshSettingsUrl({ host, sources }: TGitAccount) {
   return `https://${host}`;
 }
 
-export function describeCheck({ state, username }: TSshKeyCheck, account: TGitAccount) {
+export function describeCheck({ state, username, canForgetHost }: TSshKeyCheck, account: TGitAccount) {
   const { host } = account;
 
   switch (state) {
@@ -30,7 +38,9 @@ export function describeCheck({ state, username }: TSshKeyCheck, account: TGitAc
     case "unknown-host":
       return `This is the first SSH connection to ${host}. Compare this fingerprint with the one it publishes:`;
     case "changed-host":
-      return `${host} shows another identity than before, so DCC didn't connect. Ask who runs it before you continue.`;
+      return canForgetHost
+        ? `${host} shows another identity than the one you trusted, so DCC didn't connect. Someone may be posing as it. Continue only if whoever runs it confirms that it was replaced.`
+        : `${host} shows an unexpected identity, so DCC didn't connect. Someone may be posing as it.`;
     case "unreachable":
       return `Couldn't reach ${host} over SSH.`;
   }

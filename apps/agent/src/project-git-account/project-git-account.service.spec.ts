@@ -675,11 +675,15 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
         ],
         [{ state: 'rejected', username: null }, 'does not accept the SSH key'],
         [{ state: 'unknown-host', username: null }, 'not trusted yet'],
-        [{ state: 'changed-host', username: null }, 'another identity'],
+        [{ state: 'changed-host', username: null }, 'unexpected identity'],
         [{ state: 'unreachable', username: null }, 'could not be reached'],
       ] as const)('explains a failed sign-in: %j', async (result, message) => {
         await selectAlice();
-        sshKeys.check.mockResolvedValue({ ...result, hostFingerprint: null });
+        sshKeys.check.mockResolvedValue({
+          ...result,
+          hostFingerprint: null,
+          canForgetHost: false,
+        });
 
         expect(await service.check(PROJECT_A)).toEqual({
           isConnected: false,

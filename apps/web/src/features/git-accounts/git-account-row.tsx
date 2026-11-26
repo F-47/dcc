@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { usePrefetchSshKey } from "@/services/git-ssh-keys";
 import { STATE_TONES } from "@/utils/tone";
 import { findLoginSources, isAddedManually, isGlobalDefault } from "./account-status";
 import GitGlobalDialog from "./git-global-dialog";
@@ -27,6 +28,8 @@ function GitAccountRow({ account, globalIdentity, onEdit }: Props) {
   const [isRemoveOpen, setIsRemoveOpen] = useState(false);
   const [isGlobalOpen, setIsGlobalOpen] = useState(false);
   const [isSshOpen, setIsSshOpen] = useState(false);
+
+  const prefetchSshKey = usePrefetchSshKey(account);
 
   const { host, username, name, email, sources, hasSshKey } = account;
   const loginSources = findLoginSources(account);
@@ -76,7 +79,7 @@ function GitAccountRow({ account, globalIdentity, onEdit }: Props) {
           </Button>
         )}
 
-        <DropdownMenu>
+        <DropdownMenu onOpenChange={(open) => open && prefetchSshKey()}>
           <DropdownMenuTrigger
             render={
               <Button variant="ghost" size="icon" aria-label={`Actions for ${username} on ${host}`}>

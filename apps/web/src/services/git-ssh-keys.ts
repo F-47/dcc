@@ -1,10 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   TChooseSshKeyPayload,
   TGitAccountKey,
   TGitSshKey,
   TSshKeyCheck,
   TSshKeyFile,
+  TSshKeyUsage,
   TTrustSshHostPayload,
 } from "@dcc/shared";
 import { api } from "./axios";
@@ -15,12 +16,13 @@ export async function getSshKeyFiles() {
   return response.data.data;
 }
 
+const sshKeyFilesQuery = queryOptions({
+  queryKey: ["git-ssh-keys"],
+  queryFn: getSshKeyFiles,
+});
+
 export function useGetSshKeyFiles() {
-  return useQuery({
-    queryKey: ["git-ssh-keys"],
-    queryFn: getSshKeyFiles,
-    refetchOnWindowFocus: true,
-  });
+  return useQuery({ ...sshKeyFilesQuery, refetchOnWindowFocus: true });
 }
 
 export async function getSshKey({ host, username }: TGitAccountKey) {
@@ -30,12 +32,43 @@ export async function getSshKey({ host, username }: TGitAccountKey) {
   return response.data.data;
 }
 
-export function useGetSshKey({ host, username }: TGitAccountKey) {
-  return useQuery({
+function sshKeyQuery({ host, username }: TGitAccountKey) {
+  return queryOptions({
     queryKey: ["git-ssh-keys", host, username],
     queryFn: () => getSshKey({ host, username }),
-    refetchOnWindowFocus: true,
   });
+}
+
+export function useGetSshKey(account: TGitAccountKey) {
+  return useQuery({ ...sshKeyQuery(account), refetchOnWindowFocus: true });
+}
+
+export async function getSshKeyUsage({ host, username }: TGitAccountKey) {
+  const response = await api.get<TApiEnvelope<TSshKeyUsage>>("/git-ssh-keys/account/usage", {
+    params: { host, username },
+  });
+  return response.data.data;
+}
+
+function sshKeyUsageQuery({ host, username }: TGitAccountKey) {
+  return queryOptions({
+    queryKey: ["git-ssh-keys", host, username, "usage"],
+    queryFn: () => getSshKeyUsage({ host, username }),
+  });
+}
+
+export function useGetSshKeyUsage(account: TGitAccountKey) {
+  return useQuery(sshKeyUsageQuery(account));
+}
+
+export function usePrefetchSshKey(account: TGitAccountKey) {
+  const queryClient = useQueryClient();
+
+  return () => {
+    queryClient.prefetchQuery(sshKeyFilesQuery);
+    queryClient.prefetchQuery(sshKeyQuery(account));
+    queryClient.prefetchQuery(sshKeyUsageQuery(account));
+  };
 }
 
 function useInvalidateSshKeys() {
@@ -90,6 +123,20 @@ export function useForgetSshKey() {
   });
 }
 
+export async function deleteSshKey(path: string) {
+  const response = await api.delete<TApiEnvelope<null>>("/git-ssh-keys", { params: { path } });
+  return response.data.data;
+}
+
+export function useDeleteSshKey() {
+  const invalidateSshKeys = useInvalidateSshKeys();
+
+  return useMutation({
+    mutationFn: deleteSshKey,
+    onSuccess: invalidateSshKeys,
+  });
+}
+
 // Signing in can take longer than other requests, for example when a server does not answer.
 const CHECK_TIMEOUT_MS = 45_000;
 
@@ -115,4 +162,17 @@ export async function trustSshHost(payload: TTrustSshHostPayload) {
 
 export function useTrustSshHost() {
   return useMutation({ mutationFn: trustSshHost });
+}
+
+export async function forgetSshHost({ host, username }: TGitAccountKey) {
+  const response = await api.post<TApiEnvelope<TSshKeyCheck>>(
+    "/git-ssh-keys/account/forget-host",
+    { host, username },
+    { timeout: CHECK_TIMEOUT_MS },
+  );
+  return response.data.data;
+}
+
+export function useForgetSshHost() {
+  return useMutation({ mutationFn: forgetSshHost });
 }

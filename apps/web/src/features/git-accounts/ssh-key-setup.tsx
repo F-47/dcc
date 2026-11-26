@@ -1,18 +1,25 @@
-import { Copy, ExternalLink } from "lucide-react";
-import type { TGitAccount, TGitSshKey } from "@dcc/shared";
+import { Copy, ExternalLink, Trash2 } from "lucide-react";
+import { useState } from "react";
+import type { TGitAccount, TGitAccountKey, TGitSshKey, TSshKeyUsage } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
 import { useForgetSshKey } from "@/services/git-ssh-keys";
+import DeleteSshKeyDialog from "./delete-ssh-key-dialog";
 import { findSshSettingsUrl, KEY_STATES } from "./ssh-key";
 import SshKeyCheck from "./ssh-key-check";
 
 type Props = {
   account: TGitAccount;
   sshKey: TGitSshKey;
+  usage: TSshKeyUsage | undefined;
+  usedBy: TGitAccountKey[];
+  onConnected?: () => void;
 };
 
-function SshKeySetup({ account, sshKey: { path, state, publicKey } }: Props) {
+function SshKeySetup({ account, sshKey: { path, state, publicKey, isGenerated }, usage, usedBy, onConnected }: Props) {
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+
   const forgetMutation = useForgetSshKey();
   const isUsable = state === "ready" || state === "passphrase";
 
@@ -44,6 +51,13 @@ function SshKeySetup({ account, sshKey: { path, state, publicKey } }: Props) {
         <p className="text-muted-foreground truncate font-mono text-xs" title={path}>
           {path}
         </p>
+        {usage && (
+          <p className="text-muted-foreground text-xs">
+            {usage.projects.length > 0
+              ? `Used by ${usage.projects.join(", ")}.`
+              : "No project uses this key yet. Projects with an HTTPS remote sign in without it. For an SSH remote, select this account in the project."}
+          </p>
+        )}
       </div>
 
       {publicKey && (
@@ -70,16 +84,25 @@ function SshKeySetup({ account, sshKey: { path, state, publicKey } }: Props) {
       {isUsable && (
         <div className="min-w-0 space-y-2">
           <p className="text-sm font-medium">2. Test it</p>
-          <SshKeyCheck account={account} />
+          <SshKeyCheck account={account} onConnected={onConnected} />
         </div>
       )}
 
       <div className="flex items-center justify-between gap-3 border-t pt-4">
-        <p className="text-muted-foreground text-xs">Changing the key keeps the files of this one.</p>
+        {isGenerated && state !== "missing" ? (
+          <Button variant="ghost" className="text-destructive" onClick={() => setIsDeleteOpen(true)}>
+            <Trash2 />
+            Delete key
+          </Button>
+        ) : (
+          <p className="text-muted-foreground text-xs">DCC keeps the files of this key.</p>
+        )}
         <Button variant="ghost" disabled={forgetMutation.isPending} onClick={handleForget}>
           {forgetMutation.isPending ? "Changing..." : "Use another key"}
         </Button>
       </div>
+
+      <DeleteSshKeyDialog path={isDeleteOpen ? path : null} usedBy={usedBy} onClose={() => setIsDeleteOpen(false)} />
     </div>
   );
 }
