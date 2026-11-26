@@ -1,6 +1,8 @@
 import {
   type TSelectGitAccountPayload,
+  type TSwitchRemoteProtocolPayload,
   selectGitAccountSchema,
+  switchRemoteProtocolSchema,
 } from '@dcc/shared';
 import {
   Controller,
@@ -36,6 +38,14 @@ export class ProjectGitAccountController {
   @Delete()
   reset(@Param('projectId', ParseIntPipe) projectId: number) {
     return this.projectGitAccountService.reset(projectId);
+  }
+
+  @Put('remote')
+  switchRemoteProtocol(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @ZodBody(switchRemoteProtocolSchema) data: TSwitchRemoteProtocolPayload,
+  ) {
+    return this.projectGitAccountService.switchRemoteProtocol(projectId, data);
   }
 
   @Post('check')

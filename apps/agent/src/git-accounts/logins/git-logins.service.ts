@@ -96,7 +96,6 @@ export class GitLoginsService {
     return logins.some((found) => toAccountId(found) === toAccountId(login));
   }
 
-  // Any of these tools may be missing, which must not hide what the others know.
   private async findInStore(store: TGitLoginStore): Promise<TGitAccountKey[]> {
     try {
       return await store.find();

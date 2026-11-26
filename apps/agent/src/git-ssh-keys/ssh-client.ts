@@ -1,7 +1,19 @@
 import { ConflictException } from '@nestjs/common';
+import { stat } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { runTool } from '../common/run-tool.js';
 
 const TIMEOUT_MS = 20_000;
+// Every SSH step needs it, so one read serves the steps of a request. An edit of the global config
+// is seen at once. A file it includes is only read again after this time.
+const GLOBAL_COMMAND_TTL_MS = 10_000;
+
+let globalCommand: {
+  value: Promise<string | null>;
+  stamp: string;
+  readAt: number;
+} | null = null;
 
 // Nothing but a program called ssh, which is what understands the options DCC adds.
 const PLAIN_SSH =
@@ -14,7 +26,7 @@ export async function findSshCommand(): Promise<string> {
   const configured =
     process.env.GIT_SSH_COMMAND ||
     process.env.GIT_SSH ||
-    (await readGlobalSshCommand()) ||
+    (await findGlobalSshCommand()) ||
     'ssh';
 
   if (!PLAIN_SSH.test(configured)) {
@@ -60,6 +72,51 @@ async function runInGit(command: string): Promise<TSshResult> {
 
     return { isSuccess: false, output: `${stdout ?? ''}${stderr ?? ''}` };
   }
+}
+
+async function findGlobalSshCommand(): Promise<string | null> {
+  const stamp = await readGlobalConfigStamp();
+
+  if (
+    !globalCommand ||
+    globalCommand.stamp !== stamp ||
+    Date.now() - globalCommand.readAt > GLOBAL_COMMAND_TTL_MS
+  ) {
+    const value = readGlobalSshCommand();
+
+    globalCommand = { value, stamp, readAt: Date.now() };
+    // A failed read is not kept, so the next step tries again.
+    value.catch(() => {
+      if (globalCommand?.value === value) globalCommand = null;
+    });
+  }
+
+  return globalCommand.value;
+}
+
+// The files `git config --global` reads. Checking them costs far less than starting Git.
+async function readGlobalConfigStamp(): Promise<string> {
+  const home = homedir();
+  const paths = process.env.GIT_CONFIG_GLOBAL
+    ? [process.env.GIT_CONFIG_GLOBAL]
+    : [
+        join(home, '.gitconfig'),
+        join(
+          process.env.XDG_CONFIG_HOME || join(home, '.config'),
+          'git',
+          'config',
+        ),
+      ];
+  const stamps = await Promise.all(
+    paths.map((path) =>
+      stat(path).then(
+        ({ mtimeMs, size }) => `${path}:${mtimeMs}:${size}`,
+        () => `${path}:none`,
+      ),
+    ),
+  );
+
+  return stamps.join('|');
 }
 
 async function readGlobalSshCommand(): Promise<string | null> {

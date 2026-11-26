@@ -124,8 +124,26 @@ function describeChange({ name, email }: TRepositoryAccount, account: TGitAccoun
     : `${username} now commits as ${account.name ?? "no name"} · ${account.email ?? "no email"}. Select it again to use that here.`;
 }
 
+// Remotes of the selected account that can switch to SSH once it has a key, or back to HTTPS.
+export function findSwitchableRemotes(account: TGitAccountKey, remotes: TRepositoryRemote[]) {
+  const toSsh = remotes.filter(
+    ({ protocol, host, auth }) => protocol === "https" && host === account.host && auth === "account",
+  );
+  const toHttps = remotes.filter(({ protocol, auth }) => protocol === "ssh" && auth === "account");
+
+  return { toSsh: uniqueNames(toSsh), toHttps: uniqueNames(toHttps) };
+}
+
+function uniqueNames(remotes: TRepositoryRemote[]) {
+  return [...new Set(remotes.map(({ name }) => name))];
+}
+
+// An SSH remote waits for the key, and an HTTPS one can switch to it once it works.
 export function canSetUpSsh(account: TGitAccount, remotes: TRepositoryRemote[]) {
-  return remotes.some(({ auth, urlHost }) => auth === "ssh-key" && needsSshKey(account, urlHost));
+  return remotes.some(
+    ({ protocol, auth, urlHost }) =>
+      needsSshKey(account, urlHost) && (protocol === "ssh" ? auth === "ssh-key" : auth === "account"),
+  );
 }
 
 function needsSshKey(account: TGitAccount, urlHost: string) {

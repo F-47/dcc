@@ -1,6 +1,7 @@
 import type { TGitAccount, TGitGlobalDefault, TGitGlobalIdentity, TRepositoryAccount } from "@dcc/shared";
 import { isGlobalDefault } from "../git-accounts/account-status";
 import {
+  canSetUpSsh,
   describeGlobalDefault,
   describeOwnSettings,
   findGlobalAccount,
@@ -108,16 +109,22 @@ function describeHint(account: TGitAccount, menu: TMenuState) {
   if (isSameAccount(account, repository.account)) {
     const usesSshKey = repository.remotes.some(({ protocol, auth }) => protocol === "ssh" && auth === "account");
 
-    return usesSshKey ? "Signs in with its SSH key" : null;
+    if (usesSshKey) return "Signs in with its SSH key";
+
+    if (account.hasSshKey) return null;
+
+    return canSetUpSsh(account, repository.remotes) ? "No SSH key yet. Set it up from this menu." : "No SSH key yet";
   }
 
   if (!repository.account && hasOwnSettings(repository) && account.email === repository.email?.toLowerCase()) {
     return "Same email as this project. Select it to use its login too.";
   }
 
-  return isGlobalDefault(account, globalDefault) && !pushesWithoutSelecting(account, repository, globalDefault)
-    ? "Commits like the global default, and also sets who pushes."
-    : null;
+  if (isGlobalDefault(account, globalDefault) && !pushesWithoutSelecting(account, repository, globalDefault)) {
+    return "Commits like the global default, and also sets who pushes.";
+  }
+
+  return account.hasSshKey ? null : "No SSH key yet";
 }
 
 function describeIdentity(identity: TGitGlobalIdentity | undefined) {

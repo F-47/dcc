@@ -55,7 +55,7 @@ function SshKeySetup({ account, sshKey: { path, state, publicKey, isGenerated },
           <p className="text-muted-foreground text-xs">
             {usage.projects.length > 0
               ? `Used by ${usage.projects.join(", ")}.`
-              : "No project uses this key yet. Projects with an HTTPS remote sign in without it. For an SSH remote, select this account in the project."}
+              : `No project uses this key yet. To use it, select ${account.username} in a project and choose "Use SSH key" in its account menu.`}
           </p>
         )}
       </div>

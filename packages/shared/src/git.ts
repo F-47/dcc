@@ -74,3 +74,10 @@ export type TGitConnectionCheck = {
   remote: string;
   message: string | null;
 };
+
+export const switchRemoteProtocolSchema = z.strictObject({
+  remote: z.string().trim().min(1),
+  protocol: z.enum(["https", "ssh"]),
+});
+
+export type TSwitchRemoteProtocolPayload = z.infer<typeof switchRemoteProtocolSchema>;

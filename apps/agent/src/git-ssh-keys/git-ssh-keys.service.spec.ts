@@ -20,7 +20,7 @@ import { GitCommands } from '../git/git.commands.js';
 import { GitConfigService } from '../git/git-config.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { GitSshKeysService } from './git-ssh-keys.service.js';
-import { runSshKeygen } from './ssh-keygen.js';
+import { runSshKeygen } from './keys/ssh-keygen.js';
 
 const run = promisify(execFile);
 const isWindows = process.platform === 'win32';

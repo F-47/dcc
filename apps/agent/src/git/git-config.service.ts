@@ -18,6 +18,10 @@ const KEY_NOT_FOUND = 1;
 const NOTHING_TO_UNSET = 5;
 
 const BACKUP_KEY = 'dcc.previousconfig';
+// The repository's own config holds the backup, so a copied repository could plant any key in it.
+// Only the keys DCC writes are put back.
+const BACKED_UP_KEY =
+  /^(user\.(name|email)|credential\..+\.(helper|username)|core\.sshcommand)$/i;
 
 const LOCAL_SCOPES = ['local', 'worktree'];
 
@@ -29,14 +33,27 @@ export class GitConfigService {
 
   async apply(path: string, config: TGitConfig): Promise<void> {
     const backup = (await this.readBackup(path)) ?? {};
+    const before = await this.readLocal(path, [
+      ...new Set([...Object.keys(config), ...Object.keys(backup)]),
+    ]);
     const nextBackup: TGitConfig = {
-      ...(await this.readLocal(path, Object.keys(config))),
+      ...Object.fromEntries(
+        Object.keys(config).map((key) => [key, before[key]]),
+      ),
       ...backup,
     };
-    const before = await this.readLocal(path, Object.keys(nextBackup));
+    const hasNewBackup =
+      Object.keys(nextBackup).length !== Object.keys(backup).length ||
+      Object.entries(nextBackup).some(
+        ([key, values]) =>
+          !(key in backup) || !isSameValues(values, backup[key]),
+      );
 
     try {
-      await this.writeValues(path, BACKUP_KEY, [JSON.stringify(nextBackup)]);
+      if (hasNewBackup) {
+        await this.writeValues(path, BACKUP_KEY, [JSON.stringify(nextBackup)]);
+      }
+
       await this.writeChanges(path, before, { ...nextBackup, ...config });
     } catch (error) {
       await this.writeAll(path, before);
@@ -145,6 +162,23 @@ export class GitConfigService {
   }
 
   private async writeValues(path: string, key: string, values: string[]) {
+    // Each Git process takes a while to start, so one value is written in one step.
+    if (values.length === 1) {
+      await this.gitCommands.run(
+        [
+          'config',
+          '--local',
+          '--replace-all',
+          '--end-of-options',
+          key,
+          values[0],
+        ],
+        path,
+      );
+
+      return;
+    }
+
     await this.runOrNull(
       ['config', '--local', '--unset-all', key],
       path,
@@ -197,7 +231,13 @@ function findUser(entries: TGitConfigEntry[]): TGitConfigSnapshot['user'] {
 }
 
 function parseBackup(value: string | undefined): TGitConfig | null {
-  return value ? backupSchema.parse(JSON.parse(value)) : null;
+  if (!value) return null;
+
+  return Object.fromEntries(
+    Object.entries(backupSchema.parse(JSON.parse(value))).filter(([key]) =>
+      BACKED_UP_KEY.test(key),
+    ),
+  );
 }
 
 export function isSameValues(a: string[], b: string[]) {

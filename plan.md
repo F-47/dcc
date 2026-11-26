@@ -435,6 +435,7 @@ One repository has one selected Git account, used for its commits and for its HT
 | PUT    | `/api/projects/:projectId/git/account`       | `host`, `username`, `replaceExisting` | `TRepositoryAccount`         | 400, 404, 409      |
 | DELETE | `/api/projects/:projectId/git/account`       | -                                     | `TRepositoryAccount`         | 404, 409           |
 | POST   | `/api/projects/:projectId/git/account/check` | -                                     | `TGitConnectionCheck`        | 404, 409           |
+| PUT    | `/api/projects/:projectId/git/account/remote` | `remote`, `protocol`                 | `TRepositoryAccount`         | 400, 404, 409      |
 | GET    | `/api/git-ssh-keys`                          | -                                     | `TSshKeyFile[]`              | -                  |
 | DELETE | `/api/git-ssh-keys`                          | query: `path`                         | null                         | 400, 403, 404      |
 | GET    | `/api/git-ssh-keys/account`                  | query: `host`, `username`             | `TGitSshKey` or null         | 400, 404, 503      |
@@ -453,7 +454,9 @@ One repository has one selected Git account, used for its commits and for its HT
 - `check` signs in to the site with the account's key only and tells who the site takes it for. GitHub.com and GitLab.com are compared with the fingerprints they publish. Another unknown server is trusted only after the user confirms its fingerprint, in `~/.ssh/dcc/known_hosts`. `forget-host` removes a replaced server from there. Each account has an SSH config in `~/.ssh/dcc`; `~/.ssh/config` and `~/.ssh/known_hosts` are never changed.
 - `identity-options` asks the provider through its CLI. When it reports nothing, the global Git identity is returned with `isFallback`. Neither is assumed; the user chooses.
 - Selecting writes only the repository's local Git config: `user.name`, `user.email`, and `credential.<origin>.helper` and `.username` for its HTTP(S) remotes on the account's host. No token is stored. Selecting never changes global config or remote URLs.
-- Values DCC replaces are kept in `dcc.previousconfig` in the same local config and are put back by DELETE, and when the project is deleted from DCC.
+- Values DCC replaces are kept in `dcc.previousconfig` in the same local config and are put back by DELETE, and when the project is deleted from DCC. Only keys DCC writes are put back.
+- While an account is selected, its login settings follow its SSH key and the project's remotes: they are applied again when the key changes or the project is read. A new commit identity still waits until the account is selected again.
+- PUT `remote` is the only operation that changes a remote URL, and only on request: it switches one remote of the selected account between HTTPS and SSH and applies the account. Switching to SSH first signs in with the account's key. Nothing changes when a check fails, and the URL is put back when the account cannot be applied. It returns 409 for a remote with several URLs or a push URL.
 - PUT returns 409 when the account is signed out, has no commit email, has no matching remote, or would replace the repository's own config without `replaceExisting`.
 - PUT `global` is the only operation that changes global config: it replaces `user.name` and `user.email`, and makes a GitHub CLI account the active one. Both are undone together when a step fails.
 - An SSH remote on the account's host uses the account's SSH key, if it has one, through `core.sshCommand` with the account's own SSH config. SSH aliases, other hosts, and accounts without a key keep the user's SSH settings; only the commit identity applies to them.
