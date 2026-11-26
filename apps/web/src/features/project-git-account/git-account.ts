@@ -138,6 +138,14 @@ function uniqueNames(remotes: TRepositoryRemote[]) {
   return [...new Set(remotes.map(({ name }) => name))];
 }
 
+export function withAccountSelected(account: TGitAccountKey, remotes: TRepositoryRemote[]): TRepositoryRemote[] {
+  return remotes.map((remote) =>
+    remote.protocol === "https" && remote.auth === "default" && remote.host === account.host
+      ? { ...remote, auth: "account" }
+      : remote,
+  );
+}
+
 // An SSH remote waits for the key, and an HTTPS one can switch to it once it works.
 export function canSetUpSsh(account: TGitAccount, remotes: TRepositoryRemote[]) {
   return remotes.some(

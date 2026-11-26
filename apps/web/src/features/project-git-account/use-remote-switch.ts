@@ -5,14 +5,17 @@ import { useSwitchRemoteProtocol } from "@/services/git";
 
 export type TRemoteProtocol = TSwitchRemoteProtocolPayload["protocol"];
 
-export function useRemoteSwitch(projectId: string, username: string | undefined) {
+export function useRemoteSwitch(projectId: string) {
   const switchMutation = useSwitchRemoteProtocol(projectId);
 
   const switchTo = (remote: string, protocol: TRemoteProtocol) => {
     switchMutation.mutate(
       { remote, protocol },
       {
-        onSuccess: () => {
+        // The account may have been selected a moment ago, so its name comes from the answer.
+        onSuccess: ({ account }) => {
+          const username = account?.username;
+
           toast.add({
             title: `${remote} now uses ${protocol === "ssh" ? "SSH" : "HTTPS"}`,
             description:
