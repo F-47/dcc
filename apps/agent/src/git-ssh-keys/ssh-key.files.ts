@@ -9,7 +9,7 @@ import {
   rm,
   unlink,
 } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import {
   createKeyDirectory,
   dccKeyDirectory,
@@ -19,24 +19,27 @@ import {
 import { runSshKeygen } from './ssh-keygen.js';
 import { parsePublicKey } from './ssh-public-key.js';
 
+export type TKeyFile = Omit<TSshKeyFile, 'usedBy'>;
+
 const PUBLIC_SUFFIX = '.pub';
+const MAX_KEYS = 20;
 
 // The keys a user can choose from: those next to their public half in the usual places.
-export async function findKeyFiles(): Promise<TSshKeyFile[]> {
+export async function findKeyFiles(): Promise<TKeyFile[]> {
   const directories = [sshDirectory(), dccKeyDirectory()];
   const found = await Promise.all(directories.map(findInDirectory));
 
   return found.flat();
 }
 
-// Never replaces a file: the pair is made aside and then linked, which fails when a name is taken.
+// Never replaces a file: the pair is made aside and then linked under the first free name.
 export async function generateKey({
   host,
   username,
 }: TGitAccountKey): Promise<string> {
   const directory = await createKeyDirectory();
   // The suffix also keeps names that end in a dot valid on Windows.
-  const path = join(directory, `${toFileName({ host, username })}_ed25519`);
+  const name = `${toFileName({ host, username })}_ed25519`;
   const workspace = await mkdtemp(join(directory, '.new-'));
 
   try {
@@ -53,12 +56,18 @@ export async function generateKey({
       '-f',
       draft,
     ]);
-    await publish(draft, path);
+    for (let number = 1; number <= MAX_KEYS; number += 1) {
+      const path = join(directory, number === 1 ? name : `${name}_${number}`);
+
+      if (await publish(draft, path)) return path;
+    }
   } finally {
     await rm(workspace, { recursive: true, force: true });
   }
 
-  return path;
+  throw new ConflictException(
+    `${username} on ${host} already has ${MAX_KEYS} generated keys.`,
+  );
 }
 
 export async function inspectKey(path: string): Promise<TGitSshKey> {
@@ -83,7 +92,17 @@ export async function inspectKey(path: string): Promise<TGitSshKey> {
   }
 }
 
-async function findInDirectory(directory: string): Promise<TSshKeyFile[]> {
+// The private half goes first, so what is left after a failure cannot sign in.
+export async function deleteKey(path: string): Promise<void> {
+  await unlink(path);
+  await unlink(path + PUBLIC_SUFFIX);
+}
+
+function isGenerated(path: string) {
+  return dirname(path) === dccKeyDirectory();
+}
+
+async function findInDirectory(directory: string): Promise<TKeyFile[]> {
   const names = await readdir(directory).catch((error: unknown) => {
     if (isCode(error, 'ENOENT')) return [];
 
@@ -92,38 +111,47 @@ async function findInDirectory(directory: string): Promise<TSshKeyFile[]> {
   const keys = await Promise.all(
     names
       .filter((name) => name.endsWith(PUBLIC_SUFFIX))
-      .map(async (name): Promise<TSshKeyFile[]> => {
+      .map(async (name): Promise<TKeyFile[]> => {
         const path = join(directory, name.slice(0, -PUBLIC_SUFFIX.length));
         const key = await readPublicKey(path);
 
-        return key && (await exists(path)) ? [{ path, ...key }] : [];
+        return key && (await exists(path))
+          ? [{ path, ...key, isGenerated: isGenerated(path) }]
+          : [];
       }),
   );
 
   return keys.flat();
 }
 
-async function publish(draft: string, path: string) {
-  try {
-    await link(draft, path);
-  } catch (error) {
-    throw isCode(error, 'EEXIST') ? alreadyExists(path) : error;
-  }
+// Returns false when either name is taken.
+async function publish(draft: string, path: string): Promise<boolean> {
+  if (!(await linkNew(draft, path))) return false;
 
   try {
-    await link(draft + PUBLIC_SUFFIX, path + PUBLIC_SUFFIX);
+    if (await linkNew(draft + PUBLIC_SUFFIX, path + PUBLIC_SUFFIX)) return true;
   } catch (error) {
-    // Made by this call a moment ago, so nothing of the user is removed.
     await unlink(path);
 
-    throw isCode(error, 'EEXIST') ? alreadyExists(path) : error;
+    throw error;
   }
+
+  // Made by this call a moment ago, so nothing of the user is removed.
+  await unlink(path);
+
+  return false;
 }
 
-function alreadyExists(path: string) {
-  return new ConflictException(
-    `${path} already exists and is never replaced. Choose it as an existing key, or move it away first.`,
-  );
+async function linkNew(from: string, to: string): Promise<boolean> {
+  try {
+    await link(from, to);
+
+    return true;
+  } catch (error) {
+    if (isCode(error, 'EEXIST')) return false;
+
+    throw error;
+  }
 }
 
 async function readPublicKey(path: string) {
@@ -155,6 +183,7 @@ function describe(
   return {
     path,
     state,
+    isGenerated: isGenerated(path),
     publicKey: key?.publicKey ?? null,
     fingerprint: key?.fingerprint ?? null,
   };

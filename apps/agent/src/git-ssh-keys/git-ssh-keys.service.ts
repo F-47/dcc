@@ -1,38 +1,93 @@
 import type {
   TChooseSshKeyPayload,
+  TDeleteSshKeyQuery,
   TGitAccountKey,
   TGitSshKey,
   TSshKeyCheck,
   TSshKeyFile,
+  TSshKeyUsage,
   TTrustSshHostPayload,
 } from '@dcc/shared';
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { GitConfigService } from '../git/git-config.service.js';
 import { GitAccountsService } from '../git-accounts/git-accounts.service.js';
+import { toAccountId } from '../git-accounts/logins/git-logins.parser.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   accountConfigPath,
   findConnection,
   isAccountConfigCurrent,
+  toSshHost,
   writeAccountConfig,
 } from './ssh-account.config.js';
 import { findSshCommand, quote } from './ssh-client.js';
-import { scanHostKey, trustHostKey } from './ssh-host-keys.js';
+import {
+  forgetHost,
+  isImpostor,
+  scanHostKey,
+  trustHostKey,
+} from './ssh-host-keys.js';
 import { checkKey } from './ssh-key.check.js';
-import { findKeyFiles, generateKey, inspectKey } from './ssh-key.files.js';
+import {
+  deleteKey,
+  findKeyFiles,
+  generateKey,
+  inspectKey,
+} from './ssh-key.files.js';
+
+export const SSH_COMMAND = 'core.sshCommand';
 
 @Injectable()
 export class GitSshKeysService {
+  private readonly generating = new Set<string>();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly gitAccountsService: GitAccountsService,
+    private readonly gitConfig: GitConfigService,
   ) {}
 
-  findFiles(): Promise<TSshKeyFile[]> {
-    return findKeyFiles();
+  async findFiles(): Promise<TSshKeyFile[]> {
+    const [files, accounts] = await Promise.all([
+      findKeyFiles(),
+      this.prisma.gitAccount.findMany({
+        where: { sshKeyPath: { not: null } },
+        select: { host: true, username: true, sshKeyPath: true },
+      }),
+    ]);
+
+    return files.map((file) => ({
+      ...file,
+      usedBy: accounts
+        .filter(({ sshKeyPath }) => sshKeyPath === file.path)
+        .map(({ host, username }) => ({ host, username })),
+    }));
+  }
+
+  // Accounts let go of the key first, so none of them is left with a key that is gone.
+  async deleteFile({ path }: TDeleteSshKeyQuery): Promise<null> {
+    const file = (await findKeyFiles()).find((item) => item.path === path);
+
+    if (!file) throw new NotFoundException('This SSH key was not found.');
+
+    if (!file.isGenerated) {
+      throw new ForbiddenException(
+        'Only keys that DCC generated can be deleted.',
+      );
+    }
+
+    await this.prisma.gitAccount.updateMany({
+      where: { sshKeyPath: path },
+      data: { sshKeyPath: null },
+    });
+    await deleteKey(path);
+
+    return null;
   }
 
   async findForAccount(key: TGitAccountKey): Promise<TGitSshKey | null> {
@@ -52,7 +107,20 @@ export class GitSshKeysService {
       );
     }
 
-    return this.save(account, await generateKey(account));
+    const id = toAccountId(account);
+
+    // Two requests at once would leave a key that nobody uses.
+    if (this.generating.has(id)) {
+      throw new ConflictException('A key is already being generated.');
+    }
+
+    this.generating.add(id);
+
+    try {
+      return await this.save(account, await generateKey(account));
+    } finally {
+      this.generating.delete(id);
+    }
   }
 
   async choose({ path, ...key }: TChooseSshKeyPayload): Promise<TGitSshKey> {
@@ -94,7 +162,10 @@ export class GitSshKeysService {
     const account = await this.gitAccountsService.findOne(key);
     const hostKey = await scanHostKey(await findConnection(account));
 
-    if (hostKey?.fingerprint !== hostFingerprint) {
+    if (
+      hostKey?.fingerprint !== hostFingerprint ||
+      isImpostor(toSshHost(account), hostKey)
+    ) {
       throw new ConflictException(
         `${account.host} now shows another fingerprint, so it was not trusted.`,
       );
@@ -103,6 +174,34 @@ export class GitSshKeysService {
     await trustHostKey(hostKey);
 
     return this.check(account);
+  }
+
+  // For a server that really was replaced. Its new identity has to be confirmed again.
+  async forgetHost(key: TGitAccountKey): Promise<TSshKeyCheck> {
+    const account = await this.gitAccountsService.findOne(key);
+
+    await forgetHost(await findConnection(account));
+
+    return this.check(account);
+  }
+
+  async findUsage(key: TGitAccountKey): Promise<TSshKeyUsage> {
+    const { host, username } = await this.gitAccountsService.findOne(key);
+    const command = await this.findCommand({ host, username });
+    const projects = await this.prisma.project.findMany({
+      where: { gitAccount: { host, username } },
+      select: { name: true, path: true },
+      orderBy: { name: 'asc' },
+    });
+    const usage = await Promise.all(
+      projects.map(async ({ name, path }) =>
+        command !== null && (await this.hasSshCommand(path, command))
+          ? [name]
+          : [],
+      ),
+    );
+
+    return { projects: usage.flat() };
   }
 
   // What makes Git sign in with the key of the account, or null when it has none.
@@ -154,6 +253,15 @@ export class GitSshKeysService {
     });
 
     return null;
+  }
+
+  private async hasSshCommand(path: string, command: string) {
+    // The folder may be gone, or not be a repository any more.
+    if ((await this.gitConfig.findStore(path)) === null) return false;
+
+    const config = await this.gitConfig.readLocal(path, [SSH_COMMAND]);
+
+    return config[SSH_COMMAND].includes(command);
   }
 
   private async findPath({ host, username }: TGitAccountKey) {

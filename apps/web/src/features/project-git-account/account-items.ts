@@ -105,7 +105,11 @@ function describeHint(account: TGitAccount, menu: TMenuState) {
       : "Set in this project. Select it to set who pushes.";
   }
 
-  if (isSameAccount(account, repository.account)) return null;
+  if (isSameAccount(account, repository.account)) {
+    const usesSshKey = repository.remotes.some(({ protocol, auth }) => protocol === "ssh" && auth === "account");
+
+    return usesSshKey ? "Signs in with its SSH key" : null;
+  }
 
   if (!repository.account && hasOwnSettings(repository) && account.email === repository.email?.toLowerCase()) {
     return "Same email as this project. Select it to use its login too.";

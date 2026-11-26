@@ -2,14 +2,12 @@ import { gitAccountKeySchema, type TGitAccountKey } from '@dcc/shared';
 
 type TWindowsCredential = TGitAccountKey & { target: string };
 
-// Usernames that stand for a token, so they do not say whose login it is.
 const TOKEN_USERNAMES = ['oauth2', 'personalaccesstoken', 'x-access-token'];
 
 export function toAccountId({ host, username }: TGitAccountKey) {
   return `${host}/${username}`.toLowerCase();
 }
 
-// GitHub CLI's hosts.yml: `host: { user, users: { name } }`.
 export function parseGithubCliHosts(content: string): TGitAccountKey[] {
   const users = new Map<string, Set<string>>();
 
@@ -28,7 +26,6 @@ export function parseGithubCliHosts(content: string): TGitAccountKey[] {
   );
 }
 
-// The account GitHub CLI answers Git with, by host.
 export function parseGithubCliActiveUsers(content: string) {
   return new Map(
     readYamlKeys(content)
@@ -40,8 +37,6 @@ export function parseGithubCliActiveUsers(content: string) {
   );
 }
 
-// GitLab CLI's config.yml: `hosts: { host: { user, token or use_keyring } }`, one account per host.
-// Signing out removes the token but keeps the user, so a user alone is not signed in.
 export function parseGitlabCliConfig(content: string): TGitAccountKey[] {
   const users = new Map<string, string>();
   const signedInHosts = new Set<string>();
@@ -69,7 +64,6 @@ export function parseCredentialManagerAccounts(
     .flatMap((line) => toLogin('github.com', line.trim()));
 }
 
-// cmdkey translates its labels, so fields are read by position: target, type, user.
 export function parseCmdkeyList(output: string): TWindowsCredential[] {
   return output.split(/\r?\n\s*\r?\n/).flatMap((block) => {
     const lines = block
@@ -100,7 +94,6 @@ function toLogin(host: string, username: string): TGitAccountKey[] {
     : [];
 }
 
-// Both files can hold tokens. Callers return host and user names only, never a token's value.
 function readYamlKeys(content: string) {
   const parents: { indent: number; key: string }[] = [];
   const entries: { path: string[]; value: string }[] = [];

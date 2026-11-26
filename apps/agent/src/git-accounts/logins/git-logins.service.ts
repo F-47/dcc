@@ -19,7 +19,6 @@ export class GitLoginsService {
   private readonly logger = new Logger(GitLoginsService.name);
   private currentSearch: Promise<TGitLogin[]> | null = null;
 
-  // Asking every tool is slow, and opening a project needs the answer several times at once.
   findAll(): Promise<TGitLogin[]> {
     const search =
       this.currentSearch ??

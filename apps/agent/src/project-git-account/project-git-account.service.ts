@@ -21,13 +21,15 @@ import {
   type TGitConfig,
   type TGitConfigSnapshot,
 } from '../git/git-config.service.js';
-import { GitSshKeysService } from '../git-ssh-keys/git-ssh-keys.service.js';
+import {
+  GitSshKeysService,
+  SSH_COMMAND,
+} from '../git-ssh-keys/git-ssh-keys.service.js';
 import { toSshHost } from '../git-ssh-keys/ssh-account.config.js';
 import { GitRemotesService, type TNamedRemote } from './git-remotes.service.js';
 import { buildAccountConfig } from './project-git-account.config.js';
 
 const CHECK_TIMEOUT_MS = 12_000;
-const SSH_COMMAND = 'core.sshCommand';
 const LOOPBACK_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 
 // Reading a public repository needs no login, pushing always does. This dry run would delete a ref that
@@ -341,7 +343,7 @@ function describeSignIn(
     case 'unknown-host':
       return `${account.host} is not trusted yet. Test the SSH key on the Git accounts page first.`;
     case 'changed-host':
-      return `${account.host} shows another identity than before, so it was not connected.`;
+      return `${account.host} shows an unexpected identity, so it was not connected.`;
     default:
       return `${account.host} could not be reached over SSH.`;
   }

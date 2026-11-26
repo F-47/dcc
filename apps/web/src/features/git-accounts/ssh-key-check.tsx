@@ -2,25 +2,39 @@ import { CircleCheck, PlugZap, TriangleAlert } from "lucide-react";
 import type { TGitAccount, TSshKeyCheck } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { describeApiError } from "@/services/axios";
-import { useCheckSshKey, useTrustSshHost } from "@/services/git-ssh-keys";
+import { useCheckSshKey, useForgetSshHost, useTrustSshHost } from "@/services/git-ssh-keys";
 import { describeCheck } from "./ssh-key";
 
 type Props = {
   account: TGitAccount;
+  onConnected?: () => void;
 };
 
-function SshKeyCheck({ account }: Props) {
+function SshKeyCheck({ account, onConnected }: Props) {
   const checkMutation = useCheckSshKey();
   const trustMutation = useTrustSshHost();
+  const forgetMutation = useForgetSshHost();
 
   const { host, username } = account;
-  const isPending = checkMutation.isPending || trustMutation.isPending;
-  const error = trustMutation.error ?? checkMutation.error;
-  const result = trustMutation.data ?? checkMutation.data;
+  const isPending = checkMutation.isPending || trustMutation.isPending || forgetMutation.isPending;
+  const error = trustMutation.error ?? forgetMutation.error ?? checkMutation.error;
+  const result = trustMutation.data ?? forgetMutation.data ?? checkMutation.data;
+
+  const options = {
+    onSuccess: ({ state }: TSshKeyCheck) => {
+      if (state === "connected") onConnected?.();
+    },
+  };
 
   const handleCheck = () => {
     trustMutation.reset();
-    checkMutation.mutate({ host, username });
+    forgetMutation.reset();
+    checkMutation.mutate({ host, username }, options);
+  };
+
+  const handleForget = () => {
+    trustMutation.reset();
+    forgetMutation.mutate({ host, username }, options);
   };
 
   return (
@@ -38,7 +52,8 @@ function SshKeyCheck({ account }: Props) {
           <CheckResult
             account={account}
             result={result}
-            onTrust={(hostFingerprint) => trustMutation.mutate({ host, username, hostFingerprint })}
+            onTrust={(hostFingerprint) => trustMutation.mutate({ host, username, hostFingerprint }, options)}
+            onForget={handleForget}
           />
         )}
       </div>
@@ -50,10 +65,11 @@ type TCheckResultProps = {
   account: TGitAccount;
   result: TSshKeyCheck;
   onTrust: (hostFingerprint: string) => void;
+  onForget: () => void;
 };
 
-function CheckResult({ account, result, onTrust }: TCheckResultProps) {
-  const { state, hostFingerprint } = result;
+function CheckResult({ account, result, onTrust, onForget }: TCheckResultProps) {
+  const { state, hostFingerprint, canForgetHost } = result;
   const Icon = state === "connected" ? CircleCheck : TriangleAlert;
 
   return (
@@ -72,6 +88,11 @@ function CheckResult({ account, result, onTrust }: TCheckResultProps) {
               It matches, trust {account.host}
             </Button>
           </>
+        )}
+        {canForgetHost && (
+          <Button variant="destructive" onClick={onForget}>
+            It was replaced, forget the old identity
+          </Button>
         )}
       </div>
     </div>
