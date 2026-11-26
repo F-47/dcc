@@ -10,5 +10,6 @@ import { ProjectGitAccountService } from './project-git-account.service.js';
   imports: [GitModule, GitAccountsModule, GitSshKeysModule],
   controllers: [ProjectGitAccountController],
   providers: [ProjectGitAccountService, GitRemotesService],
+  exports: [GitRemotesService],
 })
 export class ProjectGitAccountModule {}
