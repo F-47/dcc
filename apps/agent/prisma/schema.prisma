@@ -81,6 +81,7 @@ model GitAccount {
   name      String?
   email     String?
   isManual  Boolean   @default(false)
+  sshKeyPath String?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
