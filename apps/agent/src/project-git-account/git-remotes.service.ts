@@ -6,7 +6,12 @@ import { parseGitRemote, type TParsedRemote } from './git-remote.parser.js';
 // Host names end up in the user's SSH config, which may run commands that contain them.
 const PLAIN_HOST = /^[a-z0-9][a-z0-9._-]*$/;
 
-export type TNamedRemote = TParsedRemote & { name: string; urlHost: string };
+// `url` may contain a login, so it stays in the agent.
+export type TNamedRemote = TParsedRemote & {
+  name: string;
+  url: string;
+  urlHost: string;
+};
 
 @Injectable()
 export class GitRemotesService {
@@ -25,6 +30,13 @@ export class GitRemotesService {
     return remotes.flat();
   }
 
+  async setUrl(path: string, name: string, url: string): Promise<void> {
+    await this.gitCommands.run(
+      ['remote', 'set-url', '--end-of-options', name, url],
+      path,
+    );
+  }
+
   private async findByName(
     path: string,
     name: string,
@@ -33,13 +45,13 @@ export class GitRemotesService {
       this.readUrls(path, name),
       this.readUrls(path, name, ['--push']),
     ]);
-    const remotes = [...new Set([...fetchUrls, ...pushUrls])].flatMap((url) => {
-      const remote = parseGitRemote(url);
+    const remotes = await Promise.all(
+      [...new Set([...fetchUrls, ...pushUrls])].map((url) =>
+        describeRemote(name, url),
+      ),
+    );
 
-      return remote ? [{ ...remote, name, urlHost: remote.host }] : [];
-    });
-
-    return Promise.all(remotes.map(resolveSshAlias));
+    return remotes.filter((remote) => remote !== null);
   }
 
   private async readUrls(path: string, name: string, options: string[] = []) {
@@ -50,6 +62,17 @@ export class GitRemotesService {
 
     return output.split(/\r?\n/).filter(Boolean);
   }
+}
+
+export async function describeRemote(
+  name: string,
+  url: string,
+): Promise<TNamedRemote | null> {
+  const remote = parseGitRemote(url);
+
+  return remote
+    ? resolveSshAlias({ ...remote, name, url, urlHost: remote.host })
+    : null;
 }
 
 // `git@github-work:…` may be an alias in the SSH config, so ssh is asked for the real host.

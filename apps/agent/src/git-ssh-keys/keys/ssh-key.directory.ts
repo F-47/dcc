@@ -2,7 +2,7 @@ import type { TGitAccountKey } from '@dcc/shared';
 import { chmod, mkdir, rmdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { runTool } from '../common/run-tool.js';
+import { runTool } from '../../common/run-tool.js';
 
 const SYSTEM_SID = 'S-1-5-18';
 const FULL_ACCESS = '(OI)(CI)F';

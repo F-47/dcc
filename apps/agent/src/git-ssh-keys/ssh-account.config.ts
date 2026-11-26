@@ -7,7 +7,7 @@ import {
   createKeyDirectory,
   dccKeyDirectory,
   toFileName,
-} from './ssh-key.directory.js';
+} from './keys/ssh-key.directory.js';
 
 // How to reach a server, as the user set it up. Keys are left out on purpose.
 const CONNECTION_OPTIONS = [

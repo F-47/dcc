@@ -9,6 +9,7 @@ import type {
   TPaginatedResponse,
   TRepositoryAccount,
   TSelectGitAccountPayload,
+  TSwitchRemoteProtocolPayload,
 } from "@dcc/shared";
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
@@ -83,6 +84,27 @@ export function useResetRepositoryAccount(projectId: string) {
 
   return useMutation({
     mutationFn: () => resetRepositoryAccount(projectId),
+    onSuccess: (repository) => {
+      queryClient.invalidateQueries({ queryKey: ["projects"], refetchType: "none" });
+      queryClient.invalidateQueries({ queryKey: ["git-ssh-keys"] });
+      queryClient.setQueryData(["projects", projectId, "git", "account"], repository);
+    },
+  });
+}
+
+export async function switchRemoteProtocol(projectId: string, payload: TSwitchRemoteProtocolPayload) {
+  // Switching to SSH signs in with the key first, which can take longer than other requests.
+  const response = await api.put<TApiEnvelope<TRepositoryAccount>>(`/projects/${projectId}/git/account/remote`, payload, {
+    timeout: 45_000,
+  });
+  return response.data.data;
+}
+
+export function useSwitchRemoteProtocol(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: TSwitchRemoteProtocolPayload) => switchRemoteProtocol(projectId, payload),
     onSuccess: (repository) => {
       queryClient.invalidateQueries({ queryKey: ["projects"], refetchType: "none" });
       queryClient.invalidateQueries({ queryKey: ["git-ssh-keys"] });

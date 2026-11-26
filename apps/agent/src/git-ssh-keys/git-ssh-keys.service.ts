@@ -32,19 +32,22 @@ import {
   scanHostKey,
   trustHostKey,
 } from './ssh-host-keys.js';
-import { checkKey } from './ssh-key.check.js';
+import { checkKey } from './keys/ssh-key.check.js';
 import {
   deleteKey,
   findKeyFiles,
   generateKey,
   inspectKey,
-} from './ssh-key.files.js';
+} from './keys/ssh-key.files.js';
 
 export const SSH_COMMAND = 'core.sshCommand';
+
+type TKeyListener = (account: TGitAccountKey) => Promise<void>;
 
 @Injectable()
 export class GitSshKeysService {
   private readonly generating = new Set<string>();
+  private readonly keyListeners: TKeyListener[] = [];
 
   constructor(
     private readonly prisma: PrismaService,
@@ -81,13 +84,24 @@ export class GitSshKeysService {
       );
     }
 
+    const accounts = await this.prisma.gitAccount.findMany({
+      where: { sshKeyPath: path },
+      select: { host: true, username: true },
+    });
+
     await this.prisma.gitAccount.updateMany({
       where: { sshKeyPath: path },
       data: { sshKeyPath: null },
     });
     await deleteKey(path);
+    await this.notifyKeyChange(accounts);
 
     return null;
+  }
+
+  // Lets projects follow when the key of their account changes, without this module knowing them.
+  onKeyChange(listener: TKeyListener): void {
+    this.keyListeners.push(listener);
   }
 
   async findForAccount(key: TGitAccountKey): Promise<TGitSshKey | null> {
@@ -139,7 +153,11 @@ export class GitSshKeysService {
 
   // Contacts the site, so it only runs when the user asks for it.
   async check(key: TGitAccountKey): Promise<TSshKeyCheck> {
-    const account = await this.gitAccountsService.findOne(key);
+    return this.checkKnown(await this.gitAccountsService.findOne(key));
+  }
+
+  // For a caller that already found the account, so the logins are not searched again.
+  async checkKnown(account: TGitAccountKey): Promise<TSshKeyCheck> {
     const path = await this.findPath(account);
 
     if (path === null) {
@@ -173,7 +191,7 @@ export class GitSshKeysService {
 
     await trustHostKey(hostKey);
 
-    return this.check(account);
+    return this.checkKnown(account);
   }
 
   // For a server that really was replaced. Its new identity has to be confirmed again.
@@ -182,7 +200,7 @@ export class GitSshKeysService {
 
     await forgetHost(await findConnection(account));
 
-    return this.check(account);
+    return this.checkKnown(account);
   }
 
   async findUsage(key: TGitAccountKey): Promise<TSshKeyUsage> {
@@ -251,6 +269,7 @@ export class GitSshKeysService {
       where: { host, username },
       data: { sshKeyPath: null },
     });
+    await this.notifyKeyChange([{ host, username }]);
 
     return null;
   }
@@ -273,7 +292,6 @@ export class GitSshKeysService {
     return account?.sshKeyPath ?? null;
   }
 
-  // A site accepts a key for one account only, so sharing it would sign in as the other one.
   private async requireFree({ host, username }: TGitAccountKey, path: string) {
     const other = await this.prisma.gitAccount.findFirst({
       where: { host, sshKeyPath: path, NOT: { username } },
@@ -293,7 +311,14 @@ export class GitSshKeysService {
       update: { sshKeyPath },
     });
     await writeAccountConfig({ host, username }, sshKeyPath);
+    await this.notifyKeyChange([{ host, username }]);
 
     return inspectKey(sshKeyPath);
+  }
+
+  private async notifyKeyChange(accounts: TGitAccountKey[]) {
+    for (const account of accounts) {
+      for (const listener of this.keyListeners) await listener(account);
+    }
   }
 }

@@ -25,12 +25,15 @@ import {
   canSetUpSsh,
   describeCurrentAccount,
   describeRepository,
+  findSwitchableRemotes,
   findUsableAccounts,
   isSameAccount,
   isUsingGlobalDefault,
 } from "./git-account";
 import GitAccountDialogs from "./git-account-dialogs";
+import RemoteSwitchItems from "./remote-switch-items";
 import { useGitAccountSelection } from "./use-git-account-selection";
+import { useRemoteSwitch } from "./use-remote-switch";
 
 type Props = {
   projectId: string;
@@ -44,6 +47,7 @@ function GitAccountMenu({ projectId }: Props) {
   const selection = useGitAccountSelection(projectId, repository);
   const resetMutation = useResetRepositoryAccount(projectId);
   const checkMutation = useCheckRepositoryAccount(projectId);
+  const remoteSwitch = useRemoteSwitch(projectId, repository?.account?.username);
   const [verifiedKey, setVerifiedKey] = useState<string | null>(null);
   const [isSshOpen, setIsSshOpen] = useState(false);
 
@@ -54,7 +58,8 @@ function GitAccountMenu({ projectId }: Props) {
   }
 
   const { account: selected, state, remotes } = repository;
-  const isPending = selection.isPending || resetMutation.isPending || checkMutation.isPending;
+  const isPending =
+    selection.isPending || resetMutation.isPending || checkMutation.isPending || remoteSwitch.isPending;
   const needsAttention = state === "changed" || state === "signed-out";
   const hasUsableAccount = findUsableAccounts(accounts, remotes).length > 0;
 
@@ -92,8 +97,11 @@ function GitAccountMenu({ projectId }: Props) {
 
   const handleSshConnected = (account: TGitAccount) => {
     const isUnused = remotes.some(({ auth, urlHost }) => auth === "ssh-key" && urlHost === account.host);
+    // The key was set up from this project, so its HTTPS remote moves over to it right away.
+    const [httpsRemote] = findSwitchableRemotes(account, remotes).toSsh;
 
     if (isUnused) selection.select(account);
+    else if (httpsRemote) remoteSwitch.switchTo(httpsRemote, "ssh");
   };
 
   const handleItem = ({ account }: TAccountItem) => {
@@ -180,6 +188,9 @@ function GitAccountMenu({ projectId }: Props) {
               <KeyRound />
               Set up SSH for {selectedAccount.username}
             </DropdownMenuItem>
+          )}
+          {selectedAccount && (
+            <RemoteSwitchItems account={selectedAccount} remotes={remotes} onSwitch={remoteSwitch.switchTo} />
           )}
           <DropdownMenuItem render={<Link to="/git-accounts" />}>
             <Settings2 />

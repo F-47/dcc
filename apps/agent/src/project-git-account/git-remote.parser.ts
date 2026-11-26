@@ -57,3 +57,25 @@ function decodeUsername(username: string): string | null {
     throw error;
   }
 }
+
+// `owner/repo.git` of a remote URL, without any login it contains.
+export function findRepositoryPath(remoteUrl: string): string | null {
+  if (parseUrlRemote(remoteUrl)) {
+    return new URL(remoteUrl).pathname.replace(/^\/+/, '') || null;
+  }
+
+  if (!parseScpRemote(remoteUrl)) return null;
+
+  return (
+    remoteUrl.slice(remoteUrl.indexOf(':') + 1).replace(/^\/+/, '') || null
+  );
+}
+
+// Git sites take every SSH key as the user `git`, and know the account by the key.
+export function toSshUrl(sshHost: string, repositoryPath: string) {
+  return `git@${sshHost}:${repositoryPath}`;
+}
+
+export function toHttpsUrl(host: string, repositoryPath: string) {
+  return `https://${host}/${repositoryPath}`;
+}

@@ -1,7 +1,7 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import { access } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { findExecutable, runTool } from '../common/run-tool.js';
+import { findExecutable, runTool } from '../../common/run-tool.js';
 
 const TIMEOUT_MS = 10_000;
 

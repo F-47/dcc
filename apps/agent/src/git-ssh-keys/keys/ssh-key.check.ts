@@ -3,15 +3,15 @@ import {
   accountConfigPath,
   findConnection,
   toSshHost,
-} from './ssh-account.config.js';
-import { runSsh } from './ssh-client.js';
+} from '../ssh-account.config.js';
+import { runSsh } from '../ssh-client.js';
 import {
   isImpostor,
   isPublished,
   isTrustedByDcc,
   scanHostKey,
   trustHostKey,
-} from './ssh-host-keys.js';
+} from '../ssh-host-keys.js';
 
 // How GitHub, GitLab and Gitea greet whoever signed in.
 const GREETINGS = [

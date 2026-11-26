@@ -1,0 +1,37 @@
+import type { TSwitchRemoteProtocolPayload } from "@dcc/shared";
+import { toast } from "@/components/ui/toast";
+import { describeApiError } from "@/services/axios";
+import { useSwitchRemoteProtocol } from "@/services/git";
+
+export type TRemoteProtocol = TSwitchRemoteProtocolPayload["protocol"];
+
+export function useRemoteSwitch(projectId: string, username: string | undefined) {
+  const switchMutation = useSwitchRemoteProtocol(projectId);
+
+  const switchTo = (remote: string, protocol: TRemoteProtocol) => {
+    switchMutation.mutate(
+      { remote, protocol },
+      {
+        onSuccess: () => {
+          toast.add({
+            title: `${remote} now uses ${protocol === "ssh" ? "SSH" : "HTTPS"}`,
+            description:
+              protocol === "ssh"
+                ? `Git signs in with the SSH key of ${username}.`
+                : `Git signs in with the login of ${username}.`,
+            type: "success",
+          });
+        },
+        onError: (error) => {
+          toast.add({
+            title: "Couldn't switch the remote",
+            description: describeApiError(error, `Couldn't switch ${remote}`),
+            type: "error",
+          });
+        },
+      },
+    );
+  };
+
+  return { switchTo, isPending: switchMutation.isPending };
+}

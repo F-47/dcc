@@ -1,4 +1,4 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { noop, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   TChooseSshKeyPayload,
   TGitAccountKey,
@@ -65,9 +65,9 @@ export function usePrefetchSshKey(account: TGitAccountKey) {
   const queryClient = useQueryClient();
 
   return () => {
-    queryClient.prefetchQuery(sshKeyFilesQuery);
-    queryClient.prefetchQuery(sshKeyQuery(account));
-    queryClient.prefetchQuery(sshKeyUsageQuery(account));
+    queryClient.query(sshKeyFilesQuery).catch(noop);
+    queryClient.query(sshKeyQuery(account)).catch(noop);
+    queryClient.query(sshKeyUsageQuery(account)).catch(noop);
   };
 }
 

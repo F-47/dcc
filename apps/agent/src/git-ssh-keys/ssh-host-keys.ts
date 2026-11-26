@@ -3,8 +3,8 @@ import { appendFile, readFile, rename, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { knownHostsPath, type TSshConnection } from './ssh-account.config.js';
 import { runSshKeyscan } from './ssh-client.js';
-import { createKeyDirectory } from './ssh-key.directory.js';
-import { parsePublicKey } from './ssh-public-key.js';
+import { createKeyDirectory } from './keys/ssh-key.directory.js';
+import { parsePublicKey } from './keys/ssh-public-key.js';
 
 // The order SSH prefers them in.
 const TYPES = ['ssh-ed25519', 'ecdsa-sha2-nistp256', 'ssh-rsa'];

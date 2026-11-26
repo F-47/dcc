@@ -1,4 +1,4 @@
-import type { TGitAccount, TGitAccountSource } from '@dcc/shared';
+import type { TGitAccount, TGitAccountSource, TSshKeyCheck } from '@dcc/shared';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { execFile, spawn } from 'node:child_process';
 import {
@@ -64,6 +64,7 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
     prepare: vi.fn<GitSshKeysService['prepare']>(),
     isPrepared: vi.fn<GitSshKeysService['isPrepared']>(),
     check: vi.fn<GitSshKeysService['check']>(),
+    checkKnown: vi.fn<GitSshKeysService['checkKnown']>(),
   };
 
   let directory: string;
@@ -621,26 +622,121 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
         await expect(readCommand()).rejects.toThrow();
       });
 
-      it.each([
-        [
-          'the key file is gone',
-          () => sshKeys.isPrepared.mockResolvedValue(false),
-        ],
-        [
-          'the account let go of its key',
-          () => sshKeys.findCommand.mockResolvedValue(null),
-        ],
-        [
-          'another key was chosen',
-          () => sshKeys.findCommand.mockResolvedValue('ssh -F other'),
-        ],
-      ])('notices when %s', async (_case, change) => {
+      it('notices when the key file is gone', async () => {
         await selectAlice();
-        change();
+        sshKeys.isPrepared.mockResolvedValue(false);
 
         expect(await service.find(PROJECT_A)).toMatchObject({
           state: 'changed',
         });
+      });
+
+      it('follows when another key was chosen', async () => {
+        await selectAlice();
+        sshKeys.findCommand.mockResolvedValue('ssh -F other');
+
+        expect(await service.find(PROJECT_A)).toMatchObject({
+          state: 'active',
+        });
+        expect(await readCommand()).toBe('ssh -F other');
+      });
+
+      it('follows when the account let go of its key', async () => {
+        await selectAlice();
+        sshKeys.findCommand.mockResolvedValue(null);
+
+        expect(await service.find(PROJECT_A)).toMatchObject({
+          state: 'active',
+        });
+        await expect(readCommand()).rejects.toThrow();
+      });
+
+      it('leaves a new commit identity for the user to accept', async () => {
+        await selectAlice();
+        await git(PROJECT_A, 'config', 'user.email', 'other@example.com');
+        sshKeys.findCommand.mockResolvedValue('ssh -F other');
+
+        expect(await service.find(PROJECT_A)).toMatchObject({
+          state: 'changed',
+        });
+        expect(await readCommand()).toBe(COMMAND);
+      });
+
+      describe('switching the remote', () => {
+        const HTTPS_URL = 'https://git.example.com/team/repo.git';
+        const readUrl = () => git(PROJECT_A, 'remote', 'get-url', 'origin');
+        const signIn = (state: TSshKeyCheck['state']) =>
+          sshKeys.checkKnown.mockResolvedValue({
+            state,
+            username: 'alice',
+            hostFingerprint: null,
+            canForgetHost: false,
+          });
+        const switchTo = (protocol: 'https' | 'ssh') =>
+          service.switchRemoteProtocol(PROJECT_A, {
+            remote: 'origin',
+            protocol,
+          });
+
+        it('goes back to HTTPS and drops the key', async () => {
+          await selectAlice();
+
+          expect(await switchTo('https')).toMatchObject({
+            state: 'active',
+            remotes: [{ protocol: 'https', auth: 'account' }],
+          });
+          expect(await readUrl()).toBe(HTTPS_URL);
+          await expect(readCommand()).rejects.toThrow();
+        });
+
+        it('uses the key once it signs in', async () => {
+          await setRemote(HTTPS_URL);
+          await selectAlice();
+          signIn('connected');
+
+          expect(await switchTo('ssh')).toMatchObject({
+            state: 'active',
+            remotes: [{ protocol: 'ssh', auth: 'account' }],
+          });
+          expect(await readUrl()).toBe('git@git.example.com:team/repo.git');
+          expect(await readCommand()).toBe(COMMAND);
+        });
+
+        it('keeps HTTPS when the key does not sign in', async () => {
+          await setRemote(HTTPS_URL);
+          await selectAlice();
+          signIn('rejected');
+
+          await expect(switchTo('ssh')).rejects.toThrow(ConflictException);
+          expect(await readUrl()).toBe(HTTPS_URL);
+        });
+
+        it('keeps HTTPS while a new commit identity waits to be accepted', async () => {
+          await setRemote(HTTPS_URL);
+          await selectAlice();
+          await git(PROJECT_A, 'config', 'user.email', 'other@example.com');
+          signIn('connected');
+
+          await expect(switchTo('ssh')).rejects.toThrow('Select it again');
+          expect(await readUrl()).toBe(HTTPS_URL);
+          await expect(readCommand()).rejects.toThrow();
+        });
+      });
+
+      it('puts back only the settings DCC writes', async () => {
+        await selectAlice();
+        const planted = JSON.stringify({
+          'core.sshCommand': [],
+          'core.fsmonitor': ['planted'],
+        });
+
+        await git(PROJECT_A, 'config', 'dcc.previousconfig', planted);
+        await service.reset(PROJECT_A);
+
+        await expect(
+          git(PROJECT_A, 'config', '--local', '--get', 'core.fsmonitor'),
+        ).rejects.toThrow();
+        await expect(readCommand()).rejects.toThrow();
       });
 
       it('takes the key away with an account that has none', async () => {
