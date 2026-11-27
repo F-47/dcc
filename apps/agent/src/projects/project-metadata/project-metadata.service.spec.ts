@@ -3,14 +3,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { BuildToolDetector } from './detectors/build-tool.detector.js';
-import { FrameworkDetector } from './detectors/framework.detector.js';
-import { LanguageDetector } from './detectors/language.detector.js';
-import { MonorepoDetector } from './detectors/monorepo.detector.js';
-import { PackageManagerDetector } from './detectors/package-manager.detector.js';
 import { ProjectMetadataService } from './project-metadata.service.js';
-import { LanguageScanner } from './scanners/language.scanner.js';
-import { WorkspaceScanner } from './scanners/workspace.scanner.js';
 
 type TFixture = Record<string, string>;
 
@@ -42,14 +35,7 @@ afterEach(async () => {
 const pkg = (json: Record<string, unknown>) => JSON.stringify(json);
 
 describe('ProjectMetadataService', () => {
-  const service = new ProjectMetadataService(
-    new PackageManagerDetector(),
-    new FrameworkDetector(),
-    new BuildToolDetector(),
-    new MonorepoDetector(),
-    new LanguageDetector(new LanguageScanner()),
-    new WorkspaceScanner(),
-  );
+  const service = new ProjectMetadataService();
 
   describe('detect - single package', () => {
     it('detects a TypeScript React project by source files', async () => {
