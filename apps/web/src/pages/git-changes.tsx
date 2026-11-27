@@ -7,11 +7,9 @@ import PageIntro from "@/components/page-intro";
 import QueryFallback from "@/components/query-fallback";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { toast } from "@/components/ui/toast";
 import ChangedFileRow from "@/features/git/changed-file-row";
 import { CHANGE_GROUPS, groupGitFiles, type TChangeGroup } from "@/features/git/git-status";
-import { describeApiError } from "@/services/axios";
-import { useGetProjectEditors, useOpenFileInEditor } from "@/services/editors";
+import { useGetProjectEditors } from "@/services/editors";
 import { useGetGitStatus } from "@/services/git";
 import { STATE_TONES } from "@/utils/tone";
 
@@ -29,25 +27,7 @@ function GitChangesPage() {
   const statusQuery = useGetGitStatus(projectId);
   const status = statusQuery.data;
   const { data: editors } = useGetProjectEditors(projectId);
-  const openFileMutation = useOpenFileInEditor(projectId);
   const editorName = editors?.editors.find(({ id }) => id === editors.suggested)?.name;
-
-  const canOpen = (code: string, path: string) => Boolean(editorName) && code !== "D" && !path.endsWith("/");
-
-  const handleOpenFile = (path: string) => {
-    openFileMutation.mutate(
-      { path },
-      {
-        onError: (error) => {
-          toast.add({
-            title: `Couldn't open ${path}`,
-            description: describeApiError(error, `Couldn't open the file in ${editorName}`),
-            type: "error",
-          });
-        },
-      },
-    );
-  };
 
   const needle = filter.trim().toLowerCase();
   const groups = useMemo(() => {
@@ -144,13 +124,7 @@ function GitChangesPage() {
 
                 <ul className="divide-border divide-y">
                   {groups[key].map(({ file, code }) => (
-                    <ChangedFileRow
-                      key={`${key}-${file.path}`}
-                      file={file}
-                      code={code}
-                      editorName={editorName}
-                      onOpen={canOpen(code, file.path) ? () => handleOpenFile(file.path) : undefined}
-                    />
+                    <ChangedFileRow key={`${key}-${file.path}`} file={file} projectId={projectId} code={code} />
                   ))}
                 </ul>
               </section>

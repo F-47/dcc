@@ -131,7 +131,7 @@ function GitPage() {
               ) : (
                 <ul className="divide-border -mx-4 divide-y">
                   {status.files.slice(0, CHANGES_PREVIEW_SIZE).map((file) => (
-                    <ChangedFileRow key={file.path} file={file} code={primaryChangeCode(file)} />
+                    <ChangedFileRow key={file.path} projectId={projectId} file={file} code={primaryChangeCode(file)} />
                   ))}
                 </ul>
               )}

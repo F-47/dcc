@@ -36,6 +36,13 @@ function OpenInEditorButton({ projectId }: Props) {
     openMutation.mutate(
       { editor: editor.id },
       {
+        onSuccess: () => {
+          toast.add({
+            title: `Opened in ${editor.name}`,
+            description: "If you don't see it, look for it in the taskbar or dock.",
+            type: "success",
+          });
+        },
         onError: (error) => {
           toast.add({
             title: `Couldn't open ${editor.name}`,
@@ -49,6 +56,13 @@ function OpenInEditorButton({ projectId }: Props) {
 
   const handleOpenTerminal = () => {
     terminalMutation.mutate(undefined, {
+      onSuccess: () => {
+        toast.add({
+          title: "Opened a terminal",
+          description: "If you don't see it, look for it in the taskbar or dock.",
+          type: "success",
+        });
+      },
       onError: (error) => {
         toast.add({
           title: "Couldn't open the terminal",
