@@ -1,6 +1,9 @@
 import { gitAccountKeySchema, type TGitAccountKey } from '@dcc/shared';
+import { parseDocument } from 'yaml';
 
 type TWindowsCredential = TGitAccountKey & { target: string };
+
+type TYamlMap = Record<string, unknown>;
 
 const TOKEN_USERNAMES = ['oauth2', 'personalaccesstoken', 'x-access-token'];
 
@@ -9,51 +12,48 @@ export function toAccountId({ host, username }: TGitAccountKey) {
 }
 
 export function parseGithubCliHosts(content: string): TGitAccountKey[] {
-  const users = new Map<string, Set<string>>();
+  return Object.entries(readYamlMap(content)).flatMap(([host, entry]) => {
+    if (!isMap(entry)) return [];
 
-  for (const { path, value } of readYamlKeys(content)) {
-    const [host, section, username] = path;
-    const known = users.get(host) ?? new Set<string>();
+    const usernames = new Set(
+      isMap(entry.users) ? Object.keys(entry.users) : [],
+    );
 
-    users.set(host, known);
+    const user = readText(entry.user);
 
-    if (path.length === 2 && section === 'user' && value) known.add(value);
-    if (path.length === 3 && section === 'users') known.add(username);
-  }
+    if (user) usernames.add(user);
 
-  return [...users].flatMap(([host, usernames]) =>
-    [...usernames].flatMap((username) => toLogin(host, username)),
-  );
+    return [...usernames].flatMap((username) => toLogin(host, username));
+  });
 }
 
 export function parseGithubCliActiveUsers(content: string) {
-  return new Map(
-    readYamlKeys(content)
-      .filter(({ path }) => path.length === 2 && path[1] === 'user')
-      .map(({ path, value }): [string, string] => [
-        path[0].toLowerCase(),
-        value,
-      ]),
-  );
+  const activeUsers = new Map<string, string>();
+
+  for (const [host, entry] of Object.entries(readYamlMap(content))) {
+    const user = isMap(entry) ? readText(entry.user) : null;
+
+    if (user) activeUsers.set(host.toLowerCase(), user);
+  }
+
+  return activeUsers;
 }
 
 export function parseGitlabCliConfig(content: string): TGitAccountKey[] {
-  const users = new Map<string, string>();
-  const signedInHosts = new Set<string>();
+  const { hosts } = readYamlMap(content);
 
-  for (const { path, value } of readYamlKeys(content)) {
-    const [section, host, key] = path;
+  if (!isMap(hosts)) return [];
 
-    if (path.length !== 3 || section !== 'hosts') continue;
+  return Object.entries(hosts).flatMap(([host, entry]) => {
+    const user = isMap(entry) ? readText(entry.user) : null;
 
-    if (key === 'user') users.set(host, value);
-    if (key === 'token' && value) signedInHosts.add(host);
-    if (key === 'use_keyring' && value === 'true') signedInHosts.add(host);
-  }
+    if (!isMap(entry) || !user) return [];
 
-  return [...users]
-    .filter(([host]) => signedInHosts.has(host))
-    .flatMap(([host, username]) => toLogin(host, username));
+    const isSignedIn =
+      Boolean(entry.token) || String(entry.use_keyring) === 'true';
+
+    return isSignedIn ? toLogin(host, user) : [];
+  });
 }
 
 export function parseCredentialManagerAccounts(
@@ -94,31 +94,25 @@ function toLogin(host: string, username: string): TGitAccountKey[] {
     : [];
 }
 
-function readYamlKeys(content: string) {
-  const parents: { indent: number; key: string }[] = [];
-  const entries: { path: string[]; value: string }[] = [];
+// A broken file still gives what could be read, like gh and glab themselves.
+// toJS() still throws on aliases it cannot or will not expand.
+function readYamlMap(content: string): TYamlMap {
+  try {
+    const data: unknown = parseDocument(content).toJS();
 
-  for (const line of content.split(/\r?\n/)) {
-    const match = /^( *)([^\s#:][^:]*):(.*)$/.exec(line);
-
-    if (!match) continue;
-
-    const indent = match[1].length;
-
-    while (parents.length > 0 && parents[parents.length - 1].indent >= indent) {
-      parents.pop();
-    }
-
-    parents.push({ indent, key: unquote(match[2]) });
-    entries.push({
-      path: parents.map((parent) => parent.key),
-      value: unquote(match[3]),
-    });
+    return isMap(data) ? data : {};
+  } catch {
+    return {};
   }
-
-  return entries;
 }
 
-function unquote(value: string) {
-  return value.trim().replace(/^(["'])(.*)\1$/, '$2');
+function isMap(value: unknown): value is TYamlMap {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+// A name of only digits is read from YAML as a number.
+function readText(value: unknown): string | null {
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : null;
 }

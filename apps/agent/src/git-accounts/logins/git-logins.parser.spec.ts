@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   parseCmdkeyList,
   parseCredentialManagerAccounts,
+  parseGithubCliActiveUsers,
   parseGithubCliHosts,
   parseGitlabCliConfig,
 } from './git-logins.parser.js';
@@ -56,6 +57,29 @@ describe('parseGithubCliHosts', () => {
         ),
       ),
     ).toEqual([{ host: 'github.com', username: 'ok' }]);
+  });
+});
+
+describe('a broken CLI config file', () => {
+  it.each([
+    ['an alias with no anchor', 'github.com:\n  user: *missing\n'],
+    [
+      'an alias bomb',
+      'a: &a [x,x,x,x,x,x,x,x,x,x]\nb: &b [*a,*a,*a,*a,*a,*a,*a,*a,*a,*a]\nc: &c [*b,*b,*b,*b,*b,*b,*b,*b,*b,*b]\nd: [*c,*c,*c,*c,*c,*c,*c,*c,*c,*c]\n',
+    ],
+  ])('finds no accounts instead of throwing on %s', (_, content) => {
+    expect(parseGithubCliHosts(content)).toEqual([]);
+    expect(parseGithubCliActiveUsers(content).size).toBe(0);
+    expect(parseGitlabCliConfig(content)).toEqual([]);
+  });
+
+  it('keeps the hosts that can still be read', () => {
+    const content =
+      'github.com:\n  user: alice\n    oops: x\ngitlab.com:\n  user: bob\n';
+
+    expect(parseGithubCliHosts(content)).toEqual([
+      { host: 'gitlab.com', username: 'bob' },
+    ]);
   });
 });
 
