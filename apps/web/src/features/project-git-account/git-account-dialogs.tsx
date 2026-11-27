@@ -17,11 +17,12 @@ type Props = {
 };
 
 function GitAccountDialogs({ repository, selection }: Props) {
-  const { accountToComplete, accountToConfirm, isPending, select, confirm, cancelComplete, cancelConfirm } = selection;
+  const { accountToComplete, accountToConfirm, isPending, completeIdentity, confirm, cancelComplete, cancelConfirm } =
+    selection;
 
   return (
     <>
-      <GitIdentityDialog account={accountToComplete} onClose={cancelComplete} onSaved={select} />
+      <GitIdentityDialog account={accountToComplete} onClose={cancelComplete} onSaved={completeIdentity} />
 
       <Dialog
         open={accountToConfirm !== null}
