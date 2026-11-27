@@ -14,6 +14,7 @@ import validateEnv from './config/validate-env.js';
 import { GitAccountsModule } from './git-accounts/git-accounts.module.js';
 import { GitModule } from './git/git.module.js';
 import { GitSshKeysModule } from './git-ssh-keys/git-ssh-keys.module.js';
+import { EditorsModule } from './editors/editors.module.js';
 import { DevServersModule } from './dev-servers/dev-servers.module.js';
 import { AuthGuard } from './auth/auth.guard.js';
 import { HealthModule } from './health/health.module.js';
@@ -36,6 +37,7 @@ import { TodosModule } from './todos/todos.module.js';
     GitModule,
     GitAccountsModule,
     GitSshKeysModule,
+    EditorsModule,
     ProjectGitAccountModule,
     TodosModule,
     DevServersModule,

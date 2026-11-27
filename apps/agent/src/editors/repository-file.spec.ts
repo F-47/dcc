@@ -1,0 +1,83 @@
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  parseFirstChangedLine,
+  resolveRepositoryFile,
+} from './repository-file.js';
+
+describe('resolveRepositoryFile', () => {
+  let base: string;
+  let root: string;
+
+  beforeEach(async () => {
+    base = await mkdtemp(join(tmpdir(), 'dcc-repo-file-'));
+    root = join(base, 'repo');
+    await mkdir(join(root, 'src'), { recursive: true });
+    await writeFile(join(root, 'src', 'app.ts'), '');
+    await writeFile(join(base, 'secret.txt'), '');
+  });
+
+  afterEach(() => rm(base, { recursive: true, force: true }));
+
+  it('resolves a path from the repository root', async () => {
+    const file = await resolveRepositoryFile(root, 'src/app.ts');
+
+    expect(file.relative).toBe('src/app.ts');
+    expect(file.absolute).toMatch(/app\.ts$/);
+  });
+
+  it.each(['../secret.txt', 'src/../../secret.txt'])(
+    'refuses %s, which leaves the repository',
+    async (path) => {
+      await expect(resolveRepositoryFile(root, path)).rejects.toThrow(
+        'not inside the repository',
+      );
+    },
+  );
+
+  it('refuses an absolute path outside the repository', async () => {
+    await expect(
+      resolveRepositoryFile(root, join(base, 'secret.txt')),
+    ).rejects.toThrow('not inside the repository');
+  });
+
+  it('refuses a link that points out of the repository', async (context) => {
+    try {
+      await symlink(join(base, 'secret.txt'), join(root, 'link.txt'));
+    } catch {
+      // Windows needs developer mode to create links.
+      context.skip();
+    }
+
+    await expect(resolveRepositoryFile(root, 'link.txt')).rejects.toThrow(
+      'not inside the repository',
+    );
+  });
+
+  it.each(['missing.ts', 'src'])(
+    'refuses %s, which is not a file',
+    async (path) => {
+      await expect(resolveRepositoryFile(root, path)).rejects.toThrow(
+        'file was not found',
+      );
+    },
+  );
+});
+
+describe('parseFirstChangedLine', () => {
+  it('reads where the first change starts', () => {
+    expect(parseFirstChangedLine('@@ -12,0 +13,4 @@ x\n@@ -40 +44 @@ y')).toBe(
+      13,
+    );
+  });
+
+  it('opens a change at the very top at line 1', () => {
+    expect(parseFirstChangedLine('@@ -1,2 +0,0 @@')).toBe(1);
+  });
+
+  it('gives no line when nothing changed', () => {
+    expect(parseFirstChangedLine('')).toBeNull();
+  });
+});
