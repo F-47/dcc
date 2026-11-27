@@ -1,0 +1,160 @@
+import { AlertCircle, Container, ExternalLink, RefreshCw } from "lucide-react";
+import type { ReactNode } from "react";
+import type { TDockerOverview, TDockerPort, TDockerService } from "@dcc/shared";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { describeApiError } from "@/services/axios";
+import { useGetDockerOverview } from "@/services/docker";
+import DockerStateBadge from "./docker-state-badge";
+
+const ENGINE_NOTICES: Record<"missing" | "stopped", string> = {
+  missing: "Docker isn't installed or isn't in PATH, so container state can't be read.",
+  stopped: "Docker isn't running. Start Docker Desktop to see the state of these services.",
+};
+
+type Props = {
+  projectId: string;
+};
+
+function DockerPanel({ projectId }: Props) {
+  const query = useGetDockerOverview(projectId);
+
+  if (query.isPending) return <Skeleton className="h-32 rounded-xl" />;
+
+  if (query.isError) {
+    return (
+      <Notice tone="error">
+        {describeApiError(query.error, "Something went wrong while reading this project's Docker setup.")}
+      </Notice>
+    );
+  }
+
+  const docker = query.data;
+
+  if (!docker.composeFile && !docker.hasDockerfile) return null;
+
+  return (
+    <section className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-foreground text-lg font-semibold">Docker</h2>
+          <p className="text-muted-foreground text-sm">{describeSource(docker)}</p>
+        </div>
+
+        <Button variant="ghost" size="sm" onClick={() => query.refetch()} disabled={query.isFetching}>
+          <RefreshCw className={`size-4 ${query.isFetching ? "animate-spin" : ""}`} />
+          Refresh
+        </Button>
+      </div>
+
+      {docker.engine && docker.engine !== "running" && <Notice tone="warning">{ENGINE_NOTICES[docker.engine]}</Notice>}
+
+      {docker.configError && (
+        <Notice tone="error">
+          Docker couldn't read <code>{docker.composeFile}</code>: {docker.configError}
+        </Notice>
+      )}
+
+      {docker.services.length > 0 && (
+        <ul className="border-border bg-card divide-border divide-y overflow-hidden rounded-xl border">
+          {docker.services.map((service) => (
+            <ServiceRow key={service.name} service={service} showState={docker.engine === "running"} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function describeSource({ composeFile, hasDockerfile, services }: TDockerOverview) {
+  if (!composeFile) return "A Dockerfile was found, but no compose file.";
+
+  const count = `${services.length} ${services.length === 1 ? "service" : "services"}`;
+
+  return `${count} in ${composeFile}${hasDockerfile ? ", plus a Dockerfile" : ""}.`;
+}
+
+type ServiceRowProps = {
+  service: TDockerService;
+  showState: boolean;
+};
+
+function ServiceRow({ service, showState }: ServiceRowProps) {
+  const columns = showState ? "md:grid-cols-[110px_minmax(0,1fr)_minmax(0,1fr)]" : "md:grid-cols-2";
+
+  return (
+    <li className={`flex flex-col gap-3 px-5 py-4 md:grid md:items-center md:gap-4 ${columns}`}>
+      {showState && (
+        <div>
+          <DockerStateBadge service={service} />
+        </div>
+      )}
+
+      <div className="min-w-0">
+        <p className="truncate text-sm font-medium">{service.name}</p>
+        <p className="text-muted-foreground truncate font-mono text-xs">
+          {service.image ?? "built from source"}
+          {service.image && service.isBuilt && " · built"}
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs md:justify-end">
+        {service.ports.length === 0 ? (
+          <span className="text-muted-foreground">No ports</span>
+        ) : (
+          service.ports.map((port) => (
+            <PortLabel key={`${port.target}-${port.published}-${port.protocol}`} port={port} />
+          ))
+        )}
+      </div>
+    </li>
+  );
+}
+
+function PortLabel({ port }: { port: TDockerPort }) {
+  const protocol = port.protocol === "tcp" ? "" : `/${port.protocol}`;
+
+  if (!port.published) {
+    return (
+      <span className="text-muted-foreground font-mono">
+        {port.target}
+        {protocol} (internal)
+      </span>
+    );
+  }
+
+  return (
+    <a
+      href={`http://localhost:${port.published}`}
+      target="_blank"
+      rel="noreferrer"
+      className="text-primary inline-flex items-center gap-1 font-mono hover:underline"
+    >
+      localhost:{port.published} → {port.target}
+      {protocol}
+      <ExternalLink className="size-3" />
+    </a>
+  );
+}
+
+type NoticeProps = {
+  tone: "warning" | "error";
+  children: ReactNode;
+};
+
+function Notice({ tone, children }: NoticeProps) {
+  const Icon = tone === "error" ? AlertCircle : Container;
+  const styles =
+    tone === "error"
+      ? "border-destructive/20 bg-destructive/5 text-destructive"
+      : "border-amber-500/20 bg-amber-500/5 text-amber-700 dark:text-amber-400";
+
+  return (
+    <div className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${styles}`}>
+      <Icon className="mt-0.5 size-4 shrink-0" />
+      <p>{children}</p>
+    </div>
+  );
+}
+
+export default DockerPanel;

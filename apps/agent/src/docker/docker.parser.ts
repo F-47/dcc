@@ -1,0 +1,112 @@
+import type {
+  TDockerPort,
+  TDockerService,
+  TDockerServiceState,
+} from '@dcc/shared';
+
+type TComposeConfig = {
+  services?: Record<
+    string,
+    {
+      image?: string;
+      build?: unknown;
+      ports?: Array<{ target: number; published?: string; protocol?: string }>;
+    }
+  >;
+};
+
+type TComposeContainer = {
+  Service: string;
+  State: string;
+  Health?: string;
+  Publishers?: Array<{
+    TargetPort: number;
+    PublishedPort: number;
+    Protocol: string;
+  }> | null;
+};
+
+type TContainerStatus = Pick<TDockerService, 'state' | 'health' | 'ports'>;
+
+const CONTAINER_STATES = new Set<TDockerServiceState>([
+  'created',
+  'running',
+  'paused',
+  'restarting',
+  'removing',
+  'exited',
+  'dead',
+]);
+
+export function parseComposeConfig(output: string): TDockerService[] {
+  const config = JSON.parse(output) as TComposeConfig;
+
+  return Object.entries(config.services ?? {}).map(([name, service]) => ({
+    name,
+    image: service.image ?? null,
+    isBuilt: service.build !== undefined,
+    state: 'not-created',
+    health: null,
+    ports: uniquePorts(
+      (service.ports ?? []).map((port) => ({
+        target: port.target,
+        published: toPortNumber(port.published),
+        protocol: port.protocol ?? 'tcp',
+      })),
+    ),
+  }));
+}
+
+// Compose v2.21+ prints one JSON object per line; older versions print one array.
+export function parseComposePs(output: string): Map<string, TContainerStatus> {
+  const trimmed = output.trim();
+
+  if (!trimmed) return new Map();
+
+  const containers: TComposeContainer[] = trimmed.startsWith('[')
+    ? JSON.parse(trimmed)
+    : trimmed.split('\n').map((line) => JSON.parse(line));
+
+  return new Map(
+    containers.map((container) => [
+      container.Service,
+      {
+        state: toServiceState(container.State),
+        health: container.Health || null,
+        ports: uniquePorts(
+          (container.Publishers ?? []).map((publisher) => ({
+            target: publisher.TargetPort,
+            published: publisher.PublishedPort || null,
+            protocol: publisher.Protocol,
+          })),
+        ),
+      },
+    ]),
+  );
+}
+
+function toServiceState(state: string): TDockerServiceState {
+  const normalized = state.toLowerCase() as TDockerServiceState;
+
+  return CONTAINER_STATES.has(normalized) ? normalized : 'dead';
+}
+
+function toPortNumber(value: string | undefined): number | null {
+  const port = Number(value);
+
+  return Number.isInteger(port) && port > 0 ? port : null;
+}
+
+// Docker lists a published port once for IPv4 and once for IPv6.
+function uniquePorts(ports: TDockerPort[]): TDockerPort[] {
+  const seen = new Set<string>();
+
+  return ports.filter(({ target, published, protocol }) => {
+    const key = `${target}:${published}/${protocol}`;
+
+    if (seen.has(key)) return false;
+    seen.add(key);
+
+    return true;
+  });
+}

@@ -5,6 +5,7 @@ import OverviewCard from "@/components/overview-card";
 import PageIntro from "@/components/page-intro";
 import QueryFallback from "@/components/query-fallback";
 import StackBadges from "@/components/stack-badges";
+import DockerPanel from "@/features/docker/docker-panel";
 import { useGetProjectById } from "@/services/projects";
 import { formatDate } from "@/utils/date";
 import { TONES } from "@/utils/tone";
@@ -131,6 +132,8 @@ function ProjectPage() {
           )}
         </>
       )}
+
+      <DockerPanel projectId={projectId} />
     </div>
   );
 }
