@@ -1,8 +1,8 @@
 import { execFile } from 'node:child_process';
-import { access } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { delimiter, isAbsolute, join } from 'node:path';
 import { promisify } from 'node:util';
+import { pathExists } from './file-checks.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -40,21 +40,20 @@ export async function findExecutable(name: string): Promise<string | null> {
   const fileNames =
     process.platform === 'win32' ? [`${name}.exe`, name] : [name];
 
-  const directories = (process.env.PATH ?? '')
-    .split(delimiter)
-    .filter(isAbsolute);
-
-  for (const directory of directories) {
+  for (const directory of findPathFolders()) {
     for (const fileName of fileNames) {
       const path = join(directory, fileName);
-      const exists = await access(path).then(
-        () => true,
-        () => false,
-      );
-
-      if (exists) return path.replaceAll('\\', '/');
+      if (await pathExists(path)) return path.replaceAll('\\', '/');
     }
   }
 
   return null;
+}
+
+export function findPathFolders(): string[] {
+  return (process.env.PATH ?? '').split(delimiter).filter(isAbsolute);
+}
+
+export function shellQuote(text: string) {
+  return `'${text.replaceAll("'", "'\\''")}'`;
 }

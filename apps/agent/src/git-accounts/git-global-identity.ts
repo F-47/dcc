@@ -1,5 +1,6 @@
 import type { TGitCommitIdentity, TGitGlobalIdentity } from '@dcc/shared';
 import { ConflictException } from '@nestjs/common';
+import { errorCodeOf } from '../common/file-checks.js';
 import { runTool } from '../common/run-tool.js';
 
 const NAME_KEY = 'user.name';
@@ -57,7 +58,7 @@ async function readValue(key: string, args: string[] = []) {
 
     return value.trim() || null;
   } catch (error) {
-    if ((error as { code?: unknown }).code === 1) return null;
+    if (errorCodeOf(error) === 1) return null;
 
     throw error;
   }

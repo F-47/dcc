@@ -1,6 +1,7 @@
 import type { TGitAccount, TGitGlobalDefault, TGitGlobalIdentity, TRepositoryAccount } from "@dcc/shared";
 import { isGlobalDefault } from "../git-accounts/account-status";
 import {
+  canPushWithoutSelecting,
   canSetUpSsh,
   describeGlobalDefault,
   describeOwnSettings,
@@ -9,7 +10,6 @@ import {
   findUsableAccounts,
   isSameAccount,
   isUsingGlobalDefault,
-  pushesWithoutSelecting,
 } from "./git-account";
 
 type TMenuState = {
@@ -101,7 +101,7 @@ function describeHint(account: TGitAccount, menu: TMenuState) {
   const { repository, accounts, globalDefault } = menu;
 
   if (account === findMatchingAccount(accounts, repository)) {
-    return pushesWithoutSelecting(account, repository, globalDefault)
+    return canPushWithoutSelecting(account, repository, globalDefault)
       ? "Set in this project"
       : "Set in this project. Select it to set who pushes.";
   }
@@ -120,7 +120,7 @@ function describeHint(account: TGitAccount, menu: TMenuState) {
     return "Same email as this project. Select it to use its login too.";
   }
 
-  if (isGlobalDefault(account, globalDefault) && !pushesWithoutSelecting(account, repository, globalDefault)) {
+  if (isGlobalDefault(account, globalDefault) && !canPushWithoutSelecting(account, repository, globalDefault)) {
     return "Commits like the global default, and also sets who pushes.";
   }
 

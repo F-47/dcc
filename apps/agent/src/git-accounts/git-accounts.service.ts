@@ -92,7 +92,7 @@ export class GitAccountsService {
   }: TManualGitAccountPayload): Promise<TGitAccount> {
     const known = await this.findKnown(key);
 
-    if (known && known.sources.length > 0) throw alreadyKnown(known);
+    if (known && known.sources.length > 0) throw accountExistsError(known);
 
     const { host, username } = known ?? key;
 
@@ -115,7 +115,7 @@ export class GitAccountsService {
     if (isOtherAccount) {
       const known = await this.findKnown(data);
 
-      if (known) throw alreadyKnown(known);
+      if (known) throw accountExistsError(known);
 
       await this.requireUnused(account);
     }
@@ -237,7 +237,7 @@ function toUniqueKey({ host, username }: TGitAccountKey) {
   return { host_username: { host, username } };
 }
 
-function alreadyKnown({ host, username }: TGitAccountKey) {
+function accountExistsError({ host, username }: TGitAccountKey) {
   return new ConflictException(
     `${username} on ${host} is already in your Git accounts.`,
   );

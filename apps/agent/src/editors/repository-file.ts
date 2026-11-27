@@ -1,6 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { realpath, stat } from 'node:fs/promises';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { nullIfMissing } from '../common/file-checks.js';
 
 export type TRepositoryFile = {
   absolute: string;
@@ -13,9 +14,7 @@ export async function resolveRepositoryFile(
   path: string,
 ): Promise<TRepositoryFile> {
   const realRoot = await realpath(root);
-  const absolute = await realpath(resolve(realRoot, path)).catch(
-    rethrowUnlessMissing,
-  );
+  const absolute = await realpath(resolve(realRoot, path)).catch(nullIfMissing);
 
   if (!absolute) throw fileNotFound();
 
@@ -43,12 +42,4 @@ export function parseFirstChangedLine(diff: string): number | null {
 
 function fileNotFound() {
   return new NotFoundException('The file was not found.');
-}
-
-function rethrowUnlessMissing(error: unknown): null {
-  const { code } = error as NodeJS.ErrnoException;
-
-  if (code === 'ENOENT' || code === 'ENOTDIR') return null;
-
-  throw error;
 }

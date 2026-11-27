@@ -1,6 +1,7 @@
 import type { TRepositoryAccount } from '@dcc/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
+import { errorCodeOf } from '../common/file-checks.js';
 import { GitCommands } from './git.commands.js';
 
 export type TGitConfig = Record<string, string[]>;
@@ -56,7 +57,7 @@ export class GitConfigService {
 
       await this.writeChanges(path, before, { ...nextBackup, ...config });
     } catch (error) {
-      await this.writeAll(path, before);
+      await this.writeConfig(path, before);
       await this.writeValues(
         path,
         BACKUP_KEY,
@@ -72,7 +73,7 @@ export class GitConfigService {
 
     if (!backup) return;
 
-    await this.writeAll(path, backup);
+    await this.writeConfig(path, backup);
     await this.writeValues(path, BACKUP_KEY, []);
   }
 
@@ -152,10 +153,10 @@ export class GitConfigService {
       ([key, values]) => !isSameValues(values, current[key]),
     );
 
-    await this.writeAll(path, Object.fromEntries(changes));
+    await this.writeConfig(path, Object.fromEntries(changes));
   }
 
-  private async writeAll(path: string, config: TGitConfig) {
+  private async writeConfig(path: string, config: TGitConfig) {
     for (const [key, values] of Object.entries(config)) {
       await this.writeValues(path, key, values);
     }
@@ -197,7 +198,7 @@ export class GitConfigService {
     try {
       return await this.gitCommands.run(args, path);
     } catch (error) {
-      if ((error as { code?: unknown }).code === emptyExitCode) return null;
+      if (errorCodeOf(error) === emptyExitCode) return null;
 
       throw error;
     }

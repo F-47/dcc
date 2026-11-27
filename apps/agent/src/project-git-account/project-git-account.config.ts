@@ -1,4 +1,5 @@
 import { type TGitAccount, MANUAL_GIT_SOURCE } from '@dcc/shared';
+import { shellQuote } from '../common/run-tool.js';
 import type { TGitConfig } from '../git/git-config.service.js';
 
 type TToolPaths = { gh: string | null; glab: string | null };
@@ -47,20 +48,16 @@ function buildCredentialHelper(
 ): string | null {
   if (sources.includes('GitHub CLI') && gh) {
     // Unlike `gh auth git-credential`, this does not depend on the active account.
-    return `!f() { test "$1" = get || exit 0; t=$(${quote(gh)} auth token --hostname ${host} --user ${username}) && printf 'username=%s\\npassword=%s\\n' ${username} "$t"; }; f`;
+    return `!f() { test "$1" = get || exit 0; t=$(${shellQuote(gh)} auth token --hostname ${host} --user ${username}) && printf 'username=%s\\npassword=%s\\n' ${username} "$t"; }; f`;
   }
 
   if (sources.includes('GitLab CLI') && glab) {
     // glab keeps one account per host, so a different one must not be used silently.
-    return `!f() { test "$1" = get || exit 0; test "$(${quote(glab)} config get user --host ${host})" = ${username} || exit 0; ${quote(glab)} auth git-credential get; }; f`;
+    return `!f() { test "$1" = get || exit 0; test "$(${shellQuote(glab)} config get user --host ${host})" = ${username} || exit 0; ${shellQuote(glab)} auth git-credential get; }; f`;
   }
 
   return sources.includes('Windows Credential Manager') ||
     sources.includes('Git Credential Manager')
     ? 'manager'
     : null;
-}
-
-function quote(path: string) {
-  return `'${path.replaceAll("'", "'\\''")}'`;
 }

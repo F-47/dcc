@@ -1,6 +1,7 @@
 import type { TSshKeyFile } from '@dcc/shared';
 import { appendFile, readFile, rename, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
+import { errorCodeOf } from '../common/file-checks.js';
 import { knownHostsPath, type TSshConnection } from './ssh-account.config.js';
 import { runSshKeyscan } from './ssh-client.js';
 import { createKeyDirectory } from './keys/ssh-key.directory.js';
@@ -80,7 +81,7 @@ async function readKnownHosts(): Promise<string[]> {
   try {
     return (await readFile(knownHostsPath(), 'utf8')).split(/\r?\n/);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    if (errorCodeOf(error) === 'ENOENT') return [];
 
     throw error;
   }

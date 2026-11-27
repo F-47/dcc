@@ -7,7 +7,7 @@ import { describeApiError } from "@/services/axios";
 import { useChooseSshKey, useGenerateSshKey } from "@/services/git-ssh-keys";
 import DeleteSshKeyDialog from "./delete-ssh-key-dialog";
 import ShareSshKeyDialog from "./share-ssh-key-dialog";
-import { describeUsers, toFileName } from "./ssh-key";
+import { describeUsers, fileNameOf } from "./ssh-key";
 
 type Props = {
   account: TGitAccount;
@@ -63,7 +63,7 @@ function SshKeyChoice({ account, files }: Props) {
                   <KeyRound />
                   <span className="min-w-0 text-left">
                     <span className="block truncate" title={file.path}>
-                      {toFileName(file.path)}
+                      {fileNameOf(file.path)}
                     </span>
                     <span className="text-muted-foreground block truncate font-mono text-xs font-normal">
                       {file.fingerprint}
@@ -82,7 +82,7 @@ function SshKeyChoice({ account, files }: Props) {
                     size="icon"
                     className="text-muted-foreground hover:text-destructive shrink-0"
                     disabled={isPending}
-                    aria-label={`Delete ${toFileName(file.path)}`}
+                    aria-label={`Delete ${fileNameOf(file.path)}`}
                     onClick={() => setFileToDelete(file)}
                   >
                     <Trash2 />

@@ -11,6 +11,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { readdir, stat } from 'node:fs/promises';
+import { isMissingPath } from '../common/file-checks.js';
 import { GitCommands } from '../git/git.commands.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { isLocalAbsolutePath } from '../projects/project-path.js';
@@ -206,7 +207,7 @@ async function readEntries(path: string) {
   try {
     return await readdir(path);
   } catch (error) {
-    if (isMissing(error)) return [];
+    if (isMissingPath(error)) return [];
 
     throw error;
   }
@@ -222,14 +223,8 @@ async function requireFolder(path: string) {
   try {
     if ((await stat(path)).isDirectory()) return;
   } catch (error) {
-    if (!isMissing(error)) throw error;
+    if (!isMissingPath(error)) throw error;
   }
 
   throw new NotFoundException('The project folder was not found.');
-}
-
-function isMissing(error: unknown) {
-  const { code } = error as NodeJS.ErrnoException;
-
-  return code === 'ENOENT' || code === 'ENOTDIR';
 }

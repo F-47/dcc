@@ -2,11 +2,12 @@ import type { TGitAccountKey } from '@dcc/shared';
 import { randomUUID } from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { errorCodeOf } from '../common/file-checks.js';
 import { runSsh } from './ssh-client.js';
 import {
   createKeyDirectory,
   dccKeyDirectory,
-  toFileName,
+  keyFileName,
 } from './keys/ssh-key.directory.js';
 
 // How to reach a server, as the user set it up. Keys are left out on purpose.
@@ -28,7 +29,7 @@ const USER_AND_SYSTEM_CONFIGS = [
 export type TSshConnection = { hostname: string; port: string };
 
 export function accountConfigPath(account: TGitAccountKey) {
-  return join(dccKeyDirectory(), `${toFileName(account)}.config`);
+  return join(dccKeyDirectory(), `${keyFileName(account)}.config`);
 }
 
 export function knownHostsPath() {
@@ -67,9 +68,9 @@ async function buildSshConfig(
     '# Written by DCC. Changes are replaced.',
     `Match originalhost "${host}"`,
     ...options.map(({ name, value }) => `  ${name} ${value}`),
-    `  IdentityFile ${quotePath(keyPath)}`,
+    `  IdentityFile ${toSshConfigPath(keyPath)}`,
     '  IdentitiesOnly yes',
-    `  UserKnownHostsFile ${quotePath(knownHostsPath())} ~/.ssh/known_hosts`,
+    `  UserKnownHostsFile ${toSshConfigPath(knownHostsPath())} ~/.ssh/known_hosts`,
     `Match originalhost "*,!${host}"`,
     ...USER_AND_SYSTEM_CONFIGS.map((path) => `  Include ${path}`),
     '',
@@ -99,7 +100,7 @@ export async function isAccountConfigCurrent(
 
     return content === (await buildSshConfig(account, keyPath));
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;
+    if (errorCodeOf(error) === 'ENOENT') return false;
 
     throw error;
   }
@@ -119,6 +120,6 @@ async function readConnectionOptions(account: TGitAccountKey) {
 }
 
 // Both SSH programs on Windows read this form, also when it contains spaces.
-function quotePath(path: string) {
+function toSshConfigPath(path: string) {
   return `"${path.replaceAll('\\', '/')}"`;
 }

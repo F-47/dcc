@@ -7,6 +7,7 @@ import {
 import { execFile } from 'node:child_process';
 import { stat } from 'node:fs/promises';
 import { promisify } from 'node:util';
+import { errorCodeOf } from '../common/file-checks.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -23,7 +24,7 @@ export class GitCommands {
 
       return stdout;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      if (errorCodeOf(error) === 'ENOENT') {
         throw new ServiceUnavailableException(
           'Git is not installed or is not available in PATH.',
         );

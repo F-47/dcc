@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { errorCodeOf } from './file-checks.js';
 
 export type TPackageJson = {
   name?: string;
@@ -17,7 +18,7 @@ export async function readPackageJson(
     const content = await readFile(join(dir, 'package.json'), 'utf8');
     return JSON.parse(content) as TPackageJson;
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    if (errorCodeOf(error) === 'ENOENT') return null;
     throw error;
   }
 }

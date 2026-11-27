@@ -111,7 +111,7 @@ export class ProjectGitAccountService implements OnModuleInit {
     const url = buildSwitchedUrl(account, remote, payload.protocol);
     const nextRemote = await describeRemote(remote.name, url);
 
-    if (!nextRemote) throw cannotChangeUrl(remote.name);
+    if (!nextRemote) throw fixedUrlError(remote.name);
 
     const nextRemotes = remotes.map((item) =>
       item === remote ? nextRemote : item,
@@ -152,7 +152,7 @@ export class ProjectGitAccountService implements OnModuleInit {
 
     const remote = requireSwitchableRemote(remotes, account, name, protocol);
 
-    if (local[pushUrlKey].length > 0) throw cannotChangeUrl(name);
+    if (local[pushUrlKey].length > 0) throw fixedUrlError(name);
 
     return { account, remote, remotes, identity: local };
   }
@@ -308,7 +308,10 @@ export class ProjectGitAccountService implements OnModuleInit {
     const identityAndLoginKeys = [
       'user.name',
       'user.email',
-      ...credentialOrigins(remotes).flatMap(credentialKeys),
+      ...toLoginOrigins(remotes).flatMap((origin) => [
+        `credential.${origin}.helper`,
+        `credential.${origin}.username`,
+      ]),
       ...(remotes.some(({ protocol }) => protocol === 'ssh')
         ? [SSH_COMMAND.toLowerCase()]
         : []),
@@ -382,7 +385,12 @@ export class ProjectGitAccountService implements OnModuleInit {
       !needsSshKey || this.gitSshKeys.isPrepared(account),
     ]);
 
-    return isSameConfig(current, config) && isPrepared;
+    return (
+      isPrepared &&
+      Object.keys(config).every((key) =>
+        isSameValues(current[key], config[key]),
+      )
+    );
   }
 
   private async syncAccount({ host, username }: TGitAccountKey) {
@@ -516,14 +524,14 @@ function buildSwitchedUrl(
 ) {
   const repositoryPath = findRepositoryPath(remote.url);
 
-  if (repositoryPath === null) throw cannotChangeUrl(remote.name);
+  if (repositoryPath === null) throw fixedUrlError(remote.name);
 
   return protocol === 'ssh'
     ? toSshUrl(toSshHost(account), repositoryPath)
     : toHttpsUrl(account.host, repositoryPath);
 }
 
-function cannotChangeUrl(name: string) {
+function fixedUrlError(name: string) {
   return new ConflictException(
     `${name} has a URL that DCC can't change. Change it with git remote set-url.`,
   );
@@ -558,7 +566,7 @@ function findOrigins(account: TGitAccountKey, remotes: TNamedRemote[]) {
     throw new ConflictException(`This repository has no remote on ${host}.`);
   }
 
-  return credentialOrigins(matching);
+  return toLoginOrigins(matching);
 }
 
 function toRepositoryRemote(
@@ -571,7 +579,7 @@ function toRepositoryRemote(
     protocol: remote.protocol,
     host: remote.host,
     urlHost: remote.urlHost,
-    auth: readAuth(remote, selected, usesSshKey),
+    auth: classifyRemoteAuth(remote, selected, usesSshKey),
   };
 }
 
@@ -611,7 +619,7 @@ function describeSignIn(
   }
 }
 
-function readAuth(
+function classifyRemoteAuth(
   remote: TNamedRemote,
   selected: TGitAccountKey | null,
   usesSshKey: boolean,
@@ -646,7 +654,7 @@ function isSafeForLogin({
   );
 }
 
-function credentialOrigins(remotes: TNamedRemote[]) {
+function toLoginOrigins(remotes: TNamedRemote[]) {
   return [
     ...new Set(
       remotes
@@ -654,14 +662,6 @@ function credentialOrigins(remotes: TNamedRemote[]) {
         .map(({ protocol, host }) => `${protocol}://${host}`),
     ),
   ];
-}
-
-function credentialKeys(origin: string) {
-  return [`credential.${origin}.helper`, `credential.${origin}.username`];
-}
-
-function isSameConfig(a: TGitConfig, b: TGitConfig) {
-  return Object.keys(b).every((key) => isSameValues(a[key], b[key]));
 }
 
 function withoutCredentials(text: string) {

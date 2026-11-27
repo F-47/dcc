@@ -1,20 +1,13 @@
 import type { TGitAccountKey, TGitSshKey, TSshKeyFile } from '@dcc/shared';
 import { ConflictException, HttpException } from '@nestjs/common';
-import {
-  access,
-  link,
-  mkdtemp,
-  readdir,
-  readFile,
-  rm,
-  unlink,
-} from 'node:fs/promises';
+import { link, mkdtemp, readdir, readFile, rm, unlink } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { errorCodeOf, pathExists } from '../../common/file-checks.js';
 import {
   createKeyDirectory,
   dccKeyDirectory,
+  keyFileName,
   sshDirectory,
-  toFileName,
 } from './ssh-key.directory.js';
 import { runSshKeygen } from './ssh-keygen.js';
 import { parsePublicKey } from './ssh-public-key.js';
@@ -39,7 +32,7 @@ export async function generateKey({
 }: TGitAccountKey): Promise<string> {
   const directory = await createKeyDirectory();
   // The suffix also keeps names that end in a dot valid on Windows.
-  const name = `${toFileName({ host, username })}_ed25519`;
+  const name = `${keyFileName({ host, username })}_ed25519`;
   const workspace = await mkdtemp(join(directory, '.new-'));
 
   try {
@@ -73,7 +66,7 @@ export async function generateKey({
 export async function inspectKey(path: string): Promise<TGitSshKey> {
   const stored = await readPublicKey(path);
 
-  if (!(await exists(path))) return describe(path, 'missing', stored);
+  if (!(await pathExists(path))) return toKeyResult(path, 'missing', stored);
 
   try {
     // The empty passphrase keeps it from asking. It prints the public half only.
@@ -84,11 +77,11 @@ export async function inspectKey(path: string): Promise<TGitSshKey> {
       actual !== null &&
       (stored === null || stored.fingerprint === actual.fingerprint);
 
-    return describe(path, isPair ? 'ready' : 'invalid', stored ?? actual);
+    return toKeyResult(path, isPair ? 'ready' : 'invalid', stored ?? actual);
   } catch (error) {
     if (error instanceof HttpException) throw error;
 
-    return describe(path, readFailure(error), stored);
+    return toKeyResult(path, readFailure(error), stored);
   }
 }
 
@@ -104,7 +97,7 @@ function isGenerated(path: string) {
 
 async function findInDirectory(directory: string): Promise<TKeyFile[]> {
   const names = await readdir(directory).catch((error: unknown) => {
-    if (isCode(error, 'ENOENT')) return [];
+    if (errorCodeOf(error) === 'ENOENT') return [];
 
     throw error;
   });
@@ -115,7 +108,7 @@ async function findInDirectory(directory: string): Promise<TKeyFile[]> {
         const path = join(directory, name.slice(0, -PUBLIC_SUFFIX.length));
         const key = await readPublicKey(path);
 
-        return key && (await exists(path))
+        return key && (await pathExists(path))
           ? [{ path, ...key, isGenerated: isGenerated(path) }]
           : [];
       }),
@@ -126,10 +119,11 @@ async function findInDirectory(directory: string): Promise<TKeyFile[]> {
 
 // Returns false when either name is taken.
 async function publish(draft: string, path: string): Promise<boolean> {
-  if (!(await linkNew(draft, path))) return false;
+  if (!(await linkIfFree(draft, path))) return false;
 
   try {
-    if (await linkNew(draft + PUBLIC_SUFFIX, path + PUBLIC_SUFFIX)) return true;
+    if (await linkIfFree(draft + PUBLIC_SUFFIX, path + PUBLIC_SUFFIX))
+      return true;
   } catch (error) {
     await unlink(path);
 
@@ -142,13 +136,13 @@ async function publish(draft: string, path: string): Promise<boolean> {
   return false;
 }
 
-async function linkNew(from: string, to: string): Promise<boolean> {
+async function linkIfFree(from: string, to: string): Promise<boolean> {
   try {
     await link(from, to);
 
     return true;
   } catch (error) {
-    if (isCode(error, 'EEXIST')) return false;
+    if (errorCodeOf(error) === 'EEXIST') return false;
 
     throw error;
   }
@@ -158,7 +152,7 @@ async function readPublicKey(path: string) {
   try {
     return parsePublicKey(await readFile(path + PUBLIC_SUFFIX, 'utf8'));
   } catch (error) {
-    if (isCode(error, 'ENOENT')) return null;
+    if (errorCodeOf(error) === 'ENOENT') return null;
 
     throw error;
   }
@@ -175,7 +169,7 @@ function readFailure(error: unknown): TGitSshKey['state'] {
     : 'invalid';
 }
 
-function describe(
+function toKeyResult(
   path: string,
   state: TGitSshKey['state'],
   key: Pick<TSshKeyFile, 'publicKey' | 'fingerprint'> | null,
@@ -187,15 +181,4 @@ function describe(
     publicKey: key?.publicKey ?? null,
     fingerprint: key?.fingerprint ?? null,
   };
-}
-
-function exists(path: string) {
-  return access(path).then(
-    () => true,
-    () => false,
-  );
-}
-
-function isCode(error: unknown, code: string) {
-  return (error as NodeJS.ErrnoException).code === code;
 }

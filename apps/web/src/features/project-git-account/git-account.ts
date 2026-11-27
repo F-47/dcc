@@ -21,10 +21,10 @@ export function findGlobalAccount(
   repository: TRepositoryAccount,
   globalDefault: TGitGlobalDefault | undefined,
 ) {
-  return findOnly(
+  return onlyOneOrNull(
     findUsableAccounts(accounts, repository.remotes).filter(
       (account) =>
-        isGlobalDefault(account, globalDefault) && pushesWithoutSelecting(account, repository, globalDefault),
+        isGlobalDefault(account, globalDefault) && canPushWithoutSelecting(account, repository, globalDefault),
     ),
   );
 }
@@ -35,7 +35,7 @@ export function findMatchingAccount(accounts: TGitAccount[], repository: TReposi
 
   if (selected || !isLocal) return null;
 
-  return findOnly(
+  return onlyOneOrNull(
     findUsableAccounts(accounts, remotes).filter(
       (account) => account.name === name && account.email === email?.toLowerCase(),
     ),
@@ -44,7 +44,7 @@ export function findMatchingAccount(accounts: TGitAccount[], repository: TReposi
 
 // SSH keys and logins in the URL push without an account. Otherwise the login for the whole machine
 // decides, unless the project has credential settings of its own.
-export function pushesWithoutSelecting(
+export function canPushWithoutSelecting(
   account: TGitAccount,
   { remotes, hasCustomLogin }: TRepositoryAccount,
   globalDefault: TGitGlobalDefault | undefined,
@@ -55,7 +55,7 @@ export function pushesWithoutSelecting(
   return !needsLogin || (!hasCustomLogin && isMachineLogin);
 }
 
-function findOnly(accounts: TGitAccount[]) {
+function onlyOneOrNull(accounts: TGitAccount[]) {
   return accounts.length === 1 ? accounts[0] : null;
 }
 
@@ -138,7 +138,7 @@ function uniqueNames(remotes: TRepositoryRemote[]) {
   return [...new Set(remotes.map(({ name }) => name))];
 }
 
-export function withAccountSelected(account: TGitAccountKey, remotes: TRepositoryRemote[]): TRepositoryRemote[] {
+export function remotesAfterSelecting(account: TGitAccountKey, remotes: TRepositoryRemote[]): TRepositoryRemote[] {
   return remotes.map((remote) =>
     remote.protocol === "https" && remote.auth === "default" && remote.host === account.host
       ? { ...remote, auth: "account" }
