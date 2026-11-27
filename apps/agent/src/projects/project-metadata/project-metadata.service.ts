@@ -6,12 +6,14 @@ import {
   type TPackageJson,
 } from '../../common/package-json.js';
 import { isLocalAbsolutePath } from '../project-path.js';
-import { BuildToolDetector } from './detectors/build-tool.detector.js';
-import { FrameworkDetector } from './detectors/framework.detector.js';
-import { LanguageDetector } from './detectors/language.detector.js';
-import { MonorepoDetector } from './detectors/monorepo.detector.js';
-import { PackageManagerDetector } from './detectors/package-manager.detector.js';
-import { WorkspaceScanner } from './scanners/workspace.scanner.js';
+import { countLanguageFiles, findWorkspacePackages } from './folder-scan.js';
+import {
+  detectBuildTool,
+  detectFramework,
+  detectPackageManager,
+  isMonorepo,
+  pickMainLanguage,
+} from './stack-detection.js';
 import type {
   TDetectedPackage,
   TProjectStack,
@@ -19,15 +21,6 @@ import type {
 
 @Injectable()
 export class ProjectMetadataService {
-  constructor(
-    private readonly packageManagerDetector: PackageManagerDetector,
-    private readonly frameworkDetector: FrameworkDetector,
-    private readonly buildToolDetector: BuildToolDetector,
-    private readonly monorepoDetector: MonorepoDetector,
-    private readonly languageDetector: LanguageDetector,
-    private readonly workspaceScanner: WorkspaceScanner,
-  ) {}
-
   async save(
     projectId: number,
     stack: TProjectStack,
@@ -94,67 +87,56 @@ export class ProjectMetadataService {
       ...packageJson?.devDependencies,
     };
 
-    const isMonorepo = this.monorepoDetector.detect(files, packageJson);
-    const rootPackageManager = this.packageManagerDetector.detect(
-      packageJson,
-      files,
-    );
-    const rootFramework = this.frameworkDetector.detect(dependencies);
+    const packageManager = detectPackageManager(packageJson, files);
+    const framework = detectFramework(dependencies);
 
-    if (!isMonorepo) {
+    if (!isMonorepo(files, packageJson)) {
       return {
-        packageManager: rootPackageManager,
-        framework: rootFramework,
-        language: await this.languageDetector.detect(
-          projectPath,
+        packageManager,
+        framework,
+        language: pickMainLanguage(
+          await countLanguageFiles(projectPath),
           files,
           dependencies,
         ),
-        buildTool: this.buildToolDetector.detect(dependencies, rootFramework),
+        buildTool: detectBuildTool(dependencies, framework),
         isMonorepo: false,
         packages: [],
       };
     }
 
-    const packages = await this.scanWorkspacePackages(
-      projectPath,
-      rootPackageManager,
+    const directories = await findWorkspacePackages(projectPath);
+    const packages = await Promise.all(
+      directories.map(({ dir, relPath }) =>
+        this.detectWorkspacePackage(dir, relPath, packageManager),
+      ),
+    );
+    const rootLanguage = pickMainLanguage(
+      await countLanguageFiles(
+        projectPath,
+        new Set(packages.map((pkg) => pkg.path)),
+      ),
+      files,
+      dependencies,
     );
 
     return {
-      packageManager: rootPackageManager,
-      framework: this.aggregate(
-        [rootFramework],
-        packages.map((pkg) => pkg.framework),
-      ),
-      language: this.aggregate(
-        [
-          await this.languageDetector.detect(projectPath, files, dependencies, {
-            skipDirPaths: new Set(packages.map((pkg) => pkg.path)),
-          }),
-        ],
-        packages.map((pkg) => pkg.language),
-      ),
-      buildTool: this.aggregate(
-        [this.buildToolDetector.detect(dependencies, rootFramework)],
-        packages.map((pkg) => pkg.buildTool),
-      ),
+      packageManager,
+      framework: joinUnique([
+        framework,
+        ...packages.map((pkg) => pkg.framework),
+      ]),
+      language: joinUnique([
+        rootLanguage,
+        ...packages.map((pkg) => pkg.language),
+      ]),
+      buildTool: joinUnique([
+        detectBuildTool(dependencies, framework),
+        ...packages.map((pkg) => pkg.buildTool),
+      ]),
       isMonorepo: true,
       packages,
     };
-  }
-
-  private async scanWorkspacePackages(
-    projectPath: string,
-    rootPackageManager: string | null,
-  ): Promise<TDetectedPackage[]> {
-    const directories = await this.workspaceScanner.scan(projectPath);
-
-    return Promise.all(
-      directories.map(({ dir, relPath }) =>
-        this.detectWorkspacePackage(dir, relPath, rootPackageManager),
-      ),
-    );
   }
 
   private async detectWorkspacePackage(
@@ -162,27 +144,26 @@ export class ProjectMetadataService {
     relPath: string,
     rootPackageManager: string | null,
   ): Promise<TDetectedPackage> {
-    const entries = await readdir(dir).catch((): string[] => []);
-
-    const files = new Set(entries);
+    const files = new Set(await readdir(dir).catch((): string[] => []));
     const packageJson = await this.readPackageJson(dir);
-
     const dependencies = {
       ...packageJson?.dependencies,
       ...packageJson?.devDependencies,
     };
-
-    const framework = this.frameworkDetector.detect(dependencies);
+    const framework = detectFramework(dependencies);
 
     return {
       path: relPath,
       name: packageJson?.name ?? null,
-      language: await this.languageDetector.detect(dir, files, dependencies),
+      language: pickMainLanguage(
+        await countLanguageFiles(dir),
+        files,
+        dependencies,
+      ),
       framework,
-      buildTool: this.buildToolDetector.detect(dependencies, framework),
+      buildTool: detectBuildTool(dependencies, framework),
       packageManager:
-        this.packageManagerDetector.detect(packageJson, files) ??
-        rootPackageManager,
+        detectPackageManager(packageJson, files) ?? rootPackageManager,
     };
   }
 
@@ -195,15 +176,10 @@ export class ProjectMetadataService {
       );
     }
   }
+}
 
-  private aggregate(
-    rootValues: Array<string | null>,
-    packageValues: Array<string | null>,
-  ): string | null {
-    const unique = [
-      ...new Set(rootValues.concat(packageValues).filter(Boolean)),
-    ];
+function joinUnique(values: Array<string | null>): string | null {
+  const unique = [...new Set(values.filter(Boolean))];
 
-    return unique.length > 0 ? unique.join(', ') : null;
-  }
+  return unique.length > 0 ? unique.join(', ') : null;
 }
