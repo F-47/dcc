@@ -14,6 +14,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { shellQuote } from '../common/run-tool.js';
 import { GitConfigService } from '../git/git-config.service.js';
 import { GitAccountsService } from '../git-accounts/git-accounts.service.js';
 import { toAccountId } from '../git-accounts/logins/git-logins.parser.js';
@@ -25,7 +26,7 @@ import {
   toSshHost,
   writeAccountConfig,
 } from './ssh-account.config.js';
-import { findSshCommand, quote } from './ssh-client.js';
+import { findSshCommand } from './ssh-client.js';
 import {
   forgetHost,
   isImpostor,
@@ -228,7 +229,7 @@ export class GitSshKeysService {
 
     const config = accountConfigPath(account).replaceAll('\\', '/');
 
-    return `${await findSshCommand()} -F ${quote(config)}`;
+    return `${await findSshCommand()} -F ${shellQuote(config)}`;
   }
 
   // Makes the command of the account work, or says why it cannot.

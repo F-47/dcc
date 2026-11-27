@@ -14,7 +14,8 @@ import {
   type SpawnOptions,
 } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { once } from 'node:events';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { promisify } from 'node:util';
 import { Subject } from 'rxjs';
 import {
@@ -24,6 +25,7 @@ import {
   type TDevServerLogsAppended,
   type TStartDevServerPayload,
 } from '@dcc/shared';
+import { errorCodeOf } from '../common/file-checks.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { readPackageJson } from '../common/package-json.js';
 import { buildRunArgs, findLocalUrl } from './dev-server.command.js';
@@ -42,7 +44,7 @@ function signalProcessGroup(pid: number, signal: NodeJS.Signals): void {
   try {
     process.kill(-pid, signal);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ESRCH') throw error;
+    if (errorCodeOf(error) !== 'ESRCH') throw error;
   }
 }
 
@@ -57,6 +59,10 @@ function isActive(server: TManagedDevServer): boolean {
   return server.status === 'STARTING' || server.status === 'RUNNING';
 }
 
+function hasExited(child: ChildProcess): boolean {
+  return child.exitCode !== null || child.signalCode !== null;
+}
+
 function isFinished(server: Pick<TDevServer, 'status'>): boolean {
   return server.status === 'STOPPED' || server.status === 'CRASHED';
 }
@@ -68,14 +74,14 @@ export class DevServersService implements OnApplicationShutdown {
   private readonly logsAppended = new Subject<TDevServerLogsAppended>();
   readonly logsAppended$ = this.logsAppended.asObservable();
 
-  private get serversValue(): TManagedDevServer[] {
+  private get allServers(): TManagedDevServer[] {
     return [...this.servers.values()];
   }
 
   constructor(private readonly projectsService: ProjectsService) {}
 
   async onApplicationShutdown(): Promise<void> {
-    const active = this.serversValue.filter(isActive);
+    const active = this.allServers.filter(isActive);
 
     await Promise.allSettled(
       active.map((server) => this.stop(server.projectId, server.id)),
@@ -83,11 +89,11 @@ export class DevServersService implements OnApplicationShutdown {
   }
 
   findAll(): TDevServer[] {
-    return this.serversValue.map((server) => this.toResponse(server));
+    return this.allServers.map((server) => this.toResponse(server));
   }
 
   findAllByProject(projectId: number): TDevServer[] {
-    return this.serversValue
+    return this.allServers
       .filter((server) => server.projectId === projectId)
       .map((server) => this.toResponse(server));
   }
@@ -117,9 +123,7 @@ export class DevServersService implements OnApplicationShutdown {
     if (
       isAbsolute(workspaceRelativePath) ||
       workspaceRelativePath === '..' ||
-      workspaceRelativePath.startsWith(
-        `..${process.platform === 'win32' ? '\\' : '/'}`,
-      )
+      workspaceRelativePath.startsWith(`..${sep}`)
     ) {
       throw new BadRequestException(
         'Workspace path must be inside the project directory',
@@ -297,21 +301,13 @@ export class DevServersService implements OnApplicationShutdown {
 
         await this.waitForExit(server.process, 5000);
 
-        if (
-          server.process.exitCode === null &&
-          server.process.signalCode === null
-        ) {
-          signalProcessGroup(pid, 'SIGKILL');
-        }
+        if (!hasExited(server.process)) signalProcessGroup(pid, 'SIGKILL');
       }
     }
 
     await this.waitForExit(server.process, 1000);
 
-    if (
-      server.process.exitCode !== null ||
-      server.process.signalCode !== null
-    ) {
+    if (hasExited(server.process)) {
       server.status = 'STOPPED';
       server.stoppedAt ??= new Date();
     }
@@ -350,7 +346,7 @@ export class DevServersService implements OnApplicationShutdown {
   }
 
   private async ensurePortAvailable(port: number): Promise<void> {
-    const owner = this.serversValue.find(
+    const owner = this.allServers.find(
       (server) => server.port === port && isActive(server),
     );
 
@@ -397,27 +393,12 @@ export class DevServersService implements OnApplicationShutdown {
     }
   }
 
-  private async waitForExit(
-    child: ChildProcess,
-    timeout: number,
-  ): Promise<void> {
-    if (child.exitCode !== null || child.signalCode !== null) {
-      return;
-    }
+  private async waitForExit(child: ChildProcess, timeout: number) {
+    if (hasExited(child)) return;
 
-    await new Promise<void>((resolvePromise) => {
-      const timer = setTimeout(() => {
-        child.removeListener('exit', onExit);
-        resolvePromise();
-      }, timeout);
-
-      const onExit = () => {
-        clearTimeout(timer);
-        resolvePromise();
-      };
-
-      child.once('exit', onExit);
-    });
+    await once(child, 'exit', { signal: AbortSignal.timeout(timeout) }).catch(
+      () => undefined,
+    );
   }
 
   private toResponse(server: TManagedDevServer): TDevServer {

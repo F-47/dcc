@@ -2,6 +2,7 @@ import type { TGitAccountKey, TGitLoginSource } from '@dcc/shared';
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { errorCodeOf } from '../../common/file-checks.js';
 import { runTool } from '../../common/run-tool.js';
 import {
   parseCmdkeyList,
@@ -78,7 +79,7 @@ export async function findGithubCliActiveUsers() {
   try {
     return parseGithubCliActiveUsers(await readGithubCliHosts());
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+    if (errorCodeOf(error) === 'ENOENT') {
       return new Map<string, string>();
     }
 
@@ -138,7 +139,7 @@ async function readGitlabCliConfig() {
     try {
       return await readFile(join(directory, 'config.yml'), 'utf8');
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      if (errorCodeOf(error) !== 'ENOENT') throw error;
     }
   }
 

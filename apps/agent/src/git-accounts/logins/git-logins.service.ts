@@ -9,6 +9,7 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { errorCodeOf } from '../../common/file-checks.js';
 import { toAccountId } from './git-logins.parser.js';
 import { GIT_LOGIN_STORES, type TGitLoginStore } from './git-logins.stores.js';
 
@@ -57,7 +58,7 @@ export class GitLoginsService {
 
     return [...logins.values()].map((login) => ({
       ...login,
-      sources: withoutSharedStore(login),
+      sources: removeDuplicateSources(login),
     }));
   }
 
@@ -73,7 +74,7 @@ export class GitLoginsService {
 
     const failure = await store.remove(login).then(
       () => null,
-      (error: unknown) => describeCode(error),
+      (error: unknown) => String(errorCodeOf(error)),
     );
 
     // A search that started before this still has the removed login.
@@ -101,7 +102,7 @@ export class GitLoginsService {
       return await store.find();
     } catch (error) {
       this.logger.debug(
-        `No logins read from ${store.source} (${describeCode(error)})`,
+        `No logins read from ${store.source} (${String(errorCodeOf(error))})`,
       );
 
       return [];
@@ -111,12 +112,8 @@ export class GitLoginsService {
 
 // On Windows, Git Credential Manager keeps its logins in Windows Credential Manager,
 // so listing both would show one saved login twice.
-function withoutSharedStore({ sources }: TGitLogin) {
+function removeDuplicateSources({ sources }: TGitLogin) {
   return sources.includes('Windows Credential Manager')
     ? sources.filter((source) => source !== 'Git Credential Manager')
     : sources;
-}
-
-function describeCode(error: unknown) {
-  return String((error as { code?: unknown } | null)?.code);
 }

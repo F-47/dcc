@@ -2,7 +2,8 @@ import { ConflictException } from '@nestjs/common';
 import { stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { runTool } from '../common/run-tool.js';
+import { errorCodeOf } from '../common/file-checks.js';
+import { runTool, shellQuote } from '../common/run-tool.js';
 
 const TIMEOUT_MS = 20_000;
 // Every SSH step needs it, so one read serves the steps of a request. An edit of the global config
@@ -39,15 +40,13 @@ export async function findSshCommand(): Promise<string> {
 }
 
 export async function runSsh(args: string[]): Promise<TSshResult> {
-  return runInGit(`${await findSshCommand()} ${args.map(quote).join(' ')}`);
+  return runInGit(
+    `${await findSshCommand()} ${args.map(shellQuote).join(' ')}`,
+  );
 }
 
 export function runSshKeyscan(args: string[]): Promise<TSshResult> {
-  return runInGit(`ssh-keyscan ${args.map(quote).join(' ')}`);
-}
-
-export function quote(text: string) {
-  return `'${text.replaceAll("'", "'\\''")}'`;
+  return runInGit(`ssh-keyscan ${args.map(shellQuote).join(' ')}`);
 }
 
 // An alias runs where Git runs SSH itself, so it is the same program and reads the same files.
@@ -131,7 +130,7 @@ async function readGlobalSshCommand(): Promise<string | null> {
 
     return value.trim() || null;
   } catch (error) {
-    if ((error as { code?: unknown }).code === 1) return null;
+    if (errorCodeOf(error) === 1) return null;
 
     throw error;
   }

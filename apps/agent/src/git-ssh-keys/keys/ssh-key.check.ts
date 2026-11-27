@@ -37,18 +37,18 @@ export async function checkKey(account: TGitAccountKey): Promise<TSshKeyCheck> {
   if (username !== null) {
     const isAccount = username.toLowerCase() === account.username.toLowerCase();
 
-    return toCheck(isAccount ? 'connected' : 'other-account', { username });
+    return checkResult(isAccount ? 'connected' : 'other-account', { username });
   }
 
-  if (isSuccess) return toCheck('connected');
+  if (isSuccess) return checkResult('connected');
   if (/IDENTIFICATION HAS CHANGED/.test(output)) {
     const canForgetHost = await isTrustedByDcc(await findConnection(account));
 
-    return toCheck('changed-host', { canForgetHost });
+    return checkResult('changed-host', { canForgetHost });
   }
-  if (/Permission denied/.test(output)) return toCheck('rejected');
+  if (/Permission denied/.test(output)) return checkResult('rejected');
   if (!/Host key verification failed/.test(output)) {
-    return toCheck('unreachable');
+    return checkResult('unreachable');
   }
 
   return checkUnknownHost(account);
@@ -61,11 +61,11 @@ async function checkUnknownHost(
   const connection = await findConnection(account);
   const hostKey = await scanHostKey(connection);
 
-  if (!hostKey) return toCheck('unreachable');
+  if (!hostKey) return checkResult('unreachable');
 
   const host = toSshHost(account);
 
-  if (isImpostor(host, hostKey)) return toCheck('changed-host');
+  if (isImpostor(host, hostKey)) return checkResult('changed-host');
 
   // Trusted already and still refused, so asking SSH again would not end.
   if (isPublished(host, hostKey) && !(await isTrustedByDcc(connection))) {
@@ -74,7 +74,7 @@ async function checkUnknownHost(
     return checkKey(account);
   }
 
-  return toCheck('unknown-host', { hostFingerprint: hostKey.fingerprint });
+  return checkResult('unknown-host', { hostFingerprint: hostKey.fingerprint });
 }
 
 function findGreeted(output: string): string | null {
@@ -87,7 +87,7 @@ function findGreeted(output: string): string | null {
   return null;
 }
 
-function toCheck(
+function checkResult(
   state: TSshKeyCheck['state'],
   details: Partial<TSshKeyCheck> = {},
 ): TSshKeyCheck {

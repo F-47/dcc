@@ -1,6 +1,6 @@
 import { ServiceUnavailableException } from '@nestjs/common';
-import { access } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { pathExists } from '../../common/file-checks.js';
 import { findExecutable, runTool } from '../../common/run-tool.js';
 
 const TIMEOUT_MS = 10_000;
@@ -25,8 +25,5 @@ async function findInGitForWindows(): Promise<string | null> {
   const gitCore = (await runTool('git', ['--exec-path'])).trim();
   const path = resolve(gitCore, '../../../usr/bin/ssh-keygen.exe');
 
-  return access(path).then(
-    () => path,
-    () => null,
-  );
+  return (await pathExists(path)) ? path : null;
 }

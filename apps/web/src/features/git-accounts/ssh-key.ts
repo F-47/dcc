@@ -12,7 +12,7 @@ export function describeUsers(accounts: TGitAccountKey[]) {
   return accounts.map(({ host, username }) => `${username} on ${host}`).join(" and ");
 }
 
-export function toFileName(path: string) {
+export function fileNameOf(path: string) {
   return path.split(/[\\/]/).at(-1);
 }
 

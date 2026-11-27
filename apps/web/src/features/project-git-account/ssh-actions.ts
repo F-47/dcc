@@ -5,7 +5,7 @@ import {
   findSwitchableRemotes,
   isSameAccount,
   isUsingGlobalDefault,
-  withAccountSelected,
+  remotesAfterSelecting,
 } from "./git-account";
 import type { TGitAccountSelection } from "./use-git-account-selection";
 import type { TRemoteProtocol, useRemoteSwitch } from "./use-remote-switch";
@@ -40,7 +40,7 @@ export function buildSshActions({
 
   if (!account) return null;
 
-  const remotes = selected ? repository.remotes : withAccountSelected(account, repository.remotes);
+  const remotes = selected ? repository.remotes : remotesAfterSelecting(account, repository.remotes);
 
   const switchRemote = (remote: string, protocol: TRemoteProtocol) => {
     if (selected) remoteSwitch.switchTo(remote, protocol);

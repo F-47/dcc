@@ -3,6 +3,7 @@ import {
   type TGitAccountKey,
   MANUAL_GIT_SOURCE,
 } from '@dcc/shared';
+import { errorCodeOf } from '../common/file-checks.js';
 import { runTool } from '../common/run-tool.js';
 import { findGithubCliActiveUsers } from './logins/git-logins.stores.js';
 
@@ -62,7 +63,7 @@ async function readHelperSettings(): Promise<THelperSetting[]> {
       });
   } catch (error) {
     // Git's way to say that no helper is configured.
-    if ((error as { code?: unknown }).code === 1) return [];
+    if (errorCodeOf(error) === 1) return [];
 
     throw error;
   }

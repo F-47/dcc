@@ -3,7 +3,7 @@ import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
 import { useDeleteSshKey } from "@/services/git-ssh-keys";
-import { describeUsers, toFileName } from "./ssh-key";
+import { describeUsers, fileNameOf } from "./ssh-key";
 
 type Props = {
   path: string | null;
@@ -46,7 +46,7 @@ function DeleteSshKeyDialog({ path, usedBy, onClose }: Props) {
       title="Delete this SSH key?"
       body={
         <>
-          <strong>{path && toFileName(path)}</strong> and its public key will be deleted from this computer. This can't
+          <strong>{path && fileNameOf(path)}</strong> and its public key will be deleted from this computer. This can't
           be undone.
           {usedBy.length > 0 && (
             <>

@@ -17,7 +17,7 @@ export function dccKeyDirectory() {
 }
 
 // A prefix for the files of one account.
-export function toFileName({ host, username }: TGitAccountKey) {
+export function keyFileName({ host, username }: TGitAccountKey) {
   return `${host.replace(':', '_')}-${username}`;
 }
 

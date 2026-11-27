@@ -1,7 +1,8 @@
-import { access, readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { basename, delimiter, isAbsolute, join } from 'node:path';
-import { findExecutable } from '../common/run-tool.js';
+import { basename, join } from 'node:path';
+import { nullIfMissing, pathExists } from '../common/file-checks.js';
+import { findExecutable, findPathFolders } from '../common/run-tool.js';
 import { KNOWN_EDITORS, type TKnownEditor } from './known-editors.js';
 
 export type TEditorLaunch = {
@@ -89,7 +90,7 @@ function isInstallFolderOf({ windowsFolders }: TKnownEditor, name: string) {
 
 async function findNextToCommand(editor: TKnownEditor) {
   for (const folder of findPathFolders()) {
-    if (!(await exists(join(folder, `${editor.command}.cmd`)))) continue;
+    if (!(await pathExists(join(folder, `${editor.command}.cmd`)))) continue;
 
     const program = await findFirstFile(
       SHIM_DEPTHS.map((depth) =>
@@ -117,10 +118,10 @@ async function findInToolboxScript(editor: TKnownEditor) {
       `${editor.command}.cmd`,
     ),
     'utf8',
-  ).catch(nullWhenMissing);
+  ).catch(nullIfMissing);
   const program = script && /"([^"]+\.exe)"/i.exec(script)?.[1];
 
-  return program && (await exists(program)) ? program : null;
+  return program && (await pathExists(program)) ? program : null;
 }
 
 async function findOnMac(editor: TKnownEditor): Promise<TEditorLaunch | null> {
@@ -147,33 +148,14 @@ async function findOnLinux(
   return program ? { program, args: [] } : null;
 }
 
-function findPathFolders() {
-  return (process.env.PATH ?? '').split(delimiter).filter(isAbsolute);
-}
-
 async function findFirstFile(paths: string[]) {
   for (const path of paths) {
-    if (await exists(path)) return path;
+    if (await pathExists(path)) return path;
   }
 
   return null;
 }
 
-function exists(path: string) {
-  return access(path).then(
-    () => true,
-    () => false,
-  );
-}
-
 async function readFolder(path: string) {
-  return (await readdir(path).catch(nullWhenMissing)) ?? [];
-}
-
-function nullWhenMissing(error: unknown): null {
-  const { code } = error as NodeJS.ErrnoException;
-
-  if (code === 'ENOENT' || code === 'ENOTDIR') return null;
-
-  throw error;
+  return (await readdir(path).catch(nullIfMissing)) ?? [];
 }
