@@ -10,7 +10,7 @@ import type {
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
-export async function getProjects(params: TPaginationQuery = {}) {
+async function getProjects(params: TPaginationQuery = {}) {
   const response = await api.get<TApiEnvelope<TPaginatedResponse<TGetProject>>>("/projects", {
     params,
   });
@@ -26,7 +26,7 @@ export function useGetProjects(params: TPaginationQuery = {}) {
   });
 }
 
-export async function getRecentProjects() {
+async function getRecentProjects() {
   const response = await api.get<TApiEnvelope<TGetProject[]>>("/projects/recent");
   return response.data.data;
 }
@@ -38,7 +38,7 @@ export function useGetRecentProjects() {
   });
 }
 
-export async function markProjectAsOpened(id: string) {
+async function markProjectAsOpened(id: string) {
   const response = await api.post<TApiEnvelope<TGetProject>>(`/projects/${id}/open`);
 
   return response.data.data;
@@ -58,7 +58,7 @@ export function useMarkProjectAsOpened(id: string) {
   });
 }
 
-export async function getProjectById(id: string) {
+async function getProjectById(id: string) {
   const response = await api.get<TApiEnvelope<TGetProject>>(`/projects/${id}`);
   return response.data.data;
 }
@@ -71,7 +71,7 @@ export function useGetProjectById(id: string) {
   });
 }
 
-export async function getProjectScripts(id: string) {
+async function getProjectScripts(id: string) {
   const response = await api.get<TApiEnvelope<TProjectScripts>>(`/projects/${id}/scripts`);
 
   return response.data.data;
@@ -85,7 +85,7 @@ export function useGetProjectScripts(id: string) {
   });
 }
 
-export async function createProject(project: TCreateProjectPayload) {
+async function createProject(project: TCreateProjectPayload) {
   const response = await api.post<TApiEnvelope<TGetProject>>("/projects", project);
 
   return response.data.data;
@@ -102,7 +102,7 @@ export function useCreateProject() {
   });
 }
 
-export async function updateProject(id: string, project: TUpdateProjectPayload) {
+async function updateProject(id: string, project: TUpdateProjectPayload) {
   const response = await api.patch<TApiEnvelope<TGetProject>>(`/projects/${id}`, project);
 
   return response.data.data;
@@ -120,7 +120,7 @@ export function useUpdateProject(id: string) {
   });
 }
 
-export async function deleteProject(id: string) {
+async function deleteProject(id: string) {
   const response = await api.delete<TApiEnvelope<null>>(`/projects/${id}`);
   return response.data.data;
 }

@@ -11,7 +11,7 @@ import type {
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
-export async function getSshKeyFiles() {
+async function getSshKeyFiles() {
   const response = await api.get<TApiEnvelope<TSshKeyFile[]>>("/git-ssh-keys");
   return response.data.data;
 }
@@ -25,7 +25,7 @@ export function useGetSshKeyFiles() {
   return useQuery({ ...sshKeyFilesQuery, refetchOnWindowFocus: true });
 }
 
-export async function getSshKey({ host, username }: TGitAccountKey) {
+async function getSshKey({ host, username }: TGitAccountKey) {
   const response = await api.get<TApiEnvelope<TGitSshKey | null>>("/git-ssh-keys/account", {
     params: { host, username },
   });
@@ -43,7 +43,7 @@ export function useGetSshKey(account: TGitAccountKey) {
   return useQuery({ ...sshKeyQuery(account), refetchOnWindowFocus: true });
 }
 
-export async function getSshKeyUsage({ host, username }: TGitAccountKey) {
+async function getSshKeyUsage({ host, username }: TGitAccountKey) {
   const response = await api.get<TApiEnvelope<TSshKeyUsage>>("/git-ssh-keys/account/usage", {
     params: { host, username },
   });
@@ -81,7 +81,7 @@ function useInvalidateSshKeys() {
   };
 }
 
-export async function generateSshKey({ host, username }: TGitAccountKey) {
+async function generateSshKey({ host, username }: TGitAccountKey) {
   const response = await api.post<TApiEnvelope<TGitSshKey>>("/git-ssh-keys/account", { host, username });
   return response.data.data;
 }
@@ -95,7 +95,7 @@ export function useGenerateSshKey() {
   });
 }
 
-export async function chooseSshKey(payload: TChooseSshKeyPayload) {
+async function chooseSshKey(payload: TChooseSshKeyPayload) {
   const response = await api.put<TApiEnvelope<TGitSshKey>>("/git-ssh-keys/account", payload);
   return response.data.data;
 }
@@ -109,7 +109,7 @@ export function useChooseSshKey() {
   });
 }
 
-export async function forgetSshKey({ host, username }: TGitAccountKey) {
+async function forgetSshKey({ host, username }: TGitAccountKey) {
   const response = await api.delete<TApiEnvelope<null>>("/git-ssh-keys/account", { params: { host, username } });
   return response.data.data;
 }
@@ -123,7 +123,7 @@ export function useForgetSshKey() {
   });
 }
 
-export async function deleteSshKey(path: string) {
+async function deleteSshKey(path: string) {
   const response = await api.delete<TApiEnvelope<null>>("/git-ssh-keys", { params: { path } });
   return response.data.data;
 }
@@ -140,7 +140,7 @@ export function useDeleteSshKey() {
 // Signing in can take longer than other requests, for example when a server does not answer.
 const CHECK_TIMEOUT_MS = 45_000;
 
-export async function checkSshKey({ host, username }: TGitAccountKey) {
+async function checkSshKey({ host, username }: TGitAccountKey) {
   const response = await api.post<TApiEnvelope<TSshKeyCheck>>(
     "/git-ssh-keys/account/check",
     { host, username },
@@ -153,7 +153,7 @@ export function useCheckSshKey() {
   return useMutation({ mutationFn: checkSshKey });
 }
 
-export async function trustSshHost(payload: TTrustSshHostPayload) {
+async function trustSshHost(payload: TTrustSshHostPayload) {
   const response = await api.post<TApiEnvelope<TSshKeyCheck>>("/git-ssh-keys/account/trust-host", payload, {
     timeout: CHECK_TIMEOUT_MS,
   });
@@ -164,7 +164,7 @@ export function useTrustSshHost() {
   return useMutation({ mutationFn: trustSshHost });
 }
 
-export async function forgetSshHost({ host, username }: TGitAccountKey) {
+async function forgetSshHost({ host, username }: TGitAccountKey) {
   const response = await api.post<TApiEnvelope<TSshKeyCheck>>(
     "/git-ssh-keys/account/forget-host",
     { host, username },

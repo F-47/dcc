@@ -11,7 +11,9 @@
     "build:agent": "pnpm --filter agent build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "build:shared": "pnpm --filter @dcc/shared build"
+    "build:shared": "pnpm --filter @dcc/shared build",
+    "fallow": "fallow",
+    "fallow:audit": "fallow audit"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}": [
@@ -24,6 +26,7 @@
   },
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "fallow": "^3.48.0",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1"
   }

@@ -56,7 +56,7 @@ export async function findConnection(
 // Only the account's key is offered to its own host. Every other host, also one that is an alias of
 // the same server, keeps exactly the settings of the user. The host as it was typed decides, because
 // HostName changes the other one, and then the user's keys would be offered as well.
-export async function buildAccountConfig(
+async function buildSshConfig(
   account: TGitAccountKey,
   keyPath: string,
 ): Promise<string> {
@@ -80,7 +80,7 @@ export async function writeAccountConfig(
   account: TGitAccountKey,
   keyPath: string,
 ): Promise<void> {
-  const content = await buildAccountConfig(account, keyPath);
+  const content = await buildSshConfig(account, keyPath);
   const path = accountConfigPath(account);
   const draft = `${path}.${randomUUID()}`;
 
@@ -97,7 +97,7 @@ export async function isAccountConfigCurrent(
   try {
     const content = await readFile(accountConfigPath(account), 'utf8');
 
-    return content === (await buildAccountConfig(account, keyPath));
+    return content === (await buildSshConfig(account, keyPath));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;
 

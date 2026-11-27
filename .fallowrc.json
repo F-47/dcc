@@ -1,0 +1,4 @@
+{
+  "entry": ["apps/agent/prisma7.config.ts"],
+  "ignoreExports": [{ "file": "apps/web/src/components/ui/**", "exports": ["*"] }]
+}

@@ -23,7 +23,7 @@ function useInvalidateGitAccounts() {
   };
 }
 
-export async function getGitAccounts() {
+async function getGitAccounts() {
   const response = await api.get<TApiEnvelope<TGitAccount[]>>("/git-accounts");
   return response.data.data;
 }
@@ -36,7 +36,7 @@ export function useGetGitAccounts() {
   });
 }
 
-export async function addGitAccount(payload: TManualGitAccountPayload) {
+async function addGitAccount(payload: TManualGitAccountPayload) {
   const response = await api.post<TApiEnvelope<TGitAccount>>("/git-accounts", payload);
   return response.data.data;
 }
@@ -55,7 +55,7 @@ type TUpdateGitAccount = {
   payload: TManualGitAccountPayload;
 };
 
-export async function updateGitAccount({ account: { host, username }, payload }: TUpdateGitAccount) {
+async function updateGitAccount({ account: { host, username }, payload }: TUpdateGitAccount) {
   const response = await api.put<TApiEnvelope<TGitAccount>>("/git-accounts", payload, { params: { host, username } });
   return response.data.data;
 }
@@ -69,7 +69,7 @@ export function useUpdateGitAccount() {
   });
 }
 
-export async function removeGitAccount({ host, username }: TGitAccountKey) {
+async function removeGitAccount({ host, username }: TGitAccountKey) {
   const response = await api.delete<TApiEnvelope<null>>("/git-accounts", { params: { host, username } });
   return response.data.data;
 }
@@ -83,7 +83,7 @@ export function useRemoveGitAccount() {
   });
 }
 
-export async function getGitIdentityOptions({ host, username }: TGitAccountKey) {
+async function getGitIdentityOptions({ host, username }: TGitAccountKey) {
   const response = await api.get<TApiEnvelope<TGitIdentityOption[]>>("/git-accounts/identity-options", {
     params: { host, username },
   });
@@ -97,7 +97,7 @@ export function useGetGitIdentityOptions({ host, username }: TGitAccountKey) {
   });
 }
 
-export async function getGlobalGitDefault() {
+async function getGlobalGitDefault() {
   const response = await api.get<TApiEnvelope<TGitGlobalDefault>>("/git-accounts/global");
   return response.data.data;
 }
@@ -110,7 +110,7 @@ export function useGetGlobalGitDefault() {
   });
 }
 
-export async function setGlobalGitAccount(key: TGitAccountKey) {
+async function setGlobalGitAccount(key: TGitAccountKey) {
   const response = await api.put<TApiEnvelope<TGitGlobalIdentity>>("/git-accounts/global", key);
   return response.data.data;
 }
@@ -124,7 +124,7 @@ export function useSetGlobalGitAccount() {
   });
 }
 
-export async function setGitAccountIdentity(payload: TSetGitAccountIdentityPayload) {
+async function setGitAccountIdentity(payload: TSetGitAccountIdentityPayload) {
   const response = await api.put<TApiEnvelope<TGitAccount>>("/git-accounts/identity", payload);
   return response.data.data;
 }
@@ -138,7 +138,7 @@ export function useSetGitAccountIdentity() {
   });
 }
 
-export async function removeGitLogin(params: TRemoveGitLoginQuery) {
+async function removeGitLogin(params: TRemoveGitLoginQuery) {
   const response = await api.delete<TApiEnvelope<null>>("/git-accounts/login", { params });
   return response.data.data;
 }

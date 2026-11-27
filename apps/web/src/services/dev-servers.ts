@@ -3,7 +3,7 @@ import type { TDevServer, TStartDevServerPayload } from "@dcc/shared";
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
-export const devServerKeys = {
+const devServerKeys = {
   all: ["dev-servers"] as const,
   byProject: (projectId: string) => ["projects", projectId, "dev-servers"] as const,
 };
@@ -17,7 +17,7 @@ function pollInterval(query: Query<TDevServer[]>) {
   return false;
 }
 
-export async function getDevServers() {
+async function getDevServers() {
   const response = await api.get<TApiEnvelope<TDevServer[]>>("/dev-servers");
   return response.data.data;
 }
@@ -30,7 +30,7 @@ export function useGetDevServers() {
   });
 }
 
-export async function getProjectDevServers(projectId: string) {
+async function getProjectDevServers(projectId: string) {
   const response = await api.get<TApiEnvelope<TDevServer[]>>(`/projects/${projectId}/dev-servers`);
   return response.data.data;
 }
@@ -44,17 +44,17 @@ export function useGetProjectDevServers(projectId: string) {
   });
 }
 
-export async function startDevServer(projectId: string, data: TStartDevServerPayload) {
+async function startDevServer(projectId: string, data: TStartDevServerPayload) {
   const response = await api.post<TApiEnvelope<TDevServer>>(`/projects/${projectId}/dev-servers`, data);
   return response.data.data;
 }
 
-export async function stopDevServer(projectId: string, serverId: string) {
+async function stopDevServer(projectId: string, serverId: string) {
   const response = await api.post<TApiEnvelope<TDevServer>>(`/projects/${projectId}/dev-servers/${serverId}/stop`);
   return response.data.data;
 }
 
-export async function restartDevServer(projectId: string, serverId: string) {
+async function restartDevServer(projectId: string, serverId: string) {
   const response = await api.post<TApiEnvelope<TDevServer>>(`/projects/${projectId}/dev-servers/${serverId}/restart`);
   return response.data.data;
 }
@@ -78,7 +78,7 @@ export function useStartDevServer(projectId: string) {
   });
 }
 
-export async function deleteDevServer(projectId: string, serverId: string) {
+async function deleteDevServer(projectId: string, serverId: string) {
   await api.delete(`/projects/${projectId}/dev-servers/${serverId}`);
 }
 

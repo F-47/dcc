@@ -3,7 +3,7 @@ import type { TAgentStatus } from "@dcc/shared";
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
-export async function getHealth() {
+async function getHealth() {
   const response = await api.get<TApiEnvelope<TAgentStatus>>("/health");
   return response.data.data;
 }
