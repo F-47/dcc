@@ -1,6 +1,9 @@
 import { cn } from "cn";
 import { SquareCode } from "lucide-react";
 import type { TGitFile } from "@dcc/shared";
+import { toast } from "@/components/ui/toast";
+import { describeApiError } from "@/services/axios";
+import { useGetProjectEditors, useOpenFileInEditor } from "@/services/editors";
 import { changeLabel } from "./git-status";
 
 const CODE_STYLES: Record<string, string> = {
@@ -14,10 +17,9 @@ const CODE_STYLES: Record<string, string> = {
 };
 
 type Props = {
+  projectId: string;
   file: TGitFile;
   code: string;
-  editorName?: string;
-  onOpen?: () => void;
 };
 
 function splitPath(path: string) {
@@ -30,9 +32,35 @@ function splitPath(path: string) {
   };
 }
 
-function ChangedFileRow({ file, code, editorName, onOpen }: Props) {
+function ChangedFileRow({ projectId, file, code }: Props) {
+  const { data: editors } = useGetProjectEditors(projectId);
+  const openFileMutation = useOpenFileInEditor(projectId);
+  const editorName = editors?.editors.find(({ id }) => id === editors.suggested)?.name;
+  const canOpen = Boolean(editorName) && code !== "D" && !file.path.endsWith("/");
   const { directory, name } = splitPath(file.path);
   const label = changeLabel(code);
+
+  const handleOpen = () => {
+    openFileMutation.mutate(
+      { path: file.path },
+      {
+        onSuccess: () => {
+          toast.add({
+            title: `Opened ${name} in ${editorName}`,
+            description: "If you don't see it, look for it in the taskbar or dock.",
+            type: "success",
+          });
+        },
+        onError: (error) => {
+          toast.add({
+            title: `Couldn't open ${file.path}`,
+            description: describeApiError(error, `Couldn't open the file in ${editorName}`),
+            type: "error",
+          });
+        },
+      },
+    );
+  };
   const fileContent = (
     <>
       <span
@@ -54,7 +82,7 @@ function ChangedFileRow({ file, code, editorName, onOpen }: Props) {
     </>
   );
 
-  if (!onOpen) {
+  if (!canOpen) {
     return (
       <li className="flex items-center gap-3 px-4 py-2.5 text-sm">
         {fileContent}
@@ -69,7 +97,7 @@ function ChangedFileRow({ file, code, editorName, onOpen }: Props) {
         type="button"
         className="group hover:bg-muted/50 focus-visible:bg-muted/50 flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm outline-none"
         aria-label={`Open ${file.path} in ${editorName} (${label})`}
-        onClick={onOpen}
+        onClick={handleOpen}
       >
         {fileContent}
 
