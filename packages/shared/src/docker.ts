@@ -7,6 +7,7 @@ export type TDockerPort = {
   target: number;
   published: number | null;
   protocol: string;
+  takenBy: string | null;
 };
 
 export type TDockerService = {
@@ -16,11 +17,13 @@ export type TDockerService = {
   state: TDockerServiceState;
   health: string | null;
   ports: TDockerPort[];
+  connectionUrl: string | null;
 };
 
 export type TDockerOverview = {
   composeFile: string | null;
   hasDockerfile: boolean;
+  pendingEnvTemplate: string | null;
   engine: TDockerEngine | null;
   configError: string | null;
   services: TDockerService[];

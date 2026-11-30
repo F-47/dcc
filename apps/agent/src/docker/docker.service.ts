@@ -1,13 +1,20 @@
 import type {
   TDockerEngine,
   TDockerOverview,
+  TDockerPort,
   TDockerService,
+  TDockerServiceState,
 } from '@dcc/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { readdir } from 'node:fs/promises';
 import { runTool } from '../common/run-tool.js';
+import { isPortInUse } from '../dev-servers/port.js';
 import { ProjectsService } from '../projects/projects.service.js';
-import { parseComposeConfig, parseComposePs } from './docker.parser.js';
+import {
+  parseComposeConfig,
+  parseComposePs,
+  parseDockerPsPorts,
+} from './docker.parser.js';
 
 const COMPOSE_FILES = [
   'compose.yaml',
@@ -16,7 +23,15 @@ const COMPOSE_FILES = [
   'docker-compose.yml',
 ];
 
+const ENV_TEMPLATES = ['.env.example', '.env.sample', '.env.template'];
+
 const DOCKER_TIMEOUT = 10_000;
+
+const PORT_HOLDING_STATES = new Set<TDockerServiceState>([
+  'running',
+  'paused',
+  'restarting',
+]);
 
 @Injectable()
 export class DockerService {
@@ -28,7 +43,10 @@ export class DockerService {
 
     const composeFile = COMPOSE_FILES.find((file) => files.has(file)) ?? null;
     const hasDockerfile = files.has('Dockerfile');
-    const detected = { composeFile, hasDockerfile };
+    const pendingEnvTemplate = files.has('.env')
+      ? null
+      : (ENV_TEMPLATES.find((file) => files.has(file)) ?? null);
+    const detected = { composeFile, hasDockerfile, pendingEnvTemplate };
 
     if (!composeFile && !hasDockerfile) {
       return { ...detected, engine: null, configError: null, services: [] };
@@ -55,15 +73,77 @@ export class DockerService {
       };
     }
 
+    if (engine === 'running') {
+      services = await this.withContainerStatus(services, path);
+    }
+
     return {
       ...detected,
       engine,
       configError: null,
-      services:
-        engine === 'running'
-          ? await this.withContainerStatus(services, path)
-          : services,
+      services: await this.withPortOwners(services, engine),
     };
+  }
+
+  private async withPortOwners(
+    services: TDockerService[],
+    engine: TDockerEngine,
+  ): Promise<TDockerService[]> {
+    const waiting = services.filter(
+      (service) => !PORT_HOLDING_STATES.has(service.state),
+    );
+
+    if (!waiting.some((service) => service.ports.some(isHostTcpPort))) {
+      return services;
+    }
+
+    const containerOwners =
+      engine === 'running'
+        ? await this.readContainerPortOwners()
+        : new Map<number, string>();
+
+    const findOwner = async (port: TDockerPort) => {
+      if (!isHostTcpPort(port)) return null;
+
+      return (
+        containerOwners.get(port.published) ??
+        ((await isPortInUse(port.published)) ? 'another program' : null)
+      );
+    };
+
+    return Promise.all(
+      services.map(async (service) =>
+        PORT_HOLDING_STATES.has(service.state)
+          ? service
+          : {
+              ...service,
+              ports: await Promise.all(
+                service.ports.map(async (port) => ({
+                  ...port,
+                  takenBy: await findOwner(port),
+                })),
+              ),
+            },
+      ),
+    );
+  }
+
+  private async readContainerPortOwners(): Promise<Map<number, string>> {
+    try {
+      return parseDockerPsPorts(
+        await runTool(
+          'docker',
+          [
+            'ps',
+            '--format',
+            '{{.Names}}\t{{.Ports}}\t{{.Label "com.docker.compose.project"}}',
+          ],
+          { timeout: DOCKER_TIMEOUT },
+        ),
+      );
+    } catch {
+      return new Map();
+    }
   }
 
   private async withContainerStatus(
@@ -117,6 +197,12 @@ export class DockerService {
       );
     }
   }
+}
+
+function isHostTcpPort(
+  port: TDockerPort,
+): port is TDockerPort & { published: number } {
+  return port.published !== null && port.protocol === 'tcp';
 }
 
 function describeDockerError(error: unknown): string {

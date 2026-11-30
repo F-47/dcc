@@ -5,12 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { describeApiError } from "@/services/axios";
 import { useGetDockerOverview } from "@/services/docker";
+import CopyTextButton from "./copy-text-button";
 import DockerStateBadge from "./docker-state-badge";
 
 const ENGINE_NOTICES: Record<"missing" | "stopped", string> = {
   missing: "Docker isn't installed or isn't in PATH, so container state can't be read.",
   stopped: "Docker isn't running. Start Docker Desktop to see the state of these services.",
 };
+
+const STACK_COMMANDS = ["docker compose up -d", "docker compose down", "docker compose logs -f"];
 
 type Props = {
   projectId: string;
@@ -46,6 +49,26 @@ function DockerPanel({ projectId }: Props) {
           Refresh
         </Button>
       </div>
+
+      {docker.composeFile && (
+        <div className="flex flex-wrap gap-2">
+          {STACK_COMMANDS.map((command) => (
+            <CopyTextButton key={command} text={command} copiedTitle="Command copied" />
+          ))}
+        </div>
+      )}
+
+      {docker.pendingEnvTemplate && (
+        <Notice tone="warning">
+          <span className="block">
+            There's a <code>{docker.pendingEnvTemplate}</code> but no <code>.env</code>, so services may start with
+            missing settings.
+          </span>
+          <span className="mt-2 block">
+            <CopyTextButton text={`cp ${docker.pendingEnvTemplate} .env`} copiedTitle="Command copied" />
+          </span>
+        </Notice>
+      )}
 
       {docker.engine && docker.engine !== "running" && <Notice tone="warning">{ENGINE_NOTICES[docker.engine]}</Notice>}
 
@@ -96,6 +119,11 @@ function ServiceRow({ service, showState }: ServiceRowProps) {
           {service.image ?? "built from source"}
           {service.image && service.isBuilt && " · built"}
         </p>
+        {service.connectionUrl && (
+          <div className="mt-2">
+            <CopyTextButton text={service.connectionUrl} copiedTitle="Connection URL copied" />
+          </div>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs md:justify-end">
@@ -119,6 +147,15 @@ function PortLabel({ port }: { port: TDockerPort }) {
       <span className="text-muted-foreground font-mono">
         {port.target}
         {protocol} (internal)
+      </span>
+    );
+  }
+
+  if (port.takenBy) {
+    return (
+      <span className="inline-flex items-center gap-1 font-mono text-amber-700 dark:text-amber-400">
+        <AlertCircle className="size-3" />
+        localhost:{port.published} is taken by {port.takenBy}
       </span>
     );
   }

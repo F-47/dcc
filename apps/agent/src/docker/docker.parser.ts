@@ -3,6 +3,7 @@ import type {
   TDockerService,
   TDockerServiceState,
 } from '@dcc/shared';
+import { databaseUrl } from './database-url.js';
 
 type TComposeConfig = {
   services?: Record<
@@ -11,6 +12,7 @@ type TComposeConfig = {
       image?: string;
       build?: unknown;
       ports?: Array<{ target: number; published?: string; protocol?: string }>;
+      environment?: Record<string, string | null>;
     }
   >;
 };
@@ -41,20 +43,29 @@ const CONTAINER_STATES = new Set<TDockerServiceState>([
 export function parseComposeConfig(output: string): TDockerService[] {
   const config = JSON.parse(output) as TComposeConfig;
 
-  return Object.entries(config.services ?? {}).map(([name, service]) => ({
-    name,
-    image: service.image ?? null,
-    isBuilt: service.build !== undefined,
-    state: 'not-created',
-    health: null,
-    ports: uniquePorts(
-      (service.ports ?? []).map((port) => ({
-        target: port.target,
-        published: toPortNumber(port.published),
-        protocol: port.protocol ?? 'tcp',
-      })),
-    ),
-  }));
+  return Object.entries(config.services ?? {}).map(
+    ([name, service]): TDockerService => {
+      const image = service.image ?? null;
+      const ports = uniquePorts(
+        (service.ports ?? []).map((port) => ({
+          target: port.target,
+          published: toPortNumber(port.published),
+          protocol: port.protocol ?? 'tcp',
+          takenBy: null,
+        })),
+      );
+
+      return {
+        name,
+        image,
+        isBuilt: service.build !== undefined,
+        state: 'not-created',
+        health: null,
+        ports,
+        connectionUrl: databaseUrl(image, service.environment ?? {}, ports),
+      };
+    },
+  );
 }
 
 // Compose v2.21+ prints one JSON object per line; older versions print one array.
@@ -78,11 +89,31 @@ export function parseComposePs(output: string): Map<string, TContainerStatus> {
             target: publisher.TargetPort,
             published: publisher.PublishedPort || null,
             protocol: publisher.Protocol,
+            takenBy: null,
           })),
         ),
       },
     ]),
   );
+}
+
+export function parseDockerPsPorts(output: string): Map<number, string> {
+  const owners = new Map<number, string>();
+
+  for (const line of output.trim().split('\n').filter(Boolean)) {
+    const [name, ports = '', project = ''] = line.split('\t');
+    const owner = project
+      ? `container ${name} (project ${project})`
+      : `container ${name}`;
+
+    for (const [, first, last] of ports.matchAll(/:(\d+)(?:-(\d+))?->/g)) {
+      for (let port = Number(first); port <= Number(last ?? first); port++) {
+        owners.set(port, owner);
+      }
+    }
+  }
+
+  return owners;
 }
 
 function toServiceState(state: string): TDockerServiceState {
