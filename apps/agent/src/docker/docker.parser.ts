@@ -13,6 +13,7 @@ type TComposeConfig = {
       build?: unknown;
       ports?: Array<{ target: number; published?: string; protocol?: string }>;
       environment?: Record<string, string | null>;
+      profiles?: string[];
     }
   >;
 };
@@ -62,6 +63,7 @@ export function parseComposeConfig(output: string): TDockerService[] {
         state: 'not-created',
         health: null,
         ports,
+        profiles: service.profiles ?? [],
         connectionUrl: databaseUrl(image, service.environment ?? {}, ports),
       };
     },
@@ -74,9 +76,9 @@ export function parseComposePs(output: string): Map<string, TContainerStatus> {
 
   if (!trimmed) return new Map();
 
-  const containers: TComposeContainer[] = trimmed.startsWith('[')
-    ? JSON.parse(trimmed)
-    : trimmed.split('\n').map((line) => JSON.parse(line));
+  const containers = trimmed.startsWith('[')
+    ? (JSON.parse(trimmed) as TComposeContainer[])
+    : trimmed.split('\n').map((line) => JSON.parse(line) as TComposeContainer);
 
   return new Map(
     containers.map((container) => [

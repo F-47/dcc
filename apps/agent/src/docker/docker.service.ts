@@ -7,6 +7,7 @@ import type {
 } from '@dcc/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { readdir } from 'node:fs/promises';
+import { join, posix } from 'node:path';
 import { runTool } from '../common/run-tool.js';
 import { isPortInUse } from '../dev-servers/port.js';
 import { ProjectsService } from '../projects/projects.service.js';
@@ -22,6 +23,10 @@ const COMPOSE_FILES = [
   'docker-compose.yaml',
   'docker-compose.yml',
 ];
+
+const DOCKER_FOLDERS = ['', 'docker', '.docker', 'deploy'];
+
+const DOCKERFILES = ['Dockerfile', 'Containerfile'];
 
 const ENV_TEMPLATES = ['.env.example', '.env.sample', '.env.template'];
 
@@ -41,8 +46,10 @@ export class DockerService {
     const { path } = await this.projectsService.findOne(projectId);
     const files = await this.listFiles(path);
 
-    const composeFile = COMPOSE_FILES.find((file) => files.has(file)) ?? null;
-    const hasDockerfile = files.has('Dockerfile');
+    const { composeFile, hasDockerfile } = await this.findDockerFiles(
+      path,
+      files,
+    );
     const pendingEnvTemplate = files.has('.env')
       ? null
       : (ENV_TEMPLATES.find((file) => files.has(file)) ?? null);
@@ -58,11 +65,15 @@ export class DockerService {
       return { ...detected, engine, configError: null, services: [] };
     }
 
+    const composeDirectory = join(path, posix.dirname(composeFile));
     let services: TDockerService[];
 
     try {
       services = parseComposeConfig(
-        await this.compose(['config', '--format', 'json'], path),
+        await this.compose(
+          ['--profile', '*', 'config', '--format', 'json'],
+          composeDirectory,
+        ),
       );
     } catch (error) {
       return {
@@ -74,7 +85,7 @@ export class DockerService {
     }
 
     if (engine === 'running') {
-      services = await this.withContainerStatus(services, path);
+      services = await this.withContainerStatus(services, composeDirectory);
     }
 
     return {
@@ -186,6 +197,26 @@ export class DockerService {
       cwd,
       timeout: DOCKER_TIMEOUT,
     });
+  }
+
+  private async findDockerFiles(path: string, rootFiles: Set<string>) {
+    let composeFile: string | null = null;
+    let hasDockerfile = false;
+
+    for (const folder of DOCKER_FOLDERS) {
+      const files = folder
+        ? await readdir(join(path, folder)).then(
+            (names) => new Set(names),
+            () => new Set<string>(),
+          )
+        : rootFiles;
+      const compose = COMPOSE_FILES.find((file) => files.has(file));
+
+      composeFile ??= compose ? posix.join(folder, compose) : null;
+      hasDockerfile ||= DOCKERFILES.some((file) => files.has(file));
+    }
+
+    return { composeFile, hasDockerfile };
   }
 
   private async listFiles(path: string): Promise<Set<string>> {

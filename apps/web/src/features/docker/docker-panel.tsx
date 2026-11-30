@@ -15,6 +15,16 @@ const ENGINE_NOTICES: Record<"missing" | "stopped", string> = {
 
 const STACK_COMMANDS = ["docker compose up -d", "docker compose down", "docker compose logs -f"];
 
+const NON_HTTP_PORTS = new Set([1433, 1521, 2181, 3306, 5432, 5672, 6379, 9042, 9092, 11211, 27017]);
+
+function stackCommands(composeFile: string) {
+  const folderEnd = composeFile.lastIndexOf("/");
+
+  if (folderEnd === -1) return STACK_COMMANDS;
+
+  return STACK_COMMANDS.map((command) => `cd ${composeFile.slice(0, folderEnd)} && ${command}`);
+}
+
 type Props = {
   projectId: string;
 };
@@ -52,7 +62,7 @@ function DockerPanel({ projectId }: Props) {
 
       {docker.composeFile && (
         <div className="flex flex-wrap gap-2">
-          {STACK_COMMANDS.map((command) => (
+          {stackCommands(docker.composeFile).map((command) => (
             <CopyTextButton key={command} text={command} copiedTitle="Command copied" />
           ))}
         </div>
@@ -118,6 +128,7 @@ function ServiceRow({ service, showState }: ServiceRowProps) {
         <p className="text-muted-foreground truncate font-mono text-xs">
           {service.image ?? "built from source"}
           {service.image && service.isBuilt && " · built"}
+          {service.profiles.length > 0 && ` · profile ${service.profiles.join(", ")}`}
         </p>
         {service.connectionUrl && (
           <div className="mt-2">
@@ -156,6 +167,15 @@ function PortLabel({ port }: { port: TDockerPort }) {
       <span className="inline-flex items-center gap-1 font-mono text-amber-700 dark:text-amber-400">
         <AlertCircle className="size-3" />
         localhost:{port.published} is taken by {port.takenBy}
+      </span>
+    );
+  }
+
+  if (port.protocol !== "tcp" || NON_HTTP_PORTS.has(port.target)) {
+    return (
+      <span className="font-mono">
+        localhost:{port.published} → {port.target}
+        {protocol}
       </span>
     );
   }

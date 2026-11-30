@@ -17,6 +17,7 @@ export type TDockerService = {
   state: TDockerServiceState;
   health: string | null;
   ports: TDockerPort[];
+  profiles: string[];
   connectionUrl: string | null;
 };
 
