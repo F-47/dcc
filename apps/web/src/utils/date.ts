@@ -1,11 +1,19 @@
 const DATE_FORMATS = {
   dateTime: { dateStyle: "medium", timeStyle: "short" },
-  date: { dateStyle: "medium" },
+  calendarDay: { dateStyle: "medium", timeZone: "UTC" },
   time: { timeStyle: "medium", hour12: false },
 } satisfies Record<string, Intl.DateTimeFormatOptions>;
 
 export function formatDate(date: string | Date, format: keyof typeof DATE_FORMATS = "dateTime"): string {
   return new Intl.DateTimeFormat(undefined, DATE_FORMATS[format]).format(new Date(date));
+}
+
+export function todayLocalDay(): string {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  return `${now.getFullYear()}-${month}-${day}`;
 }
 
 const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [

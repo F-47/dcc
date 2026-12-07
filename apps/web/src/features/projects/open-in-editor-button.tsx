@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { ChevronDown, Loader2, SquareCode, SquareTerminal } from "lucide-react";
-import { Fragment, useRef, type ReactNode } from "react";
+import { Fragment, useRef } from "react";
 import type { TEditor } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import {
@@ -87,7 +87,7 @@ function OpenInEditorButton({ projectId }: Props) {
       </DropdownMenuItem>
     ),
     webLinks && <WebLinkItems links={webLinks} />,
-  ].filter((section): section is Exclude<ReactNode, false | null | undefined> => Boolean(section));
+  ].filter((section) => section !== false && section != null);
   const hasMenu = menuSections.length > 0;
 
   return (

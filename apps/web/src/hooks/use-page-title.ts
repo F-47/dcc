@@ -10,10 +10,7 @@ const APP_NAME = "DCC";
 export function usePageTitle() {
   const matches = useMatches();
 
-  const title = [...matches]
-    .reverse()
-    .map((match) => (match.handle as TRouteHandle | undefined)?.title)
-    .find(Boolean);
+  const title = matches.map((match) => (match.handle as TRouteHandle | undefined)?.title).findLast(Boolean);
 
   useEffect(() => {
     document.title = title ? `${title} | ${APP_NAME}` : APP_NAME;
