@@ -1,4 +1,10 @@
-import type { TGitAccount, TGitGlobalDefault, TRepositoryAccount, TRepositoryRemote } from "@dcc/shared";
+import {
+  isSshRemoteOf,
+  type TGitAccount,
+  type TGitGlobalDefault,
+  type TRepositoryAccount,
+  type TRepositoryRemote,
+} from "@dcc/shared";
 import {
   canSetUpSsh,
   findGlobalAccount,
@@ -49,7 +55,7 @@ export function buildSshActions({
 
   // The key was set up from this project, so its HTTPS remote moves over to it right away.
   const handleConnected = () => {
-    const isUnused = remotes.some(({ auth, urlHost }) => auth === "ssh-key" && urlHost === account.host);
+    const isUnused = remotes.some((remote) => remote.auth === "ssh-key" && isSshRemoteOf(remote, account));
     const [httpsRemote] = findSwitchableRemotes(account, remotes).toSsh;
 
     if (isUnused) selection.select(account);

@@ -47,24 +47,48 @@ export type TRepositoryRemote = {
   name: string;
   protocol: "http" | "https" | "ssh";
   host: string;
-  // The host in the URL, which for SSH may be an alias of `host`.
   urlHost: string;
-  // How Git authenticates: the selected account, an SSH key, the remote URL itself, or the default of this device.
-  // "insecure" is plain HTTP, which no login is configured for.
   auth: "account" | "ssh-key" | "url" | "insecure" | "default";
 };
 
+type TRemoteAddress = Pick<TRepositoryRemote, "protocol" | "host" | "urlHost">;
+type TAccountHost = Pick<TGitAccountKey, "host">;
+
+// SSH URLs carry no port, so an account on `host:port` is reached over SSH at the bare host.
+export function toSshHost({ host }: TAccountHost) {
+  return host.replace(/:\d+$/, "");
+}
+
+// An SSH alias keeps the key the user gave it, so only the bare host counts as the account's.
+export function isSshRemoteOf(
+  { protocol, urlHost }: Pick<TRemoteAddress, "protocol" | "urlHost">,
+  account: TAccountHost,
+) {
+  return protocol === "ssh" && urlHost === toSshHost(account);
+}
+
+export function isRemoteOfAccount(remote: TRemoteAddress, account: TAccountHost) {
+  return remote.host === account.host || isSshRemoteOf(remote, account);
+}
+
+export function canSwitchRemote(
+  remote: TRemoteAddress,
+  account: TAccountHost,
+  protocol: TSwitchRemoteProtocolPayload["protocol"],
+) {
+  return protocol === "ssh"
+    ? remote.protocol === "https" && remote.host === account.host
+    : isSshRemoteOf(remote, account);
+}
+
 export type TRepositoryAccount = {
   account: TGitAccountKey | null;
-  // "changed" means the config of the repository no longer matches the selected account.
   state: "none" | "active" | "changed" | "signed-out";
   name: string | null;
   email: string | null;
   isLocal: boolean;
   hasCustomConfig: boolean;
-  // Credential settings are in the project, so the login for the whole machine may not be used.
   hasCustomLogin: boolean;
-  // The project had settings of its own before an account was selected, which a reset puts back.
   hasPreviousConfig: boolean;
   remotes: TRepositoryRemote[];
 };

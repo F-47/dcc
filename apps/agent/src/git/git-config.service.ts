@@ -3,6 +3,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import { errorCodeOf } from '../common/file-checks.js';
 import { GitCommands } from './git.commands.js';
+import { isAccountConfigKey } from './account-config-keys.js';
 
 export type TGitConfig = Record<string, string[]>;
 
@@ -19,10 +20,6 @@ const KEY_NOT_FOUND = 1;
 const NOTHING_TO_UNSET = 5;
 
 const BACKUP_KEY = 'dcc.previousconfig';
-// The repository's own config holds the backup, so a copied repository could plant any key in it.
-// Only the keys DCC writes are put back.
-const BACKED_UP_KEY =
-  /^(user\.(name|email)|credential\..+\.(helper|username)|core\.sshcommand)$/i;
 
 const LOCAL_SCOPES = ['local', 'worktree'];
 
@@ -236,7 +233,7 @@ function parseBackup(value: string | undefined): TGitConfig | null {
 
   return Object.fromEntries(
     Object.entries(backupSchema.parse(JSON.parse(value))).filter(([key]) =>
-      BACKED_UP_KEY.test(key),
+      isAccountConfigKey(key),
     ),
   );
 }

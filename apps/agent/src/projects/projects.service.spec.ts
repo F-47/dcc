@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { GitConfigService } from '../git/git-config.service.js';
+import { GitConfigReleaseService } from '../git/git-config-release.service.js';
 import { ProjectMetadataService } from './project-metadata/project-metadata.service.js';
 import { ProjectsService } from './projects.service.js';
 
@@ -13,7 +13,7 @@ describe('ProjectsService', () => {
         ProjectsService,
         { provide: PrismaService, useValue: {} },
         { provide: ProjectMetadataService, useValue: {} },
-        { provide: GitConfigService, useValue: {} },
+        { provide: GitConfigReleaseService, useValue: {} },
       ],
     }).compile();
 
