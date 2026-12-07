@@ -25,13 +25,16 @@ function createStore(source: TGitLoginStore['source'], usernames: string[]) {
 }
 
 describe('GitLoginsService', () => {
-  const service = new GitLoginsService();
+  let service: GitLoginsService;
 
   const useStores = (...stores: TGitLoginStore[]) => {
     GIT_LOGIN_STORES.splice(0, GIT_LOGIN_STORES.length, ...stores);
   };
 
-  beforeEach(() => useStores());
+  beforeEach(() => {
+    service = new GitLoginsService();
+    useStores();
+  });
 
   it('lists a login found in several places once', async () => {
     useStores(

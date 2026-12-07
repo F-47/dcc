@@ -15,21 +15,34 @@ import { GIT_LOGIN_STORES, type TGitLoginStore } from './git-logins.stores.js';
 
 export type TGitLogin = TGitAccountKey & Pick<TGitAccount, 'sources'>;
 
+// Logins also change outside DCC, so a search is only reused for the steps of one user action.
+const SEARCH_REUSE_MS = 5_000;
+
+type TSearch = { logins: Promise<TGitLogin[]>; finishedAt: number | null };
+
 @Injectable()
 export class GitLoginsService {
   private readonly logger = new Logger(GitLoginsService.name);
-  private currentSearch: Promise<TGitLogin[]> | null = null;
+  private lastSearch: TSearch | null = null;
 
   findAll(): Promise<TGitLogin[]> {
-    const search =
-      this.currentSearch ??
-      this.search().finally(() => {
-        if (this.currentSearch === search) this.currentSearch = null;
-      });
+    if (this.lastSearch && isReusable(this.lastSearch)) {
+      return this.lastSearch.logins;
+    }
 
-    this.currentSearch = search;
+    const search: TSearch = { logins: this.search(), finishedAt: null };
 
-    return search;
+    this.lastSearch = search;
+    search.logins.then(
+      () => {
+        search.finishedAt = Date.now();
+      },
+      () => {
+        if (this.lastSearch === search) this.lastSearch = null;
+      },
+    );
+
+    return search.logins;
   }
 
   private async search(): Promise<TGitLogin[]> {
@@ -78,7 +91,7 @@ export class GitLoginsService {
     );
 
     // A search that started before this still has the removed login.
-    this.currentSearch = null;
+    this.lastSearch = null;
 
     if (failure !== null || (await this.isInStore(store, login))) {
       this.logger.warn(`${source} failed to remove a login (${failure})`);
@@ -108,6 +121,10 @@ export class GitLoginsService {
       return [];
     }
   }
+}
+
+function isReusable({ finishedAt }: TSearch) {
+  return finishedAt === null || Date.now() - finishedAt < SEARCH_REUSE_MS;
 }
 
 // On Windows, Git Credential Manager keeps its logins in Windows Credential Manager,
