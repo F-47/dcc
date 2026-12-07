@@ -1,4 +1,4 @@
-import type { TGitAccountKey } from '@dcc/shared';
+import { toSshHost, type TGitAccountKey } from '@dcc/shared';
 import { randomUUID } from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -34,11 +34,6 @@ export function accountConfigPath(account: TGitAccountKey) {
 
 export function knownHostsPath() {
   return join(dccKeyDirectory(), 'known_hosts');
-}
-
-// HTTPS may use a port that SSH does not.
-export function toSshHost({ host }: TGitAccountKey) {
-  return host.replace(/:\d+$/, '');
 }
 
 export async function findConnection(

@@ -1,12 +1,13 @@
-import type {
-  TChooseSshKeyPayload,
-  TDeleteSshKeyQuery,
-  TGitAccountKey,
-  TGitSshKey,
-  TSshKeyCheck,
-  TSshKeyFile,
-  TSshKeyUsage,
-  TTrustSshHostPayload,
+import {
+  toSshHost,
+  type TChooseSshKeyPayload,
+  type TDeleteSshKeyQuery,
+  type TGitAccountKey,
+  type TGitSshKey,
+  type TSshKeyCheck,
+  type TSshKeyFile,
+  type TSshKeyUsage,
+  type TTrustSshHostPayload,
 } from '@dcc/shared';
 import {
   ConflictException,
@@ -23,7 +24,6 @@ import {
   accountConfigPath,
   findConnection,
   isAccountConfigCurrent,
-  toSshHost,
   writeAccountConfig,
 } from './ssh-account.config.js';
 import { findSshCommand } from './ssh-client.js';
@@ -40,8 +40,7 @@ import {
   generateKey,
   inspectKey,
 } from './keys/ssh-key.files.js';
-
-export const SSH_COMMAND = 'core.sshCommand';
+import { SSH_COMMAND } from '../git/account-config-keys.js';
 
 type TKeyListener = (account: TGitAccountKey) => Promise<void>;
 

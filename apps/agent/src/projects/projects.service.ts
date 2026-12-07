@@ -5,17 +5,12 @@ import {
   type TProjectScripts,
   type TUpdateProjectPayload,
 } from '@dcc/shared';
-import {
-  Injectable,
-  Logger,
-  NotFoundException,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { pickFolder } from 'native-folder-picker';
 import { resolve } from 'node:path';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { GitConfigService } from '../git/git-config.service.js';
+import { GitConfigReleaseService } from '../git/git-config-release.service.js';
 import { ProjectMetadataService } from './project-metadata/project-metadata.service.js';
 import { toFolderPickerException } from './folder-picker.errors.js';
 import { readPackageJson } from '../common/package-json.js';
@@ -32,22 +27,12 @@ const projectInclude = {
   },
 } satisfies Prisma.ProjectInclude;
 
-const GIT_TRANSACTION = { timeout: 30_000 };
-
-type TManagedProject = {
-  id: number;
-  path: string;
-  gitAccountId: number | null;
-};
-
 @Injectable()
 export class ProjectsService {
-  private readonly logger = new Logger(ProjectsService.name);
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly projectMetadataService: ProjectMetadataService,
-    private readonly gitConfig: GitConfigService,
+    private readonly gitConfigRelease: GitConfigReleaseService,
   ) {}
 
   async findAll({ limit, offset, search }: TParsedPaginationQuery) {
@@ -140,10 +125,7 @@ export class ProjectsService {
       isMoved && data.path
         ? await this.projectMetadataService.detect(data.path)
         : null;
-    const shouldRestore =
-      isMoved && (await this.isOnlyUserOfGitConfig(existingProject));
-
-    return this.prisma.$transaction(async (tx) => {
+    const save = async (tx: Prisma.TransactionClient) => {
       await tx.project.update({
         where: { id },
         // The account was applied to the old folder, not to the new one.
@@ -154,61 +136,23 @@ export class ProjectsService {
         await this.projectMetadataService.save(id, stack, tx);
       }
 
-      if (shouldRestore) await this.restoreGitConfig(existingProject);
-
       return tx.project.findUniqueOrThrow({
         where: { id },
         include: projectInclude,
       });
-    }, GIT_TRANSACTION);
+    };
+
+    return isMoved
+      ? this.gitConfigRelease.release(existingProject, save)
+      : this.prisma.$transaction(save);
   }
 
   async remove(id: number) {
     const project = await this.findOne(id);
-    const shouldRestore = await this.isOnlyUserOfGitConfig(project);
 
-    return this.prisma.$transaction(async (tx) => {
-      const removed = await tx.project.delete({ where: { id } });
-
-      if (shouldRestore) await this.restoreGitConfig(project);
-
-      return removed;
-    }, GIT_TRANSACTION);
-  }
-
-  private async isOnlyUserOfGitConfig({
-    id,
-    path,
-    gitAccountId,
-  }: TManagedProject): Promise<boolean> {
-    if (gitAccountId === null) return false;
-
-    const store = await this.gitConfig.findStore(path);
-
-    if (store === null) return false;
-
-    const others = await this.prisma.project.findMany({
-      where: { id: { not: id }, gitAccountId: { not: null } },
-      select: { path: true },
-    });
-    const otherStores = await Promise.all(
-      others.map((other) => this.gitConfig.findStore(other.path)),
+    return this.gitConfigRelease.release(project, (tx) =>
+      tx.project.delete({ where: { id } }),
     );
-
-    return !otherStores.includes(store);
-  }
-
-  private async restoreGitConfig({ id, path }: TManagedProject) {
-    try {
-      await this.gitConfig.restore(path);
-    } catch (error) {
-      this.logger.error(`Git config of project ${id} was not restored`, error);
-
-      throw new ServiceUnavailableException(
-        "The project's previous Git settings could not be put back, so it was kept as it is. Try again.",
-        { cause: error },
-      );
-    }
   }
 
   async selectFolder(signal: AbortSignal): Promise<string | null> {

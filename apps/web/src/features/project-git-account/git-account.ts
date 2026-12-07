@@ -1,9 +1,12 @@
-import type {
-  TGitAccount,
-  TGitAccountKey,
-  TGitGlobalDefault,
-  TRepositoryAccount,
-  TRepositoryRemote,
+import {
+  canSwitchRemote,
+  isRemoteOfAccount,
+  isSshRemoteOf,
+  type TGitAccount,
+  type TGitAccountKey,
+  type TGitGlobalDefault,
+  type TRepositoryAccount,
+  type TRepositoryRemote,
 } from "@dcc/shared";
 import { isGlobalDefault } from "../git-accounts/account-status";
 
@@ -11,7 +14,7 @@ export function findUsableAccounts(accounts: TGitAccount[], remotes: TRepository
   return accounts.filter(
     (account) =>
       account.sources.length > 0 &&
-      (remotes.length === 0 || remotes.some(({ host, urlHost }) => [host, urlHost].includes(account.host))),
+      (remotes.length === 0 || remotes.some((remote) => isRemoteOfAccount(remote, account))),
   );
 }
 
@@ -126,10 +129,10 @@ function describeChange({ name, email }: TRepositoryAccount, account: TGitAccoun
 
 // Remotes of the selected account that can switch to SSH once it has a key, or back to HTTPS.
 export function findSwitchableRemotes(account: TGitAccountKey, remotes: TRepositoryRemote[]) {
-  const toSsh = remotes.filter(
-    ({ protocol, host, auth }) => protocol === "https" && host === account.host && auth === "account",
-  );
-  const toHttps = remotes.filter(({ protocol, auth }) => protocol === "ssh" && auth === "account");
+  const switchable = (protocol: "https" | "ssh") =>
+    remotes.filter((remote) => remote.auth === "account" && canSwitchRemote(remote, account, protocol));
+  const toSsh = switchable("ssh");
+  const toHttps = switchable("https");
 
   return { toSsh: uniqueNames(toSsh), toHttps: uniqueNames(toHttps) };
 }
@@ -149,18 +152,23 @@ export function remotesAfterSelecting(account: TGitAccountKey, remotes: TReposit
 // An SSH remote waits for the key, and an HTTPS one can switch to it once it works.
 export function canSetUpSsh(account: TGitAccount, remotes: TRepositoryRemote[]) {
   return remotes.some(
-    ({ protocol, auth, urlHost }) =>
-      needsSshKey(account, urlHost) && (protocol === "ssh" ? auth === "ssh-key" : auth === "account"),
+    (remote) =>
+      needsSshKey(account, remote) &&
+      (remote.protocol === "ssh" ? remote.auth === "ssh-key" : remote.auth === "account"),
   );
 }
 
-function needsSshKey(account: TGitAccount, urlHost: string) {
-  return account.host === urlHost && !account.hasSshKey;
+function needsSshKey(account: TGitAccount, remote: TRepositoryRemote) {
+  const isAccountHost = remote.protocol === "ssh" ? isSshRemoteOf(remote, account) : remote.host === account.host;
+
+  return isAccountHost && !account.hasSshKey;
 }
 
-function describeRemote({ name, host, urlHost, auth }: TRepositoryRemote, account: TGitAccount | undefined) {
+function describeRemote(remote: TRepositoryRemote, account: TGitAccount | undefined) {
+  const { name, host, auth } = remote;
+
   if (auth === "ssh-key") {
-    return account && needsSshKey(account, urlHost)
+    return account && needsSshKey(account, remote)
       ? `${name} uses SSH. Set up SSH for ${account.username} to push as it.`
       : `${name} uses SSH, so your own SSH settings decide who pushes.`;
   }

@@ -1,12 +1,16 @@
-import type {
-  TGitAccount,
-  TGitAccountKey,
-  TGitConnectionCheck,
-  TRepositoryAccount,
-  TRepositoryRemote,
-  TSelectGitAccountPayload,
-  TSshKeyCheck,
-  TSwitchRemoteProtocolPayload,
+import {
+  canSwitchRemote,
+  isRemoteOfAccount,
+  isSshRemoteOf,
+  toSshHost,
+  type TGitAccount,
+  type TGitAccountKey,
+  type TGitConnectionCheck,
+  type TRepositoryAccount,
+  type TRepositoryRemote,
+  type TSelectGitAccountPayload,
+  type TSshKeyCheck,
+  type TSwitchRemoteProtocolPayload,
 } from '@dcc/shared';
 import {
   ConflictException,
@@ -27,11 +31,13 @@ import {
   type TGitConfig,
   type TGitConfigSnapshot,
 } from '../git/git-config.service.js';
+import { GitConfigReleaseService } from '../git/git-config-release.service.js';
+import { GitSshKeysService } from '../git-ssh-keys/git-ssh-keys.service.js';
 import {
-  GitSshKeysService,
+  IDENTITY_KEYS,
+  listedAccountKeys,
   SSH_COMMAND,
-} from '../git-ssh-keys/git-ssh-keys.service.js';
-import { toSshHost } from '../git-ssh-keys/ssh-account.config.js';
+} from '../git/account-config-keys.js';
 import {
   findRepositoryPath,
   toHttpsUrl,
@@ -45,7 +51,6 @@ import {
 import { buildAccountConfig } from './project-git-account.config.js';
 
 const CHECK_TIMEOUT_MS = 12_000;
-const IDENTITY_KEYS = ['user.name', 'user.email'];
 const LOOPBACK_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 
 // Reading a public repository needs no login, pushing always does. This dry run would delete a ref that
@@ -69,6 +74,7 @@ export class ProjectGitAccountService implements OnModuleInit {
     private readonly gitService: GitService,
     private readonly gitAccountsService: GitAccountsService,
     private readonly gitConfig: GitConfigService,
+    private readonly gitConfigRelease: GitConfigReleaseService,
     private readonly gitRemotes: GitRemotesService,
     private readonly gitCommands: GitCommands,
     private readonly gitSshKeys: GitSshKeysService,
@@ -216,12 +222,12 @@ export class ProjectGitAccountService implements OnModuleInit {
 
   async reset(projectId: number): Promise<TRepositoryAccount> {
     const path = await this.gitService.getRepositoryPath(projectId);
-
-    await this.gitConfig.restore(path);
-    await this.prisma.project.update({
-      where: { id: projectId },
-      data: { gitAccount: { disconnect: true } },
-    });
+    await this.gitConfigRelease.release({ id: projectId, path }, (tx) =>
+      tx.project.update({
+        where: { id: projectId },
+        data: { gitAccount: { disconnect: true } },
+      }),
+    );
 
     return this.read(projectId, path);
   }
@@ -305,17 +311,10 @@ export class ProjectGitAccountService implements OnModuleInit {
     const selected = project.gitAccount;
     const { user, localKeys, backup } = config;
     const usesSshKey = hasSshKeyApplied(config);
-    const identityAndLoginKeys = [
-      'user.name',
-      'user.email',
-      ...toLoginOrigins(remotes).flatMap((origin) => [
-        `credential.${origin}.helper`,
-        `credential.${origin}.username`,
-      ]),
-      ...(remotes.some(({ protocol }) => protocol === 'ssh')
-        ? [SSH_COMMAND.toLowerCase()]
-        : []),
-    ];
+    const identityAndLoginKeys = listedAccountKeys(
+      toLoginOrigins(remotes),
+      remotes.some(({ protocol }) => protocol === 'ssh'),
+    );
 
     return {
       account: selected,
@@ -503,10 +502,7 @@ function requireSwitchableRemote(
   const named = remotes.filter((remote) => remote.name === name);
   const [remote] = named;
   const canSwitch =
-    named.length === 1 &&
-    (protocol === 'ssh'
-      ? remote.protocol === 'https' && remote.host === account.host
-      : isSshRemoteOf(remote, account));
+    named.length === 1 && canSwitchRemote(remote, account, protocol);
 
   if (!canSwitch) {
     throw new ConflictException(
@@ -558,8 +554,8 @@ function findOrigins(account: TGitAccountKey, remotes: TNamedRemote[]) {
 
   if (remotes.length === 0) return [`https://${host}`];
 
-  const matching = remotes.filter(
-    (remote) => remote.host === host || isSshRemoteOf(remote, account),
+  const matching = remotes.filter((remote) =>
+    isRemoteOfAccount(remote, account),
   );
 
   if (matching.length === 0) {
@@ -581,14 +577,6 @@ function toRepositoryRemote(
     urlHost: remote.urlHost,
     auth: classifyRemoteAuth(remote, selected, usesSshKey),
   };
-}
-
-// An alias keeps the key the user gave it, so only the host itself gets the key of the account.
-function isSshRemoteOf(
-  { protocol, urlHost }: TNamedRemote,
-  account: TGitAccountKey,
-) {
-  return protocol === 'ssh' && urlHost === toSshHost(account);
 }
 
 // Whether the SSH command in the repository is the one DCC wrote, not what it replaced.

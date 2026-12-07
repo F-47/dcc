@@ -1,6 +1,7 @@
 import { type TGitAccount, MANUAL_GIT_SOURCE } from '@dcc/shared';
 import { shellQuote } from '../common/run-tool.js';
 import type { TGitConfig } from '../git/git-config.service.js';
+import { loginKeys } from '../git/account-config-keys.js';
 
 type TToolPaths = { gh: string | null; glab: string | null };
 
@@ -20,8 +21,10 @@ export function buildAccountConfig(
   };
 
   for (const origin of origins) {
-    config[`credential.${origin}.helper`] = helpers;
-    config[`credential.${origin}.username`] = [account.username];
+    const [helperKey, usernameKey] = loginKeys(origin);
+
+    config[helperKey] = helpers;
+    config[usernameKey] = [account.username];
   }
 
   return config;

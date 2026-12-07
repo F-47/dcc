@@ -1,9 +1,5 @@
-import type { TGitAccountKey, TSshKeyCheck } from '@dcc/shared';
-import {
-  accountConfigPath,
-  findConnection,
-  toSshHost,
-} from '../ssh-account.config.js';
+import { toSshHost, type TGitAccountKey, type TSshKeyCheck } from '@dcc/shared';
+import { accountConfigPath, findConnection } from '../ssh-account.config.js';
 import { runSsh } from '../ssh-client.js';
 import {
   isImpostor,

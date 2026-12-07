@@ -29,6 +29,7 @@ import type { PrismaService } from '../prisma/prisma.service.js';
 import type { ProjectsService } from '../projects/projects.service.js';
 import { ProjectGitAccountService } from './project-git-account.service.js';
 import { GitConfigService } from '../git/git-config.service.js';
+import { GitConfigReleaseService } from '../git/git-config-release.service.js';
 import { GitRemotesService } from './git-remotes.service.js';
 import { GitCommands } from '../git/git.commands.js';
 import { GitService } from '../git/git.service.js';
@@ -261,7 +262,16 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
     const prisma = {
       project: {
         findUniqueOrThrow: ({ where }: { where: { id: number } }) =>
-          Promise.resolve({ gitAccount: selections.get(where.id) ?? null }),
+          Promise.resolve({
+            gitAccount: selections.get(where.id) ?? null,
+            gitAccountId: selections.get(where.id) ? where.id : null,
+          }),
+        findMany: ({ where }: { where: { id: { not: number } } }) =>
+          Promise.resolve(
+            [...selections]
+              .filter(([id, selection]) => id !== where.id.not && selection)
+              .map(([id]) => ({ path: pathOf(id) })),
+          ),
         update: vi.fn(
           ({
             where,
@@ -282,6 +292,7 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
           },
         ),
       },
+      $transaction: (work: (tx: unknown) => Promise<unknown>) => work(prisma),
     } as unknown as PrismaService;
     const accountsService = {
       findOne: (key: { host: string; username: string }) => {
@@ -294,11 +305,14 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
     } as unknown as GitAccountsService;
 
     sshKeys.findCommand.mockReset().mockResolvedValue(null);
+    const gitConfig = new GitConfigService(gitCommands);
+
     service = new ProjectGitAccountService(
       prisma,
       gitService,
       accountsService,
-      new GitConfigService(gitCommands),
+      gitConfig,
+      new GitConfigReleaseService(prisma, gitConfig),
       new GitRemotesService(gitCommands),
       gitCommands,
       sshKeys as unknown as GitSshKeysService,
