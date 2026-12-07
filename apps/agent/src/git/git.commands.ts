@@ -4,25 +4,17 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { execFile } from 'node:child_process';
 import { stat } from 'node:fs/promises';
-import { promisify } from 'node:util';
 import { errorCodeOf } from '../common/file-checks.js';
+import { runTool } from '../common/run-tool.js';
 
-const execFileAsync = promisify(execFile);
+const GIT_TIMEOUT_MS = 30_000;
 
 @Injectable()
 export class GitCommands {
   async run(args: string[], cwd: string): Promise<string> {
     try {
-      const { stdout } = await execFileAsync('git', args, {
-        cwd,
-        encoding: 'utf8',
-        windowsHide: true,
-        maxBuffer: 1024 * 1024,
-      });
-
-      return stdout;
+      return await runTool('git', args, { cwd, timeout: GIT_TIMEOUT_MS });
     } catch (error) {
       if (errorCodeOf(error) === 'ENOENT') {
         throw new ServiceUnavailableException(
