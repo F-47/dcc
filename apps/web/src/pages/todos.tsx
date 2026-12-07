@@ -31,13 +31,13 @@ import { toast } from "@/components/ui/toast";
 import TodoForm from "@/features/todos/todo-form";
 import { describeApiError } from "@/services/axios";
 import { useDeleteTodo, useGetTodos, useSetTodoCompletion } from "@/services/todos";
-import { formatDate } from "@/utils/date";
+import { formatDate, todayLocalDay } from "@/utils/date";
 import { STATE_TONES, TONES } from "@/utils/tone";
 
 function isOverdue(todo: TGetTodo): boolean {
   if (!todo.dueDate || todo.isCompleted) return false;
 
-  return new Date(todo.dueDate).getTime() < Date.now();
+  return todo.dueDate.slice(0, 10) < todayLocalDay();
 }
 
 function TodosPage() {
@@ -236,7 +236,7 @@ function TodosPage() {
                         {todo.dueDate && (
                           <Badge variant={overdue ? "destructive" : "outline"} className="gap-1">
                             <CalendarClock className="size-3" />
-                            {overdue ? "Overdue" : "Due"} {formatDate(todo.dueDate, "date")}
+                            {overdue ? "Overdue" : "Due"} {formatDate(todo.dueDate, "calendarDay")}
                           </Badge>
                         )}
 
