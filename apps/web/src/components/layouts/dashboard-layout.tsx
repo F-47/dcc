@@ -1,4 +1,4 @@
-import { CircleUser, FolderKanban, LayoutDashboard, ServerNasIcon, Workflow } from "lucide-react";
+import { Bot, CircleUser, FolderKanban, LayoutDashboard, ServerNasIcon, Workflow } from "lucide-react";
 import { Outlet } from "react-router";
 import AgentOfflineBanner from "@/components/agent-offline-banner";
 import Header from "./header";
@@ -15,6 +15,7 @@ function DashboardLayout() {
             <SidebarNavLink label="Projects" href="/projects" icon={FolderKanban} />
             <SidebarNavLink label="Dev Servers" href="/dev-servers" icon={ServerNasIcon} />
             <SidebarNavLink label="Workflows" href="/workflows" icon={Workflow} />
+            <SidebarNavLink label="AI" href="/ai" icon={Bot} />
             <SidebarNavLink label="Git Accounts" href="/git-accounts" icon={CircleUser} />
           </div>
         </nav>

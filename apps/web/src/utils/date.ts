@@ -1,5 +1,6 @@
 const DATE_FORMATS = {
   dateTime: { dateStyle: "medium", timeStyle: "short" },
+  date: { dateStyle: "medium" },
   calendarDay: { dateStyle: "medium", timeZone: "UTC" },
   calendarWeekday: { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" },
   calendarMonth: { month: "short", timeZone: "UTC" },

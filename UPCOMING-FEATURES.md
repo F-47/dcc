@@ -4,14 +4,19 @@ Planned features, worked on one at a time in the order below. Move a feature to 
 
 ## Status
 
-| #   | Feature              | Status  |
-| --- | -------------------- | ------- |
-| 1   | Dashboard stats      | Done |
-| 2   | Code viewer          | Done |
-| 3   | Bookmarks            | Done |
-| 4   | Workflows            | In review |
-| 5   | AI with local agents | Planned |
-| 6   | Project skills       | Idea    |
+| #   | Feature                  | Status               |
+| --- | ------------------------ | -------------------- |
+| 1   | Dashboard stats          | Done                 |
+| 2   | Code viewer              | Done                 |
+| 3   | Bookmarks                | Done                 |
+| 4   | Workflows                | Done                 |
+| 5   | AI tools and skills      | In review            |
+| 6   | AI usage and plan        | Planned              |
+| 7   | AI activity per project  | Idea                 |
+| 8   | Skill health and cleanup | Idea                 |
+| 9   | Install skills           | Idea                 |
+| 10  | MCP servers              | Idea                 |
+| 11  | AI agent runs            | Planned              |
 
 ## 1. Dashboard stats
 
@@ -173,7 +178,109 @@ Later:
 - Docker steps (start or stop containers): skipped for now, the Docker module only reads status today.
 - A Run button on the dashboard.
 
-## 5. AI with local agents
+## 5. AI tools and skills
+
+See which AI coding tools are installed, install the missing ones, and see every skill they can use, globally and per project.
+
+Decisions:
+
+- Tools in the first version: Claude Code, OpenCode and Codex. Gemini CLI and Copilot later.
+- Detect a tool by finding its command (`claude`, `opencode`, `codex`) and reading `<command> --version`.
+- Tools that aren't installed get an Install button that opens a terminal window running the official command, plus a Copy button and a Refresh to detect again:
+  - Claude Code: `irm https://claude.ai/install.ps1 | iex` on Windows, `curl -fsSL https://claude.ai/install.sh | bash` elsewhere.
+  - OpenCode: `npm install -g @opencode/cli` on Windows (its docs list no Windows package manager), `curl -fsSL https://opencode.ai/v2/install | bash` elsewhere.
+  - Codex: `npm install -g @openai/codex` on Windows, `curl -fsSL https://chatgpt.com/codex/install.sh | sh` elsewhere.
+- A skill is a folder with a `SKILL.md`; every tool uses the same format. Show each skill once, keyed by its real path after following links, with name and description from its front matter (`yaml` package, already installed).
+- Each skill gets a badge for every tool that reads its folder (from each tool's docs):
+
+  | Folder                                          | Claude Code | OpenCode | Codex |
+  | ----------------------------------------------- | ----------- | -------- | ----- |
+  | `~/.claude/skills`, `.claude/skills`            | yes         | yes      |       |
+  | `~/.config/opencode/skills`, `.opencode/skills` |             | yes      |       |
+  | `~/.agents/skills`, `.agents/skills`            |             | yes      | yes   |
+
+- An **AI** page in the sidebar with two sections:
+  - **Tools**: one card per tool with version and status, and Install / Copy for missing ones. The page checks again when you come back to the tab, with a Refresh button as backup.
+  - **Skills**: one table of global skills with name, short description, tool badges, uses and an **Unused** badge. Search, plus filters for tool and "unused only".
+- An **AI** tab on each project: its instruction files (`CLAUDE.md`, `AGENTS.md`, opening in the code viewer), its project skills, and usage counted only from sessions that ran in that project.
+- Clicking a skill opens a side panel: folder, which tools see it, usage, and the `SKILL.md` text highlighted as Markdown with the code viewer's Shiki setup. Rendered Markdown later.
+- Skipped while scanning: dot folders (`.trash`, Codex's `.system`). Claude Code's `synced` folder (skills synced from claude.ai) counts as global.
+- Skills can be deleted: links are removed and the real folder moves to a `.trash` folder next to it, so it can be restored by hand. A real folder outside the skill folders is left alone; only its links go. Skills synced from claude.ai cannot be deleted here.
+- A skill's folder opens in the file manager (Explorer, Finder or `xdg-open`).
+- Skills sync between tools with links (junctions on Windows): a skill missing a tool gets a link in that tool's folder, `~/.agents/skills` for Codex and `~/.claude/skills` for Claude Code (OpenCode reads both). One skill from its panel, or all at once after a preview. A name already taken in the target folder is skipped and shown as a clash. claude.ai skills are not synced.
+- Lists and usage refresh when the browser tab gets focus again, so skills added, edited or removed elsewhere show up on return.
+
+Skill usage:
+
+- Count how often each skill was used, and flag skills with no recorded use as **Unused**, from the history each tool keeps on disk:
+  - Claude Code: session files in `~/.claude/projects/**/*.jsonl`. A use is a `Skill` tool call, or the user typing `/<skill-name>`. The same call can be written twice, so each call id counts once.
+  - OpenCode: its SQLite database `~/.local/share/opencode/opencode.db`, `part` rows whose tool is `skill` (`state.input.name`). Read with Node's built-in `node:sqlite`, read-only.
+  - Codex: session files listed in `threads.rollout_path` of `~/.codex/state_5.sqlite` (and `~/.codex/sessions`). A use is a `$<skill-name>` mention or a read of `<skill>/SKILL.md`. Untested: no Codex history on the dev machine yet, so check it against a real session file.
+- Show "Used N times · last <date>", split by tool, and say how far back the history goes (Claude Code deletes sessions after 30 days by default).
+- Counted when the AI page opens and kept in memory; later visits re-read only the history files that changed. Refresh forces a full count. Nothing is saved to dcc's database.
+- Uses of skills that aren't on disk (built-in or deleted ones) are left out.
+- Skills are matched by name; two skills with the same name can't be told apart.
+- Only counts and dates leave the history files; dcc never stores or sends conversation content.
+
+Later:
+
+- Install, remove or link skills between tools.
+- Gemini CLI, Copilot CLI and other tools.
+- Claude Code plugin skills and nested project skills (`apps/web/.claude/skills`).
+
+## 6. AI usage and plan
+
+A "Usage" card on the AI page: tokens per tool, cost where the tool records it, and the Claude plan.
+
+What each tool stores (checked on this machine):
+
+| Tool        | Tokens                                                               | Cost                    | Plan                                                                                                                  |
+| ----------- | -------------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Claude Code | per message in session files: input, output, cache read, cache write | not stored              | `~/.claude.json` `oauthAccount`: plan type (e.g. Pro), billing type, subscription start date. No end or renewal date. |
+| OpenCode    | per session in its database                                          | per session, in dollars | none; shows the providers and models used                                                                             |
+| Codex       | token counts in session files (documented, untested)                 | not stored              | in its login file once signed in                                                                                      |
+
+Decisions so far:
+
+- Show tokens for every tool, and cost only where the tool records it, labelled as such. No estimated API cost for subscription users: they don't pay per token.
+- Read plan labels only, never tokens or keys. Never call a provider's API with the user's login to fetch a renewal date.
+
+## 7. AI activity per project
+
+How much each project uses AI: sessions and skill uses per project over the last 30 days, split by tool. Both Claude Code and OpenCode record the folder each session ran in, and the usage scan already reads them.
+
+Open questions:
+
+- A card on the AI page, a section on each project's AI tab, or both?
+- Count sessions, messages or tokens?
+
+## 8. Skill health and cleanup
+
+Warnings on the AI page for skills that are likely broken or forgotten, with a cleanup view:
+
+- `SKILL.md` with no `description` (tools pick skills by their description).
+- Duplicates: two skills with the same name in different folders, or the same skill copied instead of linked.
+- Links that point to a folder that no longer exists.
+- Unused skills, from the usage counts, with a "clean up" list to delete several at once (deleting moves to `.trash`).
+
+## 9. Install skills
+
+Search the `npx skills` registry (used by the `find-skills` skill) from the AI page and install a skill with one click, globally or into a project. After installing, offer to sync it to all tools.
+
+Open questions:
+
+- Run `npx skills add` in a terminal window like tool installs, or in the background with the output shown in dcc?
+
+## 10. MCP servers
+
+List the MCP servers each tool has set up, read from their config files (Claude Code, OpenCode, Codex), with which tools have each one. Read-only first; syncing servers between tools later, like skills.
+
+Open questions:
+
+- Check each tool's config file locations and formats in their docs before building.
+- Hide secrets in server settings (env vars, headers) when showing them.
+
+## 11. AI agent runs
 
 Use the AI agent CLI the user already has installed (Claude Code, Codex, Gemini CLI, …) from inside dcc, with their own login and subscription. dcc stores no API keys.
 
@@ -188,6 +295,7 @@ Decisions:
 
 Places to use it:
 
+- A "Run" panel: pick a project, a tool and a prompt, or "run this skill", and watch the output stream live.
 - A chat panel scoped to the current project.
 - Commit message from the staged diff.
 - "Explain this error" on dev server logs and failed workflow steps.
@@ -199,25 +307,10 @@ Open questions:
 - Keep the conversation between messages (`claude --resume`, `codex exec resume`) or start fresh each time?
 - Check each CLI's current flags before building; they change often.
 
-## 6. Project skills
-
-List the AI agent skills that apply to a project, so you can see what an agent working in it knows how to do.
-
-Ideas:
-
-- Read project skills from `<project>/.claude/skills/*/SKILL.md` (and `.agents/skills` or similar for other agents), plus the user's global ones from `~/.claude/skills`, labelled "Project" or "Global".
-- Show each skill's name and `description:` from its front matter; clicking one opens its `SKILL.md` in the code viewer.
-- Also list the project's agent instruction files (`CLAUDE.md`, `AGENTS.md`) at the top.
-- Pairs with #5: start an agent with a chosen skill from the list.
-
-Open questions:
-
-- A tab of its own, or a section on the project overview?
-- Show which skills are global but overridden by a project skill of the same name?
-
 ## Done
 
 - Dashboard stats, code viewer and bookmarks: merged 2026-12-08.
+- Workflows: merged 2026-12-08.
 
 ## Dropped
 

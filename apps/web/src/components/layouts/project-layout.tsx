@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { FileCode2, FileDiff, GitBranch, History, LayoutDashboard, LayoutGridIcon, ListTodo, ServerIcon } from "lucide-react";
+import { Bot, FileCode2, FileDiff, GitBranch, History, LayoutDashboard, LayoutGridIcon, ListTodo, ServerIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
 import AgentOfflineBanner from "@/components/agent-offline-banner";
@@ -51,6 +51,11 @@ function ProjectLayout() {
       href: `/projects/${projectId}/code`,
       icon: FileCode2,
       end: false,
+    },
+    {
+      label: "AI",
+      href: `/projects/${projectId}/ai`,
+      icon: Bot,
     },
     {
       label: "Todos",
@@ -106,6 +111,7 @@ function ProjectLayout() {
     "/git/changes": [gitCrumb, { label: "Changes" }],
     "/git/history": [gitCrumb, { label: "History" }],
     "/code": [{ label: "Code" }],
+    "/ai": [{ label: "AI" }],
     "/todos": [{ label: "Todos" }],
     "/dev-servers": [{ label: "Dev Servers" }],
     "/dev-servers/logs": [{ label: "Dev Servers", href: `${basePath}/dev-servers` }, { label: "Logs" }],
