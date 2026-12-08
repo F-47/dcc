@@ -22,6 +22,7 @@ import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProjectGitAccountModule } from './project-git-account/project-git-account.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
+import { BookmarksModule } from './bookmarks/bookmarks.module.js';
 import { FilesModule } from './files/files.module.js';
 import { StatsModule } from './stats/stats.module.js';
 import { TodosModule } from './todos/todos.module.js';
@@ -47,6 +48,7 @@ import { TodosModule } from './todos/todos.module.js';
     DockerModule,
     StatsModule,
     FilesModule,
+    BookmarksModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
