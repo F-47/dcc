@@ -1,11 +1,12 @@
 import { ArrowLeft, ScrollText } from "lucide-react";
 import { Link, useParams } from "react-router";
+import { devServerCommandLine, devServerLabel } from "@dcc/shared";
 import PageIntro from "@/components/page-intro";
 import { Button } from "@/components/ui/button";
 import DevServerStatusBadge from "@/features/dev-servers/dev-server-status-badge";
 import LogViewer from "@/features/dev-servers/log-viewer";
 import { useDevServerLogs, type TLogConnection } from "@/services/dev-server-logs";
-import { useGetProjectDevServers } from "@/services/dev-servers";
+import { useGetDevServers } from "@/services/dev-servers";
 
 const CONNECTION_LABELS: Record<TLogConnection, string> = {
   connecting: "Connecting...",
@@ -22,9 +23,9 @@ const CONNECTION_DOTS: Record<TLogConnection, string> = {
 };
 
 function DevServerLogsPage() {
-  const { projectId = "", serverId = "" } = useParams<{ projectId: string; serverId: string }>();
-  const serversQuery = useGetProjectDevServers(projectId);
-  const { logs, connection, error } = useDevServerLogs(projectId, serverId);
+  const { projectId, serverId = "" } = useParams<{ projectId: string; serverId: string }>();
+  const serversQuery = useGetDevServers();
+  const { logs, connection, error } = useDevServerLogs(serverId);
 
   const server = serversQuery.data?.find((item) => item.id === serverId);
 
@@ -34,14 +35,18 @@ function DevServerLogsPage() {
         <PageIntro
           icon={ScrollText}
           category="Development"
-          title={server ? `${server.script} logs` : "Server logs"}
+          title={server ? `${devServerLabel(server)} logs` : "Server logs"}
           description={
             server
-              ? `${server.packageManager} run ${server.script}${server.workspacePath === "." ? "" : ` · ${server.workspacePath}`}`
+              ? `${devServerCommandLine(server)}${server.workspacePath === "." ? "" : ` · ${server.workspacePath}`}`
               : "Live output from this development server."
           }
         />
-        <Button variant="outline" nativeButton={false} render={<Link to={`/projects/${projectId}/dev-servers`} />}>
+        <Button
+          variant="outline"
+          nativeButton={false}
+          render={<Link to={projectId ? `/projects/${projectId}/dev-servers` : "/dev-servers"} />}
+        >
           <ArrowLeft className="size-4" />
           Dev servers
         </Button>

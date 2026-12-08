@@ -15,15 +15,20 @@ import {
 } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { stat } from 'node:fs/promises';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { promisify } from 'node:util';
 import { Subject } from 'rxjs';
 import {
+  devServerLabel,
   parsePackageManager,
   type TDevServer,
   type TDevServerLog,
   type TDevServerLogsAppended,
+  type TDevServerWorkflow,
+  type TPackageManager,
   type TStartDevServerPayload,
+  type TStartDevServerRequest,
 } from '@dcc/shared';
 import { errorCodeOf } from '../common/file-checks.js';
 import { ProjectsService } from '../projects/projects.service.js';
@@ -52,8 +57,41 @@ type TManagedDevServer = Omit<TDevServer, 'startedAt' | 'stoppedAt'> &
   TLogBuffer & {
     startedAt: Date;
     stoppedAt: Date | null;
+    cwd: string;
     process: ChildProcess;
   };
+
+type TProject = Awaited<ReturnType<ProjectsService['findOne']>>;
+
+type TRunPlan = {
+  script: string | null;
+  command: string | null;
+  packageManager: TPackageManager | null;
+  file: string;
+  args: string[];
+  useShell: boolean;
+};
+
+type TLaunch = {
+  projectId: number | null;
+  projectName: string | null;
+  workflow: TDevServerWorkflow | null;
+  cwd: string;
+  workspacePath: string;
+  plan: TRunPlan;
+  port?: number;
+};
+
+function planCommand(command: string): TRunPlan {
+  return {
+    script: null,
+    command,
+    packageManager: null,
+    file: command,
+    args: [],
+    useShell: true,
+  };
+}
 
 function isActive(server: TManagedDevServer): boolean {
   return server.status === 'STARTING' || server.status === 'RUNNING';
@@ -83,9 +121,7 @@ export class DevServersService implements OnApplicationShutdown {
   async onApplicationShutdown(): Promise<void> {
     const active = this.allServers.filter(isActive);
 
-    await Promise.allSettled(
-      active.map((server) => this.stop(server.projectId, server.id)),
-    );
+    await Promise.allSettled(active.map((server) => this.stop(server.id)));
   }
 
   findAll(): TDevServer[] {
@@ -98,22 +134,57 @@ export class DevServersService implements OnApplicationShutdown {
       .map((server) => this.toResponse(server));
   }
 
-  getLogs(projectId: number, serverId: string): TDevServerLog[] {
-    return [...this.getServer(projectId, serverId).logs];
+  findOne(serverId: string): TDevServer {
+    return this.toResponse(this.getServer(serverId));
   }
 
-  start(
-    projectId: number,
-    options: TStartDevServerPayload,
-  ): Promise<TDevServer> {
-    return this.launch(projectId, options);
+  findActive(
+    match: Pick<
+      TDevServer,
+      'projectId' | 'workspacePath' | 'script' | 'command'
+    >,
+  ): TDevServer | null {
+    const server = this.allServers.find(
+      (candidate) =>
+        isActive(candidate) &&
+        candidate.projectId === match.projectId &&
+        candidate.workspacePath === match.workspacePath &&
+        candidate.script === match.script &&
+        candidate.command === match.command,
+    );
+
+    return server ? this.toResponse(server) : null;
   }
 
-  private async launch(
+  getLogs(serverId: string): TDevServerLog[] {
+    return [...this.getServer(serverId).logs];
+  }
+
+  async start(
     projectId: number,
-    options: TStartDevServerPayload,
-    previous?: TManagedDevServer,
+    options: TStartDevServerRequest,
+    workflow: TDevServerWorkflow | null = null,
   ): Promise<TDevServer> {
+    return this.spawnServer(
+      await this.planProjectLaunch(projectId, options, workflow),
+    );
+  }
+
+  async startInFolder(
+    cwd: string,
+    command: string,
+    workflow: TDevServerWorkflow | null = null,
+  ): Promise<TDevServer> {
+    return this.spawnServer(
+      await this.planFolderLaunch(cwd, command, workflow),
+    );
+  }
+
+  private async planProjectLaunch(
+    projectId: number,
+    options: TStartDevServerRequest,
+    workflow: TDevServerWorkflow | null,
+  ): Promise<TLaunch> {
     const project = await this.projectsService.findOne(projectId);
     const projectPath = resolve(project.path);
 
@@ -130,33 +201,54 @@ export class DevServersService implements OnApplicationShutdown {
       );
     }
 
-    const workspacePackageJson = await readPackageJson(workspacePath).catch(
-      () => null,
+    const plan =
+      'command' in options
+        ? planCommand(options.command)
+        : await this.planScript(project, projectPath, workspacePath, options);
+
+    return {
+      projectId,
+      projectName: project.name,
+      workflow,
+      cwd: workspacePath,
+      workspacePath: options.workspacePath,
+      plan,
+      port: options.port,
+    };
+  }
+
+  private async planFolderLaunch(
+    cwd: string,
+    command: string,
+    workflow: TDevServerWorkflow | null,
+  ): Promise<TLaunch> {
+    const folder = resolve(cwd);
+    const isFolder = await stat(folder).then(
+      (info) => info.isDirectory(),
+      () => false,
     );
 
-    const scriptCommand = workspacePackageJson?.scripts?.[options.script];
-
-    if (!scriptCommand) {
-      throw new BadRequestException(
-        `Script "${options.script}" does not exist in the selected workspace`,
-      );
+    if (!isFolder) {
+      throw new BadRequestException(`Folder "${folder}" does not exist`);
     }
 
-    const workspace = project.packages.find(
-      (pkg) => resolve(projectPath, pkg.path) === workspacePath,
-    );
-    const packageManager = parsePackageManager(
-      workspace?.packageManager ?? project.metadata?.packageManager,
-    );
+    return {
+      projectId: null,
+      projectName: null,
+      workflow,
+      cwd: folder,
+      workspacePath: folder,
+      plan: planCommand(command),
+    };
+  }
 
-    if (!packageManager) {
-      throw new BadRequestException(
-        'Unable to detect the project package manager',
-      );
-    }
-
-    if (options.port !== undefined) {
-      await this.ensurePortAvailable(options.port);
+  private async spawnServer(
+    launch: TLaunch,
+    previous?: TManagedDevServer,
+  ): Promise<TDevServer> {
+    const { plan } = launch;
+    if (launch.port !== undefined) {
+      await this.ensurePortAvailable(launch.port);
     }
 
     if (previous && this.servers.get(previous.id) !== previous) {
@@ -168,40 +260,34 @@ export class DevServersService implements OnApplicationShutdown {
     const id = previous?.id ?? randomUUID();
 
     const spawnOptions: SpawnOptions = {
-      cwd: workspacePath,
+      cwd: launch.cwd,
       env: {
         ...process.env,
         // Set for the agent in main.ts. A project's own scripts keep Windows' normal lookup.
         NoDefaultCurrentDirectoryInExePath: undefined,
-        ...(options.port !== undefined ? { PORT: String(options.port) } : {}),
+        ...(launch.port !== undefined ? { PORT: String(launch.port) } : {}),
       },
       detached: process.platform !== 'win32',
       stdio: ['ignore', 'pipe', 'pipe'],
     };
 
-    const args = buildRunArgs(
-      packageManager,
-      options.script,
-      scriptCommand,
-      options.port,
-    );
-
-    const child =
-      process.platform === 'win32'
-        ? spawn(`${packageManager} ${args.join(' ')}`, {
-            ...spawnOptions,
-            shell: true,
-          })
-        : spawn(packageManager, args, spawnOptions);
+    const child = plan.useShell
+      ? spawn([plan.file, ...plan.args].join(' '), {
+          ...spawnOptions,
+          shell: true,
+        })
+      : spawn(plan.file, plan.args, spawnOptions);
 
     const server: TManagedDevServer = {
       id,
-      projectId,
-      projectName: project.name,
-      workspacePath: options.workspacePath,
-      script: options.script,
-      packageManager,
-      port: options.port ?? null,
+      projectId: launch.projectId,
+      projectName: launch.projectName,
+      workflow: launch.workflow,
+      workspacePath: launch.workspacePath,
+      script: plan.script,
+      command: plan.command,
+      packageManager: plan.packageManager,
+      port: launch.port ?? null,
       url: null,
       pid: child.pid ?? null,
       status: 'STARTING',
@@ -209,6 +295,7 @@ export class DevServersService implements OnApplicationShutdown {
       stoppedAt: null,
       error: null,
       ...createLogBuffer(previous),
+      cwd: launch.cwd,
       process: child,
     };
 
@@ -277,8 +364,8 @@ export class DevServersService implements OnApplicationShutdown {
     return this.toResponse(server);
   }
 
-  async stop(projectId: number, serverId: string): Promise<TDevServer> {
-    const server = this.getServer(projectId, serverId);
+  async stop(serverId: string): Promise<TDevServer> {
+    const server = this.getServer(serverId);
 
     if (isFinished(server)) {
       return this.toResponse(server);
@@ -315,26 +402,82 @@ export class DevServersService implements OnApplicationShutdown {
     return this.toResponse(server);
   }
 
-  async remove(projectId: number, serverId: string): Promise<void> {
-    await this.stop(projectId, serverId);
+  async remove(serverId: string): Promise<void> {
+    await this.stop(serverId);
     this.servers.delete(serverId);
   }
 
-  async restart(projectId: number, serverId: string): Promise<TDevServer> {
-    const previous = this.getServer(projectId, serverId);
-    const { workspacePath, script, port } = previous;
+  async restart(serverId: string): Promise<TDevServer> {
+    const previous = this.getServer(serverId);
+    const { projectId, workflow, workspacePath, script, command, port } =
+      previous;
 
-    const stopped = await this.stop(projectId, serverId);
+    const stopped = await this.stop(serverId);
 
     if (!isFinished(stopped)) {
       throw new ConflictException("Couldn't stop the development server");
     }
 
-    return this.launch(
-      projectId,
-      { workspacePath, script, port: port ?? undefined },
-      previous,
+    const launch =
+      projectId === null
+        ? await this.planFolderLaunch(previous.cwd, command ?? '', workflow)
+        : await this.planProjectLaunch(
+            projectId,
+            {
+              workspacePath,
+              ...(script ? { script } : { command: command ?? '' }),
+              port: port ?? undefined,
+            },
+            workflow,
+          );
+
+    return this.spawnServer(launch, previous);
+  }
+
+  private async planScript(
+    project: TProject,
+    projectPath: string,
+    workspacePath: string,
+    options: TStartDevServerPayload,
+  ): Promise<TRunPlan> {
+    const workspacePackageJson = await readPackageJson(workspacePath).catch(
+      () => null,
     );
+
+    const scriptCommand = workspacePackageJson?.scripts?.[options.script];
+
+    if (!scriptCommand) {
+      throw new BadRequestException(
+        `Script "${options.script}" does not exist in the selected workspace`,
+      );
+    }
+
+    const workspace = project.packages.find(
+      (pkg) => resolve(projectPath, pkg.path) === workspacePath,
+    );
+    const packageManager = parsePackageManager(
+      workspace?.packageManager ?? project.metadata?.packageManager,
+    );
+
+    if (!packageManager) {
+      throw new BadRequestException(
+        'Unable to detect the project package manager',
+      );
+    }
+
+    return {
+      script: options.script,
+      command: null,
+      packageManager,
+      file: packageManager,
+      args: buildRunArgs(
+        packageManager,
+        options.script,
+        scriptCommand,
+        options.port,
+      ),
+      useShell: process.platform === 'win32',
+    };
   }
 
   private publishLogs(server: TManagedDevServer, logs: TDevServerLog[]): void {
@@ -352,7 +495,7 @@ export class DevServersService implements OnApplicationShutdown {
 
     if (owner) {
       throw new ConflictException(
-        `Port ${port} is already used by ${owner.projectName} (${owner.script})`,
+        `Port ${port} is already used by ${owner.projectName ?? owner.workflow?.name ?? 'another server'} (${devServerLabel(owner)})`,
       );
     }
 
@@ -370,10 +513,10 @@ export class DevServersService implements OnApplicationShutdown {
     }
   }
 
-  private getServer(projectId: number, serverId: string): TManagedDevServer {
+  private getServer(serverId: string): TManagedDevServer {
     const server = this.servers.get(serverId);
 
-    if (!server || server.projectId !== projectId) {
+    if (!server) {
       throw new NotFoundException('Development server not found');
     }
 
@@ -385,7 +528,8 @@ export class DevServersService implements OnApplicationShutdown {
       const isSameScript =
         server.projectId === next.projectId &&
         server.workspacePath === next.workspacePath &&
-        server.script === next.script;
+        server.script === next.script &&
+        server.command === next.command;
 
       if (isSameScript && isFinished(server)) {
         this.servers.delete(id);
@@ -406,8 +550,10 @@ export class DevServersService implements OnApplicationShutdown {
       id: server.id,
       projectId: server.projectId,
       projectName: server.projectName,
+      workflow: server.workflow,
       workspacePath: server.workspacePath,
       script: server.script,
+      command: server.command,
       packageManager: server.packageManager,
       port: server.port,
       url: server.url,

@@ -1,6 +1,6 @@
 import {
-  type TStartDevServerPayload,
-  startDevServerPayloadSchema,
+  type TStartDevServerRequest,
+  startDevServerRequestSchema,
 } from '@dcc/shared';
 import {
   Controller,
@@ -30,33 +30,24 @@ export class DevServersController {
   @Post('projects/:projectId/dev-servers')
   start(
     @Param('projectId', ParseIntPipe) projectId: number,
-    @ZodBody(startDevServerPayloadSchema)
-    data: TStartDevServerPayload,
+    @ZodBody(startDevServerRequestSchema)
+    data: TStartDevServerRequest,
   ) {
     return this.devServersService.start(projectId, data);
   }
 
-  @Post('projects/:projectId/dev-servers/:serverId/stop')
-  stop(
-    @Param('projectId', ParseIntPipe) projectId: number,
-    @Param('serverId') serverId: string,
-  ) {
-    return this.devServersService.stop(projectId, serverId);
+  @Post('dev-servers/:serverId/stop')
+  stop(@Param('serverId') serverId: string) {
+    return this.devServersService.stop(serverId);
   }
 
-  @Post('projects/:projectId/dev-servers/:serverId/restart')
-  restart(
-    @Param('projectId', ParseIntPipe) projectId: number,
-    @Param('serverId') serverId: string,
-  ) {
-    return this.devServersService.restart(projectId, serverId);
+  @Post('dev-servers/:serverId/restart')
+  restart(@Param('serverId') serverId: string) {
+    return this.devServersService.restart(serverId);
   }
 
-  @Delete('projects/:projectId/dev-servers/:serverId')
-  remove(
-    @Param('projectId', ParseIntPipe) projectId: number,
-    @Param('serverId') serverId: string,
-  ) {
-    return this.devServersService.remove(projectId, serverId);
+  @Delete('dev-servers/:serverId')
+  remove(@Param('serverId') serverId: string) {
+    return this.devServersService.remove(serverId);
   }
 }

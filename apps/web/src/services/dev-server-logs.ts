@@ -21,7 +21,7 @@ function mergeLogs(current: TDevServerLog[], incoming: TDevServerLog[]) {
   return [...bySeq.values()].sort((a, b) => a.seq - b.seq).slice(-DEV_SERVER_LOG_LIMIT);
 }
 
-export function useDevServerLogs(projectId: string, serverId: string) {
+export function useDevServerLogs(serverId: string) {
   const [logs, setLogs] = useState<TDevServerLog[]>([]);
   const [connection, setConnection] = useState<TLogConnection>("connecting");
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +50,7 @@ export function useDevServerLogs(projectId: string, serverId: string) {
     };
 
     const subscribe = async () => {
-      const payload: TSubscribeDevServerLogsPayload = { projectId: Number(projectId), serverId };
+      const payload: TSubscribeDevServerLogsPayload = { serverId };
 
       try {
         const reply: TSubscribeDevServerLogsReply = await socket
@@ -93,7 +93,7 @@ export function useDevServerLogs(projectId: string, serverId: string) {
       setConnection("connecting");
       setError(null);
     };
-  }, [projectId, serverId]);
+  }, [serverId]);
 
   return { logs, connection, error };
 }

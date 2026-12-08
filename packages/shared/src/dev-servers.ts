@@ -13,6 +13,21 @@ export const startDevServerPayloadSchema = z.strictObject({
   port: z.number(PORT_MESSAGE).int(PORT_MESSAGE).min(1, PORT_MESSAGE).max(65535, PORT_MESSAGE).optional(),
 });
 
+export const DEV_SERVER_COMMAND_MAX = 2000;
+
+export const startDevServerCommandSchema = z.strictObject({
+  workspacePath: startDevServerPayloadSchema.shape.workspacePath,
+  command: z
+    .string()
+    .trim()
+    .min(1, "Enter a command")
+    .max(DEV_SERVER_COMMAND_MAX, `Keep the command under ${DEV_SERVER_COMMAND_MAX} characters`)
+    .regex(/^[^\r\n]*$/, "Enter the command on one line"),
+  port: startDevServerPayloadSchema.shape.port,
+});
+
+export const startDevServerRequestSchema = z.union([startDevServerPayloadSchema, startDevServerCommandSchema]);
+
 export const startDevServerFormSchema = startDevServerPayloadSchema.extend({
   port: z
     .string()
@@ -22,6 +37,8 @@ export const startDevServerFormSchema = startDevServerPayloadSchema.extend({
 });
 
 export type TStartDevServerPayload = z.infer<typeof startDevServerPayloadSchema>;
+export type TStartDevServerCommand = z.infer<typeof startDevServerCommandSchema>;
+export type TStartDevServerRequest = z.infer<typeof startDevServerRequestSchema>;
 export type TStartDevServerFormValues = z.input<typeof startDevServerFormSchema>;
 
 export type TDevServerStatus = "STARTING" | "RUNNING" | "STOPPING" | "STOPPED" | "CRASHED";
@@ -53,7 +70,6 @@ export const DEV_SERVER_LOG_EVENTS = {
 } as const;
 
 export const subscribeDevServerLogsSchema = z.strictObject({
-  projectId: z.number().int().positive(),
   serverId: z.uuid(),
 });
 
@@ -66,13 +82,20 @@ export type TDevServerLogsAppended = {
   logs: TDevServerLog[];
 };
 
+export type TDevServerWorkflow = {
+  id: number;
+  name: string;
+};
+
 export type TDevServer = {
   id: string;
-  projectId: number;
-  projectName: string;
+  projectId: number | null;
+  projectName: string | null;
+  workflow: TDevServerWorkflow | null;
   workspacePath: string;
-  script: string;
-  packageManager: TPackageManager;
+  script: string | null;
+  command: string | null;
+  packageManager: TPackageManager | null;
   port: number | null;
   url: string | null;
   pid: number | null;
@@ -81,3 +104,11 @@ export type TDevServer = {
   stoppedAt: string | null;
   error: string | null;
 };
+
+export function devServerLabel(server: Pick<TDevServer, "script" | "command">): string {
+  return server.script ?? server.command ?? "";
+}
+
+export function devServerCommandLine(server: Pick<TDevServer, "script" | "command" | "packageManager">): string {
+  return server.script ? `${server.packageManager} run ${server.script}` : (server.command ?? "");
+}

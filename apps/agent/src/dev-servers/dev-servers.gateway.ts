@@ -65,15 +65,15 @@ export class DevServersGateway implements OnGatewayInit, OnModuleDestroy {
       return { ok: false, message: 'Invalid log subscription' };
     }
 
-    const { projectId, serverId } = payload.data;
+    const { serverId } = payload.data;
 
     try {
-      this.devServersService.getLogs(projectId, serverId);
+      this.devServersService.getLogs(serverId);
       await client.join(logsRoom(serverId));
 
       return {
         ok: true,
-        logs: this.devServersService.getLogs(projectId, serverId),
+        logs: this.devServersService.getLogs(serverId),
       };
     } catch (error) {
       if (error instanceof HttpException) {

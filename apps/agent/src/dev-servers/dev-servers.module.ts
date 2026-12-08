@@ -9,5 +9,6 @@ import { DevServersService } from './dev-servers.service.js';
   imports: [AuthModule, ProjectsModule],
   controllers: [DevServersController],
   providers: [DevServersService, DevServersGateway],
+  exports: [DevServersService],
 })
 export class DevServersModule {}

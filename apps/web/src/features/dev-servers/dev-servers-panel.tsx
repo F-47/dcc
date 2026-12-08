@@ -69,9 +69,7 @@ function DevServersPanel({ query, showProject, emptyDescription, emptyAction }: 
         <DevServerList
           servers={servers}
           showProject={showProject}
-          onAction={(server, action) =>
-            actionMutation.mutate({ projectId: String(server.projectId), serverId: server.id, action })
-          }
+          onAction={(server, action) => actionMutation.mutate({ serverId: server.id, action })}
           pendingAction={actionMutation.isPending ? actionMutation.variables : undefined}
         />
       )}
