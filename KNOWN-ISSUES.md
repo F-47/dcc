@@ -9,3 +9,5 @@ Things noticed but skipped or left for later. Remove an entry once it is fixed.
 - **Agent e2e type errors** (noticed 2026-12-07): `apps/agent/test/app.e2e-spec.ts` imports `INestApplication` and `App` without `import type`, which `verbatimModuleSyntax` rejects.
 - **Missing `key` props** (noticed 2026-12-07): oxlint warns `jsx-key` in `apps/web/src/features/projects/open-in-editor-button.tsx` for the JSX inside `menuSections`.
 - **Login list can lag for 5s** (noticed 2026-12-07): `GitLoginsService` reuses a finished search for 5 seconds, so a login added outside DCC (for example `gh auth login`) may not show on a refresh right after.
+- **Workflow status goes stale after a run** (noticed 2026-12-08): the Workflows page only refreshes while a run is in progress, and a run's status is fixed once it finishes. A server that crashes later still shows "done" / "ready"; Dev Servers shows the real state.
+- **Row badges disappear after editing a workflow** (noticed 2026-12-08): editing replaces the rows, so the last run's per-row statuses no longer match any row. "Stop all" still stops what that run started.

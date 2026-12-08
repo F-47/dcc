@@ -1,0 +1,241 @@
+import { ArrowDown, ArrowUp, FolderOpen, Trash2 } from "lucide-react";
+import { useRef } from "react";
+import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
+import type { TWorkflowPayload } from "@dcc/shared";
+import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { toast } from "@/components/ui/toast";
+import { describeApiError } from "@/services/axios";
+import { selectProjectFolder, useGetProjectScripts } from "@/services/projects";
+import {
+  CUSTOM_COMMAND,
+  isCustomRow,
+  NO_PROJECT,
+  scriptTarget,
+  type TWorkflowFormValues,
+} from "./workflow-form-schema";
+
+type TOption = { value: string; label: string };
+
+type Props = {
+  form: UseFormReturn<TWorkflowFormValues, unknown, TWorkflowPayload>;
+  index: number;
+  projectOptions: TOption[];
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  canRemove: boolean;
+  onMove: (to: number) => void;
+  onRemove: () => void;
+};
+
+function WorkflowRowFields({
+  form,
+  index,
+  projectOptions,
+  canMoveUp,
+  canMoveDown,
+  canRemove,
+  onMove,
+  onRemove,
+}: Props) {
+  const row = useWatch({ control: form.control, name: `steps.${index}` });
+  const errors = form.formState.errors.steps?.[index];
+
+  const hasProject = row.projectId !== "" && row.projectId !== NO_PROJECT;
+  const scriptsQuery = useGetProjectScripts(hasProject ? row.projectId : "");
+  const workspaces = scriptsQuery.data?.workspaces ?? [];
+  const showsWorkspace = workspaces.length > 1;
+
+  const scriptOptions: TOption[] = [
+    ...workspaces.flatMap((workspace) =>
+      workspace.scripts.map((script) => ({
+        value: scriptTarget(workspace.path, script.name),
+        label: showsWorkspace && workspace.path !== "." ? `${workspace.path} › ${script.name}` : script.name,
+      })),
+    ),
+    { value: CUSTOM_COMMAND, label: "Custom command" },
+  ];
+
+  const handleProjectChange = (value: string | null) => {
+    form.setValue(`steps.${index}.projectId`, value ?? "", { shouldValidate: true });
+    form.setValue(`steps.${index}.target`, "");
+    form.setValue(`steps.${index}.cwd`, "");
+  };
+
+  return (
+    <li className="border-border bg-card grid gap-3 rounded-lg border p-3 md:grid-cols-[2rem_minmax(0,12rem)_minmax(0,14rem)_minmax(0,1fr)_auto] md:items-start">
+      <span className="text-muted-foreground pt-2 text-sm tabular-nums">{index + 1}.</span>
+
+      <div className="space-y-1">
+        <Controller
+          control={form.control}
+          name={`steps.${index}.projectId`}
+          render={({ field }) => (
+            <Select
+              items={[{ value: NO_PROJECT, label: "(no project)" }, ...projectOptions]}
+              value={field.value}
+              onValueChange={handleProjectChange}
+            >
+              <SelectTrigger className="w-full" aria-label={`Row ${index + 1} project`}>
+                <SelectValue placeholder="Project" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_PROJECT}>(no project)</SelectItem>
+                <SelectSeparator />
+                {projectOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        />
+        {errors?.projectId && <FieldError errors={[errors.projectId]} />}
+      </div>
+
+      <div className="space-y-1">
+        {hasProject ? (
+          <Controller
+            control={form.control}
+            name={`steps.${index}.target`}
+            render={({ field }) => (
+              <Select items={scriptOptions} value={field.value} onValueChange={(value) => field.onChange(value ?? "")}>
+                <SelectTrigger
+                  className="w-full"
+                  aria-label={`Row ${index + 1} script`}
+                  disabled={scriptsQuery.isPending}
+                >
+                  <SelectValue placeholder={scriptsQuery.isPending ? "Loading scripts..." : "Script"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {workspaces.map((workspace) => (
+                    <SelectGroup key={workspace.path}>
+                      {showsWorkspace && <SelectLabel>{workspace.path === "." ? "root" : workspace.path}</SelectLabel>}
+                      {workspace.scripts.map((script) => (
+                        <SelectItem key={script.name} value={scriptTarget(workspace.path, script.name)}>
+                          {script.name}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  ))}
+                  {workspaces.length > 0 && <SelectSeparator />}
+                  <SelectItem value={CUSTOM_COMMAND}>Custom command</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          />
+        ) : (
+          <p className="text-muted-foreground pt-2 text-sm">
+            {row.projectId === NO_PROJECT ? "Custom command" : "Pick a project first"}
+          </p>
+        )}
+        {errors?.target && <FieldError errors={[errors.target]} />}
+      </div>
+
+      <div className="space-y-2">
+        {isCustomRow(row) && (
+          <div className="space-y-1">
+            <Input
+              placeholder="e.g. npx prisma studio"
+              className="font-mono"
+              aria-label={`Row ${index + 1} command`}
+              aria-invalid={Boolean(errors?.command)}
+              {...form.register(`steps.${index}.command`)}
+            />
+            {errors?.command && <FieldError errors={[errors.command]} />}
+            <label className="text-muted-foreground flex w-fit items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                className="accent-primary size-3.5"
+                {...form.register(`steps.${index}.openInTerminal`)}
+              />
+              Open in a terminal window, for interactive tools like Claude Code
+            </label>
+          </div>
+        )}
+        {row.projectId === NO_PROJECT && <FolderField form={form} index={index} />}
+      </div>
+
+      <div className="flex gap-1 md:pt-0.5">
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          aria-label="Move up"
+          disabled={!canMoveUp}
+          onClick={() => onMove(index - 1)}
+        >
+          <ArrowUp className="size-4" />
+        </Button>
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          aria-label="Move down"
+          disabled={!canMoveDown}
+          onClick={() => onMove(index + 1)}
+        >
+          <ArrowDown className="size-4" />
+        </Button>
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          className="text-muted-foreground hover:text-destructive"
+          aria-label="Remove row"
+          disabled={!canRemove}
+          onClick={onRemove}
+        >
+          <Trash2 className="size-4" />
+        </Button>
+      </div>
+    </li>
+  );
+}
+
+function FolderField({ form, index }: Pick<Props, "form" | "index">) {
+  const browseController = useRef<AbortController | null>(null);
+
+  const browse = async () => {
+    browseController.current?.abort();
+    const controller = new AbortController();
+    browseController.current = controller;
+
+    try {
+      const folder = await selectProjectFolder(controller.signal);
+      if (folder) form.setValue(`steps.${index}.cwd`, folder, { shouldDirty: true });
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      toast.add({ title: "Couldn't open the folder picker", description: describeApiError(error, ""), type: "error" });
+    }
+  };
+
+  return (
+    <div className="flex gap-2">
+      <Input
+        placeholder="Runs in your home folder"
+        className="font-mono text-xs"
+        aria-label={`Row ${index + 1} folder`}
+        {...form.register(`steps.${index}.cwd`)}
+      />
+      <Button type="button" variant="outline" size="sm" onClick={browse}>
+        <FolderOpen className="size-4" />
+        Browse
+      </Button>
+    </div>
+  );
+}
+
+export default WorkflowRowFields;
