@@ -1,0 +1,55 @@
+# dcc — Developer Command Center
+
+Local-first dashboard for managing dev projects: Git status, dev servers with live logs, Docker, Git accounts, todos.
+
+## Layout
+
+pnpm monorepo:
+
+- `apps/web`: React 19, Vite, TypeScript, Tailwind 4, shadcn/ui (Base UI), TanStack Query, axios, react-hook-form, react-router.
+- `apps/agent`: NestJS REST + Socket.IO, Prisma on SQLite (better-sqlite3), zod.
+- `packages/shared` (`@dcc/shared`): zod schemas and types used by both apps. The agent imports its built `dist`, so run `pnpm build:shared` after changing it.
+
+## Commands
+
+| Task             | Command                                                       |
+| ---------------- | ------------------------------------------------------------- |
+| Run web / agent  | `pnpm dev:web` / `pnpm dev:agent`                             |
+| Type-check web   | `pnpm -C apps/web exec tsc -b`                                |
+| Lint web / agent | `pnpm lint:web` (oxlint) / `pnpm -C apps/agent lint` (eslint) |
+| Agent tests      | `pnpm -C apps/agent test`                                     |
+| Format           | `pnpm format`                                                 |
+
+Slow suites: `apps/agent/src/project-git-account` specs take about 2.5 minutes and browser runs take minutes. Run them once per finished feature, in the background, not after every change.
+
+## Folder structure
+
+Grouped by feature in flat folders.
+
+- One feature = one flat folder. Add a subfolder only for about 4+ files of the same kind (e.g. `project-metadata/detectors/`).
+- Name a file by its job: `port.ts`, `dev-server.logs.ts`, `folder-picker.errors.ts`. No `.utils.ts`, no barrel `index.ts`, no single-file folders.
+- Used by one feature: stays in it. Used by several: `common/` (agent), `components/` or `utils/` (web).
+- Prefer one component or one function over wrappers and near-duplicate helpers.
+
+Web (`apps/web/src`):
+
+- `pages/` holds every page, flat, no suffix in the file name: `pages/git-changes.tsx` exports `GitChangesPage`.
+- `features/<feature>/` holds that feature's components and helpers; pages import them through `@/features/...`.
+- `components/` is app-wide only (`layouts/`, shadcn in `ui/`). `services/`, `hooks/`, `providers/` stay flat.
+- Imports: relative for `./` and one `../`; anything further uses the `@/` alias.
+- Components: `function X()` + `type Props` (only when it takes props) + trailing `export default X;`. Other types use a `T` prefix (`TNavItem`).
+
+Agent (`apps/agent/src`): one Nest module per feature folder. `common/` holds shared decorators, filters, interceptors, pipes and `local-host/`.
+
+## Git
+
+- Conventional commits with scopes `api` and/or `web`: `feat(api,web): …`, `fix(web): …`.
+- Work goes to `main` through GitLab MRs reviewed by the lead. Daily work is split into chained `pr-chain/NN-slug` branches with the pr-chain skill, only when asked, at the end of the day. Run all checks once before that.
+
+## Known issues
+
+`KNOWN-ISSUES.md` lists problems noticed but skipped or left for later. Add to it whenever something is found and not fixed, and remove the entry once it is.
+
+## Browser support
+
+The web app runs locally in current Chrome, Edge or Firefox. Baseline "newly available" features are fine without fallbacks; add a fallback only when it's small and needs no new dependency.
