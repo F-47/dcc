@@ -17,6 +17,8 @@ import ProjectPage from "./pages/project";
 import ProjectDevServersPage from "./pages/project-dev-servers";
 import ProjectsPage from "./pages/projects";
 import TodosPage from "./pages/todos";
+import AiPage from "./pages/ai";
+import ProjectAiPage from "./pages/project-ai";
 import WorkflowEditorPage from "./pages/workflow-editor";
 import WorkflowsPage from "./pages/workflows";
 
@@ -91,6 +93,13 @@ export const router = createBrowserRouter([
                 },
               },
               {
+                path: "/ai",
+                element: <AiPage />,
+                handle: {
+                  title: "AI",
+                },
+              },
+              {
                 path: "/git-accounts",
                 element: <GitAccountsPage />,
                 handle: {
@@ -141,6 +150,13 @@ export const router = createBrowserRouter([
                 lazy: async () => ({ Component: (await import("./pages/code")).default }),
                 handle: {
                   title: "Code",
+                },
+              },
+              {
+                path: "ai",
+                element: <ProjectAiPage />,
+                handle: {
+                  title: "AI",
                 },
               },
               {

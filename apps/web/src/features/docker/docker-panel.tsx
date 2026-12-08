@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { describeApiError } from "@/services/axios";
 import { useGetDockerOverview } from "@/services/docker";
-import CopyTextButton from "./copy-text-button";
+import CopyTextButton from "@/components/copy-text-button";
 import DockerStateBadge from "./docker-state-badge";
 
 const ENGINE_NOTICES: Record<"missing" | "stopped", string> = {

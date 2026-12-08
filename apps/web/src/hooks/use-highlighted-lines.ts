@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { detectLanguage, highlightLines, splitPlainLines, type TCodeToken } from "./highlighter";
+import { detectLanguage, highlightLines, splitPlainLines, type TCodeToken } from "@/utils/highlighter";
 
 const HIGHLIGHT_MAX_CHARS = 200_000;
 const HIGHLIGHT_MAX_LINES = 5_000;

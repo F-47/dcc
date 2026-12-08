@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { Star } from "lucide-react";
 import { useEffect, type MouseEvent } from "react";
 import type { TLineRange } from "@/utils/code-url";
-import { useHighlightedLines } from "./use-highlighted-lines";
+import { useHighlightedLines } from "@/hooks/use-highlighted-lines";
 
 type Props = {
   text: string;
