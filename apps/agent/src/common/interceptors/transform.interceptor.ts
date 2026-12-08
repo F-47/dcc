@@ -2,6 +2,7 @@ import {
   Injectable,
   type CallHandler,
   type ExecutionContext,
+  StreamableFile,
   type NestInterceptor,
 } from '@nestjs/common';
 import type { Response } from 'express';
@@ -20,12 +21,14 @@ export class TransformInterceptor<T> implements NestInterceptor<
 
     const response = context.switchToHttp().getResponse<Response>();
 
-    return next.handle().pipe(
-      map((data) => ({
-        data,
-        statusCode: response.statusCode,
-        message: 'Success',
-      })),
-    );
+    return next
+      .handle()
+      .pipe(
+        map((data) =>
+          data instanceof StreamableFile
+            ? data
+            : { data, statusCode: response.statusCode, message: 'Success' },
+        ),
+      );
   }
 }

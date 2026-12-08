@@ -29,7 +29,7 @@ import {
   parseFirstChangedLine,
   resolveRepositoryFile,
   type TRepositoryFile,
-} from './repository-file.js';
+} from '../common/repository-file.js';
 
 type TProjectFolder = { path: string; editor: string | null };
 

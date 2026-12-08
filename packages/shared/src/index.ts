@@ -10,3 +10,4 @@ export * from "./health.js";
 export * from "./editors.js";
 export * from "./docker.js";
 export * from "./stats.js";
+export * from "./files.js";
