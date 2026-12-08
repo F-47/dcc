@@ -17,6 +17,8 @@ import ProjectPage from "./pages/project";
 import ProjectDevServersPage from "./pages/project-dev-servers";
 import ProjectsPage from "./pages/projects";
 import TodosPage from "./pages/todos";
+import WorkflowEditorPage from "./pages/workflow-editor";
+import WorkflowsPage from "./pages/workflows";
 
 export const router = createBrowserRouter([
   {
@@ -58,6 +60,27 @@ export const router = createBrowserRouter([
                 element: <DevServersPage />,
                 handle: {
                   title: "Dev Servers",
+                },
+              },
+              {
+                path: "/workflows",
+                element: <WorkflowsPage />,
+                handle: {
+                  title: "Workflows",
+                },
+              },
+              {
+                path: "/workflows/new",
+                element: <WorkflowEditorPage />,
+                handle: {
+                  title: "New Workflow",
+                },
+              },
+              {
+                path: "/workflows/:workflowId",
+                element: <WorkflowEditorPage />,
+                handle: {
+                  title: "Edit Workflow",
                 },
               },
               {

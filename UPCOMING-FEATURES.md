@@ -6,13 +6,12 @@ Planned features, worked on one at a time in the order below. Move a feature to 
 
 | #   | Feature              | Status  |
 | --- | -------------------- | ------- |
-| 1   | Dashboard stats      | In review |
-| 2   | Code viewer          | In review |
-| 3   | Bookmarks            | In review |
-| 4   | Dev server preview   | Planned |
-| 5   | Workflows            | Planned |
-| 6   | AI with local agents | Planned |
-| 7   | Project skills       | Idea    |
+| 1   | Dashboard stats      | Done |
+| 2   | Code viewer          | Done |
+| 3   | Bookmarks            | Done |
+| 4   | Workflows            | In review |
+| 5   | AI with local agents | Planned |
+| 6   | Project skills       | Idea    |
 
 ## 1. Dashboard stats
 
@@ -140,50 +139,41 @@ Later:
 - Colors or tags to group bookmarks (e.g. "todo", "reference", "bug"), with a filter on the dashboard card.
 - Follow renames: when Git reports a rename, move the bookmark to the new path.
 
-## 4. Dev server preview
+## 4. Workflows
 
-Show a running dev server's page inside dcc, beside its live logs.
+A saved, named list of rows that runs with one click, for example "Start dcc": the agent, then the web app.
 
-Ideas:
+What a row is:
 
-- An `iframe` pointed at the server's detected URL, with reload, open in new tab, and an address bar for sub-paths.
-- Phone, tablet and desktop width presets.
-- Reload the preview automatically when the server restarts.
-- A split view on `dev-server-logs`: logs on one side, preview on the other.
+- A project, or "(no project)".
+- Then a script from that project's `package.json` files (root and workspace packages, grouped by folder), or "Custom" with a typed command.
+- A "(no project)" row is always Custom. It runs from the home folder, or from a folder picked for that row.
 
-Open questions:
+Running:
 
-- Servers that send `X-Frame-Options` or a CSP `frame-ancestors` rule won't load in an `iframe`. Show a fallback with "Open in new tab", or proxy through the agent and strip those headers?
-- How is the URL found: the port the agent probes (`dev-servers/port.ts`), or the first `http://localhost:…` line in the logs?
+- Each workflow chooses how its rows start: **one by one** (the default) or **all at once**.
+- One by one: the next row starts when the current one is ready. A dev server is ready when it is running and has printed its URL; a command that exits is ready when it exits with code 0. A row still running after 60 seconds without a URL (a watcher, or a server that prints none) counts as ready; one that is neither running nor done by then fails.
+- A failing or timed-out row stops the run and points to its logs.
+- Custom-command rows can tick "Open in a terminal window" for interactive tools like Claude Code: dcc opens Windows Terminal (or a cmd window) in the row's folder, marks the row "opened" and leaves the window alone. Stop all doesn't close it. macOS and Linux later.
+- Every row runs as a dev server, so it shows in Dev Servers with a "Workflow: <name>" badge and its live logs. "(no project)" rows show there too, under their folder; their logs open at `/dev-servers/:id/logs`.
+- A row whose script is already running is reused, not started twice.
+- "Stop all" stops only what the run started, newest first.
 
-## 5. Workflows
+Where it lives:
 
-A saved, named list of steps that runs with one click, for example "Start full stack": `docker compose up -d`, then the agent, then the web app, then open the browser.
+- A Workflows page in the main sidebar: list with a Run button each, an editor with "+ Add row", and the run's status per row.
+- Rows are reordered with up/down buttons, no drag-and-drop.
+- Runs are kept in memory only, no saved history.
 
-Step types, built on what exists:
-
-| Step                         | Built on                            |
-| ---------------------------- | ----------------------------------- |
-| Start a dev server           | `DevServersService.start`           |
-| Start or stop a container    | `docker` module                     |
-| Run a command until it exits | `runTool`                           |
-| Open a URL or an editor      | `editors` module                    |
-
-Decisions:
-
-- Steps run one after another, each with an optional "wait until": port open, log line matches, or exit code 0.
-- Each step has its own `projectId`, so one workflow can span several projects.
-- A failing step stops the run and shows its logs.
-- "Stop all" stops what the run started, in reverse order.
-- Schema: `Workflow { id, name }` and `WorkflowStep { workflowId, order, type, projectId?, config Json, waitFor Json? }`.
-- Run status streams over Socket.IO, like dev server logs.
+Schema: `Workflow { id, name, mode }` and `WorkflowStep { workflowId, order, projectId?, workspacePath?, script?, command?, cwd? }`.
 
 Later:
 
-- Steps that run in parallel.
 - A "keep going on failure" option.
+- Docker steps (start or stop containers): skipped for now, the Docker module only reads status today.
+- A Run button on the dashboard.
 
-## 6. AI with local agents
+## 5. AI with local agents
 
 Use the AI agent CLI the user already has installed (Claude Code, Codex, Gemini CLI, …) from inside dcc, with their own login and subscription. dcc stores no API keys.
 
@@ -209,7 +199,7 @@ Open questions:
 - Keep the conversation between messages (`claude --resume`, `codex exec resume`) or start fresh each time?
 - Check each CLI's current flags before building; they change often.
 
-## 7. Project skills
+## 6. Project skills
 
 List the AI agent skills that apply to a project, so you can see what an agent working in it knows how to do.
 
@@ -218,7 +208,7 @@ Ideas:
 - Read project skills from `<project>/.claude/skills/*/SKILL.md` (and `.agents/skills` or similar for other agents), plus the user's global ones from `~/.claude/skills`, labelled "Project" or "Global".
 - Show each skill's name and `description:` from its front matter; clicking one opens its `SKILL.md` in the code viewer.
 - Also list the project's agent instruction files (`CLAUDE.md`, `AGENTS.md`) at the top.
-- Pairs with #6: start an agent with a chosen skill from the list.
+- Pairs with #5: start an agent with a chosen skill from the list.
 
 Open questions:
 
@@ -227,4 +217,8 @@ Open questions:
 
 ## Done
 
-Nothing yet.
+- Dashboard stats, code viewer and bookmarks: merged 2026-12-08.
+
+## Dropped
+
+- Dev server preview (an iframe of the running dev server beside its logs): dropped 2026-12-08.
