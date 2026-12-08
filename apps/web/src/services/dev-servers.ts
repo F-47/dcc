@@ -5,7 +5,7 @@ import type { TApiEnvelope } from "./types";
 
 const devServerKeys = {
   all: ["dev-servers"] as const,
-  byProject: (projectId: string) => ["projects", projectId, "dev-servers"] as const,
+  byProject: (projectId: string) => ["dev-servers", "project", projectId] as const,
 };
 
 function pollInterval(query: Query<TDevServer[]>) {
@@ -49,24 +49,20 @@ async function startDevServer(projectId: string, data: TStartDevServerPayload) {
   return response.data.data;
 }
 
-async function stopDevServer(projectId: string, serverId: string) {
-  const response = await api.post<TApiEnvelope<TDevServer>>(`/projects/${projectId}/dev-servers/${serverId}/stop`);
+async function stopDevServer(serverId: string) {
+  const response = await api.post<TApiEnvelope<TDevServer>>(`/dev-servers/${serverId}/stop`);
   return response.data.data;
 }
 
-async function restartDevServer(projectId: string, serverId: string) {
-  const response = await api.post<TApiEnvelope<TDevServer>>(`/projects/${projectId}/dev-servers/${serverId}/restart`);
+async function restartDevServer(serverId: string) {
+  const response = await api.post<TApiEnvelope<TDevServer>>(`/dev-servers/${serverId}/restart`);
   return response.data.data;
 }
 
 function useInvalidateDevServers() {
   const queryClient = useQueryClient();
 
-  return (projectId: string) =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: devServerKeys.all }),
-      queryClient.invalidateQueries({ queryKey: devServerKeys.byProject(projectId) }),
-    ]);
+  return () => queryClient.invalidateQueries({ queryKey: devServerKeys.all });
 }
 
 export function useStartDevServer(projectId: string) {
@@ -74,21 +70,20 @@ export function useStartDevServer(projectId: string) {
 
   return useMutation({
     mutationFn: (data: TStartDevServerPayload) => startDevServer(projectId, data),
-    onSuccess: () => invalidate(projectId),
+    onSuccess: invalidate,
   });
 }
 
-async function deleteDevServer(projectId: string, serverId: string) {
-  await api.delete(`/projects/${projectId}/dev-servers/${serverId}`);
+async function deleteDevServer(serverId: string) {
+  await api.delete(`/dev-servers/${serverId}`);
 }
 
 export type TDevServerAction = {
-  projectId: string;
   serverId: string;
   action: "stop" | "restart" | "delete";
 };
 
-const ACTIONS: Record<TDevServerAction["action"], (projectId: string, serverId: string) => Promise<unknown>> = {
+const ACTIONS: Record<TDevServerAction["action"], (serverId: string) => Promise<unknown>> = {
   stop: stopDevServer,
   restart: restartDevServer,
   delete: deleteDevServer,
@@ -98,8 +93,8 @@ export function useDevServerAction() {
   const invalidate = useInvalidateDevServers();
 
   return useMutation({
-    mutationFn: ({ projectId, serverId, action }: TDevServerAction) => ACTIONS[action](projectId, serverId),
-    onSuccess: (_result, { projectId }) => invalidate(projectId),
+    mutationFn: ({ serverId, action }: TDevServerAction) => ACTIONS[action](serverId),
+    onSuccess: invalidate,
   });
 }
 

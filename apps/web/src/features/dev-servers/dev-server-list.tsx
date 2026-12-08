@@ -1,11 +1,13 @@
-import { AlertCircle, ExternalLink, Loader2, Play, RotateCw, ScrollText, Square, Trash2 } from "lucide-react";
+import { AlertCircle, ExternalLink, Loader2, Play, RotateCw, ScrollText, Square, Trash2, Workflow } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
-import type { TDevServer } from "@dcc/shared";
+import { devServerCommandLine, devServerLabel, type TDevServer } from "@dcc/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { TDevServerAction } from "@/services/dev-servers";
 import { formatDate } from "@/utils/date";
+import { devServerLogsUrl } from "@/utils/dev-server-url";
 import DevServerStatusBadge from "./dev-server-status-badge";
 
 const COLUMNS = "md:grid md:grid-cols-[96px_minmax(0,1fr)_140px_64px_110px_300px] md:items-center md:gap-4";
@@ -70,12 +72,22 @@ function DevServerRow({ server, showProject, onAction, pendingAction }: RowProps
       </div>
 
       <div className="min-w-0">
-        <p className="truncate text-sm font-medium">
-          {showProject && <span className="text-muted-foreground">{server.projectName} / </span>}
-          {server.script}
-        </p>
+        <div className="flex min-w-0 items-center gap-2">
+          <p className="truncate text-sm font-medium">
+            {showProject && server.projectName && (
+              <span className="text-muted-foreground">{server.projectName} / </span>
+            )}
+            {devServerLabel(server)}
+          </p>
+          {server.workflow && (
+            <Badge variant="outline" className="shrink-0" title="Started by a workflow">
+              <Workflow className="size-3" />
+              {server.workflow.name}
+            </Badge>
+          )}
+        </div>
         <p className="text-muted-foreground truncate font-mono text-xs">
-          {server.packageManager} run {server.script}
+          {devServerCommandLine(server)}
           {server.workspacePath !== "." && ` · ${server.workspacePath}`}
         </p>
         {server.error && (
@@ -99,12 +111,7 @@ function DevServerRow({ server, showProject, onAction, pendingAction }: RowProps
       </p>
 
       <div className="flex justify-start gap-2 md:justify-end">
-        <Button
-          size="sm"
-          variant="outline"
-          nativeButton={false}
-          render={<Link to={`/projects/${server.projectId}/dev-servers/${server.id}/logs`} />}
-        >
+        <Button size="sm" variant="outline" nativeButton={false} render={<Link to={devServerLogsUrl(server)} />}>
           <ScrollText className="size-4" />
           Logs
         </Button>
@@ -153,7 +160,7 @@ function DevServerRow({ server, showProject, onAction, pendingAction }: RowProps
         open={isConfirmingDelete}
         onOpenChange={setIsConfirmingDelete}
         title="Delete running server?"
-        body={`"${server.script}" is still running. Deleting it will stop the process and remove it from the list.`}
+        body={`"${devServerLabel(server)}" is still running. Deleting it will stop the process and remove it from the list.`}
         confirmLabel="Stop and delete"
         keepLabel="Keep it running"
         onConfirm={() => {

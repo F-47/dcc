@@ -61,6 +61,13 @@ export const router = createBrowserRouter([
                 },
               },
               {
+                path: "/dev-servers/:serverId/logs",
+                element: <DevServerLogsPage />,
+                handle: {
+                  title: "Server Logs",
+                },
+              },
+              {
                 path: "/git-accounts",
                 element: <GitAccountsPage />,
                 handle: {
