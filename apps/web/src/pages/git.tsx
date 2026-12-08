@@ -6,6 +6,7 @@ import PageIntro from "@/components/page-intro";
 import QueryErrorState from "@/components/query-error-state";
 import QueryFallback from "@/components/query-fallback";
 import { Button } from "@/components/ui/button";
+import BookmarkStar from "@/features/bookmarks/bookmark-star";
 import ChangedFileRow from "@/features/git/changed-file-row";
 import { primaryChangeCode } from "@/features/git/git-status";
 import { useGetGitOverview } from "@/services/git";
@@ -131,7 +132,13 @@ function GitPage() {
               ) : (
                 <ul className="divide-border -mx-4 divide-y">
                   {status.files.slice(0, CHANGES_PREVIEW_SIZE).map((file) => (
-                    <ChangedFileRow key={file.path} projectId={projectId} file={file} code={primaryChangeCode(file)} />
+                    <ChangedFileRow
+                      key={file.path}
+                      projectId={projectId}
+                      file={file}
+                      code={primaryChangeCode(file)}
+                      fileActions={<BookmarkStar projectId={projectId} path={file.path} />}
+                    />
                   ))}
                 </ul>
               )}

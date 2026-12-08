@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { FileDiff, GitBranch, History, LayoutDashboard, LayoutGridIcon, ListTodo, ServerIcon } from "lucide-react";
+import { FileCode2, FileDiff, GitBranch, History, LayoutDashboard, LayoutGridIcon, ListTodo, ServerIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
 import AgentOfflineBanner from "@/components/agent-offline-banner";
@@ -45,6 +45,12 @@ function ProjectLayout() {
           icon: History,
         },
       ],
+    },
+    {
+      label: "Code",
+      href: `/projects/${projectId}/code`,
+      icon: FileCode2,
+      end: false,
     },
     {
       label: "Todos",
@@ -99,6 +105,7 @@ function ProjectLayout() {
     "/git": [{ label: "Git" }],
     "/git/changes": [gitCrumb, { label: "Changes" }],
     "/git/history": [gitCrumb, { label: "History" }],
+    "/code": [{ label: "Code" }],
     "/todos": [{ label: "Todos" }],
     "/dev-servers": [{ label: "Dev Servers" }],
     "/dev-servers/logs": [{ label: "Dev Servers", href: `${basePath}/dev-servers` }, { label: "Logs" }],
@@ -106,7 +113,8 @@ function ProjectLayout() {
   const section = pathname
     .slice(basePath.length)
     .replace(/\/$/, "")
-    .replace(/^\/dev-servers\/[^/]+\/logs$/, "/dev-servers/logs");
+    .replace(/^\/dev-servers\/[^/]+\/logs$/, "/dev-servers/logs")
+    .replace(/^\/code\/.+$/, "/code");
 
   const breadcrumbItems: TBreadcrumbItem[] = [
     { label: "Projects", href: "/projects" },

@@ -107,6 +107,13 @@ export const router = createBrowserRouter([
                 ],
               },
               {
+                path: "code/*",
+                lazy: async () => ({ Component: (await import("./pages/code")).default }),
+                handle: {
+                  title: "Code",
+                },
+              },
+              {
                 path: "todos",
                 element: <TodosPage />,
                 handle: {
