@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { spawn } from 'node:child_process';
 import { stat } from 'node:fs/promises';
-import { errorCodeOf } from '../common/file-checks.js';
+import { errorCodeOf } from './file-checks.js';
 
 function launchDetached(file: string, args: string[], cwd: string) {
   return new Promise<void>((resolve, reject) => {

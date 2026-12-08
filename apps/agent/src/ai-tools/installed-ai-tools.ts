@@ -1,0 +1,74 @@
+import type { TAiTool } from '@dcc/shared';
+import { execFile } from 'node:child_process';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import { pathExists } from '../common/file-checks.js';
+import { findPathFolders } from '../common/run-tool.js';
+import {
+  installFor,
+  KNOWN_AI_TOOLS,
+  type TKnownAiTool,
+} from './known-ai-tools.js';
+
+const execFileAsync = promisify(execFile);
+
+const VERSION_TIMEOUT_MS = 10_000;
+const VERSION_PATTERN = /\d+\.\d+\.\d+[\w.+-]*/;
+
+export function findAiTools(): Promise<TAiTool[]> {
+  return Promise.all(KNOWN_AI_TOOLS.map(detect));
+}
+
+async function detect(tool: TKnownAiTool): Promise<TAiTool> {
+  const path = await findCommand(tool.command);
+
+  return {
+    id: tool.id,
+    name: tool.name,
+    command: tool.command,
+    installed: path !== null,
+    version: path ? await readVersion(path) : null,
+    path,
+    installCommand: installFor(tool).shown,
+    docsUrl: tool.docsUrl,
+  };
+}
+
+// npm installs these tools on Windows as .cmd shims, which findExecutable doesn't look for.
+async function findCommand(command: string): Promise<string | null> {
+  const fileNames =
+    process.platform === 'win32'
+      ? [`${command}.exe`, `${command}.cmd`]
+      : [command];
+
+  for (const folder of findPathFolders()) {
+    for (const fileName of fileNames) {
+      const path = join(folder, fileName);
+      if (await pathExists(path)) return path;
+    }
+  }
+
+  return null;
+}
+
+async function readVersion(path: string): Promise<string | null> {
+  // Windows only runs .cmd shims through a shell, which needs the path quoted.
+  const isShim = /\.cmd$/i.test(path);
+
+  try {
+    const { stdout } = await execFileAsync(
+      isShim ? `"${path}"` : path,
+      ['--version'],
+      {
+        encoding: 'utf8',
+        timeout: VERSION_TIMEOUT_MS,
+        windowsHide: true,
+        shell: isShim,
+      },
+    );
+
+    return stdout.match(VERSION_PATTERN)?.[0] ?? null;
+  } catch {
+    return null;
+  }
+}
