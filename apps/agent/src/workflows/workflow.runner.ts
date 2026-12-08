@@ -18,7 +18,7 @@ import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { DevServersService } from '../dev-servers/dev-servers.service.js';
 import { ProjectsService } from '../projects/projects.service.js';
-import { openTerminal } from './terminal.js';
+import { openTerminal } from '../common/terminal.js';
 
 const POLL_INTERVAL_MS = 500;
 

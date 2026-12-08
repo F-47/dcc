@@ -1,0 +1,60 @@
+import { AI_TOOL_NAMES, type TAiToolId } from '@dcc/shared';
+
+type TInstall = {
+  shown: string;
+  run: string;
+};
+
+export type TKnownAiTool = {
+  id: TAiToolId;
+  name: string;
+  command: string;
+  docsUrl: string;
+  install: { windows: TInstall; unix: TInstall };
+};
+
+function same(command: string): TInstall {
+  return { shown: command, run: command };
+}
+
+export const KNOWN_AI_TOOLS: TKnownAiTool[] = [
+  {
+    id: 'claude-code',
+    name: AI_TOOL_NAMES['claude-code'],
+    command: 'claude',
+    docsUrl: 'https://code.claude.com/docs',
+    install: {
+      windows: {
+        shown: 'irm https://claude.ai/install.ps1 | iex',
+        run: 'powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://claude.ai/install.ps1 | iex"',
+      },
+      unix: same('curl -fsSL https://claude.ai/install.sh | bash'),
+    },
+  },
+  {
+    id: 'opencode',
+    name: AI_TOOL_NAMES.opencode,
+    command: 'opencode',
+    docsUrl: 'https://opencode.ai/docs',
+    install: {
+      windows: same('npm install -g @opencode/cli'),
+      unix: same('curl -fsSL https://opencode.ai/v2/install | bash'),
+    },
+  },
+  {
+    id: 'codex',
+    name: AI_TOOL_NAMES.codex,
+    command: 'codex',
+    docsUrl: 'https://developers.openai.com/codex',
+    install: {
+      windows: same('npm install -g @openai/codex'),
+      unix: same('curl -fsSL https://chatgpt.com/codex/install.sh | sh'),
+    },
+  },
+];
+
+export function installFor(tool: TKnownAiTool): TInstall {
+  return process.platform === 'win32'
+    ? tool.install.windows
+    : tool.install.unix;
+}

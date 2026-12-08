@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { AiToolsModule } from './ai-tools/ai-tools.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { ApiExceptionsFilter } from './common/filters/api-exceptions.filter.js';
 import { LocalHostMiddleware } from './common/local-host/local-host.middleware.js';
@@ -46,6 +47,7 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     ProjectGitAccountModule,
     TodosModule,
     WorkflowsModule,
+    AiToolsModule,
     DevServersModule,
     DockerModule,
     StatsModule,
