@@ -1,6 +1,8 @@
 const DATE_FORMATS = {
   dateTime: { dateStyle: "medium", timeStyle: "short" },
   calendarDay: { dateStyle: "medium", timeZone: "UTC" },
+  calendarWeekday: { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" },
+  calendarMonth: { month: "short", timeZone: "UTC" },
   time: { timeStyle: "medium", hour12: false },
 } satisfies Record<string, Intl.DateTimeFormatOptions>;
 

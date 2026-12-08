@@ -1,4 +1,5 @@
 import RecentProjectsSection from "@/features/dashboard/recent-projects-section";
+import StatsSection from "@/features/dashboard/stats/stats-section";
 import WorkspaceSummary from "@/features/dashboard/workspace-summary";
 
 function DashboardPage() {
@@ -11,6 +12,7 @@ function DashboardPage() {
         </div>
         <WorkspaceSummary />
       </div>
+      <StatsSection />
       <RecentProjectsSection />
     </div>
   );

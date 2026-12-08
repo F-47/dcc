@@ -1,5 +1,6 @@
 import type { TPairPayload } from '@dcc/shared';
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { addDays } from 'date-fns';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import type { AgentSession } from '../../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -51,7 +52,7 @@ export class AuthService {
 
     const token = randomBytes(32).toString('hex');
     const tokenHash = createHash('sha256').update(token).digest('hex');
-    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    const expiresAt = addDays(new Date(), 30);
 
     await this.prisma.agentSession.create({
       data: { tokenHash, expiresAt },
