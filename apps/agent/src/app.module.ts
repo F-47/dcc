@@ -22,6 +22,7 @@ import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProjectGitAccountModule } from './project-git-account/project-git-account.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
+import { StatsModule } from './stats/stats.module.js';
 import { TodosModule } from './todos/todos.module.js';
 
 @Module({
@@ -43,6 +44,7 @@ import { TodosModule } from './todos/todos.module.js';
     TodosModule,
     DevServersModule,
     DockerModule,
+    StatsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },

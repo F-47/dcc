@@ -1,9 +1,9 @@
-import { AlertCircle, ArrowRight, FolderGit2, FolderPlus, RotateCcw } from "lucide-react";
+import { ArrowRight, FolderGit2, FolderPlus } from "lucide-react";
 import { Link } from "react-router";
 import EmptyState from "@/components/empty-state";
+import SectionError from "@/components/section-error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { describeApiError } from "@/services/axios";
 import { useGetRecentProjects } from "@/services/projects";
 import RecentProjectRow from "./recent-project-row";
 
@@ -37,16 +37,11 @@ function RecentProjectsSection() {
           ))}
         </div>
       ) : isError ? (
-        <div className="border-destructive/30 bg-destructive/5 flex items-center justify-between gap-4 rounded-xl border p-4">
-          <p className="text-destructive flex items-center gap-2 text-sm">
-            <AlertCircle className="size-4 shrink-0" />
-            {describeApiError(error, "Something went wrong while loading your projects.")}
-          </p>
-          <Button variant="outline" size="sm" onClick={() => refetch()}>
-            <RotateCcw className="size-4" />
-            Try again
-          </Button>
-        </div>
+        <SectionError
+          error={error}
+          fallback="Something went wrong while loading your projects."
+          onRetry={() => refetch()}
+        />
       ) : projects.length > 0 ? (
         <ul className="bg-card divide-border divide-y overflow-hidden rounded-xl border">
           {projects.slice(0, RECENT_LIMIT).map((project) => (

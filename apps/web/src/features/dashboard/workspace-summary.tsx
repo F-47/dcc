@@ -2,10 +2,7 @@ import { FolderKanban, Server } from "lucide-react";
 import { Link } from "react-router";
 import { countDevServers, useGetDevServers } from "@/services/dev-servers";
 import { useGetProjects } from "@/services/projects";
-
-function pluralize(count: number, word: string) {
-  return `${count} ${word}${count === 1 ? "" : "s"}`;
-}
+import { pluralize } from "@/utils/pluralize";
 
 function WorkspaceSummary() {
   const projectsQuery = useGetProjects({ limit: 1 });

@@ -1,0 +1,29 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { TStats } from "@dcc/shared";
+import { api } from "./axios";
+import type { TApiEnvelope } from "./types";
+
+const statsKey = ["stats"] as const;
+
+async function getStats(fresh = false) {
+  const response = await api.get<TApiEnvelope<TStats>>("/stats", { params: fresh ? { fresh: true } : undefined });
+  return response.data.data;
+}
+
+export function useGetStats() {
+  return useQuery({
+    queryKey: statsKey,
+    queryFn: () => getStats(),
+  });
+}
+
+export function useRefreshStats() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => getStats(true),
+    onSuccess: (stats) => {
+      queryClient.setQueryData(statsKey, stats);
+    },
+  });
+}
