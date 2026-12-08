@@ -26,6 +26,7 @@ import { BookmarksModule } from './bookmarks/bookmarks.module.js';
 import { FilesModule } from './files/files.module.js';
 import { StatsModule } from './stats/stats.module.js';
 import { TodosModule } from './todos/todos.module.js';
+import { WorkflowsModule } from './workflows/workflows.module.js';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { TodosModule } from './todos/todos.module.js';
     EditorsModule,
     ProjectGitAccountModule,
     TodosModule,
+    WorkflowsModule,
     DevServersModule,
     DockerModule,
     StatsModule,

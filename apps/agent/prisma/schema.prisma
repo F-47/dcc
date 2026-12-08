@@ -23,6 +23,7 @@ model Project {
   packages  ProjectPackage[]
   todos     ProjectTodo[]
   bookmarks Bookmark[]
+  workflowSteps WorkflowStep[]
 }
 
 model ProjectMetadata {
@@ -90,6 +91,34 @@ model Bookmark {
 
   @@index([projectId])
   @@index([createdAt])
+}
+
+model Workflow {
+  id        Int      @id @default(autoincrement())
+  name      String
+  mode      String   @default("SEQUENTIAL")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  steps     WorkflowStep[]
+}
+
+model WorkflowStep {
+  id            Int      @id @default(autoincrement())
+  workflowId    Int
+  order         Int
+  projectId     Int?
+  workspacePath String?
+  script        String?
+  command       String?
+  cwd           String?
+  openInTerminal Boolean @default(false)
+
+  workflow      Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  project       Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([workflowId, order])
+  @@index([projectId])
 }
 
 model GitAccount {
