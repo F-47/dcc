@@ -1,9 +1,14 @@
 import { cn } from "cn";
-import { SquareCode } from "lucide-react";
+import { FileCode2, SquareCode } from "lucide-react";
+import type { ReactElement, ReactNode } from "react";
+import { Link } from "react-router";
 import type { TGitFile } from "@dcc/shared";
+import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { describeApiError } from "@/services/axios";
 import { useGetProjectEditors, useOpenFileInEditor } from "@/services/editors";
+import { toCodeUrl } from "@/utils/code-url";
 import { changeLabel } from "./git-status";
 
 const CODE_STYLES: Record<string, string> = {
@@ -20,6 +25,7 @@ type Props = {
   projectId: string;
   file: TGitFile;
   code: string;
+  fileActions?: ReactNode;
 };
 
 function splitPath(path: string) {
@@ -32,11 +38,23 @@ function splitPath(path: string) {
   };
 }
 
-function ChangedFileRow({ projectId, file, code }: Props) {
+function RowAction({ label, children }: { label: string; children: ReactElement }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={children} />
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function ChangedFileRow({ projectId, file, code, fileActions }: Props) {
   const { data: editors } = useGetProjectEditors(projectId);
   const openFileMutation = useOpenFileInEditor(projectId);
   const editorName = editors?.editors.find(({ id }) => id === editors.suggested)?.name;
-  const canOpen = Boolean(editorName) && code !== "D" && !file.path.endsWith("/");
+  const isDeleted = code === "D";
+  const isFolder = file.path.endsWith("/");
+  const canView = !isDeleted && !isFolder;
+  const canOpenInEditor = Boolean(editorName) && !isDeleted;
   const { directory, name } = splitPath(file.path);
   const label = changeLabel(code);
 
@@ -61,8 +79,8 @@ function ChangedFileRow({ projectId, file, code }: Props) {
       },
     );
   };
-  const fileContent = (
-    <>
+  return (
+    <li className="hover:bg-muted/50 flex items-center gap-3 px-4 py-1.5 text-sm">
       <span
         title={label}
         aria-label={label}
@@ -77,38 +95,40 @@ function ChangedFileRow({ projectId, file, code }: Props) {
       <span className="min-w-0 flex-1 truncate font-mono text-xs" title={file.path}>
         {file.originalPath && <span className="text-muted-foreground">{file.originalPath} → </span>}
         <span className="text-muted-foreground">{directory}</span>
-        <span className="text-foreground font-medium group-hover:underline group-focus-visible:underline">{name}</span>
+        <span className="text-foreground font-medium">{name}</span>
       </span>
-    </>
-  );
 
-  if (!canOpen) {
-    return (
-      <li className="flex items-center gap-3 px-4 py-2.5 text-sm">
-        {fileContent}
-        <span className="text-muted-foreground hidden shrink-0 text-xs sm:block">{label}</span>
-      </li>
-    );
-  }
+      <span className="text-muted-foreground hidden shrink-0 text-xs sm:block">{label}</span>
 
-  return (
-    <li>
-      <button
-        type="button"
-        className="group hover:bg-muted/50 focus-visible:bg-muted/50 flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm outline-none"
-        aria-label={`Open ${file.path} in ${editorName} (${label})`}
-        onClick={handleOpen}
-      >
-        {fileContent}
-
-        <span className="text-muted-foreground hidden shrink-0 text-xs group-hover:hidden group-focus-visible:hidden sm:block">
-          {label}
-        </span>
-        <span className="text-foreground hidden shrink-0 text-xs font-medium group-hover:block group-focus-visible:block">
-          Open in {editorName}
-        </span>
-        <SquareCode className="text-muted-foreground group-hover:text-foreground group-focus-visible:text-foreground size-4 shrink-0" />
-      </button>
+      <span className="flex shrink-0 items-center">
+        {canView && fileActions}
+        {canView && (
+          <RowAction label="View in dcc">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`View ${file.path} in dcc`}
+              nativeButton={false}
+              render={<Link to={toCodeUrl(projectId, file.path)} />}
+            >
+              <FileCode2 />
+            </Button>
+          </RowAction>
+        )}
+        {canOpenInEditor && (
+          <RowAction label={`Open in ${editorName}`}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Open ${file.path} in ${editorName}`}
+              onClick={handleOpen}
+              disabled={openFileMutation.isPending}
+            >
+              <SquareCode />
+            </Button>
+          </RowAction>
+        )}
+      </span>
     </li>
   );
 }

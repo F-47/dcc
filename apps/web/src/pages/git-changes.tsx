@@ -7,6 +7,7 @@ import PageIntro from "@/components/page-intro";
 import QueryFallback from "@/components/query-fallback";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import BookmarkStar from "@/features/bookmarks/bookmark-star";
 import ChangedFileRow from "@/features/git/changed-file-row";
 import { CHANGE_GROUPS, groupGitFiles, type TChangeGroup } from "@/features/git/git-status";
 import { useGetProjectEditors } from "@/services/editors";
@@ -124,7 +125,13 @@ function GitChangesPage() {
 
                 <ul className="divide-border divide-y">
                   {groups[key].map(({ file, code }) => (
-                    <ChangedFileRow key={`${key}-${file.path}`} file={file} projectId={projectId} code={code} />
+                    <ChangedFileRow
+                      key={`${key}-${file.path}`}
+                      file={file}
+                      projectId={projectId}
+                      code={code}
+                      fileActions={<BookmarkStar projectId={projectId} path={file.path} />}
+                    />
                   ))}
                 </ul>
               </section>
