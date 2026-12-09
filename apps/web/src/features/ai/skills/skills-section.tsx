@@ -1,12 +1,11 @@
 import { RefreshCw } from "lucide-react";
-import { useState } from "react";
 import type { TSkill } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useGetSkillUsage, useRefreshSkillUsage } from "@/services/ai";
 import { describeApiError } from "@/services/axios";
 import { formatDate } from "@/utils/date";
-import SkillSheet from "./skill-sheet";
+import SkillInstallDialog from "./skill-install-dialog";
 import SkillsSyncDialog from "./skills-sync-dialog";
 import SkillsTable from "./skills-table";
 
@@ -16,7 +15,6 @@ type Props = {
 };
 
 function SkillsSection({ skills, projectId }: Props) {
-  const [selected, setSelected] = useState<TSkill | null>(null);
   const usageQuery = useGetSkillUsage(projectId);
   const refreshMutation = useRefreshSkillUsage(projectId);
   const historySince = usageQuery.data?.historySince;
@@ -44,6 +42,7 @@ function SkillsSection({ skills, projectId }: Props) {
                 : "Counting usage from your AI tools' history…"}
         </p>
         <div className="flex gap-2">
+          <SkillInstallDialog installed={skills} projectId={projectId} />
           <SkillsSyncDialog projectId={projectId} />
           <Button variant="outline" size="sm" onClick={refresh} disabled={refreshMutation.isPending}>
             <RefreshCw className={refreshMutation.isPending ? "size-4 animate-spin" : "size-4"} />
@@ -52,8 +51,7 @@ function SkillsSection({ skills, projectId }: Props) {
         </div>
       </div>
 
-      <SkillsTable skills={skills} usage={usageQuery.data} onSelect={setSelected} />
-      <SkillSheet skill={selected} projectId={projectId} usage={usageQuery.data} onClose={() => setSelected(null)} />
+      <SkillsTable skills={skills} projectId={projectId} usage={usageQuery.data} />
     </div>
   );
 }

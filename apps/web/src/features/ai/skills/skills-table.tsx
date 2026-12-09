@@ -1,15 +1,18 @@
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { Link } from "react-router";
 import { AI_TOOL_IDS, AI_TOOL_NAMES, type TAiToolId, type TSkill, type TSkillUsageReport } from "@dcc/shared";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import AiToolIcon from "../tools/ai-tool-icon";
+import { skillPageUrl } from "./skill-url";
 import { describeSkillUsage, findSkillUsage } from "./skill-usage-label";
 
 type Props = {
   skills: TSkill[];
+  projectId?: string;
   usage: TSkillUsageReport | undefined;
-  onSelect: (skill: TSkill) => void;
 };
 
 const ALL_TOOLS = "all";
@@ -19,7 +22,7 @@ const TOOL_OPTIONS = [
   ...AI_TOOL_IDS.map((id) => ({ value: id, label: AI_TOOL_NAMES[id] })),
 ];
 
-function SkillsTable({ skills, usage, onSelect }: Props) {
+function SkillsTable({ skills, projectId, usage }: Props) {
   const [search, setSearch] = useState("");
   const [tool, setTool] = useState<TAiToolId | typeof ALL_TOOLS>(ALL_TOOLS);
   const [unusedOnly, setUnusedOnly] = useState(false);
@@ -80,9 +83,8 @@ function SkillsTable({ skills, usage, onSelect }: Props) {
 
             return (
               <li key={skill.id}>
-                <button
-                  type="button"
-                  onClick={() => onSelect(skill)}
+                <Link
+                  to={skillPageUrl(skill.id, projectId)}
                   className="hover:bg-muted/50 flex w-full flex-col gap-1.5 px-4 py-3 text-left sm:flex-row sm:items-center sm:gap-4"
                 >
                   <div className="min-w-0 flex-1">
@@ -95,17 +97,15 @@ function SkillsTable({ skills, usage, onSelect }: Props) {
                       <p className="text-muted-foreground line-clamp-1 text-xs">{skill.description}</p>
                     )}
                   </div>
-                  <div className="flex shrink-0 flex-wrap gap-1">
+                  <div className="flex shrink-0 items-center gap-1.5">
                     {skill.tools.map((id) => (
-                      <Badge key={id} variant="outline" className="text-xs">
-                        {AI_TOOL_NAMES[id]}
-                      </Badge>
+                      <AiToolIcon key={id} tool={id} />
                     ))}
                   </div>
                   <span className="text-muted-foreground shrink-0 text-xs sm:w-40 sm:text-right">
                     {usage ? describeSkillUsage(skillUsage) : "Counting…"}
                   </span>
-                </button>
+                </Link>
               </li>
             );
           })}

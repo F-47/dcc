@@ -4,19 +4,20 @@ Planned features, worked on one at a time in the order below. Move a feature to 
 
 ## Status
 
-| #   | Feature                  | Status               |
-| --- | ------------------------ | -------------------- |
-| 1   | Dashboard stats          | Done                 |
-| 2   | Code viewer              | Done                 |
-| 3   | Bookmarks                | Done                 |
-| 4   | Workflows                | Done                 |
-| 5   | AI tools and skills      | In review            |
-| 6   | AI usage and plan        | Planned              |
-| 7   | AI activity per project  | Idea                 |
-| 8   | Skill health and cleanup | Idea                 |
-| 9   | Install skills           | Idea                 |
-| 10  | MCP servers              | Idea                 |
-| 11  | AI agent runs            | Planned              |
+| #   | Feature                  | Status      |
+| --- | ------------------------ | ----------- |
+| 1   | Dashboard stats          | Done        |
+| 2   | Code viewer              | Done        |
+| 3   | Bookmarks                | Done        |
+| 4   | Workflows                | Done        |
+| 5   | AI tools and skills      | Done        |
+| 6   | AI usage and plan        | In progress |
+| 7   | AI activity per project  | Idea        |
+| 8   | Skill health and cleanup | Idea        |
+| 9   | Install skills           | In progress |
+| 10  | MCP servers              | Idea        |
+| 11  | AI agent runs            | Planned     |
+| 12  | Subagents                | Idea        |
 
 ## 1. Dashboard stats
 
@@ -184,20 +185,25 @@ See which AI coding tools are installed, install the missing ones, and see every
 
 Decisions:
 
-- Tools in the first version: Claude Code, OpenCode and Codex. Gemini CLI and Copilot later.
-- Detect a tool by finding its command (`claude`, `opencode`, `codex`) and reading `<command> --version`.
+- Tools in the first version: Claude Code, OpenCode and Codex. Antigravity added 2026-12-09. Gemini CLI and Copilot later.
+- Detect a tool by finding its command (`claude`, `opencode`, `codex`, `agy`) and reading `<command> --version`.
 - Tools that aren't installed get an Install button that opens a terminal window running the official command, plus a Copy button and a Refresh to detect again:
   - Claude Code: `irm https://claude.ai/install.ps1 | iex` on Windows, `curl -fsSL https://claude.ai/install.sh | bash` elsewhere.
   - OpenCode: `npm install -g @opencode/cli` on Windows (its docs list no Windows package manager), `curl -fsSL https://opencode.ai/v2/install | bash` elsewhere.
   - Codex: `npm install -g @openai/codex` on Windows, `curl -fsSL https://chatgpt.com/codex/install.sh | sh` elsewhere.
+  - Antigravity CLI (`agy`): `irm https://antigravity.google/cli/install.ps1 | iex` on Windows, `curl -fsSL https://antigravity.google/cli/install.sh | bash` elsewhere.
 - A skill is a folder with a `SKILL.md`; every tool uses the same format. Show each skill once, keyed by its real path after following links, with name and description from its front matter (`yaml` package, already installed).
 - Each skill gets a badge for every tool that reads its folder (from each tool's docs):
 
-  | Folder                                          | Claude Code | OpenCode | Codex |
-  | ----------------------------------------------- | ----------- | -------- | ----- |
-  | `~/.claude/skills`, `.claude/skills`            | yes         | yes      |       |
-  | `~/.config/opencode/skills`, `.opencode/skills` |             | yes      |       |
-  | `~/.agents/skills`, `.agents/skills`            |             | yes      | yes   |
+  | Folder                                          | Claude Code | OpenCode | Codex | Antigravity    |
+  | ----------------------------------------------- | ----------- | -------- | ----- | -------------- |
+  | `~/.claude/skills`, `.claude/skills`            | yes         | yes      |       |                |
+  | `~/.config/opencode/skills`, `.opencode/skills` |             | yes      |       |                |
+  | `~/.agents/skills`                              |             | yes      | yes   |                |
+  | `.agents/skills`                                |             | yes      | yes   | yes            |
+  | `~/.gemini/config/skills`                       |             |          |       | yes (app, CLI) |
+
+  Antigravity's older global folders (`~/.gemini/antigravity/skills` read only by the IDE, `~/.gemini/skills` and `~/.gemini/antigravity-cli/skills` read only by the CLI) aren't scanned. Antigravity keeps its history in protobuf and SQLite files, so its skill uses aren't counted.
 
 - An **AI** page in the sidebar with two sections:
   - **Tools**: one card per tool with version and status, and Install / Copy for missing ones. The page checks again when you come back to the tab, with a Refresh button as backup.
@@ -214,7 +220,7 @@ Skill usage:
 
 - Count how often each skill was used, and flag skills with no recorded use as **Unused**, from the history each tool keeps on disk:
   - Claude Code: session files in `~/.claude/projects/**/*.jsonl`. A use is a `Skill` tool call, or the user typing `/<skill-name>`. The same call can be written twice, so each call id counts once.
-  - OpenCode: its SQLite database `~/.local/share/opencode/opencode.db`, `part` rows whose tool is `skill` (`state.input.name`). Read with Node's built-in `node:sqlite`, read-only.
+  - OpenCode: its SQLite database `~/.local/share/opencode/opencode.db`, read with Node's built-in `node:sqlite`, read-only. OpenCode 2 (Oct 20 here) copied all history into `session_message` / `session_v2` and writes only there: a skill call is a `content` item with `type: "tool"`, `name: "skill"`, skill in `state.metadata.name`. Older versions: `part` rows whose tool is `skill`. Read the new tables alone when they exist; reading both counts old calls twice.
   - Codex: session files listed in `threads.rollout_path` of `~/.codex/state_5.sqlite` (and `~/.codex/sessions`). A use is a `$<skill-name>` mention or a read of `<skill>/SKILL.md`. Untested: no Codex history on the dev machine yet, so check it against a real session file.
 - Show "Used N times · last <date>", split by tool, and say how far back the history goes (Claude Code deletes sessions after 30 days by default).
 - Counted when the AI page opens and kept in memory; later visits re-read only the history files that changed. Refresh forces a full count. Nothing is saved to dcc's database.
@@ -232,27 +238,51 @@ Later:
 
 A "Usage" card on the AI page: tokens per tool, cost where the tool records it, and the Claude plan.
 
-What each tool stores (checked on this machine):
+What each tool stores (checked on this machine, 2026-12-09):
 
-| Tool        | Tokens                                                               | Cost                    | Plan                                                                                                                  |
-| ----------- | -------------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Claude Code | per message in session files: input, output, cache read, cache write | not stored              | `~/.claude.json` `oauthAccount`: plan type (e.g. Pro), billing type, subscription start date. No end or renewal date. |
-| OpenCode    | per session in its database                                          | per session, in dollars | none; shows the providers and models used                                                                             |
-| Codex       | token counts in session files (documented, untested)                 | not stored              | in its login file once signed in                                                                                      |
+| Tool        | Tokens                                                                                                   | Cost                    | Plan                                                                                                                  |
+| ----------- | -------------------------------------------------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Claude Code | per message in session files: input, output, cache read, cache write                                     | not stored              | `~/.claude.json` `oauthAccount`: plan type (e.g. Pro), billing type, subscription start date. No end or renewal date. |
+| OpenCode    | per session in its database                                                                              | per session, in dollars | none; shows the providers and models used                                                                             |
+| Codex       | `tokens_used` and `model` per thread in `~/.codex/state_5.sqlite` (no threads here yet, untested)        | not stored              | none found: no `~/.codex/auth.json` here (login may live in the OS keyring)                                           |
+| Antigravity | per generation in `conversations/<id>.db` (`gen_metadata`), but as binary protobuf with no public schema | not stored              | none found in its state files                                                                                         |
 
 Decisions so far:
 
 - Show tokens for every tool, and cost only where the tool records it, labelled as such. No estimated API cost for subscription users: they don't pay per token.
 - Read plan labels only, never tokens or keys. Never call a provider's API with the user's login to fetch a renewal date.
 
+Details found:
+
+- Claude Code also records the model, thinking tokens, the 1h/5m cache split and web search/fetch counts per message, plus `organizationType` (e.g. `claude_pro`), `billingType` and `subscriptionCreatedAt` in `~/.claude.json`.
+- OpenCode has totals per session as columns (`cost`, `tokens_*`) in `session_v2`, and per reply in `session_message` rows of type `assistant` or `compaction` (`tokens`, `cost`, `model.id`, `model.providerID`). Before OpenCode 2: `session` and `message` (`providerID`, `modelID`). Free models record cost 0.
+- Antigravity: skip tokens until it documents a format or adds a usage command; `agy` has none today.
+
+First version (2026-12-09):
+
+- Usage sits inside each tool's card on the AI page (version, plan, usage, path in one card), with a Today / 7 / 30 days switch in the Tools header. A range is the last N calendar days including today, so Today starts at local midnight. Tabs were rejected: two small facts per tool aren't worth a click. `GET /ai/tools/usage?days=`.
+- Headline is tokens in and out; cache read/write on a separate line (on this machine 98% of Claude Code's tokens are cache reads). Codex only has a total per thread, so it shows that.
+- Claude Code repeats a reply's `usage` on every content-block line, so replies are counted once by message id + request id (otherwise ~2.4× too high).
+- Sessions, top 5 models (tokens in and out), cost for OpenCode only, Claude plan label with its start date, and "history starts <date>" when the tool's history is shorter than the range.
+- Claude files are cached by size and modified time like skill usage; OpenCode and Codex databases are queried each time (fast).
+
+- A small bar chart of tokens in and out per day (hidden for Today). Hover shows the day; screen readers get the days as a list.
+- Codex skill counting was checked against a real session: Codex lists every skill's SKILL.md in a developer message at session start, which is not counted. A real `$skill` use is still untested.
+
+Open questions:
+
+- Group by tool only, or by model too (OpenCode mixes providers)?
+- Show plan rate-limit progress? Not stored locally, so no for now.
+
 ## 7. AI activity per project
+
+**Status:** token usage done (2026-12-09): the project's AI tab has a Usage section, `GET /projects/:id/ai/tools/usage?days=`, counting sessions started inside the project folder (Claude Code `cwd`, OpenCode session `directory`, Codex thread `cwd`). Codex stores some folders as `\?C:...`; the folder check strips that prefix. Skill uses per project already existed.
 
 How much each project uses AI: sessions and skill uses per project over the last 30 days, split by tool. Both Claude Code and OpenCode record the folder each session ran in, and the usage scan already reads them.
 
 Open questions:
 
-- A card on the AI page, a section on each project's AI tab, or both?
-- Count sessions, messages or tokens?
+- A card on the AI page ranking projects by usage?
 
 ## 8. Skill health and cleanup
 
@@ -265,11 +295,25 @@ Warnings on the AI page for skills that are likely broken or forgotten, with a c
 
 ## 9. Install skills
 
-Search the `npx skills` registry (used by the `find-skills` skill) from the AI page and install a skill with one click, globally or into a project. After installing, offer to sync it to all tools.
+Search the skills.sh registry (the one `npx skills` and the `find-skills` skill use) from the AI page or a project's AI tab, and install a skill with one click, globally or into that project.
 
-Open questions:
+Decisions:
 
-- Run `npx skills add` in a terminal window like tool installs, or in the background with the output shown in dcc?
+- Search with the skills.sh API (`GET https://skills.sh/api/search?q=<query>`): name, source repo and install count. Each result links to its skills.sh page for details and the security audit.
+- Install in the background with `npx skills add <source> -s <skill> -a claude-code -a codex -a antigravity -y --json` (plus `-g` for global) and show the result in dcc. No terminal window.
+- That puts the skill in `.agents/skills` with links in `.claude/skills` and, for global installs, `~/.gemini/config/skills`, so all four tools see it (OpenCode reads both `.claude` and `.agents`). No sync step needed.
+- Results with the same name (forks, translations) are grouped into one row with the most-installed repo, plus "also in N other repos".
+- Results already installed (matched by name) show **Installed**, linking to the skill page, or **Link to <tools>** when some tools can't see it yet. The agent still refuses to install over a taken name.
+- skills.sh keeps listing skills its repo has renamed or removed (e.g. `batch-grill-me` in `mattpocock/skills`). Results show right away; then each name's top GitHub repo is checked in the background (`git clone --depth=1 --filter=blob:none --no-checkout`, no file contents, no API rate limit), falling back to the next repo, and the row hides when no repo still has the skill. Rows show "Checking…" until then. Repo listings are cached for 10 minutes; a repo that can't be checked keeps its rows. Later: use a GitHub token from Git accounts for the faster REST trees API.
+- The CLI runs the skills.sh security audit. Flagged skills still install, and dcc shows a warning with the audit link.
+- A project install also writes `skills-lock.json` to the project root (the CLI's lock file, used by `npx skills install`).
+- Source and skill name are checked against a strict pattern before the command runs.
+- Clicking a skill opens its own page (`/ai/skills/:id`, `/projects/:id/ai/skills/:id`) instead of a side panel: details in a side column, `SKILL.md` without its front matter in the main one.
+
+Later:
+
+- Update installed skills (`npx skills update`), and mark which ones came from the registry.
+- Show the skills.sh leaderboard when the search box is empty.
 
 ## 10. MCP servers
 
@@ -307,10 +351,52 @@ Open questions:
 - Keep the conversation between messages (`claude --resume`, `codex exec resume`) or start fresh each time?
 - Check each CLI's current flags before building; they change often.
 
+## 12. Subagents
+
+**Status:** In progress, built 2026-12-09: view, create, delete and add to another tool. No editing yet.
+
+View and create subagents for the installed AI tools, globally or per project. Suggested again on 2026-12-09: a view of existing subagents, not only a create form.
+
+Formats (checked 2026-12-09; none exist on this machine yet):
+
+| Tool        | Global                       | Project             | File                                                                                      |
+| ----------- | ---------------------------- | ------------------- | ----------------------------------------------------------------------------------------- |
+| Claude Code | `~/.claude/agents/`          | `.claude/agents/`   | `<name>.md`, front matter `name`, `description`, optional `tools`, `model`                |
+| OpenCode    | `~/.config/opencode/agents/` | `.opencode/agents/` | `<name>.md`, name from the file name, `description`, `mode: subagent`; body is the prompt |
+| Codex       | `~/.codex/agents/`           | `.codex/agents/`    | TOML with `name`, `description`, `developer_instructions`                                 |
+| Antigravity | `~/.gemini/config/agents/`   | `.agents/agents/`   | `<name>.md` or `<name>/agent.md`, front matter `name`, `description`                      |
+
+Plan:
+
+- Can't share one file through links like skills: Codex uses TOML, and tool lists and model names differ per tool. dcc keeps one simple definition (name, description, instructions) and writes each ticked tool's own file.
+- View: an Agents section next to Skills, one row per name with the tools that have it, and a page per agent like the skill page. Same name in several tools is grouped, like skills.
+- Create: a form with name, description, instructions and the tools to write it for. Tool lists and models are left to each tool's defaults in the first version, since their names differ per tool.
+- Validate names strictly (lowercase, digits, dashes), and never overwrite an existing file.
+
+Built (2026-12-09):
+
+- The AI area is three pages, globally and per project: **AI Overview** (`/ai`, tool cards with usage), **Skills** (`/ai/skills`) and **Subagents** (`/ai/agents`), as a sidebar group like Git. The Subagents page lists one row per name with tool logos, and each subagent has a page (`/ai/agents/:id`) with its instructions and each tool's file.
+- **New subagent** sits in the page header, on the right of the title (like Add account on Git accounts).
+- `GET|POST /ai/agents`, `GET|DELETE /ai/agents/:id`, and the same under `/projects/:id/ai/agents`.
+- Create writes with `wx` so a file can never be overwritten.
+- YAML front matter is written with the `yaml` package and Codex's TOML with `smol-toml`, so quotes, colons and `#` survive (checked with a round trip).
+- Delete moves each file to a `.dcc-trash/agents` folder next to the agents folder, not inside it: Claude Code also loads agents from subfolders.
+- Antigravity's `<name>/agent.md` form is read; dcc writes `<name>.md`.
+
+Built-in agents (2026-12-09): the global Subagents page also lists each tool's own agents, read-only, under "Built into your tools". They live inside each program, so the list is hand-kept in `agents/built-in-agents.ts` from each tool's docs: Claude Code Explore, Plan, general-purpose; OpenCode general, explore; Codex default, worker, explorer; Antigravity research, browser, self. Check it when a tool updates. A custom agent with the same name overrides the built-in in that tool, so dcc allows it.
+
+The create form starts with one AI tool (a dropdown); the rest of the form appears after. The model is a searchable combobox (shadcn `combobox`); empty means "same as the main agent" and no `model` key is written. A name is refused only if that tool already has it, so the same subagent can be added for another tool later. The subagent page has "Add to another tool", and each row in the list has the same action as a copy icon (shown only while some tool lacks the subagent): pick a tool that doesn't have it yet and a model; dcc copies the name (lowercased), description and instructions from the first file. `POST ai/agents/:agentId/copies` (and the project route). A name that isn't a valid file name (from a hand-written file) is refused instead of copied. Choices: Claude Code `fable`/`opus`/`sonnet`/`haiku`; Antigravity tiers `pro`/`flash`/`flash_lite` (exact model IDs aren't supported yet, antigravity-cli issue #2048); OpenCode from `opencode models` (cached 10 minutes); Codex from `~/.codex/models_cache.json`, models marked `list`. `GET /ai/agent-models`. Reasoning effort (Claude `effort`, Codex `model_reasoning_effort`) is not offered yet.
+
+Open questions:
+
+- Edit existing agents from dcc? Only create and delete for now.
+- Offer "write it with AI" from a short description once AI agent runs (#11) exist?
+
 ## Done
 
 - Dashboard stats, code viewer and bookmarks: merged 2026-12-08.
 - Workflows: merged 2026-12-08.
+- AI tools and skills: merged 2026-12-08.
 
 ## Dropped
 
