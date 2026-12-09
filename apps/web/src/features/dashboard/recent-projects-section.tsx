@@ -1,7 +1,7 @@
 import { ArrowRight, FolderGit2, FolderPlus } from "lucide-react";
 import { Link } from "react-router";
-import EmptyState from "@/components/empty-state";
-import SectionError from "@/components/section-error";
+import EmptyState from "@/components/states/empty-state";
+import SectionError from "@/components/states/section-error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetRecentProjects } from "@/services/projects";

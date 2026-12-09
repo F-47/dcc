@@ -1,8 +1,8 @@
-import type { TStats } from "@dcc/shared";
 import { cn } from "cn";
 import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
-import SectionError from "@/components/section-error";
+import type { TStats } from "@dcc/shared";
+import SectionError from "@/components/states/section-error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
@@ -110,7 +110,11 @@ function StatsSection() {
       {isPending ? (
         <StatsSkeleton />
       ) : isError ? (
-        <SectionError error={error} fallback="Something went wrong while loading your stats." onRetry={() => refetch()} />
+        <SectionError
+          error={error}
+          fallback="Something went wrong while loading your stats."
+          onRetry={() => refetch()}
+        />
       ) : (
         <StatsGrid stats={stats} />
       )}

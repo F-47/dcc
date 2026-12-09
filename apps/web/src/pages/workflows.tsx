@@ -1,8 +1,8 @@
 import { Plus, Workflow } from "lucide-react";
 import { Link } from "react-router";
-import EmptyState from "@/components/empty-state";
 import PageIntro from "@/components/page-intro";
-import SectionError from "@/components/section-error";
+import EmptyState from "@/components/states/empty-state";
+import SectionError from "@/components/states/section-error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
@@ -14,13 +14,6 @@ function WorkflowsPage() {
   const workflowsQuery = useGetWorkflows();
   const actionMutation = useWorkflowAction();
 
-  const newButton = (
-    <Button nativeButton={false} render={<Link to="/workflows/new" />}>
-      <Plus className="size-4" />
-      New workflow
-    </Button>
-  );
-
   return (
     <main className="space-y-4">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -30,7 +23,10 @@ function WorkflowsPage() {
           title="Workflows"
           description="Start several scripts and commands, across projects, with one click."
         />
-        {newButton}
+        <Button nativeButton={false} render={<Link to="/workflows/new" />}>
+          <Plus className="size-4" />
+          New workflow
+        </Button>
       </div>
 
       {workflowsQuery.isPending ? (
@@ -49,7 +45,6 @@ function WorkflowsPage() {
           icon={Workflow}
           title="No workflows yet"
           description="Create one to start your agent, web app and anything else you need in one go."
-          action={newButton}
         />
       ) : (
         <div className="space-y-4">

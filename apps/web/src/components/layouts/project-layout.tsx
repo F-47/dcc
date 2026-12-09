@@ -1,15 +1,26 @@
 import { cn } from "cn";
-import { Bot, FileCode2, FileDiff, GitBranch, History, LayoutDashboard, LayoutGridIcon, ListTodo, ServerIcon } from "lucide-react";
+import {
+  Bot,
+  FileCode2,
+  FileDiff,
+  GitBranch,
+  History,
+  LayoutDashboard,
+  LayoutGridIcon,
+  ListTodo,
+  ServerIcon,
+  Sparkles,
+} from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
-import AgentOfflineBanner from "@/components/agent-offline-banner";
-import PageLoading from "@/components/page-loading";
 import GitAccountMenu from "@/features/project-git-account/git-account-menu";
 import OpenInEditorButton from "@/features/projects/open-in-editor-button";
 import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects";
 import { getProjectTone } from "@/utils/tone";
-import AppBreadcrumb, { type TBreadcrumbItem } from "../breadcrumb";
-import QueryFallback from "../query-fallback";
+import PageLoading from "../states/page-loading";
+import QueryFallback from "../states/query-fallback";
+import AgentOfflineBanner from "./agent-offline-banner";
+import AppBreadcrumb, { type TBreadcrumbItem } from "./breadcrumb";
 import Header from "./header";
 import Sidebar, { SidebarNavItem, type TNavItem } from "./sidebar";
 
@@ -56,6 +67,23 @@ function ProjectLayout() {
       label: "AI",
       href: `/projects/${projectId}/ai`,
       icon: Bot,
+      children: [
+        {
+          label: "AI Overview",
+          href: `/projects/${projectId}/ai`,
+          icon: LayoutDashboard,
+        },
+        {
+          label: "Skills",
+          href: `/projects/${projectId}/ai/skills`,
+          icon: Sparkles,
+        },
+        {
+          label: "Subagents",
+          href: `/projects/${projectId}/ai/agents`,
+          icon: Bot,
+        },
+      ],
     },
     {
       label: "Todos",
@@ -105,6 +133,9 @@ function ProjectLayout() {
   const basePath = `/projects/${projectId}`;
 
   const gitCrumb = { label: "Git", href: `${basePath}/git` };
+  const aiCrumb = { label: "AI", href: `${basePath}/ai` };
+  const skillsCrumb = { label: "Skills", href: `${basePath}/ai/skills` };
+  const agentsCrumb = { label: "Subagents", href: `${basePath}/ai/agents` };
   const sectionCrumbs: Record<string, TBreadcrumbItem[]> = {
     "": [{ label: "Overview" }],
     "/git": [{ label: "Git" }],
@@ -112,6 +143,10 @@ function ProjectLayout() {
     "/git/history": [gitCrumb, { label: "History" }],
     "/code": [{ label: "Code" }],
     "/ai": [{ label: "AI" }],
+    "/ai/skills": [aiCrumb, { label: "Skills" }],
+    "/ai/skill": [aiCrumb, skillsCrumb, { label: "Skill" }],
+    "/ai/agents": [aiCrumb, { label: "Subagents" }],
+    "/ai/agent": [aiCrumb, agentsCrumb, { label: "Subagent" }],
     "/todos": [{ label: "Todos" }],
     "/dev-servers": [{ label: "Dev Servers" }],
     "/dev-servers/logs": [{ label: "Dev Servers", href: `${basePath}/dev-servers` }, { label: "Logs" }],
@@ -120,7 +155,9 @@ function ProjectLayout() {
     .slice(basePath.length)
     .replace(/\/$/, "")
     .replace(/^\/dev-servers\/[^/]+\/logs$/, "/dev-servers/logs")
-    .replace(/^\/code\/.+$/, "/code");
+    .replace(/^\/code\/.+$/, "/code")
+    .replace(/^\/ai\/skills\/[^/]+$/, "/ai/skill")
+    .replace(/^\/ai\/agents\/[^/]+$/, "/ai/agent");
 
   const breadcrumbItems: TBreadcrumbItem[] = [
     { label: "Projects", href: "/projects" },

@@ -2,23 +2,28 @@ import { createBrowserRouter } from "react-router";
 import DashboardLayout from "./components/layouts/dashboard-layout";
 import ProjectLayout from "./components/layouts/project-layout";
 import RootLayout from "./components/layouts/root-layout";
+import AgentPage from "./pages/ai/agent";
+import AgentsPage from "./pages/ai/agents";
+import AiPage from "./pages/ai/overview";
+import ProjectAiPage from "./pages/ai/project-ai";
+import ProjectSkillsPage from "./pages/ai/project-skills";
+import SkillPage from "./pages/ai/skill";
+import SkillsPage from "./pages/ai/skills";
 import AuthGuard from "./pages/auth-guard";
 import DashboardPage from "./pages/dashboard";
-import DevServerLogsPage from "./pages/dev-server-logs";
-import DevServersPage from "./pages/dev-servers";
+import DevServerLogsPage from "./pages/dev-servers/dev-server-logs";
+import DevServersPage from "./pages/dev-servers/dev-servers";
+import ProjectDevServersPage from "./pages/dev-servers/project-dev-servers";
 import RouteError from "./pages/error";
-import GitPage from "./pages/git";
-import GitAccountsPage from "./pages/git-accounts";
-import GitChangesPage from "./pages/git-changes";
-import GitHistoryPage from "./pages/git-history";
+import GitAccountsPage from "./pages/git/git-accounts";
+import GitChangesPage from "./pages/git/git-changes";
+import GitHistoryPage from "./pages/git/git-history";
+import GitPage from "./pages/git/overview";
 import NotFound from "./pages/not-found";
 import PairPage from "./pages/pair";
 import ProjectPage from "./pages/project";
-import ProjectDevServersPage from "./pages/project-dev-servers";
 import ProjectsPage from "./pages/projects";
 import TodosPage from "./pages/todos";
-import AiPage from "./pages/ai";
-import ProjectAiPage from "./pages/project-ai";
 import WorkflowEditorPage from "./pages/workflow-editor";
 import WorkflowsPage from "./pages/workflows";
 
@@ -100,6 +105,34 @@ export const router = createBrowserRouter([
                 },
               },
               {
+                path: "/ai/skills",
+                element: <SkillsPage />,
+                handle: {
+                  title: "Skills",
+                },
+              },
+              {
+                path: "/ai/agents",
+                element: <AgentsPage />,
+                handle: {
+                  title: "Subagents",
+                },
+              },
+              {
+                path: "/ai/skills/:skillId",
+                element: <SkillPage />,
+                handle: {
+                  title: "Skill",
+                },
+              },
+              {
+                path: "/ai/agents/:agentId",
+                element: <AgentPage />,
+                handle: {
+                  title: "Subagent",
+                },
+              },
+              {
                 path: "/git-accounts",
                 element: <GitAccountsPage />,
                 handle: {
@@ -154,10 +187,43 @@ export const router = createBrowserRouter([
               },
               {
                 path: "ai",
-                element: <ProjectAiPage />,
                 handle: {
                   title: "AI",
                 },
+                children: [
+                  {
+                    index: true,
+                    element: <ProjectAiPage />,
+                  },
+                  {
+                    path: "skills",
+                    element: <ProjectSkillsPage />,
+                    handle: {
+                      title: "Skills",
+                    },
+                  },
+                  {
+                    path: "agents",
+                    element: <AgentsPage />,
+                    handle: {
+                      title: "Subagents",
+                    },
+                  },
+                  {
+                    path: "skills/:skillId",
+                    element: <SkillPage />,
+                    handle: {
+                      title: "Skill",
+                    },
+                  },
+                  {
+                    path: "agents/:agentId",
+                    element: <AgentPage />,
+                    handle: {
+                      title: "Subagent",
+                    },
+                  },
+                ],
               },
               {
                 path: "todos",

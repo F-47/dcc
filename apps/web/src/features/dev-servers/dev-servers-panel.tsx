@@ -2,7 +2,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { AlertCircle, RefreshCw, Server } from "lucide-react";
 import type { ReactNode } from "react";
 import type { TDevServer } from "@dcc/shared";
-import EmptyState from "@/components/empty-state";
+import EmptyState from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { describeApiError } from "@/services/axios";

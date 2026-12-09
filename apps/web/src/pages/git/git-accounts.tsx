@@ -1,9 +1,9 @@
 import { CircleUser, Plus } from "lucide-react";
 import { useState } from "react";
 import type { TGitAccount } from "@dcc/shared";
-import EmptyState from "@/components/empty-state";
 import PageIntro from "@/components/page-intro";
-import QueryFallback from "@/components/query-fallback";
+import EmptyState from "@/components/states/empty-state";
+import QueryFallback from "@/components/states/query-fallback";
 import { Button } from "@/components/ui/button";
 import { isAddedManually } from "@/features/git-accounts/account-status";
 import GitAccountRow from "@/features/git-accounts/git-account-row";

@@ -1,8 +1,19 @@
-import { Bot, CircleUser, FolderKanban, LayoutDashboard, ServerNasIcon, Workflow } from "lucide-react";
+import { Bot, CircleUser, FolderKanban, LayoutDashboard, ServerNasIcon, Sparkles, Workflow } from "lucide-react";
 import { Outlet } from "react-router";
-import AgentOfflineBanner from "@/components/agent-offline-banner";
+import AgentOfflineBanner from "./agent-offline-banner";
 import Header from "./header";
-import Sidebar, { SidebarNavLink } from "./sidebar";
+import Sidebar, { SidebarNavItem, SidebarNavLink } from "./sidebar";
+
+const AI_NAV = {
+  label: "AI",
+  href: "/ai",
+  icon: Bot,
+  children: [
+    { label: "AI Overview", href: "/ai", icon: LayoutDashboard },
+    { label: "Skills", href: "/ai/skills", icon: Sparkles },
+    { label: "Subagents", href: "/ai/agents", icon: Bot },
+  ],
+};
 
 function DashboardLayout() {
   return (
@@ -15,7 +26,7 @@ function DashboardLayout() {
             <SidebarNavLink label="Projects" href="/projects" icon={FolderKanban} />
             <SidebarNavLink label="Dev Servers" href="/dev-servers" icon={ServerNasIcon} />
             <SidebarNavLink label="Workflows" href="/workflows" icon={Workflow} />
-            <SidebarNavLink label="AI" href="/ai" icon={Bot} />
+            <SidebarNavItem item={AI_NAV} />
             <SidebarNavLink label="Git Accounts" href="/git-accounts" icon={CircleUser} />
           </div>
         </nav>
