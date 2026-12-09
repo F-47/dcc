@@ -67,7 +67,7 @@ function SkillsTable({ skills, projectId, usage }: Props) {
           </SelectContent>
         </Select>
         <label className="flex items-center gap-2 text-sm whitespace-nowrap">
-          <input type="checkbox" checked={unusedOnly} onChange={(event) => setUnusedOnly(event.target.checked)} />
+          <Input type="checkbox" checked={unusedOnly} onChange={(event) => setUnusedOnly(event.target.checked)} />
           Unused only ({unusedCount})
         </label>
       </div>

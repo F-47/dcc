@@ -1,13 +1,18 @@
 import { Star } from "lucide-react";
+import { useState } from "react";
 import SectionError from "@/components/states/section-error";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetRecentBookmarks } from "@/services/bookmarks";
 import BookmarkList from "./bookmark-list";
 
 const RECENT_LIMIT = 5;
+const ALL_LIMIT = 50;
 
 function RecentBookmarksSection() {
-  const { data, isPending, isError, error, refetch } = useGetRecentBookmarks(RECENT_LIMIT);
+  const [showAll, setShowAll] = useState(false);
+  const { data, isPending, isError, error, refetch } = useGetRecentBookmarks(showAll ? ALL_LIMIT : RECENT_LIMIT);
+  const hiddenCount = data ? data.total - data.items.length : 0;
 
   return (
     <section className="space-y-4">
@@ -28,8 +33,22 @@ function RecentBookmarksSection() {
       ) : (
         <div className="space-y-2">
           <BookmarkList bookmarks={data.items} showProject />
-          {data.total > data.items.length && (
-            <p className="text-muted-foreground text-xs">and {data.total - data.items.length} more</p>
+          {hiddenCount > 0 && !showAll && (
+            <Button variant="ghost" size="sm" onClick={() => setShowAll(true)}>
+              Show {hiddenCount} more
+            </Button>
+          )}
+          {showAll && (
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setShowAll(false)}>
+                Show fewer
+              </Button>
+              {hiddenCount > 0 && (
+                <span className="text-muted-foreground text-xs">
+                  Showing the {data.items.length} most recent of {data.total}
+                </span>
+              )}
+            </div>
           )}
         </div>
       )}
