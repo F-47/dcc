@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TBookmark, TCreateBookmarkPayload, TRecentBookmarks, TUpdateBookmarkPayload } from "@dcc/shared";
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
@@ -18,6 +18,7 @@ export function useGetRecentBookmarks(limit: number) {
   return useQuery({
     queryKey: bookmarkKeys.recent(limit),
     queryFn: () => getRecentBookmarks(limit),
+    placeholderData: keepPreviousData,
   });
 }
 

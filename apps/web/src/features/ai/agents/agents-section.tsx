@@ -1,7 +1,7 @@
-import { Bot, CopyPlus, Plus } from "lucide-react";
+import { Bot, CopyPlus, ExternalLink, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import type { TSubagent } from "@dcc/shared";
+import type { TAiToolId, TSubagent } from "@dcc/shared";
 import EmptyState from "@/components/states/empty-state";
 import SectionError from "@/components/states/section-error";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,19 @@ import AiToolIcon from "../tools/ai-tool-icon";
 import AgentCopyDialog from "./agent-copy-dialog";
 import AgentCreateDialog from "./agent-create-dialog";
 import { missingToolsOf } from "./agent-missing-tools";
+
+const BUILT_IN_DOCS: Record<Exclude<TAiToolId, "claude-code">, string> = {
+  opencode: "https://opencode.ai/docs/agents/#built-ins",
+  codex: "https://learn.chatgpt.com/docs/agent-configuration/subagents?surface=app#approvals-and-sandbox-controls",
+  antigravity: "https://antigravity.google/docs/subagents/#built-in-subagents",
+};
+
+function builtInDocsUrl(agent: TSubagent) {
+  const tool = agent.tools[0];
+  return tool === "claude-code"
+    ? `https://code.claude.com/docs/en/sub-agents#${agent.name.toLowerCase()}`
+    : BUILT_IN_DOCS[tool];
+}
 
 type Props = {
   intro: ReactNode;
@@ -121,6 +134,17 @@ function AgentRow({ agent }: { agent: TSubagent }) {
         {agent.tools.map((tool) => (
           <AiToolIcon key={tool} tool={tool} />
         ))}
+        {agent.builtIn && (
+          <a
+            href={builtInDocsUrl(agent)}
+            target="_blank"
+            rel="noreferrer"
+            className="text-muted-foreground hover:text-foreground ml-2 inline-flex items-center gap-1 text-sm underline-offset-4 hover:underline"
+          >
+            <ExternalLink className="size-3.5" />
+            Docs
+          </a>
+        )}
       </div>
     </div>
   );

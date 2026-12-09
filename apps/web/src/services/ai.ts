@@ -42,47 +42,66 @@ const aiKeys = {
   projectToolUsage: (projectId: string, days: number) => ["ai", "project", projectId, "tools", "usage", days] as const,
 };
 
-async function get<T>(url: string, params?: Record<string, unknown>) {
-  const response = await api.get<TApiEnvelope<T>>(url, { params });
+async function getAiTools() {
+  const response = await api.get<TApiEnvelope<TAiTool[]>>("/ai/tools");
   return response.data.data;
 }
 
 export function useGetAiTools() {
   return useQuery({
     queryKey: aiKeys.tools,
-    queryFn: () => get<TAiTool[]>("/ai/tools"),
+    queryFn: getAiTools,
     refetchOnWindowFocus: true,
   });
+}
+
+async function getAiUsage(days: number, projectId?: string) {
+  const url = projectId ? `/projects/${projectId}/ai/tools/usage` : "/ai/tools/usage";
+  const response = await api.get<TApiEnvelope<TAiUsageReport>>(url, { params: { days } });
+  return response.data.data;
 }
 
 export function useGetAiUsage(days: number, projectId?: string) {
   return useQuery({
     queryKey: projectId ? aiKeys.projectToolUsage(projectId, days) : aiKeys.toolUsage(days),
-    queryFn: () =>
-      get<TAiUsageReport>(projectId ? `/projects/${projectId}/ai/tools/usage` : "/ai/tools/usage", { days }),
+    queryFn: () => getAiUsage(days, projectId),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
   });
 }
 
+async function installAiTool(id: TAiToolId) {
+  await api.post(`/ai/tools/${id}/install`);
+}
+
 export function useInstallAiTool() {
   return useMutation({
-    mutationFn: (id: TAiToolId) => api.post(`/ai/tools/${id}/install`),
+    mutationFn: installAiTool,
   });
+}
+
+async function getSkills() {
+  const response = await api.get<TApiEnvelope<TSkill[]>>("/ai/skills");
+  return response.data.data;
 }
 
 export function useGetSkills() {
   return useQuery({
     queryKey: aiKeys.skills,
-    queryFn: () => get<TSkill[]>("/ai/skills"),
+    queryFn: getSkills,
     refetchOnWindowFocus: true,
   });
+}
+
+async function getSkill(skillId: string, projectId?: string) {
+  const response = await api.get<TApiEnvelope<TSkillDetail>>(skillUrl(skillId, projectId));
+  return response.data.data;
 }
 
 export function useGetSkill(skillId: string | null, projectId?: string) {
   return useQuery({
     queryKey: projectId ? aiKeys.projectSkill(projectId, skillId ?? "") : aiKeys.skill(skillId ?? ""),
-    queryFn: () => get<TSkillDetail>(skillUrl(skillId ?? "", projectId)),
+    queryFn: () => getSkill(skillId ?? "", projectId),
     enabled: Boolean(skillId),
     refetchOnWindowFocus: true,
   });
@@ -96,50 +115,68 @@ function skillsUrl(projectId?: string) {
   return projectId ? `/projects/${projectId}/ai/skills` : "/ai/skills";
 }
 
+async function getSkillSyncPlan(projectId?: string) {
+  const response = await api.get<TApiEnvelope<TSkillSyncPlan>>(`${skillsUrl(projectId)}/sync`);
+  return response.data.data;
+}
+
 export function useGetSkillSyncPlan(enabled: boolean, projectId?: string) {
   return useQuery({
     queryKey: [...skillsKey(projectId), "sync-plan"],
-    queryFn: () => get<TSkillSyncPlan>(`${skillsUrl(projectId)}/sync`),
+    queryFn: () => getSkillSyncPlan(projectId),
     enabled,
     staleTime: 0,
   });
+}
+
+async function syncSkills(projectId?: string, skillId?: string) {
+  const url = skillId ? `${skillUrl(skillId, projectId)}/sync` : `${skillsUrl(projectId)}/sync`;
+  const response = await api.post<TApiEnvelope<TSkillSyncPlan>>(url);
+  return response.data.data;
 }
 
 export function useSyncSkills(projectId?: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (skillId?: string) => {
-      const url = skillId ? `${skillUrl(skillId, projectId)}/sync` : `${skillsUrl(projectId)}/sync`;
-      const response = await api.post<TApiEnvelope<TSkillSyncPlan>>(url);
-      return response.data.data;
-    },
+    mutationFn: (skillId?: string) => syncSkills(projectId, skillId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: skillsKey(projectId) }),
   });
 }
 
+async function openSkillFolder(skillId: string, projectId?: string) {
+  await api.post(`${skillUrl(skillId, projectId)}/open-folder`);
+}
+
 export function useOpenSkillFolder(projectId?: string) {
   return useMutation({
-    mutationFn: (skillId: string) => api.post(`${skillUrl(skillId, projectId)}/open-folder`),
+    mutationFn: (skillId: string) => openSkillFolder(skillId, projectId),
   });
+}
+
+async function removeSkill(skillId: string, projectId?: string) {
+  const response = await api.delete<TApiEnvelope<TSkillRemoveResult>>(skillUrl(skillId, projectId));
+  return response.data.data;
 }
 
 export function useRemoveSkill(projectId?: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (skillId: string) => {
-      const response = await api.delete<TApiEnvelope<TSkillRemoveResult>>(skillUrl(skillId, projectId));
-      return response.data.data;
-    },
+    mutationFn: (skillId: string) => removeSkill(skillId, projectId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: skillsKey(projectId) }),
   });
+}
+
+async function getProjectAi(projectId: string) {
+  const response = await api.get<TApiEnvelope<TProjectAi>>(`/projects/${projectId}/ai`);
+  return response.data.data;
 }
 
 export function useGetProjectAi(projectId: string) {
   return useQuery({
     queryKey: aiKeys.project(projectId),
-    queryFn: () => get<TProjectAi>(`/projects/${projectId}/ai`),
+    queryFn: () => getProjectAi(projectId),
     enabled: Boolean(projectId),
     refetchOnWindowFocus: true,
   });
@@ -157,10 +194,16 @@ function usageKey(projectId?: string) {
   return projectId ? aiKeys.projectUsage(projectId) : aiKeys.usage;
 }
 
+async function getSkillUsage(projectId?: string, fresh = false) {
+  const params = fresh ? { fresh: true } : undefined;
+  const response = await api.get<TApiEnvelope<TSkillUsageReport>>(usageUrl(projectId), { params });
+  return response.data.data;
+}
+
 export function useGetSkillUsage(projectId?: string) {
   return useQuery({
     queryKey: usageKey(projectId),
-    queryFn: () => get<TSkillUsageReport>(usageUrl(projectId)),
+    queryFn: () => getSkillUsage(projectId),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
   });
@@ -170,7 +213,7 @@ export function useRefreshSkillUsage(projectId?: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: () => get<TSkillUsageReport>(usageUrl(projectId), { fresh: true }),
+    mutationFn: () => getSkillUsage(projectId, true),
     onSuccess: (report) => {
       queryClient.setQueryData(usageKey(projectId), report);
       void queryClient.invalidateQueries({ queryKey: aiKeys.skills });
@@ -178,10 +221,15 @@ export function useRefreshSkillUsage(projectId?: string) {
   });
 }
 
+async function searchSkillRegistry(query: string) {
+  const response = await api.get<TApiEnvelope<TRegistrySkill[]>>("/ai/skills/registry", { params: { q: query } });
+  return response.data.data;
+}
+
 export function useSearchSkillRegistry(query: string) {
   return useQuery({
     queryKey: aiKeys.registry(query),
-    queryFn: () => get<TRegistrySkill[]>("/ai/skills/registry", { q: query }),
+    queryFn: () => searchSkillRegistry(query),
     enabled: query.length >= 2,
     staleTime: 5 * 60_000,
   });
@@ -189,13 +237,18 @@ export function useSearchSkillRegistry(query: string) {
 
 const REGISTRY_REPO_STALE_MS = 10 * 60_000;
 
+async function getRegistryRepo(repo: string) {
+  const response = await api.get<TApiEnvelope<TRegistryRepo>>("/ai/skills/registry/repo", { params: { repo } });
+  return response.data.data;
+}
+
 export function useLiveRegistrySources(skills: TRegistrySkill[]) {
   const queryClient = useQueryClient();
 
   const checkRepo = (repo: string) =>
     queryClient.fetchQuery({
       queryKey: aiKeys.registryRepo(repo),
-      queryFn: () => get<TRegistryRepo>("/ai/skills/registry/repo", { repo }),
+      queryFn: () => getRegistryRepo(repo),
       staleTime: REGISTRY_REPO_STALE_MS,
     });
 
@@ -222,14 +275,16 @@ async function findLiveSource(
   return null;
 }
 
+async function installSkill(request: TSkillInstall, projectId?: string) {
+  const response = await api.post<TApiEnvelope<TSkillInstallResult>>(`${skillsUrl(projectId)}/install`, request);
+  return response.data.data;
+}
+
 export function useInstallSkill(projectId?: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (request: TSkillInstall) => {
-      const response = await api.post<TApiEnvelope<TSkillInstallResult>>(`${skillsUrl(projectId)}/install`, request);
-      return response.data.data;
-    },
+    mutationFn: (request: TSkillInstall) => installSkill(request, projectId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: skillsKey(projectId) }),
   });
 }
@@ -238,62 +293,83 @@ function agentsUrl(projectId?: string) {
   return projectId ? `/projects/${projectId}/ai/agents` : "/ai/agents";
 }
 
+async function getAgentModels() {
+  const response = await api.get<TApiEnvelope<TAgentModels>>("/ai/agent-models");
+  return response.data.data;
+}
+
 export function useGetAgentModels() {
   return useQuery({
     queryKey: aiKeys.agentModels,
-    queryFn: () => get<TAgentModels>("/ai/agent-models"),
+    queryFn: getAgentModels,
     staleTime: 10 * 60_000,
   });
+}
+
+async function getAgents(projectId?: string) {
+  const response = await api.get<TApiEnvelope<TSubagent[]>>(agentsUrl(projectId));
+  return response.data.data;
 }
 
 export function useGetAgents(projectId?: string) {
   return useQuery({
     queryKey: aiKeys.agents(projectId),
-    queryFn: () => get<TSubagent[]>(agentsUrl(projectId)),
+    queryFn: () => getAgents(projectId),
     refetchOnWindowFocus: true,
   });
+}
+
+async function getAgent(agentId: string, projectId?: string) {
+  const response = await api.get<TApiEnvelope<TSubagentDetail>>(`${agentsUrl(projectId)}/${agentId}`);
+  return response.data.data;
 }
 
 export function useGetAgent(agentId: string, projectId?: string) {
   return useQuery({
     queryKey: aiKeys.agent(agentId, projectId),
-    queryFn: () => get<TSubagentDetail>(`${agentsUrl(projectId)}/${agentId}`),
+    queryFn: () => getAgent(agentId, projectId),
     enabled: Boolean(agentId),
   });
+}
+
+async function createAgent(agent: TSubagentCreate, projectId?: string) {
+  const response = await api.post<TApiEnvelope<TSubagent>>(agentsUrl(projectId), agent);
+  return response.data.data;
 }
 
 export function useCreateAgent(projectId?: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (agent: TSubagentCreate) => {
-      const response = await api.post<TApiEnvelope<TSubagent>>(agentsUrl(projectId), agent);
-      return response.data.data;
-    },
+    mutationFn: (agent: TSubagentCreate) => createAgent(agent, projectId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.agents(projectId) }),
   });
+}
+
+async function copyAgent(agentId: string, target: TSubagentCopy, projectId?: string) {
+  const response = await api.post<TApiEnvelope<TSubagent>>(`${agentsUrl(projectId)}/${agentId}/copies`, target);
+  return response.data.data;
 }
 
 export function useCopyAgent(agentId: string, projectId?: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (target: TSubagentCopy) => {
-      const response = await api.post<TApiEnvelope<TSubagent>>(`${agentsUrl(projectId)}/${agentId}/copies`, target);
-      return response.data.data;
-    },
+    mutationFn: (target: TSubagentCopy) => copyAgent(agentId, target, projectId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.agents(projectId) }),
   });
+}
+
+async function removeAgent(agentId: string, projectId?: string) {
+  const response = await api.delete<TApiEnvelope<TSubagentRemoveResult>>(`${agentsUrl(projectId)}/${agentId}`);
+  return response.data.data;
 }
 
 export function useRemoveAgent(projectId?: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (agentId: string) => {
-      const response = await api.delete<TApiEnvelope<TSubagentRemoveResult>>(`${agentsUrl(projectId)}/${agentId}`);
-      return response.data.data;
-    },
+    mutationFn: (agentId: string) => removeAgent(agentId, projectId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.agents(projectId) }),
   });
 }

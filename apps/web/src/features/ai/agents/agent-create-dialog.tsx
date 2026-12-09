@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm, useWatch, type DefaultValues } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { AI_TOOL_IDS, AI_TOOL_NAMES, subagentCreateSchema, type TSubagentCreate } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -45,7 +45,7 @@ function AgentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "onCl
   const createMutation = useCreateAgent(projectId);
   const form = useForm<TSubagentCreate>({
     resolver: zodResolver(subagentCreateSchema),
-    defaultValues: EMPTY_AGENT,
+    defaultValues: { tool: undefined, model: null, name: "", description: "", instructions: "" },
   });
   const modelsQuery = useGetAgentModels();
   const tool = useWatch({ control: form.control, name: "tool" });
@@ -151,13 +151,5 @@ function AgentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "onCl
     </form>
   );
 }
-
-const EMPTY_AGENT: DefaultValues<TSubagentCreate> = {
-  tool: undefined,
-  model: null,
-  name: "",
-  description: "",
-  instructions: "",
-};
 
 export default AgentCreateDialog;
