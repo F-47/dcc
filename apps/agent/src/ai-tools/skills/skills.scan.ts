@@ -7,14 +7,12 @@ import {
 import { createHash } from 'node:crypto';
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { parse } from 'yaml';
+import { splitFrontMatter, textOrNull } from '../front-matter.js';
 import type { TSkillFolder } from './skill-folders.js';
 
 const SKILL_FILE = 'SKILL.md';
 const SYNCED_FOLDER = 'synced';
 export const SKILL_FILE_MAX_BYTES = 512 * 1024;
-
-type TFrontMatter = { name?: unknown; description?: unknown };
 
 export function skillFilePath(skill: Pick<TSkill, 'path'>): string {
   return join(skill.path, SKILL_FILE);
@@ -100,7 +98,7 @@ async function readSkill(
 
   const content =
     info.size <= SKILL_FILE_MAX_BYTES ? await readFile(file, 'utf8') : '';
-  const frontMatter = parseFrontMatter(content);
+  const frontMatter = splitFrontMatter(content).data;
   const folderName = entry.realPath.split(/[\\/]/).at(-1) ?? '';
 
   return {
@@ -113,23 +111,6 @@ async function readSkill(
     tools: entry.synced ? ['claude-code'] : [...folder.tools],
     synced: entry.synced,
   };
-}
-
-export function parseFrontMatter(content: string): TFrontMatter {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(content);
-
-  if (!match) return {};
-
-  try {
-    const data: unknown = parse(match[1]);
-    return data && typeof data === 'object' ? data : {};
-  } catch {
-    return {};
-  }
-}
-
-function textOrNull(value: unknown): string | null {
-  return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
 function mergeTools(a: TAiToolId[], b: TAiToolId[]): TAiToolId[] {

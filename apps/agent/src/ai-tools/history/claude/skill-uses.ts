@@ -7,7 +7,7 @@ import {
   toTime,
   type TFileUsage,
   type TUsageEvent,
-} from './skill-usage.events.js';
+} from '../history-files.js';
 
 const COMMAND_PATTERN = /<command-name>\/([\w:.-]+)<\/command-name>/g;
 

@@ -17,20 +17,21 @@ export type TFileUsage = {
   firstAt: number | null;
 };
 
-type TCached = { mtimeMs: number; size: number; usage: TFileUsage };
+export const NO_USAGE: TFileUsage = { events: [], firstAt: null };
 
-export class FileUsageCache {
-  private readonly files = new Map<string, TCached>();
+type TCached<T> = { mtimeMs: number; size: number; usage: T };
 
-  async read(
-    path: string,
-    parse: (path: string) => Promise<TFileUsage>,
-  ): Promise<TFileUsage> {
+export class FileUsageCache<T = TFileUsage> {
+  private readonly files = new Map<string, TCached<T>>();
+
+  constructor(private readonly empty: T) {}
+
+  async read(path: string, parse: (path: string) => Promise<T>): Promise<T> {
     const info = await stat(path).catch(() => null);
 
     if (!info) {
       this.files.delete(path);
-      return { events: [], firstAt: null };
+      return this.empty;
     }
 
     const cached = this.files.get(path);

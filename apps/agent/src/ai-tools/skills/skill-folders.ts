@@ -23,6 +23,10 @@ export function globalSkillFolders(): TSkillFolder[] {
     },
     { path: join(configHome(), 'opencode', 'skills'), tools: ['opencode'] },
     { path: join(home, '.agents', 'skills'), tools: ['opencode', 'codex'] },
+    {
+      path: join(home, '.gemini', 'config', 'skills'),
+      tools: ['antigravity'],
+    },
   ];
 }
 
@@ -35,7 +39,7 @@ export function projectSkillFolders(projectPath: string): TSkillFolder[] {
     { path: join(projectPath, '.opencode', 'skills'), tools: ['opencode'] },
     {
       path: join(projectPath, '.agents', 'skills'),
-      tools: ['opencode', 'codex'],
+      tools: ['opencode', 'codex', 'antigravity'],
     },
   ];
 }

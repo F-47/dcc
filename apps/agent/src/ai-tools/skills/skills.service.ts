@@ -1,16 +1,24 @@
 import type {
   TProjectAi,
+  TRegistryRepo,
+  TRegistrySkill,
   TSkill,
   TSkillDetail,
+  TSkillInstall,
+  TSkillInstallResult,
   TSkillRemoveResult,
   TSkillSyncPlan,
   TSkillUsageReport,
 } from '@dcc/shared';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { readFile, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { openInFileManager } from '../common/file-manager.js';
-import { ProjectsService } from '../projects/projects.service.js';
+import { openInFileManager } from '../../common/file-manager.js';
+import { ProjectsService } from '../../projects/projects.service.js';
 import { SkillUsageService } from './skill-usage.service.js';
 import {
   globalSkillFolders,
@@ -18,6 +26,8 @@ import {
   projectSkillFolders,
   type TSkillFolder,
 } from './skill-folders.js';
+import { installSkill } from './skills.install.js';
+import { checkRegistryRepo, searchSkillRegistry } from './skills.registry.js';
 import { trashSkill } from './skills.remove.js';
 import { applySkillSync, planSkillSync } from './skills.sync.js';
 import {
@@ -78,6 +88,37 @@ export class SkillsService {
     await applySkillSync(plan, chosen);
 
     return plan;
+  }
+
+  searchRegistry(query: string): Promise<TRegistrySkill[]> {
+    return searchSkillRegistry(query);
+  }
+
+  checkRegistryRepo(repo: string): Promise<TRegistryRepo> {
+    return checkRegistryRepo(repo);
+  }
+
+  async install(
+    request: TSkillInstall,
+    projectId?: number,
+  ): Promise<TSkillInstallResult> {
+    const { skills } = await this.scope(projectId);
+    const taken = skills.find(
+      (skill) => skill.name.toLowerCase() === request.skill.toLowerCase(),
+    );
+
+    if (taken) {
+      throw new ConflictException(
+        `A skill named "${taken.name}" is already installed`,
+      );
+    }
+
+    return installSkill(
+      request,
+      projectId === undefined
+        ? { global: true }
+        : { projectPath: await this.projectPath(projectId) },
+    );
   }
 
   private async scope(

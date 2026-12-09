@@ -51,6 +51,19 @@ export const KNOWN_AI_TOOLS: TKnownAiTool[] = [
       unix: same('curl -fsSL https://chatgpt.com/codex/install.sh | sh'),
     },
   },
+  {
+    id: 'antigravity',
+    name: AI_TOOL_NAMES.antigravity,
+    command: 'agy',
+    docsUrl: 'https://antigravity.google/docs/cli',
+    install: {
+      windows: {
+        shown: 'irm https://antigravity.google/cli/install.ps1 | iex',
+        run: 'powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://antigravity.google/cli/install.ps1 | iex"',
+      },
+      unix: same('curl -fsSL https://antigravity.google/cli/install.sh | bash'),
+    },
+  },
 ];
 
 export function installFor(tool: TKnownAiTool): TInstall {
