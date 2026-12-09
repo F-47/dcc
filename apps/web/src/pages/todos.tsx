@@ -13,10 +13,10 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 import type { TGetTodo } from "@dcc/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
-import EmptyState from "@/components/empty-state";
 import OverviewCard from "@/components/overview-card";
 import PageIntro from "@/components/page-intro";
-import QueryFallback from "@/components/query-fallback";
+import EmptyState from "@/components/states/empty-state";
+import QueryFallback from "@/components/states/query-fallback";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {

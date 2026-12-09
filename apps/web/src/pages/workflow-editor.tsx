@@ -1,7 +1,7 @@
 import { Workflow } from "lucide-react";
 import { useParams } from "react-router";
 import PageIntro from "@/components/page-intro";
-import SectionError from "@/components/section-error";
+import SectionError from "@/components/states/section-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import WorkflowForm from "@/features/workflows/workflow-form";
 import { useGetWorkflow } from "@/services/workflows";

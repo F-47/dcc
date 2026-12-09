@@ -16,7 +16,7 @@ import { useGetRepositoryAccount } from "@/services/git";
 import { useGetGitAccounts, useGetGlobalGitDefault } from "@/services/git-accounts";
 import { useGetProjectById } from "@/services/projects";
 import { isAddedManually } from "../git-accounts/account-status";
-import SshKeyDialog from "../git-accounts/ssh-key-dialog";
+import SshKeyDialog from "../git-accounts/ssh-keys/ssh-key-dialog";
 import { buildAccountItems, type TAccountItem } from "./account-items";
 import { describeCurrentAccount, describeRepository, findUsableAccounts, isSameAccount } from "./git-account";
 import GitAccountActions from "./git-account-actions";

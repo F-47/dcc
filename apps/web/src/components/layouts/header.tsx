@@ -1,6 +1,6 @@
 import Logout from "@/components/logout";
-import ThemeToggler from "@/components/theme-toggler";
-import AgentStatus from "../agent-status";
+import AgentStatus from "./agent-status";
+import ThemeToggler from "./theme-toggler";
 
 type Props = {
   children?: React.ReactNode;

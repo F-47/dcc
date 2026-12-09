@@ -1,5 +1,5 @@
 import { Star } from "lucide-react";
-import SectionError from "@/components/section-error";
+import SectionError from "@/components/states/section-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetRecentBookmarks } from "@/services/bookmarks";
 import BookmarkList from "./bookmark-list";

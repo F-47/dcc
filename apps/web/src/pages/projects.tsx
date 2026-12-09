@@ -1,9 +1,9 @@
 import { cn } from "cn";
 import { Clock3, FolderGit2, FolderPlus, GitBranch, Plus, Search } from "lucide-react";
 import { useState } from "react";
-import EmptyState from "@/components/empty-state";
 import PageIntro from "@/components/page-intro";
-import QueryFallback from "@/components/query-fallback";
+import EmptyState from "@/components/states/empty-state";
+import QueryFallback from "@/components/states/query-fallback";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {

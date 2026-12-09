@@ -26,16 +26,16 @@ Slow suites: `apps/agent/src/project-git-account` specs take about 2.5 minutes a
 
 Grouped by feature in flat folders.
 
-- One feature = one flat folder. Add a subfolder only for about 4+ files of the same kind (e.g. `project-metadata/detectors/`).
+- One feature = one folder. When it grows past about 10 files, split it into subfolders by sub-topic (e.g. `features/ai/agents/`, `skills/`, `tools/`), so each folder holds only related files.
 - Name a file by its job: `port.ts`, `dev-server.logs.ts`, `folder-picker.errors.ts`. No `.utils.ts`, no barrel `index.ts`, no single-file folders.
 - Used by one feature: stays in it. Used by several: `common/` (agent), `components/` or `utils/` (web).
 - Prefer one component or one function over wrappers and near-duplicate helpers.
 
 Web (`apps/web/src`):
 
-- `pages/` holds every page, flat, no suffix in the file name: `pages/git-changes.tsx` exports `GitChangesPage`.
+- `pages/` holds every page, no suffix in the file name: `pages/git/git-changes.tsx` exports `GitChangesPage`. An area with 3+ pages gets its own folder (`pages/ai/`, `pages/git/`, `pages/dev-servers/`); its main page is `overview.tsx`. Single pages stay at the top.
 - `features/<feature>/` holds that feature's components and helpers; pages import them through `@/features/...`.
-- `components/` is app-wide only (`layouts/`, shadcn in `ui/`). `services/`, `hooks/`, `providers/` stay flat.
+- `components/` is app-wide only: `layouts/` (layouts and the pieces only they use), `states/` (loading, empty and error states), shadcn in `ui/`. `services/`, `hooks/`, `providers/` stay flat.
 - Imports: relative for `./` and one `../`; anything further uses the `@/` alias.
 - Components: `function X()` + `type Props` (only when it takes props) + trailing `export default X;`. Other types use a `T` prefix (`TNavItem`).
 

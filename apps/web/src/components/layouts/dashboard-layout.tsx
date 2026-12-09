@@ -1,6 +1,6 @@
 import { Bot, CircleUser, FolderKanban, LayoutDashboard, ServerNasIcon, Workflow } from "lucide-react";
 import { Outlet } from "react-router";
-import AgentOfflineBanner from "@/components/agent-offline-banner";
+import AgentOfflineBanner from "./agent-offline-banner";
 import Header from "./header";
 import Sidebar, { SidebarNavLink } from "./sidebar";
 

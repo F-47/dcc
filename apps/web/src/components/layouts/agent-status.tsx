@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { RefreshCcw } from "lucide-react";
 import { useGetHealth } from "@/services/health";
-import { Button } from "./ui/button";
+import { Button } from "../ui/button";
 
 function AgentStatus() {
   const {

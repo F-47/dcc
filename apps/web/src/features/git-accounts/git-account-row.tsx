@@ -15,7 +15,7 @@ import { findLoginSources, isAddedManually, isGlobalDefault } from "./account-st
 import GitGlobalDialog from "./git-global-dialog";
 import RemoveAccountDialog from "./remove-account-dialog";
 import SignOutDialog from "./sign-out-dialog";
-import SshKeyDialog from "./ssh-key-dialog";
+import SshKeyDialog from "./ssh-keys/ssh-key-dialog";
 
 type Props = {
   account: TGitAccount;

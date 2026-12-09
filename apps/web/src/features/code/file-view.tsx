@@ -1,6 +1,6 @@
 import { FileWarning } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
-import SectionError from "@/components/section-error";
+import SectionError from "@/components/states/section-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetFileContent } from "@/services/files";
 import { extendLineRange, formatLineRange, parseLineRange, type TLineRange } from "@/utils/code-url";

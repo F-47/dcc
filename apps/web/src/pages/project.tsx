@@ -1,10 +1,10 @@
 import { Boxes, FolderGit2, Hammer, Languages, Layers, Package, RefreshCw } from "lucide-react";
 import { useParams } from "react-router";
-import EmptyState from "@/components/empty-state";
 import OverviewCard from "@/components/overview-card";
 import PageIntro from "@/components/page-intro";
-import QueryFallback from "@/components/query-fallback";
 import StackBadges from "@/components/stack-badges";
+import EmptyState from "@/components/states/empty-state";
+import QueryFallback from "@/components/states/query-fallback";
 import ProjectBookmarksSection from "@/features/bookmarks/project-bookmarks-section";
 import DockerPanel from "@/features/docker/docker-panel";
 import { useGetProjectById } from "@/services/projects";

@@ -1,15 +1,25 @@
 import { cn } from "cn";
-import { Bot, FileCode2, FileDiff, GitBranch, History, LayoutDashboard, LayoutGridIcon, ListTodo, ServerIcon } from "lucide-react";
+import {
+  Bot,
+  FileCode2,
+  FileDiff,
+  GitBranch,
+  History,
+  LayoutDashboard,
+  LayoutGridIcon,
+  ListTodo,
+  ServerIcon,
+} from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
-import AgentOfflineBanner from "@/components/agent-offline-banner";
-import PageLoading from "@/components/page-loading";
 import GitAccountMenu from "@/features/project-git-account/git-account-menu";
 import OpenInEditorButton from "@/features/projects/open-in-editor-button";
 import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects";
 import { getProjectTone } from "@/utils/tone";
-import AppBreadcrumb, { type TBreadcrumbItem } from "../breadcrumb";
-import QueryFallback from "../query-fallback";
+import PageLoading from "../states/page-loading";
+import QueryFallback from "../states/query-fallback";
+import AgentOfflineBanner from "./agent-offline-banner";
+import AppBreadcrumb, { type TBreadcrumbItem } from "./breadcrumb";
 import Header from "./header";
 import Sidebar, { SidebarNavItem, type TNavItem } from "./sidebar";
 

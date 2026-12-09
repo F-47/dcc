@@ -1,7 +1,7 @@
 import { Bot, FileText } from "lucide-react";
 import { Link, useParams } from "react-router";
-import EmptyState from "@/components/empty-state";
-import SectionError from "@/components/section-error";
+import EmptyState from "@/components/states/empty-state";
+import SectionError from "@/components/states/section-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import SkillsSection from "@/features/ai/skills-section";
 import { useGetProjectAi } from "@/services/ai";

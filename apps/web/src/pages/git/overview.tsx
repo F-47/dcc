@@ -1,10 +1,10 @@
 import { FolderGit, FolderGit2, GitBranch, GitCommit, RefreshCw } from "lucide-react";
 import { Link, useParams } from "react-router";
-import EmptyState from "@/components/empty-state";
 import OverviewCard from "@/components/overview-card";
 import PageIntro from "@/components/page-intro";
-import QueryErrorState from "@/components/query-error-state";
-import QueryFallback from "@/components/query-fallback";
+import EmptyState from "@/components/states/empty-state";
+import QueryErrorState from "@/components/states/query-error-state";
+import QueryFallback from "@/components/states/query-fallback";
 import { Button } from "@/components/ui/button";
 import BookmarkStar from "@/features/bookmarks/bookmark-star";
 import ChangedFileRow from "@/features/git/changed-file-row";
