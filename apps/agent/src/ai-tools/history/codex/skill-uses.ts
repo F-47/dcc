@@ -1,7 +1,7 @@
+import { readSqlite } from '../sqlite.js';
 import { readdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import {
   forEachJsonLine,
   listFilesDeep,
@@ -9,7 +9,7 @@ import {
   toTime,
   type TFileUsage,
   type TUsageEvent,
-} from './skill-usage.events.js';
+} from '../history-files.js';
 
 const MENTION_PATTERN = /(?:^|\s)\$([a-z0-9][\w:.-]*)/gi;
 const SKILL_FILE_PATTERN = /[\\/]+([\w.-]+)[\\/]+SKILL\.md/g;
@@ -22,7 +22,7 @@ type TPayload = {
   content?: unknown;
 };
 
-function codexHome(): string {
+export function codexHome(): string {
   return process.env.CODEX_HOME || join(homedir(), '.codex');
 }
 
@@ -42,27 +42,20 @@ async function listIndexedRollouts(home: string): Promise<string[]> {
   const names = await readdir(home).catch(() => []);
   const stateFiles = names.filter((name) => /^state_\d+\.sqlite$/.test(name));
 
-  return stateFiles.flatMap((name) => {
-    let db: DatabaseSync | null = null;
-
-    try {
-      db = new DatabaseSync(join(home, name), { readOnly: true });
-      const rows = db
-        .prepare('select rollout_path as path from threads')
-        .all() as { path: unknown }[];
-
-      return rows.flatMap((row) =>
+  return stateFiles.flatMap((name) =>
+    readSqlite(join(home, name), [], (db) =>
+      (
+        db.prepare('select rollout_path as path from threads').all() as {
+          path: unknown;
+        }[]
+      ).flatMap((row) =>
         typeof row.path === 'string' && row.path ? [row.path] : [],
-      );
-    } catch {
-      return [];
-    } finally {
-      db?.close();
-    }
-  });
+      ),
+    ),
+  );
 }
 
-// Built from Codex's documented `$skill` mentions; not yet checked against a real session file.
+// Codex lists every skill's SKILL.md in a developer message at session start, so only user messages and tool calls count.
 export async function readCodexHistory(path: string): Promise<TFileUsage> {
   const events: TUsageEvent[] = [];
   const lastMention = new Map<string, number>();

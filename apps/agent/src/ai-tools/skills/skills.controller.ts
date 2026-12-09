@@ -1,4 +1,13 @@
-import { skillUsageQuerySchema, type TSkillUsageQuery } from '@dcc/shared';
+import {
+  registryRepoQuerySchema,
+  skillInstallSchema,
+  skillSearchQuerySchema,
+  skillUsageQuerySchema,
+  type TRegistryRepoQuery,
+  type TSkillInstall,
+  type TSkillSearchQuery,
+  type TSkillUsageQuery,
+} from '@dcc/shared';
 import {
   Controller,
   Delete,
@@ -8,7 +17,10 @@ import {
   ParseIntPipe,
   Post,
 } from '@nestjs/common';
-import { ZodQuery } from '../common/decorators/zod-validation.decorator.js';
+import {
+  ZodBody,
+  ZodQuery,
+} from '../../common/decorators/zod-validation.decorator.js';
 import { SkillsService } from './skills.service.js';
 
 @Controller()
@@ -38,6 +50,23 @@ export class SkillsController {
   @Get('ai/skills/usage')
   globalUsage(@ZodQuery(skillUsageQuerySchema) query: TSkillUsageQuery) {
     return this.skillsService.globalUsage(query.fresh);
+  }
+
+  @Get('ai/skills/registry')
+  searchRegistry(@ZodQuery(skillSearchQuerySchema) query: TSkillSearchQuery) {
+    return this.skillsService.searchRegistry(query.q);
+  }
+
+  @Get('ai/skills/registry/repo')
+  checkRegistryRepo(
+    @ZodQuery(registryRepoQuerySchema) query: TRegistryRepoQuery,
+  ) {
+    return this.skillsService.checkRegistryRepo(query.repo);
+  }
+
+  @Post('ai/skills/install')
+  installGlobal(@ZodBody(skillInstallSchema) body: TSkillInstall) {
+    return this.skillsService.install(body);
   }
 
   @Get('ai/skills/:skillId')
@@ -85,6 +114,14 @@ export class SkillsController {
     @Param('skillId') skillId: string,
   ) {
     return this.skillsService.sync(projectId, skillId);
+  }
+
+  @Post('projects/:projectId/ai/skills/install')
+  installProject(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @ZodBody(skillInstallSchema) body: TSkillInstall,
+  ) {
+    return this.skillsService.install(body, projectId);
   }
 
   @Get('projects/:projectId/ai/skills/:skillId')
