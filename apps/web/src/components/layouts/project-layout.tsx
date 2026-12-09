@@ -7,6 +7,7 @@ import {
   History,
   LayoutDashboard,
   LayoutGridIcon,
+  ListOrdered,
   ListTodo,
   ServerIcon,
   Sparkles,
@@ -83,6 +84,11 @@ function ProjectLayout() {
           href: `/projects/${projectId}/ai/agents`,
           icon: Bot,
         },
+        {
+          label: "Workflows",
+          href: `/projects/${projectId}/ai/workflows`,
+          icon: ListOrdered,
+        },
       ],
     },
     {
@@ -146,6 +152,7 @@ function ProjectLayout() {
     "/ai/skills": [aiCrumb, { label: "Skills" }],
     "/ai/skill": [aiCrumb, skillsCrumb, { label: "Skill" }],
     "/ai/agents": [aiCrumb, { label: "Subagents" }],
+    "/ai/workflows": [aiCrumb, { label: "AI workflows" }],
     "/ai/agent": [aiCrumb, agentsCrumb, { label: "Subagent" }],
     "/todos": [{ label: "Todos" }],
     "/dev-servers": [{ label: "Dev Servers" }],

@@ -1,5 +1,6 @@
 import { Bot } from "lucide-react";
 import PageIntro from "@/components/page-intro";
+import GlobalInstructionsSection from "@/features/ai/memory/global-instructions-section";
 import AiToolsSection from "@/features/ai/tools/ai-tools-section";
 
 function AiPage() {
@@ -13,6 +14,7 @@ function AiPage() {
       />
 
       <AiToolsSection />
+      <GlobalInstructionsSection />
     </main>
   );
 }

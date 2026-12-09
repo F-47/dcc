@@ -1,0 +1,127 @@
+import { useState } from "react";
+import { AI_TOOL_NAMES, type TAiWorkflow, type TAiWorkflowTool } from "@dcc/shared";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { toast } from "@/components/ui/toast";
+import { useCopyAiWorkflow } from "@/services/ai-workflows";
+import { describeApiError } from "@/services/axios";
+import AiToolSelect from "../tools/ai-tool-select";
+import SubagentSelect from "./subagent-select";
+import { useToolSubagentNames } from "./use-tool-subagents";
+import { workflowCommand } from "./workflow-command";
+
+type Props = {
+  workflow: TAiWorkflow;
+  missingTools: TAiWorkflowTool[];
+  projectId?: string;
+  isOpen: boolean;
+  onClose: () => void;
+};
+
+function AiWorkflowCopyDialog({ workflow, missingTools, projectId, isOpen, onClose }: Props) {
+  return (
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Add {workflowCommand(workflow.tool, workflow.name)} to another tool</DialogTitle>
+          <DialogDescription>
+            The name, description and tasks carry over. Subagent names differ between tools, so pick one for each step.
+          </DialogDescription>
+        </DialogHeader>
+
+        {isOpen && (
+          <AiWorkflowCopyForm workflow={workflow} missingTools={missingTools} projectId={projectId} onClose={onClose} />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function AiWorkflowCopyForm({ workflow, missingTools, projectId, onClose }: Omit<Props, "isOpen">) {
+  const [tool, setTool] = useState<TAiWorkflowTool | null>(missingTools.length === 1 ? missingTools[0] : null);
+  const [agents, setAgents] = useState<string[]>(workflow.steps.map(() => ""));
+  const subagents = useToolSubagentNames(tool, projectId);
+  const copyMutation = useCopyAiWorkflow(workflow.name, projectId);
+  const ready = tool !== null && agents.every(Boolean);
+
+  const chooseTool = (next: TAiWorkflowTool | null) => {
+    setTool(next);
+    setAgents(workflow.steps.map(() => ""));
+  };
+
+  const setAgent = (index: number, name: string) =>
+    setAgents((current) => current.map((agent, position) => (position === index ? name : agent)));
+
+  const submit = () => {
+    if (!tool) return;
+
+    copyMutation.mutate(
+      { from: workflow.tool, tool, agents },
+      {
+        onSuccess: (created) => {
+          toast.add({
+            title: `Added to ${AI_TOOL_NAMES[created.tool]}`,
+            description: `Run it there with ${workflowCommand(created.tool, created.name)}.`,
+            type: "success",
+          });
+          onClose();
+        },
+        onError: (error) =>
+          toast.add({
+            title: "Couldn't add the workflow",
+            description: describeApiError(error, "Something went wrong"),
+            type: "error",
+          }),
+      },
+    );
+  };
+
+  return (
+    <div className="grid gap-4">
+      <Field>
+        <FieldLabel htmlFor="copy-workflow-tool">AI tool</FieldLabel>
+        <AiToolSelect id="copy-workflow-tool" tools={missingTools} value={tool} onChange={chooseTool} />
+      </Field>
+
+      {tool && (
+        <div className="space-y-3">
+          <p className="text-sm font-medium">Steps</p>
+          {workflow.steps.map((step, index) => (
+            <div key={index} className="space-y-2 rounded-lg border p-3">
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground w-5 text-sm tabular-nums">{index + 1}.</span>
+                <SubagentSelect
+                  label={`Subagent for step ${index + 1}`}
+                  names={subagents.names}
+                  isPending={subagents.isPending}
+                  value={agents[index]}
+                  onChange={(name) => setAgent(index, name)}
+                />
+              </div>
+              <p className="text-muted-foreground text-sm whitespace-pre-wrap">
+                Was <span className="text-foreground font-medium">{step.agent}</span>: {step.task}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="ghost" disabled={copyMutation.isPending} onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="button" disabled={!ready || copyMutation.isPending} onClick={submit}>
+          {copyMutation.isPending ? "Adding…" : "Add"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export default AiWorkflowCopyDialog;

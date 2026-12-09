@@ -2,6 +2,7 @@ import { FileText } from "lucide-react";
 import { Link, useParams } from "react-router";
 import SectionError from "@/components/states/section-error";
 import { Skeleton } from "@/components/ui/skeleton";
+import ProjectMemorySection from "@/features/ai/memory/project-memory-section";
 import ProjectUsageSection from "@/features/ai/tools/project-usage-section";
 import { useGetProjectAi } from "@/services/ai";
 import { toCodeUrl } from "@/utils/code-url";
@@ -44,6 +45,8 @@ function ProjectAiPage() {
           </div>
         )}
       </section>
+
+      <ProjectMemorySection projectId={projectId} />
     </main>
   );
 }
