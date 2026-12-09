@@ -4,6 +4,7 @@ import ProjectLayout from "./components/layouts/project-layout";
 import RootLayout from "./components/layouts/root-layout";
 import AgentPage from "./pages/ai/agent";
 import AgentsPage from "./pages/ai/agents";
+import AiWorkflowsPage from "./pages/ai/ai-workflows";
 import AiPage from "./pages/ai/overview";
 import ProjectAiPage from "./pages/ai/project-ai";
 import ProjectSkillsPage from "./pages/ai/project-skills";
@@ -119,6 +120,13 @@ export const router = createBrowserRouter([
                 },
               },
               {
+                path: "/ai/workflows",
+                element: <AiWorkflowsPage />,
+                handle: {
+                  title: "AI workflows",
+                },
+              },
+              {
                 path: "/ai/skills/:skillId",
                 element: <SkillPage />,
                 handle: {
@@ -207,6 +215,13 @@ export const router = createBrowserRouter([
                     element: <AgentsPage />,
                     handle: {
                       title: "Subagents",
+                    },
+                  },
+                  {
+                    path: "workflows",
+                    element: <AiWorkflowsPage />,
+                    handle: {
+                      title: "AI workflows",
                     },
                   },
                   {

@@ -2,20 +2,20 @@ import { AI_TOOL_NAMES, type TAiToolId } from "@dcc/shared";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import AiToolIcon from "./ai-tool-icon";
 
-type Props = {
+type Props<T extends TAiToolId> = {
   id: string;
-  tools: readonly TAiToolId[];
-  value: TAiToolId | null;
-  onChange: (tool: TAiToolId | null) => void;
+  tools: readonly T[];
+  value: T | null;
+  onChange: (tool: T | null) => void;
   invalid?: boolean;
 };
 
-function AiToolSelect({ id, tools, value, onChange, invalid }: Props) {
+function AiToolSelect<T extends TAiToolId>({ id, tools, value, onChange, invalid }: Props<T>) {
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger id={id} className="w-full" aria-invalid={invalid}>
         <SelectValue>
-          {(chosen: TAiToolId | null) =>
+          {(chosen: T | null) =>
             chosen ? (
               <span className="flex items-center gap-2">
                 <AiToolIcon tool={chosen} />

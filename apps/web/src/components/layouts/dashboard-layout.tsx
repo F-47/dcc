@@ -1,4 +1,13 @@
-import { Bot, CircleUser, FolderKanban, LayoutDashboard, ServerNasIcon, Sparkles, Workflow } from "lucide-react";
+import {
+  Bot,
+  CircleUser,
+  FolderKanban,
+  LayoutDashboard,
+  ListOrdered,
+  ServerNasIcon,
+  Sparkles,
+  Workflow,
+} from "lucide-react";
 import { Outlet } from "react-router";
 import AgentOfflineBanner from "./agent-offline-banner";
 import Header from "./header";
@@ -12,6 +21,7 @@ const AI_NAV = {
     { label: "AI Overview", href: "/ai", icon: LayoutDashboard },
     { label: "Skills", href: "/ai/skills", icon: Sparkles },
     { label: "Subagents", href: "/ai/agents", icon: Bot },
+    { label: "Workflows", href: "/ai/workflows", icon: ListOrdered },
   ],
 };
 

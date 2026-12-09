@@ -11,13 +11,15 @@ Planned features, worked on one at a time in the order below. Move a feature to 
 | 3   | Bookmarks                | Done        |
 | 4   | Workflows                | Done        |
 | 5   | AI tools and skills      | Done        |
-| 6   | AI usage and plan        | In progress |
-| 7   | AI activity per project  | Idea        |
+| 6   | AI usage and plan        | Done        |
+| 7   | AI activity per project  | In progress |
 | 8   | Skill health and cleanup | Idea        |
-| 9   | Install skills           | In progress |
+| 9   | Install skills           | Done        |
 | 10  | MCP servers              | Idea        |
 | 11  | AI agent runs            | Planned     |
-| 12  | Subagents                | Idea        |
+| 12  | Subagents                | Done        |
+| 13  | Memory and global rules  | In review   |
+| 14  | AI workflows             | In review   |
 
 ## 1. Dashboard stats
 
@@ -236,6 +238,8 @@ Later:
 
 ## 6. AI usage and plan
 
+**Status:** Done, merged 2026-12-09. Open questions below are for later.
+
 A "Usage" card on the AI page: tokens per tool, cost where the tool records it, and the Claude plan.
 
 What each tool stores (checked on this machine, 2026-12-09):
@@ -276,7 +280,7 @@ Open questions:
 
 ## 7. AI activity per project
 
-**Status:** token usage done (2026-12-09): the project's AI tab has a Usage section, `GET /projects/:id/ai/tools/usage?days=`, counting sessions started inside the project folder (Claude Code `cwd`, OpenCode session `directory`, Codex thread `cwd`). Codex stores some folders as `\?C:...`; the folder check strips that prefix. Skill uses per project already existed.
+**Status:** In progress. Token usage per project merged 2026-12-09: the project's AI tab has a Usage section, `GET /projects/:id/ai/tools/usage?days=`, counting sessions started inside the project folder (Claude Code `cwd`, OpenCode session `directory`, Codex thread `cwd`). Codex stores some folders as `\?C:...`; the folder check strips that prefix. Skill uses per project already existed.
 
 How much each project uses AI: sessions and skill uses per project over the last 30 days, split by tool. Both Claude Code and OpenCode record the folder each session ran in, and the usage scan already reads them.
 
@@ -294,6 +298,8 @@ Warnings on the AI page for skills that are likely broken or forgotten, with a c
 - Unused skills, from the usage counts, with a "clean up" list to delete several at once (deleting moves to `.trash`).
 
 ## 9. Install skills
+
+**Status:** Done, merged 2026-12-09. "Later" items below are not started.
 
 Search the skills.sh registry (the one `npx skills` and the `find-skills` skill use) from the AI page or a project's AI tab, and install a skill with one click, globally or into that project.
 
@@ -353,7 +359,7 @@ Open questions:
 
 ## 12. Subagents
 
-**Status:** In progress, built 2026-12-09: view, create, delete and add to another tool. No editing yet.
+**Status:** Done, merged 2026-12-09: view, create, delete and add to another tool. Editing is an open question below.
 
 View and create subagents for the installed AI tools, globally or per project. Suggested again on 2026-12-09: a view of existing subagents, not only a create form.
 
@@ -387,16 +393,74 @@ Built-in agents (2026-12-09): the global Subagents page also lists each tool's o
 
 The create form starts with one AI tool (a dropdown); the rest of the form appears after. The model is a searchable combobox (shadcn `combobox`); empty means "same as the main agent" and no `model` key is written. A name is refused only if that tool already has it, so the same subagent can be added for another tool later. The subagent page has "Add to another tool", and each row in the list has the same action as a copy icon (shown only while some tool lacks the subagent): pick a tool that doesn't have it yet and a model; dcc copies the name (lowercased), description and instructions from the first file. `POST ai/agents/:agentId/copies` (and the project route). A name that isn't a valid file name (from a hand-written file) is refused instead of copied. Choices: Claude Code `fable`/`opus`/`sonnet`/`haiku`; Antigravity tiers `pro`/`flash`/`flash_lite` (exact model IDs aren't supported yet, antigravity-cli issue #2048); OpenCode from `opencode models` (cached 10 minutes); Codex from `~/.codex/models_cache.json`, models marked `list`. `GET /ai/agent-models`. Reasoning effort (Claude `effort`, Codex `model_reasoning_effort`) is not offered yet.
 
+- 2026-12-09: each built-in row has a **Docs** link to that agent's section in its tool's docs (Claude Code per agent, e.g. `#plan`; the others to their built-ins section). Their instructions aren't shown: only OpenCode exposes them (`opencode debug agents`), and the user chose the docs link instead.
+
 Open questions:
 
 - Edit existing agents from dcc? Only create and delete for now.
 - Offer "write it with AI" from a short description once AI agent runs (#11) exist?
+
+## 13. Memory and global rules
+
+**Status:** In review: built 2026-12-09, sent as MRs `pr-chain/01-ai-memory-api` and `pr-chain/03-ai-memory-workflows-web`. "Not done" items below are for later.
+
+Suggested 2026-12-09. Two parts: the memory Claude Code writes about each project, and the global rules each tool reads.
+
+Where each tool reads global rules (checked in the docs 2026-12-09):
+
+| Tool        | Global file                                                                               | Notes                                                                                         |
+| ----------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Claude Code | `~/.claude/CLAUDE.md` (also `~/.claude/rules/`)                                           | Reads `AGENTS.md` only when no `CLAUDE.md` exists                                             |
+| OpenCode    | `~/.config/opencode/AGENTS.md`                                                            | Without it, reads `~/.claude/CLAUDE.md`                                                       |
+| Codex       | `~/.codex/AGENTS.override.md`, else `AGENTS.md` (`$CODEX_HOME`)                           | Default cap 32 KiB (`project_doc_max_bytes`)                                                  |
+| Antigravity | `~/.gemini/GEMINI.md`, `~/.gemini/AGENTS.md`, `~/.gemini/config/GEMINI.md` or `AGENTS.md` | 24,000 bytes per file; modular rules in `~/.gemini/config/rules/` need `trigger` front matter |
+
+Built:
+
+- **Global rules** on the AI Overview: each tool's file and whether it has your rules (own file, copy, out-of-date copy, reads Claude's file, or none). **Copy Claude Code's rules** writes a copy with a marker comment as its first line; **Update copy** refreshes it when `CLAUDE.md` changes. A file without the marker is the user's own and is never replaced. New copies go to `~/.codex/AGENTS.md` and `~/.gemini/GEMINI.md`. `GET /ai/instructions`, `POST /ai/instructions/copies`.
+- **Memory** on a project's AI Overview: Claude Code's auto memory from `~/.claude/projects/<path with non-alphanumerics as ->/memory/`, one row per fact with its type, description and text. The folder path opens in the file manager (`POST /projects/:id/ai/memory/open-folder`). Edit (the whole file) and remove (moves to `.dcc-trash/memory` beside the folder and drops its line from `MEMORY.md`). Warnings when `MEMORY.md` is over 200 lines or 25 KB (Claude only loads that much), points to missing files, or a fact isn't in it. `GET|PUT|DELETE /projects/:id/ai/memory[/:fileName]`.
+
+Not done:
+
+- `@imports` in `CLAUDE.md` are copied as plain text; other tools don't resolve them.
+- Memory folders whose project no longer exists (e.g. `C:WindowsSystem32`): the folder name can't be turned back into a path reliably.
+- `autoMemoryDirectory` and `CLAUDE_CODE_PROJECT_DIR_NAME` overrides aren't read.
+
+## 14. AI workflows
+
+**Status:** In review: built 2026-12-09, sent as MRs `pr-chain/01-ai-memory-api` and `pr-chain/03-ai-memory-workflows-web`. Claude Code, OpenCode and Codex; Antigravity on hold.
+
+Suggested by a colleague 2026-12-09: a fixed order of steps, each handed to a subagent, run with one command (e.g. plan → build → review → test).
+
+Built:
+
+- An **AI workflows** page under AI (`/ai/workflows`, and per project), with **New workflow** in the header. Pick the tool first; the step pickers then list only that tool's subagents. 1–10 steps, each with a task, movable up and down.
+- One row per tool, with the tool's logo and run command. **Add to another tool** copies name, description and tasks and asks for a subagent per step, since names differ (Explore / explore / explorer).
+- Delete moves the file to a `.dcc-trash/workflows` folder next to the tool's folder.
+- Steps are read back from the numbered list in the file's body, so dcc needs no extra fields in each tool's header. Workflow files are hidden from the Skills page.
+- `GET|POST /ai/workflows`, `POST /ai/workflows/:name/copies`, `DELETE /ai/workflows/:name?tool=`, and the same under `/projects/:id`.
+
+Per tool, checked against the docs and tested live 2026-12-09 (each ran its steps in order with the named subagents):
+
+| Tool        | File                                                                  | Run with                                                                                     |
+| ----------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Claude Code | `~/.claude/skills/<name>/SKILL.md` (`disable-model-invocation: true`) | `/name <request>`                                                                            |
+| OpenCode    | `~/.config/opencode/commands/<name>.md` or `.opencode/commands/`      | `/name <request>` (headless `opencode run` doesn't expand commands)                          |
+| Codex       | `~/.agents/skills/<name>/SKILL.md` or `.agents/skills/`               | `$name <request>` (no "manual only" flag, so the description says to use it only when asked) |
+
+Later:
+
+- Antigravity: headless test started step 1 and ended without waiting; its docs say ordered runs need a `/run-workflow` Python script. Needs one test in its normal window first.
+- In a project, Codex and Antigravity share `.agents/skills/`, so a name can't differ between them there.
+- Edit an existing workflow (today: delete and create again).
+- dcc runs a workflow itself and shows each step live; needs AI agent runs (#11).
 
 ## Done
 
 - Dashboard stats, code viewer and bookmarks: merged 2026-12-08.
 - Workflows: merged 2026-12-08.
 - AI tools and skills: merged 2026-12-08.
+- AI usage and plan, install skills and subagents, with the AI area split into Overview, Skills and Subagents pages: merged 2026-12-09.
 
 ## Dropped
 
