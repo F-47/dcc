@@ -9,6 +9,7 @@ import {
   LayoutGridIcon,
   ListTodo,
   ServerIcon,
+  Sparkles,
 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
@@ -66,6 +67,23 @@ function ProjectLayout() {
       label: "AI",
       href: `/projects/${projectId}/ai`,
       icon: Bot,
+      children: [
+        {
+          label: "AI Overview",
+          href: `/projects/${projectId}/ai`,
+          icon: LayoutDashboard,
+        },
+        {
+          label: "Skills",
+          href: `/projects/${projectId}/ai/skills`,
+          icon: Sparkles,
+        },
+        {
+          label: "Subagents",
+          href: `/projects/${projectId}/ai/agents`,
+          icon: Bot,
+        },
+      ],
     },
     {
       label: "Todos",
@@ -115,6 +133,9 @@ function ProjectLayout() {
   const basePath = `/projects/${projectId}`;
 
   const gitCrumb = { label: "Git", href: `${basePath}/git` };
+  const aiCrumb = { label: "AI", href: `${basePath}/ai` };
+  const skillsCrumb = { label: "Skills", href: `${basePath}/ai/skills` };
+  const agentsCrumb = { label: "Subagents", href: `${basePath}/ai/agents` };
   const sectionCrumbs: Record<string, TBreadcrumbItem[]> = {
     "": [{ label: "Overview" }],
     "/git": [{ label: "Git" }],
@@ -122,6 +143,10 @@ function ProjectLayout() {
     "/git/history": [gitCrumb, { label: "History" }],
     "/code": [{ label: "Code" }],
     "/ai": [{ label: "AI" }],
+    "/ai/skills": [aiCrumb, { label: "Skills" }],
+    "/ai/skill": [aiCrumb, skillsCrumb, { label: "Skill" }],
+    "/ai/agents": [aiCrumb, { label: "Subagents" }],
+    "/ai/agent": [aiCrumb, agentsCrumb, { label: "Subagent" }],
     "/todos": [{ label: "Todos" }],
     "/dev-servers": [{ label: "Dev Servers" }],
     "/dev-servers/logs": [{ label: "Dev Servers", href: `${basePath}/dev-servers` }, { label: "Logs" }],
@@ -130,7 +155,9 @@ function ProjectLayout() {
     .slice(basePath.length)
     .replace(/\/$/, "")
     .replace(/^\/dev-servers\/[^/]+\/logs$/, "/dev-servers/logs")
-    .replace(/^\/code\/.+$/, "/code");
+    .replace(/^\/code\/.+$/, "/code")
+    .replace(/^\/ai\/skills\/[^/]+$/, "/ai/skill")
+    .replace(/^\/ai\/agents\/[^/]+$/, "/ai/agent");
 
   const breadcrumbItems: TBreadcrumbItem[] = [
     { label: "Projects", href: "/projects" },

@@ -5,8 +5,10 @@ export function missingTools(skill: TSkill): TAiToolId[] {
   return skill.synced ? [] : AI_TOOL_IDS.filter((tool) => !skill.tools.includes(tool));
 }
 
+const toolList = new Intl.ListFormat("en", { type: "conjunction" });
+
 export function toolNames(tools: TAiToolId[]): string {
-  return tools.map((tool) => AI_TOOL_NAMES[tool]).join(" and ");
+  return toolList.format(tools.map((tool) => AI_TOOL_NAMES[tool]));
 }
 
 export function describeSyncResult(plan: TSkillSyncPlan): string {

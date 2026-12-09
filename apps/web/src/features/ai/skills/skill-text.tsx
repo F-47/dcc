@@ -4,8 +4,10 @@ type Props = {
   text: string;
 };
 
+const FRONT_MATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n+/;
+
 function SkillText({ text }: Props) {
-  const lines = useHighlightedLines(text, "SKILL.md");
+  const lines = useHighlightedLines(text.replace(FRONT_MATTER, ""), "SKILL.md");
 
   return (
     <pre className="p-4 font-mono text-xs leading-5 whitespace-pre-wrap">
