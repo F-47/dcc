@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { splitFrontMatter, textOrNull } from '../front-matter.js';
+import { isWorkflowFile } from '../workflows/workflow-file.js';
 import type { TSkillFolder } from './skill-folders.js';
 
 const SKILL_FILE = 'SKILL.md';
@@ -99,6 +100,7 @@ async function readSkill(
   const content =
     info.size <= SKILL_FILE_MAX_BYTES ? await readFile(file, 'utf8') : '';
   const frontMatter = splitFrontMatter(content).data;
+  if (isWorkflowFile(content)) return null;
   const folderName = entry.realPath.split(/[\\/]/).at(-1) ?? '';
 
   return {

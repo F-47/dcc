@@ -1,0 +1,66 @@
+import type {
+  TAiToolId,
+  TGlobalInstructions,
+  TProjectMemory,
+} from '@dcc/shared';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { stat } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { nullIfMissing } from '../../common/file-checks.js';
+import { openInFileManager } from '../../common/file-manager.js';
+import { ProjectsService } from '../../projects/projects.service.js';
+import {
+  copyClaudeRules,
+  readGlobalInstructions,
+} from './global-instructions.js';
+import {
+  projectMemoryFolder,
+  readProjectMemory,
+  trashMemory,
+  updateMemory,
+} from './project-memory.js';
+
+@Injectable()
+export class MemoryService {
+  constructor(private readonly projectsService: ProjectsService) {}
+
+  findGlobalInstructions(): Promise<TGlobalInstructions> {
+    return readGlobalInstructions();
+  }
+
+  async copyInstructions(tool: TAiToolId): Promise<TGlobalInstructions> {
+    await copyClaudeRules(tool);
+    return readGlobalInstructions();
+  }
+
+  async findProjectMemory(projectId: number): Promise<TProjectMemory> {
+    return readProjectMemory(await this.projectPath(projectId));
+  }
+
+  async update(
+    projectId: number,
+    fileName: string,
+    content: string,
+  ): Promise<void> {
+    await updateMemory(await this.projectPath(projectId), fileName, content);
+  }
+
+  async remove(projectId: number, fileName: string): Promise<void> {
+    await trashMemory(await this.projectPath(projectId), fileName);
+  }
+
+  async openFolder(projectId: number): Promise<void> {
+    const folder = projectMemoryFolder(await this.projectPath(projectId));
+    const info = await stat(folder).catch(nullIfMissing);
+    if (!info?.isDirectory()) {
+      throw new NotFoundException(
+        'Claude Code has no memory folder for this project yet',
+      );
+    }
+    await openInFileManager(folder);
+  }
+
+  private async projectPath(projectId: number): Promise<string> {
+    return resolve((await this.projectsService.findOne(projectId)).path);
+  }
+}

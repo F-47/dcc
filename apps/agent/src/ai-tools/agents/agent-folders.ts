@@ -1,16 +1,13 @@
 import type { TAiToolId } from '@dcc/shared';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { configHome } from '../config-home.js';
 
 export type TAgentFolder = {
   tool: TAiToolId;
   path: string;
   extension: '.md' | '.toml';
 };
-
-function configHome(): string {
-  return process.env.XDG_CONFIG_HOME || join(homedir(), '.config');
-}
 
 export function globalAgentFolders(): TAgentFolder[] {
   const home = homedir();
