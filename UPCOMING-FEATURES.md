@@ -8,8 +8,13 @@ Planned features, worked on one at a time in the order below. When one merges, a
 | --- | ------------------------ | ----------- |
 | 1   | AI activity per project  | In progress |
 | 2   | Skill health and cleanup | Idea        |
-| 3   | MCP servers              | Idea        |
+| 3   | MCP servers              | In progress |
 | 4   | AI agent runs            | Planned     |
+| 5   | AI permissions viewer    | In progress |
+| 6   | AI session browser       | Idea        |
+| 7   | Embedded agent terminal  | In progress |
+| 8   | Daily report             | Idea        |
+| 9   | AI usage alerts          | Idea        |
 
 ## 1. AI activity per project
 
@@ -32,12 +37,22 @@ Warnings on the AI page for skills that are likely broken or forgotten, with a c
 
 ## 3. MCP servers
 
-List the MCP servers each tool has set up, read from their config files (Claude Code, OpenCode, Codex), with which tools have each one. Read-only first; syncing servers between tools later, like skills.
+**Status:** In progress.
 
-Open questions:
+List the MCP servers each tool has set up, read from their config files (Claude Code, OpenCode, Codex, Antigravity), with which tools have each one. Read-only first; syncing servers between tools later, like skills.
 
-- Check each tool's config file locations and formats in their docs before building.
-- Hide secrets in server settings (env vars, headers) when showing them.
+Where each tool keeps them (checked against the docs and real files, 2026-12-10):
+
+- Claude Code: `~/.claude.json` top-level `mcpServers` (user), `projects["<path>"].mcpServers` in the same file (local), `.mcp.json` at the project root (project). `disabledMcpServers` and `disabledMcpjsonServers` in the project's entry turn servers off.
+- Codex: `[mcp_servers.<name>]` in `~/.codex/config.toml` and the project's `.codex/config.toml`; `enabled = false` turns one off.
+- OpenCode: `mcp` in `opencode.json(c)`, global in `~/.config/opencode/`, project at the root or in `.opencode/`. Newer versions nest servers under `mcp.servers`, older ones put them straight under `mcp`; both are read. `disabled: true` (or the older `enabled: false`) turns one off.
+- Antigravity: `mcpServers` in `~/.gemini/config/mcp_config.json` and the project's `.agents/mcp_config.json`; `command` or `serverUrl` (or `url`), `disabled: true` turns one off. Servers from Antigravity and Claude Code plugins aren't read yet.
+
+Env vars and headers are shown by name only, and secret-looking args and URL params are masked.
+
+claude.ai connectors come from the account, not a file: Claude Code only keeps `claudeAiMcpEverConnected` in `~/.claude.json`, so a removed connector still shows. Servers an app adds to one session (like `claude-artifacts`) aren't on disk and can't be listed.
+
+Next: a "Check connections" button that runs `claude mcp list` and shows ✔ or ✘ per server, with the claude.ai connectors' URLs. On demand only: it takes a few seconds and starts every stdio server in a trusted folder.
 
 ## 4. AI agent runs
 
@@ -65,6 +80,49 @@ Open questions:
 - Permissions: start read-only (Claude Code `--permission-mode plan`, Codex `--sandbox read-only`), and decide later whether agents may edit files.
 - Keep the conversation between messages (`claude --resume`, `codex exec resume`) or start fresh each time?
 - Check each CLI's current flags before building; they change often.
+- Don't pass prompts through `runAiTool`: npm's `.cmd` shims run with `shell: true`, where Node doesn't escape args, so `cmd.exe` would read `&`, `|` or `"` in a prompt as commands. Use `node-pty` (#7) or escape the args.
+
+## 5. AI permissions viewer
+
+**Status:** In progress. Built for Claude Code, Codex and OpenCode, not merged yet: the project's AI area has a Permissions page, `GET /projects/:id/ai/permissions`.
+
+Per project, show what each AI tool may do without asking, merged from every file that sets it, with the file each rule comes from. Read-only, like MCP servers.
+
+How each tool merges them (checked against the docs, 2026-12-10):
+
+- Claude Code: managed (`C:\Program Files\ClaudeCode\managed-settings.json`, `/Library/Application Support/ClaudeCode/`, `/etc/claude-code/`), then the project's `.claude/settings.local.json`, `.claude/settings.json`, then `~/.claude/settings.json`. `allow` / `ask` / `deny` lists from every file add up; deny beats ask beats allow, whatever the file. `defaultMode` comes from the highest file that sets it, but `auto` and `bypassPermissions` are ignored in project files. Allow rules in the shared project file wait until the folder is trusted (`hasTrustDialogAccepted` in `~/.claude.json`). Hooks from every file add up. Hook commands and URLs are masked like MCP args. Not read yet: `managed-settings.d/*.json`, the Windows registry policy, `disableAllHooks`, `additionalDirectories`.
+- Codex: `approval_policy` (`on-request`, `never`, or a `granular` table; `untrusted` is retired, `on-failure` deprecated), `sandbox_mode` (`read-only`, `workspace-write`, `danger-full-access`), `default_permissions` and `[sandbox_workspace_write]`, each from the highest file that sets it: the project's `.codex/`, then `CODEX_HOME` (`~/.codex`), then the system folder (`/etc/codex`, `%ProgramData%\OpenAI\Codex`). The project's config, rules and hooks only load when `[projects."<path>"] trust_level = "trusted"`; until then they show as waiting. Rules are `prefix_rule(pattern = [...], decision = "allow" | "prompt" | "forbidden")` calls in `rules/*.rules` (Starlark); the strictest match wins. Hooks come from `hooks.json` and inline `[hooks]`, with `commandWindows` on Windows. Not read yet: `requirements.toml`, what a `[permissions.<name>]` profile allows (only its name shows), whether each hook is trusted (`[hooks.state]` hashes), and `.codex/` folders below the project root.
+- OpenCode: both the current `permissions` list of `{ action, resource, effect }` rules (with `agents.<id>.permissions`) and the deprecated `permission` block (one effect for everything, or per tool an effect or a pattern map, with `agent.<name>.permission`), plus deprecated `tools: { name: false }` switches, shown as blocked. Rules are shown in the order OpenCode checks them, because the last match wins: files in load order (global `~/.config/opencode/`, project root, `.opencode/`, then managed: `%ProgramData%\opencode`, `/Library/Application Support/opencode`, `/etc/opencode`), then every agent rule. With no rule, everything is allowed except reading `.env` files. Not read yet: config files in parent folders above the project, and the separate `policies` key.
+
+## 6. AI session browser
+
+Past AI sessions per project, read from the history files the usage scan already reads:
+
+- List: first prompt as the title, date, branch, tool, tokens and number of files touched.
+- Detail: the conversation as a chat, tool calls folded into one line ("Edited `foo.ts`", "Ran `pnpm test`"), and the files the session edited with each edit's before and after. Label it "edits made in this session", not a diff: an edit may have been rejected or reverted since.
+- Search across all past prompts and answers.
+- Resume: open the session in the embedded agent terminal (#7): `claude --resume <id>`, `codex resume <id>`, `opencode --session <id>`.
+
+## 7. Embedded agent terminal
+
+**Status:** In progress, not merged yet. The project's AI area has a Terminal page: pick an installed AI tool, Start, one tab per session. `GET` / `POST /projects/:id/ai/terminals`, `DELETE /ai/terminals/:sessionId`, and the `terminal:*` socket events. Up to 8 run at once; sessions are lost when the agent restarts.
+
+Run the interactive AI CLIs inside dcc instead of an external window. The interactive half of #4; one-shot jobs stay headless.
+
+- Agent: `node-pty` starts the CLI in a pseudo-terminal (ConPTY on Windows) in the project folder; pipes don't work, the CLIs need a real terminal. It's native like `better-sqlite3`, so add it to `onlyBuiltDependencies`, and check it installs on Windows first.
+- Web: `@xterm/xterm` with `@xterm/addon-fit` draws it; Socket.IO carries `output`, `input`, `resize` and `exit`.
+- The process keeps running when you leave the page; the agent keeps the last ~100 KB of output so the tab redraws on return. Closing the tab or stopping the agent kills it.
+- node-pty 1.1.0 (pinned) ships prebuilt Windows binaries, so it needs no compiler. On Windows its `kill()` crashes a helper process, and a pty that exits keeps a worker thread open (`dispose()` isn't implemented). So dcc stops a session with `taskkill /T /F`, then closes the worker itself after exit (`pty-cleanup.ts`). Recheck this before upgrading node-pty.
+- Adding a native package re-runs `better-sqlite3`'s install, which fails with `EBUSY` while `dev:agent` is running: stop it first.
+- Only known AI CLIs (found with `findCommand`), never a shell, with arguments built by the agent and the folder of a registered project: `plan.md` rules out running any command from the browser. Keep the external terminal as a button. Not done yet: resume a past session (#6), the 100 KB redraw can start mid escape code.
+
+## 8. Daily report
+
+Today's work across all projects: commits from `git log --all --since=<today> --author=<me>` in each project plus todos finished today, as a flat list with a Copy button. Later, "Summarize with AI" runs a headless agent (#4) to turn it into a short past-tense bullet list.
+
+## 9. AI usage alerts
+
+Limits like "Claude Code over 2M tokens a day" or "one session over 500k", stored in SQLite. The agent re-checks usage every few minutes (the history cache only re-reads changed files), sends a Socket.IO event when a limit is crossed, and the web shows a toast, plus a browser notification when the tab isn't focused. Alerts count tokens used, not the plan's real rate limit, which isn't stored locally.
 
 ## Leftovers
 
