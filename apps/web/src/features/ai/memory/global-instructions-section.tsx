@@ -3,7 +3,7 @@ import SectionError from "@/components/states/section-error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
-import { useCopyInstructions, useGetGlobalInstructions } from "@/services/ai-memory";
+import { useCopyInstructions, useGetGlobalInstructions, useOpenInstructions } from "@/services/ai-memory";
 import { describeApiError } from "@/services/axios";
 import AiToolIcon from "../tools/ai-tool-icon";
 
@@ -15,6 +15,8 @@ const STATUS_TEXT: Record<TInstructionsStatus, string> = {
   "claude-fallback": "Reads Claude Code's rules, since it has no file of its own.",
   missing: "No global rules: it doesn't get yours.",
 };
+
+const HAS_FILE = new Set<TInstructionsStatus>(["source", "own", "copy", "outdated-copy"]);
 
 const COPY_LABEL: Partial<Record<TInstructionsStatus, string>> = {
   missing: "Copy Claude Code's rules",
@@ -74,9 +76,13 @@ function InstructionsRow({ item, canCopy }: { item: TToolInstructions; canCopy: 
         <div className="min-w-0 space-y-0.5">
           <p className="font-medium">{AI_TOOL_NAMES[item.tool]}</p>
           <p className="text-muted-foreground text-sm">{STATUS_TEXT[item.status]}</p>
-          <p className="text-muted-foreground truncate font-mono text-xs" title={item.path}>
-            {item.path}
-          </p>
+          {HAS_FILE.has(item.status) ? (
+            <RulesFileButton item={item} />
+          ) : (
+            <p className="text-muted-foreground truncate font-mono text-xs" title={item.path}>
+              {item.path}
+            </p>
+          )}
         </div>
       </div>
       {copyLabel && (
@@ -90,6 +96,32 @@ function InstructionsRow({ item, canCopy }: { item: TToolInstructions; canCopy: 
         </Button>
       )}
     </li>
+  );
+}
+
+function RulesFileButton({ item }: { item: TToolInstructions }) {
+  const openMutation = useOpenInstructions();
+
+  const open = () =>
+    openMutation.mutate(item.tool, {
+      onError: (error) =>
+        toast.add({
+          title: "Couldn't open this file",
+          description: describeApiError(error, "Something went wrong"),
+          type: "error",
+        }),
+    });
+
+  return (
+    <button
+      type="button"
+      title={`Open ${item.path} in your editor`}
+      onClick={open}
+      disabled={openMutation.isPending}
+      className="text-muted-foreground hover:text-foreground block max-w-full cursor-pointer truncate font-mono text-xs underline-offset-4 hover:underline disabled:cursor-wait"
+    >
+      {item.path}
+    </button>
   );
 }
 

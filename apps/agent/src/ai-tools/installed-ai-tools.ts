@@ -34,7 +34,6 @@ async function detect(tool: TKnownAiTool): Promise<TAiTool> {
   };
 }
 
-// npm installs these tools on Windows as .cmd shims, which findExecutable doesn't look for.
 export async function findCommand(command: string): Promise<string | null> {
   const fileNames =
     process.platform === 'win32'
@@ -44,6 +43,7 @@ export async function findCommand(command: string): Promise<string | null> {
   for (const folder of findPathFolders()) {
     for (const fileName of fileNames) {
       const path = join(folder, fileName);
+
       if (await pathExists(path)) return path;
     }
   }
@@ -66,13 +66,17 @@ export async function runAiTool(
   timeout: number,
 ): Promise<string> {
   // Windows only runs .cmd shims through a shell, which needs the path quoted.
-  const isShim = /\.cmd$/i.test(path);
-  const { stdout } = await execFileAsync(isShim ? `"${path}"` : path, args, {
-    encoding: 'utf8',
-    timeout,
-    windowsHide: true,
-    shell: isShim,
-  });
+  const needsShell = /\.cmd$/i.test(path);
+  const { stdout } = await execFileAsync(
+    needsShell ? `"${path}"` : path,
+    args,
+    {
+      encoding: 'utf8',
+      timeout,
+      windowsHide: true,
+      shell: needsShell,
+    },
+  );
 
   return stdout;
 }

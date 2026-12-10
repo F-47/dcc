@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { homedir } from 'node:os';
-import { delimiter, isAbsolute, join } from 'node:path';
+import { delimiter, isAbsolute, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { pathExists } from './file-checks.js';
 
@@ -50,8 +50,24 @@ export async function findExecutable(name: string): Promise<string | null> {
   return null;
 }
 
+function folderKey(folder: string): string {
+  const resolved = resolve(folder);
+  return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+}
+
 export function findPathFolders(): string[] {
-  return (process.env.PATH ?? '').split(delimiter).filter(isAbsolute);
+  const seen = new Set<string>();
+
+  return (process.env.PATH ?? '')
+    .split(delimiter)
+    .filter(isAbsolute)
+    .filter((folder) => {
+      const key = folderKey(folder);
+      if (seen.has(key)) return false;
+
+      seen.add(key);
+      return true;
+    });
 }
 
 export function shellQuote(text: string) {

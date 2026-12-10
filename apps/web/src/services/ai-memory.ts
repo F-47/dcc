@@ -25,6 +25,16 @@ export function useGetGlobalInstructions() {
   });
 }
 
+async function openInstructions(tool: TAiToolId) {
+  await api.post(`/ai/instructions/${tool}/open`);
+}
+
+export function useOpenInstructions() {
+  return useMutation({
+    mutationFn: openInstructions,
+  });
+}
+
 async function copyInstructions(tool: TAiToolId) {
   const response = await api.post<TApiEnvelope<TGlobalInstructions>>("/ai/instructions/copies", { tool });
   return response.data.data;

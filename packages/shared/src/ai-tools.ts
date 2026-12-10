@@ -346,3 +346,60 @@ export const aiWorkflowCopySchema = z.object({
 });
 
 export type TAiWorkflowCopy = z.infer<typeof aiWorkflowCopySchema>;
+
+export type TMcpScope = "user" | "project" | "local" | "account";
+
+export type TMcpTransport = "stdio" | "http" | "sse" | "ws";
+
+export type TMcpServer = {
+  name: string;
+  tool: TAiToolId;
+  scope: TMcpScope;
+  transport: TMcpTransport;
+  target: string;
+  envNames: string[];
+  headerNames: string[];
+  enabled: boolean;
+  configPath: string;
+};
+
+export type TMcpServers = {
+  servers: TMcpServer[];
+  unreadableFiles: string[];
+};
+
+export type TPermissionScope = "managed" | "user" | "project" | "local" | "system";
+
+export type TPermissionEffect = "allow" | "ask" | "deny";
+
+type TPermissionSource = {
+  tool: TAiToolId;
+  scope: TPermissionScope;
+  configPath: string;
+  waitsForTrust: boolean;
+};
+
+export type TPermissionSetting = TPermissionSource & {
+  setting: string;
+  value: string;
+};
+
+export type TPermissionRule = TPermissionSource & {
+  effect: TPermissionEffect;
+  rule: string;
+  agent?: string;
+};
+
+export type TPermissionHook = TPermissionSource & {
+  event: string;
+  matcher: string;
+  type: string;
+  target: string;
+};
+
+export type TAiPermissions = {
+  settings: TPermissionSetting[];
+  rules: TPermissionRule[];
+  hooks: TPermissionHook[];
+  unreadableFiles: string[];
+};

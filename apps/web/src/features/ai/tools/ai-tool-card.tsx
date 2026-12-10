@@ -1,10 +1,13 @@
-import { CheckCircle2, Download, ExternalLink } from "lucide-react";
+import { CheckCircle2, Download, ExternalLink, SquareTerminal } from "lucide-react";
 import type { ReactNode } from "react";
 import type { TAiPlan, TAiTool } from "@dcc/shared";
 import CopyTextButton from "@/components/copy-text-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { toast } from "@/components/ui/toast";
+import { useOpenAiTool } from "@/services/ai";
+import { describeApiError } from "@/services/axios";
 import { formatDate } from "@/utils/date";
 import AiToolIcon from "./ai-tool-icon";
 
@@ -57,9 +60,7 @@ function AiToolCard({ tool, plan, installing, onInstall, children }: Props) {
       )}
 
       <div className="mt-auto flex items-center justify-between gap-3 border-t pt-3">
-        <p className="text-muted-foreground min-w-0 truncate font-mono text-xs" title={tool.path ?? undefined}>
-          {tool.path}
-        </p>
+        {tool.installed ? <AiToolOpenButton tool={tool} /> : <span />}
         <a
           href={tool.docsUrl}
           target="_blank"
@@ -71,6 +72,33 @@ function AiToolCard({ tool, plan, installing, onInstall, children }: Props) {
         </a>
       </div>
     </Card>
+  );
+}
+
+function AiToolOpenButton({ tool }: { tool: TAiTool }) {
+  const openMutation = useOpenAiTool();
+
+  const open = () =>
+    openMutation.mutate(tool.id, {
+      onError: (error) =>
+        toast.add({
+          title: `Couldn't open ${tool.name}`,
+          description: describeApiError(error, "Something went wrong"),
+          type: "error",
+        }),
+    });
+
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      title={`Start ${tool.name} in a terminal`}
+      onClick={open}
+      disabled={openMutation.isPending}
+    >
+      <SquareTerminal className="size-4" />
+      {openMutation.isPending ? "Opening…" : "Open"}
+    </Button>
   );
 }
 

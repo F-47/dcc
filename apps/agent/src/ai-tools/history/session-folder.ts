@@ -8,6 +8,10 @@ function normalizePath(path: string): string {
   return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
 }
 
+export function isSameFolder(a: string, b: string): boolean {
+  return normalizePath(a) === normalizePath(b);
+}
+
 export function isInsideFolder(cwd: string, folder: string): boolean {
   const path = relative(normalizePath(folder), normalizePath(cwd));
 

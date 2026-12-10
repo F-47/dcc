@@ -1,7 +1,9 @@
 import {
+  aiToolIdSchema,
   instructionsCopySchema,
   memoryFileNameSchema,
   memoryUpdateSchema,
+  type TAiToolId,
   type TInstructionsCopy,
   type TMemoryUpdate,
 } from '@dcc/shared';
@@ -20,6 +22,7 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 import { MemoryService } from './memory.service.js';
 
 const fileNamePipe = new ZodValidationPipe(memoryFileNameSchema);
+const toolPipe = new ZodValidationPipe(aiToolIdSchema);
 
 @Controller()
 export class MemoryController {
@@ -28,6 +31,12 @@ export class MemoryController {
   @Get('ai/instructions')
   findGlobalInstructions() {
     return this.memoryService.findGlobalInstructions();
+  }
+
+  @Post('ai/instructions/:tool/open')
+  @HttpCode(204)
+  openInstructions(@Param('tool', toolPipe) tool: TAiToolId) {
+    return this.memoryService.openInstructions(tool);
   }
 
   @Post('ai/instructions/copies')
