@@ -4,6 +4,7 @@ import {
   FolderKanban,
   LayoutDashboard,
   ListOrdered,
+  Plug,
   ServerNasIcon,
   Sparkles,
   Workflow,
@@ -22,6 +23,7 @@ const AI_NAV = {
     { label: "Skills", href: "/ai/skills", icon: Sparkles },
     { label: "Subagents", href: "/ai/agents", icon: Bot },
     { label: "Workflows", href: "/ai/workflows", icon: ListOrdered },
+    { label: "MCP servers", href: "/ai/mcp", icon: Plug },
   ],
 };
 

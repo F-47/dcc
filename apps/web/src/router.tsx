@@ -5,6 +5,7 @@ import RootLayout from "./components/layouts/root-layout";
 import AgentPage from "./pages/ai/agent";
 import AgentsPage from "./pages/ai/agents";
 import AiWorkflowsPage from "./pages/ai/ai-workflows";
+import McpServersPage from "./pages/ai/mcp-servers";
 import AiPage from "./pages/ai/overview";
 import ProjectAiPage from "./pages/ai/project-ai";
 import ProjectSkillsPage from "./pages/ai/project-skills";
@@ -127,6 +128,13 @@ export const router = createBrowserRouter([
                 },
               },
               {
+                path: "/ai/mcp",
+                element: <McpServersPage />,
+                handle: {
+                  title: "MCP servers",
+                },
+              },
+              {
                 path: "/ai/skills/:skillId",
                 element: <SkillPage />,
                 handle: {
@@ -222,6 +230,13 @@ export const router = createBrowserRouter([
                     element: <AiWorkflowsPage />,
                     handle: {
                       title: "AI workflows",
+                    },
+                  },
+                  {
+                    path: "mcp",
+                    element: <McpServersPage />,
+                    handle: {
+                      title: "MCP servers",
                     },
                   },
                   {

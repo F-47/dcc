@@ -9,6 +9,7 @@ import {
   LayoutGridIcon,
   ListOrdered,
   ListTodo,
+  Plug,
   ServerIcon,
   Sparkles,
 } from "lucide-react";
@@ -89,6 +90,11 @@ function ProjectLayout() {
           href: `/projects/${projectId}/ai/workflows`,
           icon: ListOrdered,
         },
+        {
+          label: "MCP servers",
+          href: `/projects/${projectId}/ai/mcp`,
+          icon: Plug,
+        },
       ],
     },
     {
@@ -153,6 +159,7 @@ function ProjectLayout() {
     "/ai/skill": [aiCrumb, skillsCrumb, { label: "Skill" }],
     "/ai/agents": [aiCrumb, { label: "Subagents" }],
     "/ai/workflows": [aiCrumb, { label: "AI workflows" }],
+    "/ai/mcp": [aiCrumb, { label: "MCP servers" }],
     "/ai/agent": [aiCrumb, agentsCrumb, { label: "Subagent" }],
     "/todos": [{ label: "Todos" }],
     "/dev-servers": [{ label: "Dev Servers" }],
