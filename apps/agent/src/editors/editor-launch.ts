@@ -1,5 +1,20 @@
 import { spawn } from 'node:child_process';
-import type { TEditorLaunch, TInstalledEditor } from './installed-editors.js';
+import { dirname } from 'node:path';
+import {
+  findInstalledEditors,
+  type TEditorLaunch,
+  type TInstalledEditor,
+} from './installed-editors.js';
+
+export async function openInFirstEditor(file: string): Promise<boolean> {
+  const [editor] = await findInstalledEditors();
+  if (!editor) return false;
+
+  const { program, args } = editor.launch;
+  await launchDetached({ program, args: [...args, file] }, dirname(file));
+
+  return true;
+}
 
 export function launchEditor(
   { program, args }: TEditorLaunch,
