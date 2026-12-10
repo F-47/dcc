@@ -75,4 +75,12 @@ export const PERMISSION_TOOLS: TPermissionTool[] = [
     hasHooks: true,
     hooksNote: "Codex skips new or changed hooks until you trust them with /hooks.",
   },
+  {
+    tool: "opencode",
+    settings: [],
+    rulesNote:
+      "Checked top to bottom, and the last rule that matches wins. Agent rules come last and only apply to that agent. With no rules, OpenCode allows everything except reading .env files.",
+    rulesInOrder: true,
+    hasHooks: false,
+  },
 ];

@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { ProjectsService } from '../../projects/projects.service.js';
 import { readClaudePermissions } from './claude-permissions.js';
 import { readCodexPermissions } from './codex-permissions.js';
+import { readOpencodePermissions } from './opencode-permissions.js';
 
 function mergePermissions(parts: TAiPermissions[]): TAiPermissions {
   return {
@@ -26,6 +27,7 @@ export class PermissionsService {
       await Promise.all([
         readClaudePermissions(projectPath),
         readCodexPermissions(projectPath),
+        readOpencodePermissions(projectPath),
       ]),
     );
   }
