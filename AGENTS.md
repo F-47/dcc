@@ -45,6 +45,7 @@ Agent (`apps/agent/src`): one Nest module per feature folder. `common/` holds sh
 
 - Conventional commits with scopes `api` and/or `web`: `feat(api,web): …`, `fix(web): …`.
 - Work goes to `main` through GitLab MRs reviewed by the lead. Daily work is split into chained `pr-chain/NN-slug` branches with the pr-chain skill, only when asked, at the end of the day. Run all checks once before that.
+- Keep each MR small enough to review in one sitting: about 200–400 changed lines, never over 500. One feature per MR, sliced by feature (its api, shared and web code together), not by layer. Moves and renames go in their own MR.
 
 ## Known issues
 
