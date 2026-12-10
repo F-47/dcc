@@ -346,3 +346,24 @@ export const aiWorkflowCopySchema = z.object({
 });
 
 export type TAiWorkflowCopy = z.infer<typeof aiWorkflowCopySchema>;
+
+export type TMcpScope = "user" | "project" | "local" | "account";
+
+export type TMcpTransport = "stdio" | "http" | "sse" | "ws";
+
+export type TMcpServer = {
+  name: string;
+  tool: TAiToolId;
+  scope: TMcpScope;
+  transport: TMcpTransport;
+  target: string;
+  envNames: string[];
+  headerNames: string[];
+  enabled: boolean;
+  configPath: string;
+};
+
+export type TMcpServers = {
+  servers: TMcpServer[];
+  unreadableFiles: string[];
+};
