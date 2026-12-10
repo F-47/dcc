@@ -10,6 +10,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { Outlet } from "react-router";
+import SidebarTerminals from "@/features/ai/terminal/sidebar-terminals";
 import AgentOfflineBanner from "./agent-offline-banner";
 import Header from "./header";
 import Sidebar, { SidebarNavItem, SidebarNavLink } from "./sidebar";
@@ -41,6 +42,7 @@ function DashboardLayout() {
             <SidebarNavItem item={AI_NAV} />
             <SidebarNavLink label="Git Accounts" href="/git-accounts" icon={CircleUser} />
           </div>
+          <SidebarTerminals />
         </nav>
       </Sidebar>
 

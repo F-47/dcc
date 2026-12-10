@@ -16,9 +16,9 @@ import { AgentTerminalsService } from './agent-terminals.service.js';
 export class AgentTerminalsController {
   constructor(private readonly terminalsService: AgentTerminalsService) {}
 
-  @Get('projects/:projectId/ai/terminals')
-  findForProject(@Param('projectId', ParseIntPipe) projectId: number) {
-    return this.terminalsService.findForProject(projectId);
+  @Get('ai/terminals')
+  findAll() {
+    return this.terminalsService.findAll();
   }
 
   @Post('projects/:projectId/ai/terminals')

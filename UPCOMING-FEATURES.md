@@ -105,13 +105,13 @@ Past AI sessions per project, read from the history files the usage scan already
 
 ## 7. Embedded agent terminal
 
-**Status:** In progress, not merged yet. The project's AI area has a Terminal page: pick an installed AI tool, Start, one tab per session. `GET` / `POST /projects/:id/ai/terminals`, `DELETE /ai/terminals/:sessionId`, and the `terminal:*` socket events. Up to 8 run at once; sessions are lost when the agent restarts.
+**Status:** In progress. A Terminal button in the header raises a drawer from the bottom on any page. Inside a project it starts an installed AI tool there, one tab per session (tool and project). Outside a project, open terminals are listed under the sidebar's Workspace items, and clicking one raises the drawer on it. `GET /ai/terminals` lists every session, `POST /projects/:id/ai/terminals` starts one, `DELETE /ai/terminals/:sessionId` stops it, plus the `terminal:*` socket events. Up to 8 run at once; sessions are lost when the agent restarts.
 
 Run the interactive AI CLIs inside dcc instead of an external window. The interactive half of #4; one-shot jobs stay headless.
 
 - Agent: `node-pty` starts the CLI in a pseudo-terminal (ConPTY on Windows) in the project folder; pipes don't work, the CLIs need a real terminal. It's native like `better-sqlite3`, so add it to `onlyBuiltDependencies`, and check it installs on Windows first.
 - Web: `@xterm/xterm` with `@xterm/addon-fit` draws it; Socket.IO carries `output`, `input`, `resize` and `exit`.
-- The process keeps running when you leave the page; the agent keeps the last ~100 KB of output so the tab redraws on return. Closing the tab or stopping the agent kills it.
+- The process keeps running when you lower the drawer or change pages; the agent keeps the last ~100 KB of output so the tab redraws on return. Closing the tab or stopping the agent kills it.
 - node-pty 1.1.0 (pinned) ships prebuilt Windows binaries, so it needs no compiler. On Windows its `kill()` crashes a helper process, and a pty that exits keeps a worker thread open (`dispose()` isn't implemented). So dcc stops a session with `taskkill /T /F`, then closes the worker itself after exit (`pty-cleanup.ts`). Recheck this before upgrading node-pty.
 - Adding a native package re-runs `better-sqlite3`'s install, which fails with `EBUSY` while `dev:agent` is running: stop it first.
 - Only known AI CLIs (found with `findCommand`), never a shell, with arguments built by the agent and the folder of a registered project: `plan.md` rules out running any command from the browser. Keep the external terminal as a button. Not done yet: resume a past session (#6), the 100 KB redraw can start mid escape code.

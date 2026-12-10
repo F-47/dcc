@@ -10,13 +10,9 @@ type Props = {
   onClose: (session: TTerminalSession) => void;
 };
 
-function startTime(session: TTerminalSession) {
-  return new Date(session.startedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-}
-
 function TerminalTabs({ sessions, selectedId, onSelect, onClose }: Props) {
   return (
-    <div role="tablist" className="flex flex-wrap gap-1 border-b">
+    <div role="tablist" className="flex gap-1">
       {sessions.map((session) => {
         const isSelected = session.id === selectedId;
 
@@ -24,8 +20,8 @@ function TerminalTabs({ sessions, selectedId, onSelect, onClose }: Props) {
           <div
             key={session.id}
             className={cn(
-              "-mb-px flex items-center rounded-t-md border border-transparent text-sm",
-              isSelected && "border-border bg-background border-b-background",
+              "flex shrink-0 items-center rounded-md border border-transparent text-sm",
+              isSelected && "border-border bg-muted",
               !session.isRunning && "text-muted-foreground",
             )}
           >
@@ -38,7 +34,9 @@ function TerminalTabs({ sessions, selectedId, onSelect, onClose }: Props) {
             >
               <AiToolIcon tool={session.tool} />
               {AI_TOOL_NAMES[session.tool]}
-              <span className="text-muted-foreground text-xs">{session.isRunning ? startTime(session) : "exited"}</span>
+              <span className="text-muted-foreground text-xs">
+                {session.isRunning ? session.projectName : `${session.projectName}, exited`}
+              </span>
             </button>
             <button
               type="button"

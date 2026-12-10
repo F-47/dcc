@@ -44,6 +44,7 @@ export type TTerminalResize = z.infer<typeof terminalResizeSchema>;
 export type TTerminalSession = {
   id: string;
   projectId: number;
+  projectName: string;
   tool: TAiToolId;
   startedAt: string;
   exitCode: number | null;

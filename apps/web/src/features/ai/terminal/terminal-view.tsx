@@ -6,6 +6,7 @@ import { useTerminalStream } from "@/services/ai-terminal-stream";
 
 type Props = {
   sessionId: string;
+  isFocused: boolean;
   onExit: () => void;
 };
 
@@ -17,7 +18,7 @@ const CONNECTION_LABELS = {
   closed: "Disconnected",
 };
 
-function TerminalView({ sessionId, onExit }: Props) {
+function TerminalView({ sessionId, isFocused, onExit }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const terminalRef = useRef<Terminal | null>(null);
 
@@ -56,7 +57,6 @@ function TerminalView({ sessionId, onExit }: Props) {
     const observer = new ResizeObserver(() => fit.fit());
     observer.observe(container);
     fit.fit();
-    terminal.focus();
 
     return () => {
       observer.disconnect();
@@ -68,6 +68,10 @@ function TerminalView({ sessionId, onExit }: Props) {
   }, [sessionId]);
 
   useEffect(() => {
+    if (isFocused) terminalRef.current?.focus();
+  }, [isFocused, sessionId]);
+
+  useEffect(() => {
     const terminal = terminalRef.current;
     if (connection === "live" && terminal) forwardResize(terminal.cols, terminal.rows);
   }, [connection]);
@@ -75,9 +79,9 @@ function TerminalView({ sessionId, onExit }: Props) {
   const status = error ?? CONNECTION_LABELS[connection];
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       {status && <p className="text-muted-foreground text-xs">{status}</p>}
-      <div className="h-[70dvh] min-h-[420px] rounded-lg bg-black p-2">
+      <div className="min-h-0 flex-1 rounded-lg bg-black p-2">
         <div ref={containerRef} className="size-full overflow-hidden" />
       </div>
     </div>

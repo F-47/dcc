@@ -37,10 +37,8 @@ export class AgentTerminalsService implements OnModuleDestroy {
 
   constructor(private readonly projectsService: ProjectsService) {}
 
-  findForProject(projectId: number): TTerminalSession[] {
-    return [...this.sessions.values()]
-      .map(({ session }) => session)
-      .filter((session) => session.projectId === projectId);
+  findAll(): TTerminalSession[] {
+    return [...this.sessions.values()].map(({ session }) => session);
   }
 
   attach(sessionId: string): { session: TTerminalSession; output: string } {
@@ -70,6 +68,7 @@ export class AgentTerminalsService implements OnModuleDestroy {
       session: {
         id: randomUUID(),
         projectId,
+        projectName: project.name,
         tool,
         startedAt: new Date().toISOString(),
         exitCode: null,

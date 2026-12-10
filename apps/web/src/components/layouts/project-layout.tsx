@@ -13,7 +13,6 @@ import {
   ServerIcon,
   ShieldCheck,
   Sparkles,
-  SquareTerminal,
 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
@@ -102,11 +101,6 @@ function ProjectLayout() {
           href: `/projects/${projectId}/ai/permissions`,
           icon: ShieldCheck,
         },
-        {
-          label: "Terminal",
-          href: `/projects/${projectId}/ai/terminal`,
-          icon: SquareTerminal,
-        },
       ],
     },
     {
@@ -173,7 +167,6 @@ function ProjectLayout() {
     "/ai/workflows": [aiCrumb, { label: "AI workflows" }],
     "/ai/mcp": [aiCrumb, { label: "MCP servers" }],
     "/ai/permissions": [aiCrumb, { label: "Permissions" }],
-    "/ai/terminal": [aiCrumb, { label: "Terminal" }],
     "/ai/agent": [aiCrumb, agentsCrumb, { label: "Subagent" }],
     "/todos": [{ label: "Todos" }],
     "/dev-servers": [{ label: "Dev Servers" }],

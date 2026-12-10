@@ -3,19 +3,17 @@ import type { TTerminalSession, TTerminalStart } from "@dcc/shared";
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
-function terminalsKey(projectId: string) {
-  return ["ai", "project", projectId, "terminals"] as const;
-}
+const TERMINALS_KEY = ["ai", "terminals"] as const;
 
-async function getTerminals(projectId: string) {
-  const response = await api.get<TApiEnvelope<TTerminalSession[]>>(`/projects/${projectId}/ai/terminals`);
+async function getTerminals() {
+  const response = await api.get<TApiEnvelope<TTerminalSession[]>>("/ai/terminals");
   return response.data.data;
 }
 
-export function useGetTerminals(projectId: string) {
+export function useGetTerminals() {
   return useQuery({
-    queryKey: terminalsKey(projectId),
-    queryFn: () => getTerminals(projectId),
+    queryKey: TERMINALS_KEY,
+    queryFn: getTerminals,
   });
 }
 
@@ -29,7 +27,7 @@ export function useStartTerminal(projectId: string) {
 
   return useMutation({
     mutationFn: (data: TTerminalStart) => startTerminal(projectId, data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: terminalsKey(projectId) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: TERMINALS_KEY }),
   });
 }
 
@@ -37,16 +35,16 @@ async function closeTerminal(sessionId: string) {
   await api.delete(`/ai/terminals/${sessionId}`);
 }
 
-export function useCloseTerminal(projectId: string) {
+export function useCloseTerminal() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: closeTerminal,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: terminalsKey(projectId) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: TERMINALS_KEY }),
   });
 }
 
-export function useRefreshTerminals(projectId: string) {
+export function useRefreshTerminals() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: terminalsKey(projectId) });
+  return () => queryClient.invalidateQueries({ queryKey: TERMINALS_KEY });
 }
