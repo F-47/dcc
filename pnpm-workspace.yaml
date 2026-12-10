@@ -6,6 +6,7 @@ allowBuilds:
   better-sqlite3: true
   core-js: true
   esbuild: true
+  node-pty: true
   prisma: true
 minimumReleaseAgeExclude:
   - "@shadcn/registry@0.1.4"

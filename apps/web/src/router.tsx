@@ -5,9 +5,12 @@ import RootLayout from "./components/layouts/root-layout";
 import AgentPage from "./pages/ai/agent";
 import AgentsPage from "./pages/ai/agents";
 import AiWorkflowsPage from "./pages/ai/ai-workflows";
+import McpServersPage from "./pages/ai/mcp-servers";
 import AiPage from "./pages/ai/overview";
 import ProjectAiPage from "./pages/ai/project-ai";
+import ProjectPermissionsPage from "./pages/ai/project-permissions";
 import ProjectSkillsPage from "./pages/ai/project-skills";
+import ProjectTerminalPage from "./pages/ai/project-terminal";
 import SkillPage from "./pages/ai/skill";
 import SkillsPage from "./pages/ai/skills";
 import AuthGuard from "./pages/auth-guard";
@@ -127,6 +130,13 @@ export const router = createBrowserRouter([
                 },
               },
               {
+                path: "/ai/mcp",
+                element: <McpServersPage />,
+                handle: {
+                  title: "MCP servers",
+                },
+              },
+              {
                 path: "/ai/skills/:skillId",
                 element: <SkillPage />,
                 handle: {
@@ -222,6 +232,27 @@ export const router = createBrowserRouter([
                     element: <AiWorkflowsPage />,
                     handle: {
                       title: "AI workflows",
+                    },
+                  },
+                  {
+                    path: "mcp",
+                    element: <McpServersPage />,
+                    handle: {
+                      title: "MCP servers",
+                    },
+                  },
+                  {
+                    path: "permissions",
+                    element: <ProjectPermissionsPage />,
+                    handle: {
+                      title: "AI permissions",
+                    },
+                  },
+                  {
+                    path: "terminal",
+                    element: <ProjectTerminalPage />,
+                    handle: {
+                      title: "AI terminal",
                     },
                   },
                   {

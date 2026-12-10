@@ -15,6 +15,7 @@ import {
 import type { Subscription } from 'rxjs';
 import type { Server, Socket } from 'socket.io';
 import { AuthService } from '../auth/auth.service.js';
+import { requireSocketSession } from '../auth/socket-auth.js';
 import { DevServersService } from './dev-servers.service.js';
 
 function logsRoom(serverId: string): string {
@@ -37,9 +38,7 @@ export class DevServersGateway implements OnGatewayInit, OnModuleDestroy {
   ) {}
 
   afterInit(server: Server): void {
-    server.use((socket, next) => {
-      this.authenticate(socket).then(() => next(), next);
-    });
+    requireSocketSession(server, this.authService);
 
     this.logsSubscription = this.devServersService.logsAppended$.subscribe(
       (event) => {
@@ -82,20 +81,6 @@ export class DevServersGateway implements OnGatewayInit, OnModuleDestroy {
 
       this.logger.error(error);
       return { ok: false, message: "Couldn't load the logs" };
-    }
-  }
-
-  private async authenticate(socket: Socket): Promise<void> {
-    const { token } = socket.handshake.auth as { token?: unknown };
-
-    try {
-      (socket.data as { session?: unknown }).session =
-        await this.authService.findSession(token);
-    } catch (error) {
-      if (error instanceof HttpException) throw error;
-
-      this.logger.error(error);
-      throw new Error("Couldn't verify the session", { cause: error });
     }
   }
 }
