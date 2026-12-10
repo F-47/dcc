@@ -8,6 +8,7 @@ import AiWorkflowsPage from "./pages/ai/ai-workflows";
 import McpServersPage from "./pages/ai/mcp-servers";
 import AiPage from "./pages/ai/overview";
 import ProjectAiPage from "./pages/ai/project-ai";
+import ProjectPermissionsPage from "./pages/ai/project-permissions";
 import ProjectSkillsPage from "./pages/ai/project-skills";
 import SkillPage from "./pages/ai/skill";
 import SkillsPage from "./pages/ai/skills";
@@ -237,6 +238,13 @@ export const router = createBrowserRouter([
                     element: <McpServersPage />,
                     handle: {
                       title: "MCP servers",
+                    },
+                  },
+                  {
+                    path: "permissions",
+                    element: <ProjectPermissionsPage />,
+                    handle: {
+                      title: "AI permissions",
                     },
                   },
                   {

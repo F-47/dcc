@@ -11,6 +11,7 @@ import {
   ListTodo,
   Plug,
   ServerIcon,
+  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { useEffect, useRef } from "react";
@@ -95,6 +96,11 @@ function ProjectLayout() {
           href: `/projects/${projectId}/ai/mcp`,
           icon: Plug,
         },
+        {
+          label: "Permissions",
+          href: `/projects/${projectId}/ai/permissions`,
+          icon: ShieldCheck,
+        },
       ],
     },
     {
@@ -160,6 +166,7 @@ function ProjectLayout() {
     "/ai/agents": [aiCrumb, { label: "Subagents" }],
     "/ai/workflows": [aiCrumb, { label: "AI workflows" }],
     "/ai/mcp": [aiCrumb, { label: "MCP servers" }],
+    "/ai/permissions": [aiCrumb, { label: "Permissions" }],
     "/ai/agent": [aiCrumb, agentsCrumb, { label: "Subagent" }],
     "/todos": [{ label: "Todos" }],
     "/dev-servers": [{ label: "Dev Servers" }],
