@@ -13,6 +13,7 @@ import { ProjectsService } from '../projects/projects.service.js';
 import { listClaudeHistoryFiles } from './history/claude/skill-uses.js';
 import { readClaudePlan } from './history/claude/plan.js';
 import { readClaudeTokens } from './history/claude/tokens.js';
+import { readCodexPlan } from './history/codex/plan.js';
 import { readCodexTokens } from './history/codex/tokens.js';
 import { readOpencodeTokens } from './history/opencode/tokens.js';
 import { FileUsageCache } from './history/history-files.js';
@@ -44,10 +45,11 @@ export class AiUsageService {
     const inFolder = (history: TTokenHistory) =>
       folder ? onlyInFolder(history, folder) : history;
     const opencode = readOpencodeTokens();
-    const [claude, codex, claudePlan] = await Promise.all([
+    const [claude, codex, claudePlan, codexPlan] = await Promise.all([
       this.readClaude(),
       readCodexTokens(),
       readClaudePlan(),
+      readCodexPlan(),
     ]);
 
     return {
@@ -56,7 +58,7 @@ export class AiUsageService {
       tools: [
         summarize('claude-code', inFolder(claude), range, claudePlan),
         summarize('opencode', inFolder(opencode), range, null),
-        summarize('codex', inFolder(codex), range, null),
+        summarize('codex', inFolder(codex), range, codexPlan),
         unreadable('antigravity'),
       ],
       scannedAt: new Date().toISOString(),
