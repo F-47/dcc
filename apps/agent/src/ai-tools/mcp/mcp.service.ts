@@ -2,7 +2,10 @@ import type { TMcpServers } from '@dcc/shared';
 import { Injectable } from '@nestjs/common';
 import { resolve } from 'node:path';
 import { ProjectsService } from '../../projects/projects.service.js';
+import { readAntigravityMcp } from './antigravity-mcp.js';
 import { readClaudeMcp } from './claude-mcp.js';
+import { readCodexMcp } from './codex-mcp.js';
+import { readOpencodeMcp } from './opencode-mcp.js';
 
 function mergeMcpServers(parts: TMcpServers[]): TMcpServers {
   return {
@@ -27,6 +30,9 @@ export class McpService {
     return mergeMcpServers(
       await Promise.all([
         readClaudeMcp(projectPath),
+        readCodexMcp(projectPath),
+        readOpencodeMcp(projectPath),
+        readAntigravityMcp(projectPath),
       ]),
     );
   }

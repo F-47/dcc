@@ -14,3 +14,4 @@ export * from "./files.js";
 export * from "./bookmarks.js";
 export * from "./workflows.js";
 export * from "./ai-tools.js";
+export * from "./terminals.js";
