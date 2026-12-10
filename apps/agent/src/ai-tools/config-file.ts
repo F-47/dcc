@@ -24,6 +24,10 @@ export function keysOf(value: unknown): string[] {
   return isRecord(value) ? Object.keys(value) : [];
 }
 
+export function recordsOf(value: unknown): TRecord[] {
+  return Array.isArray(value) ? value.filter(isRecord) : [];
+}
+
 export function recordEntries(value: unknown): [string, TRecord][] {
   return Object.entries(isRecord(value) ? value : {}).filter(
     (entry): entry is [string, TRecord] => isRecord(entry[1]),

@@ -9,6 +9,8 @@ import { MemoryController } from './memory/memory.controller.js';
 import { MemoryService } from './memory/memory.service.js';
 import { McpController } from './mcp/mcp.controller.js';
 import { McpService } from './mcp/mcp.service.js';
+import { PermissionsController } from './permissions/permissions.controller.js';
+import { PermissionsService } from './permissions/permissions.service.js';
 import { SkillUsageService } from './skills/skill-usage.service.js';
 import { SkillsController } from './skills/skills.controller.js';
 import { SkillsService } from './skills/skills.service.js';
@@ -22,6 +24,7 @@ import { WorkflowsService } from './workflows/workflows.service.js';
     AgentsController,
     McpController,
     MemoryController,
+    PermissionsController,
     SkillsController,
     WorkflowsController,
   ],
@@ -31,6 +34,7 @@ import { WorkflowsService } from './workflows/workflows.service.js';
     AiUsageService,
     McpService,
     MemoryService,
+    PermissionsService,
     SkillsService,
     SkillUsageService,
     WorkflowsService,
