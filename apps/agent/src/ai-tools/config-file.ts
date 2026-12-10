@@ -1,3 +1,4 @@
+import { parse as parseJsonc, type ParseError } from 'jsonc-parser';
 import { readFile } from 'node:fs/promises';
 import { nullIfMissing } from '../common/file-checks.js';
 
@@ -48,4 +49,12 @@ export function unreadablePaths(
   files: { path: string; file: TConfigFile }[],
 ): string[] {
   return files.filter(({ file }) => file.unreadable).map(({ path }) => path);
+}
+
+export function parseStrictJsonc(text: string): unknown {
+  const errors: ParseError[] = [];
+  const data: unknown = parseJsonc(text, errors, { allowTrailingComma: true });
+  if (errors.length > 0) throw new SyntaxError('Invalid JSONC');
+
+  return data;
 }
