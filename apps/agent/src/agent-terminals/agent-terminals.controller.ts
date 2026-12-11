@@ -21,6 +21,11 @@ export class AgentTerminalsController {
     return this.terminalsService.findAll();
   }
 
+  @Post('ai/terminals')
+  startInHome(@ZodBody(terminalStartSchema) data: TTerminalStart) {
+    return this.terminalsService.startInHome(data);
+  }
+
   @Post('projects/:projectId/ai/terminals')
   start(
     @Param('projectId', ParseIntPipe) projectId: number,

@@ -19,6 +19,8 @@ export function useGetTerminals() {
   });
 }
 
+type TStartTerminalVariables = TTerminalStart & { projectId: string | null };
+
 export function useLiveTerminals() {
   const queryClient = useQueryClient();
 
@@ -35,16 +37,17 @@ export function useLiveTerminals() {
   }, [queryClient]);
 }
 
-async function startTerminal(projectId: string, data: TTerminalStart) {
-  const response = await api.post<TApiEnvelope<TTerminalSession>>(`/projects/${projectId}/ai/terminals`, data);
+async function startTerminal({ projectId, ...data }: TStartTerminalVariables) {
+  const url = projectId ? `/projects/${projectId}/ai/terminals` : "/ai/terminals";
+  const response = await api.post<TApiEnvelope<TTerminalSession>>(url, data);
   return response.data.data;
 }
 
-export function useStartTerminal(projectId: string) {
+export function useStartTerminal() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: TTerminalStart) => startTerminal(projectId, data),
+    mutationFn: startTerminal,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: TERMINALS_KEY }),
   });
 }

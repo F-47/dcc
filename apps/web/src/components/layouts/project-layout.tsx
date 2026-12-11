@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
+import SidebarTerminals from "@/features/ai/terminal/sidebar-terminals";
 import GitAccountMenu from "@/features/project-git-account/git-account-menu";
 import OpenInEditorButton from "@/features/projects/open-in-editor-button";
 import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects";
@@ -213,6 +214,7 @@ function ProjectLayout() {
               <SidebarNavItem key={item.href} item={item} />
             ))}
           </div>
+          <SidebarTerminals />
         </nav>
       </Sidebar>
 

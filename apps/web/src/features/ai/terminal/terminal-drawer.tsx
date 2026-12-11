@@ -2,7 +2,7 @@ import { Drawer } from "@base-ui/react/drawer";
 import { ChevronDown, ChevronUp, Maximize2, Minimize2, SquareTerminal } from "lucide-react";
 import { useState } from "react";
 import { useMatch } from "react-router";
-import { AI_TOOL_NAMES, type TTerminalSession } from "@dcc/shared";
+import { TERMINAL_TOOL_NAMES, type TTerminalSession } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { TERMINAL_SNAP_POINTS, useTerminalDrawer, type TTerminalSnapPoint } from "@/hooks/use-terminal-drawer";
@@ -40,7 +40,7 @@ function TerminalDrawer() {
     closeMutation.mutate(session.id, {
       onError: (error) =>
         toast.add({
-          title: `Couldn't close ${AI_TOOL_NAMES[session.tool]}`,
+          title: `Couldn't close ${TERMINAL_TOOL_NAMES[session.tool]}`,
           description: describeApiError(error, "Something went wrong"),
           type: "error",
         }),
