@@ -28,6 +28,8 @@ export const TERMINAL_EVENTS = {
   output: "terminal:output",
   exit: "terminal:exit",
   sessions: "terminal:sessions",
+  alert: "terminal:alert",
+  alertCleared: "terminal:alert-cleared",
 } as const;
 
 const terminalSizeSchema = {
@@ -65,6 +67,7 @@ export type TTerminalSession = {
   projectId: number | null;
   projectName: string | null;
   tool: TTerminalTool;
+  cwd: string;
   startedAt: string;
   exitCode: number | null;
   isRunning: boolean;
@@ -81,6 +84,8 @@ export type TTerminalExit = { sessionId: string; exitCode: number };
 export type TTerminalAlertKind = "waiting" | "done" | "failed";
 
 export type TTerminalAlert = { sessionId: string; kind: TTerminalAlertKind; message: string | null };
+
+export type TTerminalAlertCleared = { sessionId: string };
 
 export const alertHooksInstallSchema = z.strictObject({
   tools: z.array(aiToolIdSchema).min(1),

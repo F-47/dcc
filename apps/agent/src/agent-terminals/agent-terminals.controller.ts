@@ -11,12 +11,14 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   HttpCode,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
+import { Public } from '../common/decorators/public.decorator.js';
 import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { AgentTerminalsService } from './agent-terminals.service.js';
@@ -25,15 +27,25 @@ import {
   readAlertHooks,
   removeAlertHooks,
 } from './alerts/alert-tools.js';
+import { hookEventSchema, type THookEvent } from './alerts/hook-events.js';
 import { AlertHookConfigError } from './alerts/hook-files.js';
+import { TerminalAlertsService } from './alerts/terminal-alerts.service.js';
 
 @Controller()
 export class AgentTerminalsController {
-  constructor(private readonly terminalsService: AgentTerminalsService) {}
+  constructor(
+    private readonly terminalsService: AgentTerminalsService,
+    private readonly alertsService: TerminalAlertsService,
+  ) {}
 
   @Get('ai/terminals')
   findAll() {
     return this.terminalsService.findAll();
+  }
+
+  @Get('ai/terminals/alerts')
+  findAlerts() {
+    return this.alertsService.findAll();
   }
 
   @Get('ai/terminals/alert-hooks')
@@ -61,12 +73,31 @@ export class AgentTerminalsController {
     return this.terminalsService.startInHome(data);
   }
 
+  // AI tool hooks can't log in: a per-terminal token, or the folder token in ~/.dcc, authenticates them.
+  @Public()
+  @Post('ai/terminals/alerts')
+  @HttpCode(204)
+  alert(
+    @Headers('x-dcc-terminal') sessionId: string | undefined,
+    @Headers('x-dcc-terminal-token') token: string | undefined,
+    @Headers('x-dcc-alert-token') folderToken: string | undefined,
+    @ZodBody(hookEventSchema) hook: THookEvent,
+  ) {
+    this.alertsService.receive({ sessionId, token, folderToken }, hook);
+  }
+
   @Post('projects/:projectId/ai/terminals')
   start(
     @Param('projectId', ParseIntPipe) projectId: number,
     @ZodBody(terminalStartSchema) data: TTerminalStart,
   ) {
     return this.terminalsService.start(projectId, data);
+  }
+
+  @Delete('ai/terminals/:sessionId/alert')
+  @HttpCode(204)
+  clearAlert(@Param('sessionId', ParseUUIDPipe) sessionId: string) {
+    this.alertsService.clear(sessionId);
   }
 
   @Delete('ai/terminals/:sessionId')

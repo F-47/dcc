@@ -19,6 +19,7 @@ import type { Server, Socket } from 'socket.io';
 import { AuthService } from '../auth/auth.service.js';
 import { requireSocketSession } from '../auth/socket-auth.js';
 import { AgentTerminalsService } from './agent-terminals.service.js';
+import { TerminalAlertsService } from './alerts/terminal-alerts.service.js';
 
 function terminalRoom(sessionId: string): string {
   return `terminal:${sessionId}`;
@@ -36,6 +37,7 @@ export class AgentTerminalsGateway implements OnGatewayInit, OnModuleDestroy {
   constructor(
     private readonly authService: AuthService,
     private readonly terminalsService: AgentTerminalsService,
+    private readonly alertsService: TerminalAlertsService,
   ) {}
 
   afterInit(server: Server): void {
@@ -58,6 +60,16 @@ export class AgentTerminalsGateway implements OnGatewayInit, OnModuleDestroy {
     this.subscriptions.add(
       this.terminalsService.sessions$.subscribe((sessions) => {
         server.emit(TERMINAL_EVENTS.sessions, sessions);
+      }),
+    );
+    this.subscriptions.add(
+      this.alertsService.alerts$.subscribe((alert) => {
+        server.emit(TERMINAL_EVENTS.alert, alert);
+      }),
+    );
+    this.subscriptions.add(
+      this.alertsService.cleared$.subscribe((event) => {
+        server.emit(TERMINAL_EVENTS.alertCleared, event);
       }),
     );
   }

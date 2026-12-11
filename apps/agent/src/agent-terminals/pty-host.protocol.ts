@@ -5,6 +5,8 @@ import { createInterface } from 'node:readline';
 export type TPtyStart = {
   session: TTerminalSession;
   command: string;
+  args: string[];
+  env: Record<string, string>;
   cwd: string;
   cols: number;
   rows: number;
