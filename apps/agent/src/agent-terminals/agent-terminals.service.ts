@@ -100,6 +100,20 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
     return this.open(data, homedir(), { projectId: null, projectName: null });
   }
 
+  async runCommand(
+    command: string,
+    cwd: string,
+    project: Pick<TTerminalSession, 'projectId' | 'projectName'>,
+  ): Promise<TTerminalSession> {
+    const session = await this.open(
+      { tool: 'cmd', cols: 120, rows: 30 },
+      cwd,
+      project,
+    );
+    this.write(session.id, `${command}\r`);
+    return session;
+  }
+
   write(sessionId: string, data: string): void {
     this.notify({ type: 'write', sessionId, data });
   }

@@ -26,6 +26,7 @@ import NotFound from "./pages/not-found";
 import PairPage from "./pages/pair";
 import ProjectPage from "./pages/project";
 import ProjectsPage from "./pages/projects";
+import StatsPage from "./pages/stats";
 import TodosPage from "./pages/todos";
 import WorkflowEditorPage from "./pages/workflow-editor";
 import WorkflowsPage from "./pages/workflows";
@@ -63,6 +64,13 @@ export const router = createBrowserRouter([
                 element: <ProjectsPage />,
                 handle: {
                   title: "Projects",
+                },
+              },
+              {
+                path: "/stats",
+                element: <StatsPage />,
+                handle: {
+                  title: "Stats",
                 },
               },
               {
