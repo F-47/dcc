@@ -3,6 +3,7 @@ import {
   DEV_SERVER_COMMAND_MAX,
   WORKFLOW_MODES,
   WORKFLOW_NAME_MAX,
+  WORKFLOW_RUN_IN,
   WORKFLOW_STEPS_MAX,
   type TWorkflow,
   type TWorkflowPayload,
@@ -26,7 +27,7 @@ const rowSchema = z
     target: z.string(),
     command: z.string(),
     cwd: z.string(),
-    openInTerminal: z.boolean(),
+    runIn: z.enum(WORKFLOW_RUN_IN),
   })
   .superRefine((row, ctx) => {
     if (row.projectId === "") {
@@ -64,13 +65,13 @@ function toStepPayload(row: TWorkflowRowValues): TWorkflowStepPayload {
   const command = row.command.trim();
 
   if (row.projectId === NO_PROJECT) {
-    return { projectId: null, cwd: row.cwd.trim() || null, command, openInTerminal: row.openInTerminal };
+    return { projectId: null, cwd: row.cwd.trim() || null, command, runIn: row.runIn };
   }
 
   const projectId = Number(row.projectId);
 
   if (row.target === CUSTOM_COMMAND) {
-    return { projectId, workspacePath: ".", command, openInTerminal: row.openInTerminal };
+    return { projectId, workspacePath: ".", command, runIn: row.runIn };
   }
 
   const [workspacePath, script] = parseScriptTarget(row.target);
@@ -104,7 +105,7 @@ export const EMPTY_ROW: TWorkflowRowValues = {
   target: "",
   command: "",
   cwd: "",
-  openInTerminal: false,
+  runIn: "BACKGROUND",
 };
 
 export function toFormValues(workflow?: TWorkflow): TWorkflowFormValues {
@@ -123,7 +124,7 @@ export function toFormValues(workflow?: TWorkflow): TWorkflowFormValues {
             : CUSTOM_COMMAND,
       command: step.command ?? "",
       cwd: step.cwd ?? "",
-      openInTerminal: step.openInTerminal,
+      runIn: step.runIn,
     })),
   };
 }
