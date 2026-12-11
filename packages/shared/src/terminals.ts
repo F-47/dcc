@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AI_TOOL_IDS, AI_TOOL_NAMES } from "./ai-tools.js";
+import { AI_TOOL_IDS, AI_TOOL_NAMES, aiToolIdSchema, type TAiToolId } from "./ai-tools.js";
 
 export const SHELL_IDS = ["powershell", "cmd"] as const;
 
@@ -81,3 +81,13 @@ export type TTerminalExit = { sessionId: string; exitCode: number };
 export type TTerminalAlertKind = "waiting" | "done" | "failed";
 
 export type TTerminalAlert = { sessionId: string; kind: TTerminalAlertKind; message: string | null };
+
+export const alertHooksInstallSchema = z.strictObject({
+  tools: z.array(aiToolIdSchema).min(1),
+});
+
+export type TAlertHooksInstall = z.infer<typeof alertHooksInstallSchema>;
+
+export type TAlertHookStatus = { isOn: boolean; setupNote: string | null; limitation: string | null };
+
+export type TAlertHooks = Record<TAiToolId, TAlertHookStatus>;
