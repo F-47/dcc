@@ -13,7 +13,7 @@ function ProjectSkillsPage() {
   return (
     <main className="space-y-3">
       <div>
-        <h2 className="font-semibold">Project skills</h2>
+        <h2 className="font-semibold">Project skills{aiQuery.data && ` (${aiQuery.data.skills.length})`}</h2>
         <p className="text-muted-foreground text-sm">
           Skills in this project's .claude, .opencode or .agents folders. Usage counts only sessions run in this
           project.

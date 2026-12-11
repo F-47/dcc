@@ -1,5 +1,6 @@
 import {
   Bot,
+  ChartColumn,
   CircleUser,
   FolderKanban,
   LayoutDashboard,
@@ -38,6 +39,7 @@ function DashboardLayout() {
             <p className="text-muted-foreground px-3 pb-2 text-xs font-medium tracking-widest uppercase">Workspace</p>
             <SidebarNavLink label="Dashboard" href="/" icon={LayoutDashboard} />
             <SidebarNavLink label="Projects" href="/projects" icon={FolderKanban} />
+            <SidebarNavLink label="Stats" href="/stats" icon={ChartColumn} />
             <SidebarNavLink label="Dev Servers" href="/dev-servers" icon={ServerNasIcon} />
             <SidebarNavLink label="Workflows" href="/workflows" icon={Workflow} />
             <SidebarNavItem item={AI_NAV} />
