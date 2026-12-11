@@ -13,7 +13,7 @@ function SkillsPage() {
       <PageIntro
         icon={Sparkles}
         category="AI"
-        title="Skills"
+        title={skillsQuery.data ? `Skills (${skillsQuery.data.length})` : "Skills"}
         description="Skills installed in your home folder, so every project can use them. Each one is listed once, with the tools that can use it."
       />
 
