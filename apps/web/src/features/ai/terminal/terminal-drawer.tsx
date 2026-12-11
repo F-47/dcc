@@ -1,25 +1,39 @@
 import { cn } from "cn";
 import { ChevronDown, ChevronUp, Maximize2, Minimize2, SquareTerminal } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { useMatch } from "react-router";
-import { TERMINAL_TOOL_NAMES, type TTerminalSession } from "@dcc/shared";
+import {
+  TERMINAL_TOOL_NAMES,
+  type TTerminalAlert,
+  type TTerminalAlertKind,
+  type TTerminalSession,
+} from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
 import { TERMINAL_SNAP_POINTS, useTerminalDrawer, type TTerminalSnapPoint } from "@/hooks/use-terminal-drawer";
 import { useCloseTerminal, useGetTerminals, useLiveTerminals, useRefreshTerminals } from "@/services/ai-terminals";
 import { describeApiError } from "@/services/axios";
+import { playAlertSound } from "@/utils/alert-sound";
+import { showBrowserNotification } from "@/utils/browser-notifications";
+import { isUserAway } from "@/utils/user-presence";
 import StartTerminal from "./start-terminal";
+import { terminalPlace } from "./terminal-place";
 import TerminalTabs from "./terminal-tabs";
 import TerminalView from "./terminal-view";
 
 const SNAP_POINTS: TTerminalSnapPoint[] = Object.values(TERMINAL_SNAP_POINTS);
 
+const ALERT_TITLES: Record<TTerminalAlertKind, string> = {
+  waiting: "needs you",
+  done: "finished",
+  failed: "failed",
+};
+
 function TerminalDrawer() {
   const drawer = useTerminalDrawer();
   const projectId = useMatch({ path: "/projects/:projectId", end: false })?.params.projectId;
   const terminalsQuery = useGetTerminals();
-  useLiveTerminals();
   const closeMutation = useCloseTerminal();
   const refreshTerminals = useRefreshTerminals();
   const [hasOpened, setHasOpened] = useState(drawer.isOpen);
@@ -32,6 +46,34 @@ function TerminalDrawer() {
   const runningCount = sessions.filter((session) => session.isRunning).length;
   const isFull = drawer.snapPoint === TERMINAL_SNAP_POINTS.full;
   const hasSessions = sessions.length > 0;
+
+  const clearShownAlert = useEffectEvent(() => {
+    if (selected) drawer.clearAlert(selected.id);
+  });
+
+  useEffect(() => {
+    if (drawer.isOpen) clearShownAlert();
+  }, [drawer.isOpen, selected?.id]);
+
+  useLiveTerminals((alert: TTerminalAlert) => {
+    const session = sessions.find((candidate) => candidate.id === alert.sessionId);
+    if (!session) return;
+
+    const isHidden = document.visibilityState === "hidden";
+    const isAway = isUserAway();
+    if (drawer.isOpen && selected?.id === session.id && !isHidden && !isAway) {
+      drawer.clearAlert(session.id);
+      return;
+    }
+
+    const title = `${TERMINAL_TOOL_NAMES[session.tool]} ${ALERT_TITLES[alert.kind]}`;
+    const description = alert.message ?? terminalPlace(session);
+    const open = () => drawer.show(session.id);
+
+    toast.add({ title, description, actionProps: { children: "Open", onClick: open } });
+    if (alert.kind !== "done") playAlertSound();
+    if (isHidden || isAway) showBrowserNotification(title, description, open);
+  });
 
   if (!hasSessions && isMeasured) setIsMeasured(false);
 
