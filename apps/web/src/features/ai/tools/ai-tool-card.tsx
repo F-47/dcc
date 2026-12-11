@@ -10,6 +10,7 @@ import { useTerminalDrawer } from "@/hooks/use-terminal-drawer";
 import { useStartTerminal } from "@/services/ai-terminals";
 import { describeApiError } from "@/services/axios";
 import { formatDate } from "@/utils/date";
+import AiToolAlerts from "./ai-tool-alerts";
 import AiToolIcon from "./ai-tool-icon";
 
 type Props = {
@@ -59,6 +60,8 @@ function AiToolCard({ tool, plan, installing, onInstall, children }: Props) {
           </Button>
         </div>
       )}
+
+      {tool.installed && <AiToolAlerts tool={tool.id} />}
 
       <div className="mt-auto flex items-center justify-between gap-3 border-t pt-3">
         {tool.installed ? <AiToolOpenButton tool={tool} /> : <span />}

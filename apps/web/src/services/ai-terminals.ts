@@ -1,7 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent } from "react";
 import {
   TERMINAL_EVENTS,
+  type TAlertHooks,
+  type TAiToolId,
   type TTerminalAlert,
   type TTerminalAlertCleared,
   type TTerminalSession,
@@ -131,4 +133,49 @@ export function useClearTerminalAlert() {
 export function useRefreshTerminals() {
   const queryClient = useQueryClient();
   return () => queryClient.invalidateQueries({ queryKey: TERMINALS_KEY });
+}
+
+const ALERT_HOOKS_KEY = ["ai", "alert-hooks"] as const;
+
+async function getAlertHooks() {
+  const response = await api.get<TApiEnvelope<TAlertHooks>>("/ai/terminals/alert-hooks");
+  return response.data.data;
+}
+
+export function useGetAlertHooks() {
+  return useQuery({ queryKey: ALERT_HOOKS_KEY, queryFn: getAlertHooks });
+}
+
+async function installAlertHooks(tools: TAiToolId[]) {
+  const response = await api.post<TApiEnvelope<TAlertHooks>>("/ai/terminals/alert-hooks", { tools });
+  return response.data.data;
+}
+
+export function useInstallAlertHooks() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ALERT_HOOKS_KEY,
+    mutationFn: installAlertHooks,
+    onSuccess: (hooks) => queryClient.setQueryData(ALERT_HOOKS_KEY, hooks),
+  });
+}
+
+async function removeAlertHooks(tool: TAiToolId) {
+  const response = await api.delete<TApiEnvelope<TAlertHooks>>(`/ai/terminals/alert-hooks/${tool}`);
+  return response.data.data;
+}
+
+export function useRemoveAlertHooks() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ALERT_HOOKS_KEY,
+    mutationFn: removeAlertHooks,
+    onSuccess: (hooks) => queryClient.setQueryData(ALERT_HOOKS_KEY, hooks),
+  });
+}
+
+export function useIsChangingAlertHooks() {
+  return useIsMutating({ mutationKey: ALERT_HOOKS_KEY }) > 0;
 }
