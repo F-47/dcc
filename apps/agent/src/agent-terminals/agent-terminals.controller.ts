@@ -1,5 +1,13 @@
-import { terminalStartSchema, type TTerminalStart } from '@dcc/shared';
 import {
+  alertHooksInstallSchema,
+  aiToolIdSchema,
+  terminalStartSchema,
+  type TAlertHooksInstall,
+  type TAiToolId,
+  type TTerminalStart,
+} from '@dcc/shared';
+import {
+  BadRequestException,
   Controller,
   Delete,
   Get,
@@ -10,7 +18,14 @@ import {
   Post,
 } from '@nestjs/common';
 import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { AgentTerminalsService } from './agent-terminals.service.js';
+import {
+  installAlertHooks,
+  readAlertHooks,
+  removeAlertHooks,
+} from './alerts/alert-tools.js';
+import { AlertHookConfigError } from './alerts/hook-files.js';
 
 @Controller()
 export class AgentTerminalsController {
@@ -19,6 +34,26 @@ export class AgentTerminalsController {
   @Get('ai/terminals')
   findAll() {
     return this.terminalsService.findAll();
+  }
+
+  @Get('ai/terminals/alert-hooks')
+  findAlertHooks() {
+    return readAlertHooks();
+  }
+
+  @Post('ai/terminals/alert-hooks')
+  installHooks(
+    @ZodBody(alertHooksInstallSchema) { tools }: TAlertHooksInstall,
+  ) {
+    return installAlertHooks(tools).catch(asBadRequest);
+  }
+
+  @Delete('ai/terminals/alert-hooks/:tool')
+  removeHooks(
+    @Param('tool', new ZodValidationPipe(aiToolIdSchema))
+    tool: TAiToolId,
+  ) {
+    return removeAlertHooks(tool).catch(asBadRequest);
   }
 
   @Post('ai/terminals')
@@ -39,4 +74,11 @@ export class AgentTerminalsController {
   remove(@Param('sessionId', ParseUUIDPipe) sessionId: string) {
     this.terminalsService.remove(sessionId);
   }
+}
+
+function asBadRequest(error: unknown): never {
+  if (error instanceof AlertHookConfigError) {
+    throw new BadRequestException(error.message);
+  }
+  throw error;
 }
