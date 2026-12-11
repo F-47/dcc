@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useMatches } from "react-router";
+import { setDocumentTitle } from "@/utils/document-title";
 
 type TRouteHandle = {
   title?: string;
@@ -13,6 +14,6 @@ export function usePageTitle() {
   const title = matches.map((match) => (match.handle as TRouteHandle | undefined)?.title).findLast(Boolean);
 
   useEffect(() => {
-    document.title = title ? `${title} | ${APP_NAME}` : APP_NAME;
+    setDocumentTitle(title ? `${title} | ${APP_NAME}` : APP_NAME);
   }, [title]);
 }

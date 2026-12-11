@@ -1,18 +1,31 @@
 import { cn } from "cn";
-import type { TTerminalSession } from "@dcc/shared";
+import type { TTerminalAlertKind, TTerminalSession } from "@dcc/shared";
+import { useTerminalDrawer } from "@/hooks/use-terminal-drawer";
 
 type Props = {
   session: TTerminalSession;
 };
 
 const STATUSES = {
+  failed: { label: "Failed", className: "bg-destructive ring-3 ring-destructive/30" },
+  needsYou: { label: "Needs you", className: "bg-primary ring-primary/30 ring-3" },
+  finished: { label: "Finished", className: "bg-sky-500 ring-3 ring-sky-500/30" },
   working: { label: "Working", className: "animate-pulse bg-amber-500" },
-  waiting: { label: "Waiting for you", className: "bg-emerald-500" },
+  ready: { label: "Waiting for you", className: "bg-emerald-500" },
   exited: { label: "Exited", className: "bg-muted-foreground/40" },
 };
 
+function statusOf(session: TTerminalSession, alert: TTerminalAlertKind | undefined): keyof typeof STATUSES {
+  if (!session.isRunning) return "exited";
+  if (alert === "failed") return "failed";
+  if (alert === "waiting") return "needsYou";
+  if (alert === "done") return "finished";
+  return session.isBusy ? "working" : "ready";
+}
+
 function TerminalStatus({ session }: Props) {
-  const status = STATUSES[!session.isRunning ? "exited" : session.isBusy ? "working" : "waiting"];
+  const { alerts } = useTerminalDrawer();
+  const status = STATUSES[statusOf(session, alerts.get(session.id))];
 
   return (
     <span

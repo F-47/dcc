@@ -1,6 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
-import { TERMINAL_EVENTS, type TTerminalSession, type TTerminalStart } from "@dcc/shared";
+import { useEffect, useEffectEvent } from "react";
+import {
+  TERMINAL_EVENTS,
+  type TTerminalAlert,
+  type TTerminalAlertCleared,
+  type TTerminalSession,
+  type TTerminalStart,
+} from "@dcc/shared";
+import { askNotificationPermission } from "@/utils/browser-notifications";
 import { api } from "./axios";
 import { createAgentSocket } from "./socket";
 import type { TApiEnvelope } from "./types";
@@ -19,16 +26,53 @@ export function useGetTerminals() {
   });
 }
 
+const ALERTS_KEY = ["ai", "terminal-alerts"] as const;
+
+async function getTerminalAlerts() {
+  const response = await api.get<TApiEnvelope<TTerminalAlert[]>>("/ai/terminals/alerts");
+  return response.data.data;
+}
+
+function toAlertKinds(alerts: TTerminalAlert[]) {
+  return new Map(alerts.map((alert) => [alert.sessionId, alert.kind]));
+}
+
+export function useGetTerminalAlerts() {
+  return useQuery({
+    queryKey: ALERTS_KEY,
+    queryFn: getTerminalAlerts,
+    select: toAlertKinds,
+  });
+}
+
+function withoutAlert(alerts: TTerminalAlert[] | undefined, sessionId: string) {
+  return (alerts ?? []).filter((alert) => alert.sessionId !== sessionId);
+}
+
 type TStartTerminalVariables = TTerminalStart & { projectId: string | null };
 
-export function useLiveTerminals() {
+export function useLiveTerminals(onAlert: (alert: TTerminalAlert) => void) {
   const queryClient = useQueryClient();
+  const handleAlert = useEffectEvent(onAlert);
 
   useEffect(() => {
     const socket = createAgentSocket();
-    socket.on("connect", () => void queryClient.invalidateQueries({ queryKey: TERMINALS_KEY }));
+    socket.on("connect", () => {
+      void queryClient.invalidateQueries({ queryKey: TERMINALS_KEY });
+      void queryClient.invalidateQueries({ queryKey: ALERTS_KEY });
+    });
     socket.on(TERMINAL_EVENTS.sessions, (sessions: TTerminalSession[]) =>
       queryClient.setQueryData(TERMINALS_KEY, sessions),
+    );
+    socket.on(TERMINAL_EVENTS.alert, (alert: TTerminalAlert) => {
+      queryClient.setQueryData<TTerminalAlert[]>(ALERTS_KEY, (alerts) => [
+        ...withoutAlert(alerts, alert.sessionId),
+        alert,
+      ]);
+      handleAlert(alert);
+    });
+    socket.on(TERMINAL_EVENTS.alertCleared, ({ sessionId }: TTerminalAlertCleared) =>
+      queryClient.setQueryData<TTerminalAlert[]>(ALERTS_KEY, (alerts) => withoutAlert(alerts, sessionId)),
     );
 
     return () => {
@@ -48,6 +92,7 @@ export function useStartTerminal() {
 
   return useMutation({
     mutationFn: startTerminal,
+    onMutate: askNotificationPermission,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: TERMINALS_KEY }),
   });
 }
@@ -63,6 +108,24 @@ export function useCloseTerminal() {
     mutationFn: closeTerminal,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: TERMINALS_KEY }),
   });
+}
+
+async function clearTerminalAlert(sessionId: string) {
+  await api.delete(`/ai/terminals/${sessionId}/alert`);
+}
+
+export function useClearTerminalAlert() {
+  const queryClient = useQueryClient();
+  const mutation = useMutation({
+    mutationFn: clearTerminalAlert,
+    onMutate: (sessionId) =>
+      queryClient.setQueryData<TTerminalAlert[]>(ALERTS_KEY, (alerts) => withoutAlert(alerts, sessionId)),
+  });
+
+  return (sessionId: string) => {
+    const alerts = queryClient.getQueryData<TTerminalAlert[]>(ALERTS_KEY) ?? [];
+    if (alerts.some((alert) => alert.sessionId === sessionId)) mutation.mutate(sessionId);
+  };
 }
 
 export function useRefreshTerminals() {
