@@ -126,7 +126,8 @@ function StepRow({ index, step, stepRun }: StepRowProps) {
           <span className="text-muted-foreground">
             {" "}
             · {where}
-            {step.openInTerminal && " · in a terminal window"}
+            {step.runIn === "TERMINAL" && " · in a dcc terminal"}
+            {step.runIn === "WINDOW" && " · in a terminal window"}
           </span>
         </p>
         {stepRun?.error && (

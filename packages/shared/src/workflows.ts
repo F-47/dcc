@@ -9,6 +9,10 @@ export const WORKFLOW_STEP_TIMEOUT_MS = 60_000;
 
 export type TWorkflowMode = (typeof WORKFLOW_MODES)[number];
 
+export const WORKFLOW_RUN_IN = ["BACKGROUND", "TERMINAL", "WINDOW"] as const;
+
+export type TWorkflowRunIn = (typeof WORKFLOW_RUN_IN)[number];
+
 const commandField = z
   .string()
   .trim()
@@ -16,7 +20,7 @@ const commandField = z
   .max(DEV_SERVER_COMMAND_MAX, `Keep the command under ${DEV_SERVER_COMMAND_MAX} characters`)
   .regex(/^[^\r\n]*$/, "Enter the command on one line");
 
-const openInTerminalField = z.boolean().default(false);
+const runInField = z.enum(WORKFLOW_RUN_IN).default("BACKGROUND");
 
 const projectScriptStepSchema = z.strictObject({
   projectId: z.int().positive(),
@@ -31,14 +35,14 @@ const projectCommandStepSchema = z.strictObject({
   projectId: z.int().positive(),
   workspacePath: z.string().min(1, "Select a workspace"),
   command: commandField,
-  openInTerminal: openInTerminalField,
+  runIn: runInField,
 });
 
 const folderCommandStepSchema = z.strictObject({
   projectId: z.null(),
   cwd: z.string().trim().min(1).max(4096).nullable(),
   command: commandField,
-  openInTerminal: openInTerminalField,
+  runIn: runInField,
 });
 
 export const workflowStepPayloadSchema = z.union([
@@ -67,7 +71,7 @@ export type TWorkflowStep = {
   script: string | null;
   command: string | null;
   cwd: string | null;
-  openInTerminal: boolean;
+  runIn: TWorkflowRunIn;
 };
 
 export type TWorkflowRunStatus = "RUNNING" | "DONE" | "FAILED" | "STOPPED";

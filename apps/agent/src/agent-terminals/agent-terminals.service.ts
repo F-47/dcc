@@ -1,11 +1,12 @@
 import {
-  AI_TOOL_NAMES,
-  type TAiToolId,
+  isShell,
+  TERMINAL_TOOL_NAMES,
   type TTerminalExit,
   type TTerminalOutput,
   type TTerminalResize,
   type TTerminalSession,
   type TTerminalStart,
+  type TTerminalTool,
 } from '@dcc/shared';
 import {
   BadRequestException,
@@ -17,6 +18,7 @@ import {
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { Socket } from 'node:net';
+import { homedir } from 'node:os';
 import { resolve } from 'node:path';
 import { Subject } from 'rxjs';
 import { findCommand } from '../ai-tools/installed-ai-tools.js';
@@ -94,6 +96,24 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  startInHome(data: TTerminalStart): Promise<TTerminalSession> {
+    return this.open(data, homedir(), { projectId: null, projectName: null });
+  }
+
+  async runCommand(
+    command: string,
+    cwd: string,
+    project: Pick<TTerminalSession, 'projectId' | 'projectName'>,
+  ): Promise<TTerminalSession> {
+    const session = await this.open(
+      { tool: 'cmd', cols: 120, rows: 30 },
+      cwd,
+      project,
+    );
+    this.write(session.id, `${command}\r`);
+    return session;
+  }
+
   write(sessionId: string, data: string): void {
     this.notify({ type: 'write', sessionId, data });
   }
@@ -116,7 +136,9 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
   ): Promise<TTerminalSession> {
     const command = await findCommand(commandFor(tool));
     if (!command) {
-      throw new BadRequestException(`${AI_TOOL_NAMES[tool]} isn't installed.`);
+      throw new BadRequestException(
+        `${TERMINAL_TOOL_NAMES[tool]} isn't installed.`,
+      );
     }
 
     const session: TTerminalSession = {
@@ -219,7 +241,9 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
   }
 }
 
-function commandFor(tool: TAiToolId): string {
+function commandFor(tool: TTerminalTool): string {
+  if (isShell(tool)) return tool;
+
   const known = KNOWN_AI_TOOLS.find((candidate) => candidate.id === tool);
   if (!known) throw new BadRequestException(`Unknown tool ${tool}.`);
 

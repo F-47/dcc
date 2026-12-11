@@ -1,56 +1,123 @@
-import { useState } from "react";
-import { AI_TOOL_NAMES, type TAiToolId } from "@dcc/shared";
+import { FolderOpen, House, Plus } from "lucide-react";
+import { isShell, SHELL_IDS, TERMINAL_TOOL_NAMES, type TTerminalTool } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
 import { useGetAiTools } from "@/services/ai";
 import { useStartTerminal } from "@/services/ai-terminals";
 import { describeApiError } from "@/services/axios";
-import AiToolSelect from "../tools/ai-tool-select";
+import { useGetRecentProjects } from "@/services/projects";
+import TerminalToolIcon from "./terminal-tool-icon";
 
 type Props = {
-  projectId: string;
+  projectId: string | undefined;
   onStarted: (sessionId: string) => void;
 };
 
 function StartTerminal({ projectId, onStarted }: Props) {
-  const toolsQuery = useGetAiTools();
-  const startMutation = useStartTerminal(projectId);
-  const [tool, setTool] = useState<TAiToolId | null>(null);
+  const installedAiTools =
+    useGetAiTools()
+      .data?.filter((tool) => tool.installed)
+      .map(({ id }) => id) ?? [];
+  const recentProjects = useGetRecentProjects().data ?? [];
+  const startMutation = useStartTerminal();
 
-  const installedTools = toolsQuery.data?.filter((candidate) => candidate.installed).map(({ id }) => id) ?? [];
-  const chosenTool = tool ?? installedTools[0] ?? null;
-
-  const start = (target: TAiToolId) =>
+  const start = (tool: TTerminalTool, targetProjectId: string | null) =>
     startMutation.mutate(
-      { tool: target, cols: 120, rows: 30 },
+      { projectId: targetProjectId, tool, cols: 120, rows: 30 },
       {
         onSuccess: (session) => onStarted(session.id),
         onError: (error) =>
           toast.add({
-            title: `Couldn't start ${AI_TOOL_NAMES[target]}`,
+            title: `Couldn't start ${TERMINAL_TOOL_NAMES[tool]}`,
             description: describeApiError(error, "Something went wrong"),
             type: "error",
           }),
       },
     );
 
-  if (toolsQuery.isSuccess && installedTools.length === 0) {
-    return <p className="text-muted-foreground shrink-0 text-sm">Install an AI tool from the AI page first.</p>;
-  }
+  const places = projectId ? [{ id: projectId, name: "This project" }] : recentProjects;
+
+  const renderTool = (tool: TTerminalTool) => {
+    const label = (
+      <>
+        <TerminalToolIcon tool={tool} />
+        {TERMINAL_TOOL_NAMES[tool]}
+      </>
+    );
+
+    if (projectId && !isShell(tool)) {
+      return (
+        <DropdownMenuItem key={tool} onClick={() => start(tool, projectId)}>
+          {label}
+        </DropdownMenuItem>
+      );
+    }
+
+    return (
+      <DropdownMenuSub key={tool}>
+        <DropdownMenuSubTrigger>{label}</DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Start in</DropdownMenuLabel>
+            <DropdownMenuItem onClick={() => start(tool, null)}>
+              <House />
+              Home folder
+            </DropdownMenuItem>
+            {places.map((place) => (
+              <DropdownMenuItem key={place.id} onClick={() => start(tool, String(place.id))}>
+                <FolderOpen />
+                {place.name}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuGroup>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
+    );
+  };
 
   return (
-    <div className="flex shrink-0 items-center gap-2">
-      <div className="w-44">
-        <AiToolSelect id="terminal-tool" tools={installedTools} value={chosenTool} onChange={setTool} />
-      </div>
-      <Button
-        size="sm"
-        disabled={!chosenTool || startMutation.isPending}
-        onClick={() => chosenTool && start(chosenTool)}
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label="Start a terminal"
+            title="Start a terminal"
+            disabled={startMutation.isPending}
+          />
+        }
       >
-        Start
-      </Button>
-    </div>
+        <Plus />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-52">
+        {installedAiTools.length > 0 && (
+          <>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>AI tools</DropdownMenuLabel>
+              {installedAiTools.map(renderTool)}
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+          </>
+        )}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Shells</DropdownMenuLabel>
+          {SHELL_IDS.map(renderTool)}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

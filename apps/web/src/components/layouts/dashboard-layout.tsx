@@ -1,5 +1,6 @@
 import {
   Bot,
+  ChartColumn,
   CircleUser,
   FolderKanban,
   LayoutDashboard,
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 import { Outlet } from "react-router";
 import SidebarTerminals from "@/features/ai/terminal/sidebar-terminals";
+import TerminalDrawerSpacer from "@/features/ai/terminal/terminal-drawer-spacer";
 import AgentOfflineBanner from "./agent-offline-banner";
 import Header from "./header";
 import Sidebar, { SidebarNavItem, SidebarNavLink } from "./sidebar";
@@ -37,6 +39,7 @@ function DashboardLayout() {
             <p className="text-muted-foreground px-3 pb-2 text-xs font-medium tracking-widest uppercase">Workspace</p>
             <SidebarNavLink label="Dashboard" href="/" icon={LayoutDashboard} />
             <SidebarNavLink label="Projects" href="/projects" icon={FolderKanban} />
+            <SidebarNavLink label="Stats" href="/stats" icon={ChartColumn} />
             <SidebarNavLink label="Dev Servers" href="/dev-servers" icon={ServerNasIcon} />
             <SidebarNavLink label="Workflows" href="/workflows" icon={Workflow} />
             <SidebarNavItem item={AI_NAV} />
@@ -52,6 +55,7 @@ function DashboardLayout() {
         <main className="w-full min-w-0 flex-1 p-8">
           <Outlet />
         </main>
+        <TerminalDrawerSpacer />
       </div>
     </div>
   );

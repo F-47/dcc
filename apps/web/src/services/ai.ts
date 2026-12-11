@@ -70,16 +70,6 @@ export function useGetAiUsage(days: number, projectId?: string) {
   });
 }
 
-async function openAiTool(id: TAiToolId) {
-  await api.post(`/ai/tools/${id}/open`);
-}
-
-export function useOpenAiTool() {
-  return useMutation({
-    mutationFn: openAiTool,
-  });
-}
-
 async function installAiTool(id: TAiToolId) {
   await api.post(`/ai/tools/${id}/install`);
 }
