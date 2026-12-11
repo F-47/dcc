@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Outlet } from "react-router";
 import SidebarTerminals from "@/features/ai/terminal/sidebar-terminals";
+import TerminalDrawerSpacer from "@/features/ai/terminal/terminal-drawer-spacer";
 import AgentOfflineBanner from "./agent-offline-banner";
 import Header from "./header";
 import Sidebar, { SidebarNavItem, SidebarNavLink } from "./sidebar";
@@ -52,6 +53,7 @@ function DashboardLayout() {
         <main className="w-full min-w-0 flex-1 p-8">
           <Outlet />
         </main>
+        <TerminalDrawerSpacer />
       </div>
     </div>
   );

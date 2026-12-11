@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useLocation } from "react-router";
 import {
   TERMINAL_SNAP_POINTS,
   TerminalDrawerContext,
@@ -8,26 +9,27 @@ import {
 
 export function TerminalDrawerProvider({ children }: { children: ReactNode }) {
   const [snapPoint, setSnapPoint] = useState<TTerminalSnapPoint>(TERMINAL_SNAP_POINTS.lowered);
-  const [raisedSnapPoint, setRaisedSnapPoint] = useState<TTerminalSnapPoint>(TERMINAL_SNAP_POINTS.half);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { pathname } = useLocation();
+  const [lastPathname, setLastPathname] = useState(pathname);
+
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    if (snapPoint === TERMINAL_SNAP_POINTS.full) setSnapPoint(TERMINAL_SNAP_POINTS.half);
+  }
 
   const isOpen = snapPoint !== TERMINAL_SNAP_POINTS.lowered;
-
-  const moveTo = (next: TTerminalSnapPoint) => {
-    setSnapPoint(next);
-    if (next !== TERMINAL_SNAP_POINTS.lowered) setRaisedSnapPoint(next);
-  };
 
   const value: TTerminalDrawer = {
     snapPoint,
     isOpen,
     selectedId,
-    setSnapPoint: moveTo,
-    toggle: () => moveTo(isOpen ? TERMINAL_SNAP_POINTS.lowered : raisedSnapPoint),
-    close: () => moveTo(TERMINAL_SNAP_POINTS.lowered),
+    setSnapPoint,
+    toggle: () => setSnapPoint(isOpen ? TERMINAL_SNAP_POINTS.lowered : TERMINAL_SNAP_POINTS.full),
+    close: () => setSnapPoint(TERMINAL_SNAP_POINTS.lowered),
     show: (sessionId) => {
       setSelectedId(sessionId);
-      if (!isOpen) moveTo(raisedSnapPoint);
+      setSnapPoint(TERMINAL_SNAP_POINTS.full);
     },
   };
 

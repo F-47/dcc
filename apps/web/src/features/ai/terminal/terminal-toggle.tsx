@@ -5,7 +5,10 @@ import { useGetTerminals } from "@/services/ai-terminals";
 
 function TerminalToggle() {
   const drawer = useTerminalDrawer();
-  const runningCount = useGetTerminals().data?.filter((session) => session.isRunning).length ?? 0;
+  const sessions = useGetTerminals().data ?? [];
+  const runningCount = sessions.filter((session) => session.isRunning).length;
+
+  if (sessions.length === 0) return null;
 
   return (
     <Button
