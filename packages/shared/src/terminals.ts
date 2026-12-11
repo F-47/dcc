@@ -77,3 +77,7 @@ export type TTerminalAttachReply =
 export type TTerminalOutput = { sessionId: string; data: string };
 
 export type TTerminalExit = { sessionId: string; exitCode: number };
+
+export type TTerminalAlertKind = "waiting" | "done" | "failed";
+
+export type TTerminalAlert = { sessionId: string; kind: TTerminalAlertKind; message: string | null };
