@@ -1,5 +1,7 @@
 import { Navigate, Outlet } from "react-router";
+import TerminalDrawer from "@/features/ai/terminal/terminal-drawer";
 import { useAuth } from "@/hooks/use-auth";
+import { TerminalDrawerProvider } from "@/providers/terminal-drawer-provider";
 import AgentConnection from "./agent-connection";
 
 function AuthGuard() {
@@ -17,7 +19,12 @@ function AuthGuard() {
     return <AgentConnection onRetry={() => query.refetch()} isRetrying={query.isFetching} />;
   }
 
-  return <Outlet />;
+  return (
+    <TerminalDrawerProvider>
+      <Outlet />
+      <TerminalDrawer />
+    </TerminalDrawerProvider>
+  );
 }
 
 export default AuthGuard;

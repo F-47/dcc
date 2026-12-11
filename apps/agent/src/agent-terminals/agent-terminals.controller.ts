@@ -16,9 +16,14 @@ import { AgentTerminalsService } from './agent-terminals.service.js';
 export class AgentTerminalsController {
   constructor(private readonly terminalsService: AgentTerminalsService) {}
 
-  @Get('projects/:projectId/ai/terminals')
-  findForProject(@Param('projectId', ParseIntPipe) projectId: number) {
-    return this.terminalsService.findForProject(projectId);
+  @Get('ai/terminals')
+  findAll() {
+    return this.terminalsService.findAll();
+  }
+
+  @Post('ai/terminals')
+  startInHome(@ZodBody(terminalStartSchema) data: TTerminalStart) {
+    return this.terminalsService.startInHome(data);
   }
 
   @Post('projects/:projectId/ai/terminals')

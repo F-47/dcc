@@ -16,9 +16,10 @@ import {
 import { homedir } from 'node:os';
 import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { AgentTerminalsService } from '../agent-terminals/agent-terminals.service.js';
+import { openTerminal } from '../common/terminal.js';
 import { DevServersService } from '../dev-servers/dev-servers.service.js';
 import { ProjectsService } from '../projects/projects.service.js';
-import { openTerminal } from '../common/terminal.js';
 
 const POLL_INTERVAL_MS = 500;
 
@@ -58,6 +59,7 @@ export class WorkflowRunner implements OnApplicationShutdown {
   constructor(
     private readonly devServers: DevServersService,
     private readonly projects: ProjectsService,
+    private readonly terminals: AgentTerminalsService,
   ) {}
 
   onApplicationShutdown(): void {
@@ -195,7 +197,8 @@ export class WorkflowRunner implements OnApplicationShutdown {
     active: TActiveRun,
     tag: TDevServerWorkflow,
   ): Promise<boolean> {
-    if (step.openInTerminal) return this.openStepTerminal(step, stepRun);
+    if (step.runIn !== 'BACKGROUND')
+      return this.openStepTerminal(step, stepRun);
 
     const running = this.devServers.findActive(serverMatch(step));
 
@@ -238,15 +241,23 @@ export class WorkflowRunner implements OnApplicationShutdown {
     stepRun.status = 'STARTING';
 
     try {
-      const cwd =
+      const command = step.command ?? '';
+      const project =
         step.projectId === null
-          ? resolve(step.cwd ?? homedir())
-          : resolve(
-              (await this.projects.findOne(step.projectId)).path,
-              step.workspacePath ?? '.',
-            );
+          ? null
+          : await this.projects.findOne(step.projectId);
+      const cwd = project
+        ? resolve(project.path, step.workspacePath ?? '.')
+        : resolve(step.cwd ?? homedir());
 
-      await openTerminal(cwd, step.command ?? '');
+      if (step.runIn === 'WINDOW') {
+        await openTerminal(cwd, command);
+      } else {
+        await this.terminals.runCommand(command, cwd, {
+          projectId: project?.id ?? null,
+          projectName: project?.name ?? null,
+        });
+      }
       stepRun.status = 'OPENED';
 
       return true;

@@ -6,7 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast";
-import { useOpenAiTool } from "@/services/ai";
+import { useTerminalDrawer } from "@/hooks/use-terminal-drawer";
+import { useStartTerminal } from "@/services/ai-terminals";
 import { describeApiError } from "@/services/axios";
 import { formatDate } from "@/utils/date";
 import AiToolIcon from "./ai-tool-icon";
@@ -76,28 +77,33 @@ function AiToolCard({ tool, plan, installing, onInstall, children }: Props) {
 }
 
 function AiToolOpenButton({ tool }: { tool: TAiTool }) {
-  const openMutation = useOpenAiTool();
+  const drawer = useTerminalDrawer();
+  const startMutation = useStartTerminal();
 
   const open = () =>
-    openMutation.mutate(tool.id, {
-      onError: (error) =>
-        toast.add({
-          title: `Couldn't open ${tool.name}`,
-          description: describeApiError(error, "Something went wrong"),
-          type: "error",
-        }),
-    });
+    startMutation.mutate(
+      { projectId: null, tool: tool.id, cols: 120, rows: 30 },
+      {
+        onSuccess: (session) => drawer.show(session.id),
+        onError: (error) =>
+          toast.add({
+            title: `Couldn't open ${tool.name}`,
+            description: describeApiError(error, "Something went wrong"),
+            type: "error",
+          }),
+      },
+    );
 
   return (
     <Button
       size="sm"
       variant="outline"
-      title={`Start ${tool.name} in a terminal`}
+      title={`Start ${tool.name} in a terminal in your home folder`}
       onClick={open}
-      disabled={openMutation.isPending}
+      disabled={startMutation.isPending}
     >
       <SquareTerminal className="size-4" />
-      {openMutation.isPending ? "Opening…" : "Open"}
+      {startMutation.isPending ? "Opening…" : "Open"}
     </Button>
   );
 }

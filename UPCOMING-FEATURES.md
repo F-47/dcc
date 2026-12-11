@@ -8,7 +8,6 @@ Planned features, worked on one at a time in the order below. When one merges, a
 | --- | ------------------------ | ----------- |
 | 1   | AI activity per project  | In progress |
 | 2   | Skill health and cleanup | Idea        |
-| 3   | MCP servers              | In progress |
 | 4   | AI agent runs            | Planned     |
 | 5   | AI permissions viewer    | In progress |
 | 6   | AI session browser       | Idea        |
@@ -34,25 +33,6 @@ Warnings on the AI page for skills that are likely broken or forgotten, with a c
 - Duplicates: two skills with the same name in different folders, or the same skill copied instead of linked.
 - Links that point to a folder that no longer exists.
 - Unused skills, from the usage counts, with a "clean up" list to delete several at once (deleting moves to `.trash`).
-
-## 3. MCP servers
-
-**Status:** In progress.
-
-List the MCP servers each tool has set up, read from their config files (Claude Code, OpenCode, Codex, Antigravity), with which tools have each one. Read-only first; syncing servers between tools later, like skills.
-
-Where each tool keeps them (checked against the docs and real files, 2026-12-10):
-
-- Claude Code: `~/.claude.json` top-level `mcpServers` (user), `projects["<path>"].mcpServers` in the same file (local), `.mcp.json` at the project root (project). `disabledMcpServers` and `disabledMcpjsonServers` in the project's entry turn servers off.
-- Codex: `[mcp_servers.<name>]` in `~/.codex/config.toml` and the project's `.codex/config.toml`; `enabled = false` turns one off.
-- OpenCode: `mcp` in `opencode.json(c)`, global in `~/.config/opencode/`, project at the root or in `.opencode/`. Newer versions nest servers under `mcp.servers`, older ones put them straight under `mcp`; both are read. `disabled: true` (or the older `enabled: false`) turns one off.
-- Antigravity: `mcpServers` in `~/.gemini/config/mcp_config.json` and the project's `.agents/mcp_config.json`; `command` or `serverUrl` (or `url`), `disabled: true` turns one off. Servers from Antigravity and Claude Code plugins aren't read yet.
-
-Env vars and headers are shown by name only, and secret-looking args and URL params are masked.
-
-claude.ai connectors come from the account, not a file: Claude Code only keeps `claudeAiMcpEverConnected` in `~/.claude.json`, so a removed connector still shows. Servers an app adds to one session (like `claude-artifacts`) aren't on disk and can't be listed.
-
-Next: a "Check connections" button that runs `claude mcp list` and shows ✔ or ✘ per server, with the claude.ai connectors' URLs. On demand only: it takes a few seconds and starts every stdio server in a trusted folder.
 
 ## 4. AI agent runs
 
@@ -105,16 +85,16 @@ Past AI sessions per project, read from the history files the usage scan already
 
 ## 7. Embedded agent terminal
 
-**Status:** In progress, not merged yet. The project's AI area has a Terminal page: pick an installed AI tool, Start, one tab per session. `GET` / `POST /projects/:id/ai/terminals`, `DELETE /ai/terminals/:sessionId`, and the `terminal:*` socket events. Up to 8 run at once; sessions are lost when the agent restarts.
+**Status:** In progress. A Terminal button in the header raises a drawer from the bottom on any page. Inside a project it starts an installed AI tool there, one tab per session (tool and project). Outside a project, open terminals are listed under the sidebar's Workspace items, and clicking one raises the drawer on it. `GET /ai/terminals` lists every session, `POST /projects/:id/ai/terminals` starts one, `DELETE /ai/terminals/:sessionId` stops it, plus the `terminal:*` socket events. Up to 8 run at once; sessions are lost when the agent restarts.
 
 Run the interactive AI CLIs inside dcc instead of an external window. The interactive half of #4; one-shot jobs stay headless.
 
 - Agent: `node-pty` starts the CLI in a pseudo-terminal (ConPTY on Windows) in the project folder; pipes don't work, the CLIs need a real terminal. It's native like `better-sqlite3`, so add it to `onlyBuiltDependencies`, and check it installs on Windows first.
 - Web: `@xterm/xterm` with `@xterm/addon-fit` draws it; Socket.IO carries `output`, `input`, `resize` and `exit`.
-- The process keeps running when you leave the page; the agent keeps the last ~100 KB of output so the tab redraws on return. Closing the tab or stopping the agent kills it.
+- The process keeps running when you lower the drawer or change pages; the agent keeps the last ~100 KB of output so the tab redraws on return. Closing the tab or stopping the agent kills it.
 - node-pty 1.1.0 (pinned) ships prebuilt Windows binaries, so it needs no compiler. On Windows its `kill()` crashes a helper process, and a pty that exits keeps a worker thread open (`dispose()` isn't implemented). So dcc stops a session with `taskkill /T /F`, then closes the worker itself after exit (`pty-cleanup.ts`). Recheck this before upgrading node-pty.
 - Adding a native package re-runs `better-sqlite3`'s install, which fails with `EBUSY` while `dev:agent` is running: stop it first.
-- Only known AI CLIs (found with `findCommand`), never a shell, with arguments built by the agent and the folder of a registered project: `plan.md` rules out running any command from the browser. Keep the external terminal as a button. Not done yet: resume a past session (#6), the 100 KB redraw can start mid escape code.
+- Only known AI CLIs, PowerShell or cmd (found with `findCommand`), with arguments built by the agent, never a command sent from the browser (`plan.md`). Workflow rows set to run in a terminal type their saved command into a cmd session. Keep the external terminal as a button. Not done yet: resume a past session (#6), the 100 KB redraw can start mid escape code.
 
 ## 8. Daily report
 
@@ -137,6 +117,7 @@ Ideas left open by features that are done, for when one becomes worth doing.
 - **Install skills:** update installed skills (`npx skills update`) and mark which came from the registry; show the skills.sh leaderboard when search is empty; use a GitHub token from Git accounts for repo checks.
 - **Subagents:** edit existing subagents from dcc (today: delete and create again); "write it with AI" once AI agent runs (#4) exist.
 - **Memory and global rules:** `@imports` in `CLAUDE.md` are copied as plain text; memory folders of deleted projects can't be mapped back to a path; `autoMemoryDirectory` and `CLAUDE_CODE_PROJECT_DIR_NAME` overrides aren't read.
+- **MCP servers:** a "Check connections" button that runs `claude mcp list` and shows ✔ or ✘ per server (on demand: it starts every stdio server); syncing servers between tools, like skills; servers from Antigravity and Claude Code plugins aren't read; removed claude.ai connectors still show (`claudeAiMcpEverConnected`).
 - **AI workflows:** Antigravity (headless runs stop after step 1; its docs want a `/run-workflow` Python script, so test once in its window first); in a project Codex and Antigravity share `.agents/skills/`, so names can't differ there; edit an existing workflow; dcc runs a workflow itself and shows each step live (needs #4).
 
 ## Done
@@ -146,6 +127,7 @@ Ideas left open by features that are done, for when one becomes worth doing.
 - AI tools and skills: merged 2026-12-08.
 - AI usage and plan, install skills and subagents, with the AI area split into Overview, Skills and Subagents pages: merged 2026-12-09.
 - Memory and global rules, and AI workflows for Claude Code, OpenCode and Codex: merged 2026-12-09.
+- MCP servers, a read-only list per tool for the user and each project: merged 2026-12-10.
 
 ## Dropped
 
