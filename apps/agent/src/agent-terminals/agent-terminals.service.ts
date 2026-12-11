@@ -32,6 +32,7 @@ import {
   type TPtyHostEvent,
   type TPtyHostRequest,
 } from './pty-host.protocol.js';
+import { TerminalAlertsService } from './alerts/terminal-alerts.service.js';
 
 type TPendingRequest = {
   resolve: (result: unknown) => void;
@@ -50,7 +51,10 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
   readonly exit$ = new Subject<TTerminalExit>();
   readonly sessions$ = new Subject<TTerminalSession[]>();
 
-  constructor(private readonly projectsService: ProjectsService) {}
+  constructor(
+    private readonly projectsService: ProjectsService,
+    private readonly alerts: TerminalAlertsService,
+  ) {}
 
   onModuleInit(): void {
     this.connect().catch((error: Error) =>
@@ -115,6 +119,7 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
   }
 
   write(sessionId: string, data: string): void {
+    this.alerts.userInput(sessionId, data);
     this.notify({ type: 'write', sessionId, data });
   }
 
@@ -145,6 +150,7 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
       id: randomUUID(),
       ...project,
       tool,
+      cwd,
       startedAt: new Date().toISOString(),
       exitCode: null,
       isRunning: true,
@@ -152,10 +158,13 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
     };
 
     try {
+      await this.connect();
+      const { args, env } = await this.alerts.launchOptions(session.id, tool);
+
       return await this.request<TTerminalSession>((requestId) => ({
         type: 'start',
         requestId,
-        start: { session, command, cwd, cols, rows },
+        start: { session, command, args, env, cwd, cols, rows },
       }));
     } catch (error) {
       throw new BadRequestException((error as Error).message);
@@ -164,7 +173,8 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
 
   private connect(): Promise<Socket> {
     this.host ??= connectPtyHost().then(
-      (socket) => {
+      ({ socket, token }) => {
+        this.alerts.hostConnected(token);
         this.listen(socket);
         return socket;
       },
@@ -188,8 +198,8 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
       this.pending.clear();
 
       if (this.isClosing) return;
-      this.sessions = [];
-      this.sessions$.next([]);
+      this.alerts.hostClosed();
+      this.updateSessions([]);
     });
   }
 
@@ -213,9 +223,14 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
           exitCode: event.exitCode,
         });
       case 'sessions':
-        this.sessions = event.sessions;
-        return this.sessions$.next(event.sessions);
+        return this.updateSessions(event.sessions);
     }
+  }
+
+  private updateSessions(sessions: TTerminalSession[]): void {
+    this.sessions = sessions;
+    this.sessions$.next(sessions);
+    this.alerts.sessionsChanged(sessions);
   }
 
   private async request<T>(

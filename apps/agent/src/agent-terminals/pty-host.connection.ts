@@ -19,10 +19,12 @@ const RETRY_MS = 100;
 // A launcher that exits at once leaves the host parentless, so `taskkill /T` on the agent (nest --watch) can't reach it.
 const LAUNCHER = `require('node:child_process').spawn(process.execPath, [process.argv[1]], { detached: true, stdio: 'ignore', windowsHide: true }).unref()`;
 
-export async function connectPtyHost(): Promise<Socket> {
+type TPtyHostConnection = { socket: Socket; token: string };
+
+export async function connectPtyHost(): Promise<TPtyHostConnection> {
   const saved = await readSavedHost();
   const running = saved && (await tryConnect(saved));
-  if (running) return running;
+  if (running) return { socket: running, token: saved.token };
 
   const host = {
     address: newAddress(),
@@ -31,7 +33,7 @@ export async function connectPtyHost(): Promise<Socket> {
   await saveHost(host);
   launchHost(host);
 
-  return waitForHost(host);
+  return { socket: await waitForHost(host), token: host.token };
 }
 
 function newAddress(): string {

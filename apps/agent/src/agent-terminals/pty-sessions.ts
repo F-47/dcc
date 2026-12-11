@@ -42,7 +42,7 @@ export class PtySessions {
     return { session: live.session, output: live.output };
   }
 
-  start({ session, command, cwd, cols, rows }: TPtyStart): TTerminalSession {
+  start({ session, ...spawnOptions }: TPtyStart): TTerminalSession {
     if (this.runningCount() >= RUNNING_LIMIT) {
       throw new Error(
         `Close a terminal first: at most ${RUNNING_LIMIT} can run at once.`,
@@ -51,7 +51,7 @@ export class PtySessions {
 
     const live: TLiveSession = {
       session,
-      pty: spawnPty(command, cwd, cols, rows),
+      pty: spawnPty(spawnOptions),
       output: '',
       lastInputAt: 0,
     };
@@ -130,14 +130,21 @@ export class PtySessions {
   }
 }
 
-function spawnPty(command: string, cwd: string, cols: number, rows: number) {
+function spawnPty({
+  command,
+  args,
+  env,
+  cwd,
+  cols,
+  rows,
+}: Omit<TPtyStart, 'session'>) {
   try {
-    return spawn(command, [], {
+    return spawn(command, args, {
       name: 'xterm-256color',
       cols,
       rows,
       cwd,
-      env: process.env,
+      env: { ...process.env, ...env },
     });
   } catch {
     throw new Error(`Couldn't start the terminal in ${cwd}.`);
