@@ -9,5 +9,6 @@ import { AgentTerminalsService } from './agent-terminals.service.js';
   imports: [AuthModule, ProjectsModule],
   controllers: [AgentTerminalsController],
   providers: [AgentTerminalsService, AgentTerminalsGateway],
+  exports: [AgentTerminalsService],
 })
 export class AgentTerminalsModule {}

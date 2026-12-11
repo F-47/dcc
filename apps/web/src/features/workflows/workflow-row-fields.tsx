@@ -28,6 +28,12 @@ import {
 
 type TOption = { value: string; label: string };
 
+const RUN_IN_OPTIONS: TOption[] = [
+  { value: "BACKGROUND", label: "Run in the background, like a dev server" },
+  { value: "TERMINAL", label: "Open in a dcc terminal, for interactive tools" },
+  { value: "WINDOW", label: "Open in a terminal window" },
+];
+
 type Props = {
   form: UseFormReturn<TWorkflowFormValues, unknown, TWorkflowPayload>;
   index: number;
@@ -155,14 +161,24 @@ function WorkflowRowFields({
               {...form.register(`steps.${index}.command`)}
             />
             {errors?.command && <FieldError errors={[errors.command]} />}
-            <label className="text-muted-foreground flex w-fit items-center gap-2 text-xs">
-              <input
-                type="checkbox"
-                className="accent-primary size-3.5"
-                {...form.register(`steps.${index}.openInTerminal`)}
-              />
-              Open in a terminal window, for interactive tools like Claude Code
-            </label>
+            <Controller
+              control={form.control}
+              name={`steps.${index}.runIn`}
+              render={({ field }) => (
+                <Select items={RUN_IN_OPTIONS} value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger size="sm" className="w-fit text-xs" aria-label={`Row ${index + 1} runs`}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {RUN_IN_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
           </div>
         )}
         {row.projectId === NO_PROJECT && <FolderField form={form} index={index} />}

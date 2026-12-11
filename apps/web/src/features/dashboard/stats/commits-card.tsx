@@ -1,6 +1,6 @@
-import type { TStats } from "@dcc/shared";
 import { cn } from "cn";
 import { GitCommitHorizontal } from "lucide-react";
+import type { TStats } from "@dcc/shared";
 import StatCard from "./stat-card";
 
 type Props = {

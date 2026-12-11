@@ -1,6 +1,7 @@
 import {
   type TWorkflow,
   type TWorkflowMode,
+  type TWorkflowRunIn,
   type TWorkflowPayload,
   type TWorkflowStepPayload,
 } from '@dcc/shared';
@@ -33,7 +34,7 @@ type TStoredWorkflow = {
     script: string | null;
     command: string | null;
     cwd: string | null;
-    openInTerminal: boolean;
+    runIn: string;
     project: { name: string } | null;
   }[];
 };
@@ -44,7 +45,7 @@ function toStepRow(step: TWorkflowStepPayload, order: number) {
       order,
       command: step.command,
       cwd: step.cwd,
-      openInTerminal: step.openInTerminal,
+      runIn: step.runIn,
     };
   }
 
@@ -54,7 +55,7 @@ function toStepRow(step: TWorkflowStepPayload, order: number) {
     workspacePath: step.workspacePath,
     ...('script' in step
       ? { script: step.script }
-      : { command: step.command, openInTerminal: step.openInTerminal }),
+      : { command: step.command, runIn: step.runIn }),
   };
 }
 
@@ -186,7 +187,7 @@ export class WorkflowsService {
         script: step.script,
         command: step.command,
         cwd: step.cwd,
-        openInTerminal: step.openInTerminal,
+        runIn: step.runIn as TWorkflowRunIn,
       })),
       run: this.runner.getRun(workflow.id),
       createdAt: workflow.createdAt.toISOString(),
