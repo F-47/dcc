@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-export const TERMINAL_SNAP_POINTS = { lowered: "28px", half: 0.45, full: 1 } as const;
+export const TERMINAL_SNAP_POINTS = { lowered: "40px", half: 0.45, full: 1 } as const;
 
 export type TTerminalSnapPoint = (typeof TERMINAL_SNAP_POINTS)[keyof typeof TERMINAL_SNAP_POINTS];
 

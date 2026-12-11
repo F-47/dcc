@@ -1,7 +1,9 @@
 import { cn } from "cn";
 import { X } from "lucide-react";
-import { AI_TOOL_NAMES, type TTerminalSession } from "@dcc/shared";
-import AiToolIcon from "../tools/ai-tool-icon";
+import { TERMINAL_TOOL_NAMES, type TTerminalSession } from "@dcc/shared";
+import { terminalPlace } from "./terminal-place";
+import TerminalStatus from "./terminal-status";
+import TerminalToolIcon from "./terminal-tool-icon";
 
 type Props = {
   sessions: TTerminalSession[];
@@ -32,11 +34,10 @@ function TerminalTabs({ sessions, selectedId, onSelect, onClose }: Props) {
               className="flex items-center gap-2 py-1.5 pr-1 pl-3"
               onClick={() => onSelect(session.id)}
             >
-              <AiToolIcon tool={session.tool} />
-              {AI_TOOL_NAMES[session.tool]}
-              <span className="text-muted-foreground text-xs">
-                {session.isRunning ? session.projectName : `${session.projectName}, exited`}
-              </span>
+              <TerminalToolIcon tool={session.tool} />
+              {TERMINAL_TOOL_NAMES[session.tool]}
+              <span className="text-muted-foreground text-xs">{terminalPlace(session)}</span>
+              <TerminalStatus session={session} />
             </button>
             <button
               type="button"

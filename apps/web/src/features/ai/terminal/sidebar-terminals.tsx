@@ -1,18 +1,24 @@
 import { cn } from "cn";
-import { AI_TOOL_NAMES } from "@dcc/shared";
+import { useMatch } from "react-router";
+import { TERMINAL_TOOL_NAMES } from "@dcc/shared";
 import { useTerminalDrawer } from "@/hooks/use-terminal-drawer";
 import { useGetTerminals } from "@/services/ai-terminals";
-import AiToolIcon from "../tools/ai-tool-icon";
+import StartTerminal from "./start-terminal";
+import { terminalPlace } from "./terminal-place";
+import TerminalStatus from "./terminal-status";
+import TerminalToolIcon from "./terminal-tool-icon";
 
 function SidebarTerminals() {
   const drawer = useTerminalDrawer();
+  const projectId = useMatch({ path: "/projects/:projectId", end: false })?.params.projectId;
   const sessions = useGetTerminals().data ?? [];
-
-  if (sessions.length === 0) return null;
 
   return (
     <div className="space-y-1">
-      <p className="text-muted-foreground px-3 pb-2 text-xs font-medium tracking-widest uppercase">Terminals</p>
+      <div className="flex items-center justify-between pr-1 pb-1 pl-3">
+        <p className="text-muted-foreground text-xs font-medium tracking-widest uppercase">Terminals</p>
+        <StartTerminal projectId={projectId} onStarted={drawer.show} />
+      </div>
       {sessions.map((session) => {
         const isActive = drawer.isOpen && drawer.selectedId === session.id;
 
@@ -28,13 +34,12 @@ function SidebarTerminals() {
                 : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground",
             )}
           >
-            <AiToolIcon tool={session.tool} />
+            <TerminalToolIcon tool={session.tool} />
             <span className="min-w-0 flex-1 truncate">
-              {AI_TOOL_NAMES[session.tool]}
-              <span className="text-muted-foreground block truncate text-xs">
-                {session.isRunning ? session.projectName : `${session.projectName}, exited`}
-              </span>
+              {TERMINAL_TOOL_NAMES[session.tool]}
+              <span className="text-muted-foreground block truncate text-xs">{terminalPlace(session)}</span>
             </span>
+            <TerminalStatus session={session} />
           </button>
         );
       })}

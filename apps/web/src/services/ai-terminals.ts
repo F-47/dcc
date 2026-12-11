@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TTerminalSession, TTerminalStart } from "@dcc/shared";
+import { useEffect } from "react";
+import { TERMINAL_EVENTS, type TTerminalSession, type TTerminalStart } from "@dcc/shared";
 import { api } from "./axios";
+import { createAgentSocket } from "./socket";
 import type { TApiEnvelope } from "./types";
 
 const TERMINALS_KEY = ["ai", "terminals"] as const;
@@ -17,16 +19,35 @@ export function useGetTerminals() {
   });
 }
 
-async function startTerminal(projectId: string, data: TTerminalStart) {
-  const response = await api.post<TApiEnvelope<TTerminalSession>>(`/projects/${projectId}/ai/terminals`, data);
+type TStartTerminalVariables = TTerminalStart & { projectId: string | null };
+
+export function useLiveTerminals() {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const socket = createAgentSocket();
+    socket.on("connect", () => void queryClient.invalidateQueries({ queryKey: TERMINALS_KEY }));
+    socket.on(TERMINAL_EVENTS.sessions, (sessions: TTerminalSession[]) =>
+      queryClient.setQueryData(TERMINALS_KEY, sessions),
+    );
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [queryClient]);
+}
+
+async function startTerminal({ projectId, ...data }: TStartTerminalVariables) {
+  const url = projectId ? `/projects/${projectId}/ai/terminals` : "/ai/terminals";
+  const response = await api.post<TApiEnvelope<TTerminalSession>>(url, data);
   return response.data.data;
 }
 
-export function useStartTerminal(projectId: string) {
+export function useStartTerminal() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: TTerminalStart) => startTerminal(projectId, data),
+    mutationFn: startTerminal,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: TERMINALS_KEY }),
   });
 }

@@ -1,5 +1,23 @@
 import { z } from "zod";
-import { aiToolIdSchema, type TAiToolId } from "./ai-tools.js";
+import { AI_TOOL_IDS, AI_TOOL_NAMES } from "./ai-tools.js";
+
+export const SHELL_IDS = ["powershell", "cmd"] as const;
+
+export type TShellId = (typeof SHELL_IDS)[number];
+
+export const TERMINAL_TOOL_IDS = [...AI_TOOL_IDS, ...SHELL_IDS] as const;
+
+export type TTerminalTool = (typeof TERMINAL_TOOL_IDS)[number];
+
+export const TERMINAL_TOOL_NAMES: Record<TTerminalTool, string> = {
+  ...AI_TOOL_NAMES,
+  powershell: "PowerShell",
+  cmd: "Command Prompt",
+};
+
+export function isShell(tool: TTerminalTool): tool is TShellId {
+  return (SHELL_IDS as readonly string[]).includes(tool);
+}
 
 export const TERMINAL_INPUT_MAX = 2_000;
 
@@ -9,6 +27,7 @@ export const TERMINAL_EVENTS = {
   resize: "terminal:resize",
   output: "terminal:output",
   exit: "terminal:exit",
+  sessions: "terminal:sessions",
 } as const;
 
 const terminalSizeSchema = {
@@ -17,7 +36,7 @@ const terminalSizeSchema = {
 };
 
 export const terminalStartSchema = z.strictObject({
-  tool: aiToolIdSchema,
+  tool: z.enum(TERMINAL_TOOL_IDS),
   ...terminalSizeSchema,
 });
 
@@ -43,12 +62,13 @@ export type TTerminalResize = z.infer<typeof terminalResizeSchema>;
 
 export type TTerminalSession = {
   id: string;
-  projectId: number;
-  projectName: string;
-  tool: TAiToolId;
+  projectId: number | null;
+  projectName: string | null;
+  tool: TTerminalTool;
   startedAt: string;
   exitCode: number | null;
   isRunning: boolean;
+  isBusy: boolean;
 };
 
 export type TTerminalAttachReply =

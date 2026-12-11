@@ -87,24 +87,17 @@ function StatsSection() {
 
   return (
     <section className="space-y-4">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-semibold">Stats</h2>
-          <p className="text-muted-foreground text-sm">Across all your projects.</p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {stats && <UpdatedLabel stats={stats} />}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Refresh stats"
-            onClick={refresh}
-            disabled={refreshMutation.isPending || isPending}
-          >
-            <RefreshCw className={cn("size-4", refreshMutation.isPending && "animate-spin")} />
-          </Button>
-        </div>
+      <div className="flex items-center justify-end gap-2">
+        {stats && <UpdatedLabel stats={stats} />}
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Refresh stats"
+          onClick={refresh}
+          disabled={refreshMutation.isPending || isPending}
+        >
+          <RefreshCw className={cn("size-4", refreshMutation.isPending && "animate-spin")} />
+        </Button>
       </div>
 
       {isPending ? (

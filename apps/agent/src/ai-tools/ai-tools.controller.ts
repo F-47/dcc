@@ -4,14 +4,7 @@ import {
   type TAiToolId,
   type TAiUsageQuery,
 } from '@dcc/shared';
-import {
-  Controller,
-  Get,
-  HttpCode,
-  Param,
-  ParseIntPipe,
-  Post,
-} from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
 import { ZodQuery } from '../common/decorators/zod-validation.decorator.js';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { AiToolsService } from './ai-tools.service.js';
@@ -44,12 +37,6 @@ export class AiToolsController {
       query.days,
       query.fresh,
     );
-  }
-
-  @Post('ai/tools/:id/open')
-  @HttpCode(204)
-  open(@Param('id', new ZodValidationPipe(aiToolIdSchema)) id: TAiToolId) {
-    return this.aiToolsService.open(id);
   }
 
   @Post('ai/tools/:id/install')

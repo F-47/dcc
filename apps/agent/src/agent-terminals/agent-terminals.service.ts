@@ -1,157 +1,251 @@
-import type {
-  TTerminalExit,
-  TTerminalOutput,
-  TTerminalResize,
-  TTerminalSession,
-  TTerminalStart,
+import {
+  isShell,
+  TERMINAL_TOOL_NAMES,
+  type TTerminalExit,
+  type TTerminalOutput,
+  type TTerminalResize,
+  type TTerminalSession,
+  type TTerminalStart,
+  type TTerminalTool,
 } from '@dcc/shared';
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
   type OnModuleDestroy,
+  type OnModuleInit,
 } from '@nestjs/common';
-import { spawn, type IPty } from 'node-pty';
 import { randomUUID } from 'node:crypto';
+import type { Socket } from 'node:net';
+import { homedir } from 'node:os';
 import { resolve } from 'node:path';
 import { Subject } from 'rxjs';
 import { findCommand } from '../ai-tools/installed-ai-tools.js';
 import { KNOWN_AI_TOOLS } from '../ai-tools/known-ai-tools.js';
 import { ProjectsService } from '../projects/projects.service.js';
-import { releaseExitedPty, stopPty } from './pty-cleanup.js';
+import { connectPtyHost } from './pty-host.connection.js';
+import {
+  onMessage,
+  sendMessage,
+  type TPtyAttached,
+  type TPtyHostEvent,
+  type TPtyHostRequest,
+} from './pty-host.protocol.js';
 
-type TLiveSession = {
-  session: TTerminalSession;
-  pty: IPty;
-  output: string;
+type TPendingRequest = {
+  resolve: (result: unknown) => void;
+  reject: (error: Error) => void;
 };
 
-const OUTPUT_LIMIT = 100_000;
-const RUNNING_LIMIT = 8;
-
 @Injectable()
-export class AgentTerminalsService implements OnModuleDestroy {
-  private readonly sessions = new Map<string, TLiveSession>();
+export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(AgentTerminalsService.name);
+  private readonly pending = new Map<number, TPendingRequest>();
+  private host: Promise<Socket> | null = null;
+  private sessions: TTerminalSession[] = [];
+  private nextRequestId = 1;
+  private isClosing = false;
   readonly output$ = new Subject<TTerminalOutput>();
   readonly exit$ = new Subject<TTerminalExit>();
+  readonly sessions$ = new Subject<TTerminalSession[]>();
 
   constructor(private readonly projectsService: ProjectsService) {}
 
-  findAll(): TTerminalSession[] {
-    return [...this.sessions.values()].map(({ session }) => session);
+  onModuleInit(): void {
+    this.connect().catch((error: Error) =>
+      this.logger.warn(`Terminal host unavailable: ${error.message}`),
+    );
   }
 
-  attach(sessionId: string): { session: TTerminalSession; output: string } {
-    const { session, output } = this.get(sessionId);
-    return { session, output };
+  onModuleDestroy(): void {
+    this.isClosing = true;
+    void this.host?.then(
+      (socket) => socket.end(),
+      () => {},
+    );
+    this.output$.complete();
+    this.exit$.complete();
+    this.sessions$.complete();
+  }
+
+  findAll(): TTerminalSession[] {
+    return this.sessions;
+  }
+
+  async attach(sessionId: string): Promise<TPtyAttached> {
+    try {
+      return await this.request<TPtyAttached>((requestId) => ({
+        type: 'attach',
+        requestId,
+        sessionId,
+      }));
+    } catch (error) {
+      throw new NotFoundException((error as Error).message);
+    }
   }
 
   async start(
     projectId: number,
-    { tool, cols, rows }: TTerminalStart,
+    data: TTerminalStart,
   ): Promise<TTerminalSession> {
-    if (this.runningCount() >= RUNNING_LIMIT) {
-      throw new BadRequestException(
-        `Close a terminal first: at most ${RUNNING_LIMIT} can run at once.`,
-      );
-    }
-
     const project = await this.projectsService.findOne(projectId);
-    const known = KNOWN_AI_TOOLS.find((candidate) => candidate.id === tool);
-    const command = known ? await findCommand(known.command) : null;
-    if (!known || !command) {
-      throw new BadRequestException(`${known?.name ?? tool} isn't installed.`);
-    }
+    return this.open(data, resolve(project.path), {
+      projectId,
+      projectName: project.name,
+    });
+  }
 
-    const pty = this.spawnPty(command, resolve(project.path), cols, rows);
-    const live: TLiveSession = {
-      session: {
-        id: randomUUID(),
-        projectId,
-        projectName: project.name,
-        tool,
-        startedAt: new Date().toISOString(),
-        exitCode: null,
-        isRunning: true,
-      },
-      pty,
-      output: '',
-    };
+  startInHome(data: TTerminalStart): Promise<TTerminalSession> {
+    return this.open(data, homedir(), { projectId: null, projectName: null });
+  }
 
-    this.sessions.set(live.session.id, live);
-    this.listen(live);
-
-    return live.session;
+  async runCommand(
+    command: string,
+    cwd: string,
+    project: Pick<TTerminalSession, 'projectId' | 'projectName'>,
+  ): Promise<TTerminalSession> {
+    const session = await this.open(
+      { tool: 'cmd', cols: 120, rows: 30 },
+      cwd,
+      project,
+    );
+    this.write(session.id, `${command}\r`);
+    return session;
   }
 
   write(sessionId: string, data: string): void {
-    const live = this.sessions.get(sessionId);
-    if (live?.session.isRunning) live.pty.write(data);
+    this.notify({ type: 'write', sessionId, data });
   }
 
   resize({ sessionId, cols, rows }: TTerminalResize): void {
-    const live = this.sessions.get(sessionId);
-    if (live?.session.isRunning) live.pty.resize(cols, rows);
+    this.notify({ type: 'resize', sessionId, cols, rows });
   }
 
   remove(sessionId: string): void {
-    const live = this.get(sessionId);
-    this.stop(live);
-    this.sessions.delete(sessionId);
+    if (!this.sessions.some((session) => session.id === sessionId)) {
+      throw new NotFoundException('This terminal is closed.');
+    }
+    this.notify({ type: 'remove', sessionId });
   }
 
-  onModuleDestroy(): void {
-    for (const live of this.sessions.values()) this.stop(live);
-    this.output$.complete();
-    this.exit$.complete();
-  }
+  private async open(
+    { tool, cols, rows }: TTerminalStart,
+    cwd: string,
+    project: Pick<TTerminalSession, 'projectId' | 'projectName'>,
+  ): Promise<TTerminalSession> {
+    const command = await findCommand(commandFor(tool));
+    if (!command) {
+      throw new BadRequestException(
+        `${TERMINAL_TOOL_NAMES[tool]} isn't installed.`,
+      );
+    }
 
-  private get(sessionId: string): TLiveSession {
-    const live = this.sessions.get(sessionId);
-    if (!live) throw new NotFoundException('This terminal is closed.');
+    const session: TTerminalSession = {
+      id: randomUUID(),
+      ...project,
+      tool,
+      startedAt: new Date().toISOString(),
+      exitCode: null,
+      isRunning: true,
+      isBusy: false,
+    };
 
-    return live;
-  }
-
-  private runningCount(): number {
-    return [...this.sessions.values()].filter(
-      ({ session }) => session.isRunning,
-    ).length;
-  }
-
-  private spawnPty(command: string, cwd: string, cols: number, rows: number) {
     try {
-      return spawn(command, [], {
-        name: 'xterm-256color',
-        cols,
-        rows,
-        cwd,
-        env: process.env,
-      });
+      return await this.request<TTerminalSession>((requestId) => ({
+        type: 'start',
+        requestId,
+        start: { session, command, cwd, cols, rows },
+      }));
     } catch (error) {
-      throw new BadRequestException(`Couldn't start the terminal in ${cwd}.`, {
-        cause: error,
-      });
+      throw new BadRequestException((error as Error).message);
     }
   }
 
-  private listen(live: TLiveSession): void {
-    const sessionId = live.session.id;
+  private connect(): Promise<Socket> {
+    this.host ??= connectPtyHost().then(
+      (socket) => {
+        this.listen(socket);
+        return socket;
+      },
+      (error: Error) => {
+        this.host = null;
+        throw error;
+      },
+    );
 
-    live.pty.onData((data) => {
-      live.output = (live.output + data).slice(-OUTPUT_LIMIT);
-      this.output$.next({ sessionId, data });
-    });
+    return this.host;
+  }
 
-    live.pty.onExit(({ exitCode }) => {
-      live.session.isRunning = false;
-      live.session.exitCode = exitCode;
-      releaseExitedPty(live.pty);
-      this.exit$.next({ sessionId, exitCode });
+  private listen(socket: Socket): void {
+    onMessage<TPtyHostEvent>(socket, (event) => this.receive(event));
+    socket.on('error', () => {});
+    socket.on('close', () => {
+      this.host = null;
+      for (const request of this.pending.values()) {
+        request.reject(new Error('The terminal host stopped.'));
+      }
+      this.pending.clear();
+
+      if (this.isClosing) return;
+      this.sessions = [];
+      this.sessions$.next([]);
     });
   }
 
-  private stop(live: TLiveSession): void {
-    if (live.session.isRunning) stopPty(live.pty);
+  private receive(event: TPtyHostEvent): void {
+    switch (event.type) {
+      case 'reply': {
+        const request = this.pending.get(event.requestId);
+        this.pending.delete(event.requestId);
+        if (event.error) request?.reject(new Error(event.error));
+        else request?.resolve(event.result);
+        return;
+      }
+      case 'output':
+        return this.output$.next({
+          sessionId: event.sessionId,
+          data: event.data,
+        });
+      case 'exit':
+        return this.exit$.next({
+          sessionId: event.sessionId,
+          exitCode: event.exitCode,
+        });
+      case 'sessions':
+        this.sessions = event.sessions;
+        return this.sessions$.next(event.sessions);
+    }
   }
+
+  private async request<T>(
+    build: (requestId: number) => TPtyHostRequest,
+  ): Promise<T> {
+    const socket = await this.connect();
+    const requestId = this.nextRequestId++;
+
+    return new Promise<T>((resolve, reject) => {
+      this.pending.set(requestId, {
+        resolve: resolve as (result: unknown) => void,
+        reject,
+      });
+      sendMessage(socket, build(requestId));
+    });
+  }
+
+  private notify(request: TPtyHostRequest): void {
+    void this.host?.then(
+      (socket) => sendMessage(socket, request),
+      () => {},
+    );
+  }
+}
+
+function commandFor(tool: TTerminalTool): string {
+  if (isShell(tool)) return tool;
+
+  const known = KNOWN_AI_TOOLS.find((candidate) => candidate.id === tool);
+  if (!known) throw new BadRequestException(`Unknown tool ${tool}.`);
+
+  return known.command;
 }
