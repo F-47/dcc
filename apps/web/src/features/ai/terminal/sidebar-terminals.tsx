@@ -3,6 +3,7 @@ import { AI_TOOL_NAMES } from "@dcc/shared";
 import { useTerminalDrawer } from "@/hooks/use-terminal-drawer";
 import { useGetTerminals } from "@/services/ai-terminals";
 import AiToolIcon from "../tools/ai-tool-icon";
+import TerminalStatus from "./terminal-status";
 
 function SidebarTerminals() {
   const drawer = useTerminalDrawer();
@@ -35,6 +36,7 @@ function SidebarTerminals() {
                 {session.isRunning ? session.projectName : `${session.projectName}, exited`}
               </span>
             </span>
+            <TerminalStatus session={session} />
           </button>
         );
       })}

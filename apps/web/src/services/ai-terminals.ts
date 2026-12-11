@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TTerminalSession, TTerminalStart } from "@dcc/shared";
+import { useEffect } from "react";
+import { TERMINAL_EVENTS, type TTerminalSession, type TTerminalStart } from "@dcc/shared";
 import { api } from "./axios";
+import { createAgentSocket } from "./socket";
 import type { TApiEnvelope } from "./types";
 
 const TERMINALS_KEY = ["ai", "terminals"] as const;
@@ -15,6 +17,22 @@ export function useGetTerminals() {
     queryKey: TERMINALS_KEY,
     queryFn: getTerminals,
   });
+}
+
+export function useLiveTerminals() {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const socket = createAgentSocket();
+    socket.on("connect", () => void queryClient.invalidateQueries({ queryKey: TERMINALS_KEY }));
+    socket.on(TERMINAL_EVENTS.sessions, (sessions: TTerminalSession[]) =>
+      queryClient.setQueryData(TERMINALS_KEY, sessions),
+    );
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [queryClient]);
 }
 
 async function startTerminal(projectId: string, data: TTerminalStart) {

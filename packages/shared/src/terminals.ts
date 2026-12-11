@@ -9,6 +9,7 @@ export const TERMINAL_EVENTS = {
   resize: "terminal:resize",
   output: "terminal:output",
   exit: "terminal:exit",
+  sessions: "terminal:sessions",
 } as const;
 
 const terminalSizeSchema = {
@@ -49,6 +50,7 @@ export type TTerminalSession = {
   startedAt: string;
   exitCode: number | null;
   isRunning: boolean;
+  isBusy: boolean;
 };
 
 export type TTerminalAttachReply =

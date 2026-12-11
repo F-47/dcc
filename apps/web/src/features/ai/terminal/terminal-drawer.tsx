@@ -6,7 +6,7 @@ import { AI_TOOL_NAMES, type TTerminalSession } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { TERMINAL_SNAP_POINTS, useTerminalDrawer, type TTerminalSnapPoint } from "@/hooks/use-terminal-drawer";
-import { useCloseTerminal, useGetTerminals, useRefreshTerminals } from "@/services/ai-terminals";
+import { useCloseTerminal, useGetTerminals, useLiveTerminals, useRefreshTerminals } from "@/services/ai-terminals";
 import { describeApiError } from "@/services/axios";
 import StartTerminal from "./start-terminal";
 import TerminalTabs from "./terminal-tabs";
@@ -24,6 +24,7 @@ function TerminalDrawer() {
   const drawer = useTerminalDrawer();
   const projectId = useMatch({ path: "/projects/:projectId", end: false })?.params.projectId;
   const terminalsQuery = useGetTerminals();
+  useLiveTerminals();
   const closeMutation = useCloseTerminal();
   const refreshTerminals = useRefreshTerminals();
   const [hasOpened, setHasOpened] = useState(drawer.isOpen);

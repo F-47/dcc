@@ -12,7 +12,12 @@ type TWindowsPtyInternals = {
 export function stopPty(pty: IPty): void {
   if (process.platform !== 'win32') return pty.kill();
 
-  execFile('taskkill', ['/PID', String(pty.pid), '/T', '/F'], () => {});
+  execFile(
+    'taskkill',
+    ['/PID', String(pty.pid), '/T', '/F'],
+    { windowsHide: true },
+    () => {},
+  );
 }
 
 export function releaseExitedPty(pty: IPty): void {

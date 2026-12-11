@@ -55,6 +55,11 @@ export class AgentTerminalsGateway implements OnGatewayInit, OnModuleDestroy {
           .emit(TERMINAL_EVENTS.exit, event);
       }),
     );
+    this.subscriptions.add(
+      this.terminalsService.sessions$.subscribe((sessions) => {
+        server.emit(TERMINAL_EVENTS.sessions, sessions);
+      }),
+    );
   }
 
   onModuleDestroy(): void {
@@ -70,7 +75,9 @@ export class AgentTerminalsGateway implements OnGatewayInit, OnModuleDestroy {
     if (!payload.success) return { ok: false, message: 'Invalid terminal' };
 
     try {
-      const attached = this.terminalsService.attach(payload.data.sessionId);
+      const attached = await this.terminalsService.attach(
+        payload.data.sessionId,
+      );
       await client.join(terminalRoom(payload.data.sessionId));
 
       return { ok: true, ...attached };

@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { X } from "lucide-react";
 import { AI_TOOL_NAMES, type TTerminalSession } from "@dcc/shared";
 import AiToolIcon from "../tools/ai-tool-icon";
+import TerminalStatus from "./terminal-status";
 
 type Props = {
   sessions: TTerminalSession[];
@@ -37,6 +38,7 @@ function TerminalTabs({ sessions, selectedId, onSelect, onClose }: Props) {
               <span className="text-muted-foreground text-xs">
                 {session.isRunning ? session.projectName : `${session.projectName}, exited`}
               </span>
+              <TerminalStatus session={session} />
             </button>
             <button
               type="button"
