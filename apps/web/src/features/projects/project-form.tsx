@@ -1,10 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FolderOpen, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { createProjectPayloadSchema, type TCreateProjectPayload, type TGetProject } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
@@ -32,30 +32,24 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
     },
   });
 
-  const errors = form.formState.errors;
-
-  const handleSuccess = (payload: TCreateProjectPayload) => {
-    toast.add({
-      title: isEditing ? "Project updated" : "Project created",
-      description: `Project "${payload.name}" has been ${isEditing ? "updated" : "created"} successfully.`,
-      type: "success",
-    });
-
-    setIsOpen(false);
-  };
-
-  const handleError = (error: Error) => {
-    toast.add({
-      title: `Error ${isEditing ? "updating" : "creating"} project`,
-      description: describeApiError(error, `Couldn't ${isEditing ? "update" : "create"} project`),
-      type: "error",
-    });
-  };
-
   const onSubmit = (payload: TCreateProjectPayload) => {
     const options = {
-      onSuccess: () => handleSuccess(payload),
-      onError: handleError,
+      onSuccess: () => {
+        toast.add({
+          title: isEditing ? "Project updated" : "Project created",
+          description: `Project "${payload.name}" has been ${isEditing ? "updated" : "created"} successfully.`,
+          type: "success",
+        });
+
+        setIsOpen(false);
+      },
+      onError: (error: Error) => {
+        toast.add({
+          title: `Error ${isEditing ? "updating" : "creating"} project`,
+          description: describeApiError(error, `Couldn't ${isEditing ? "update" : "create"} project`),
+          type: "error",
+        });
+      },
     };
 
     if (isEditing) {
@@ -107,31 +101,45 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
-      <Field>
-        <FieldLabel htmlFor="name">Project name</FieldLabel>
-        <Input id="name" {...form.register("name")} placeholder="Office Manager" aria-invalid={Boolean(errors.name)} />
-        {errors.name && <FieldError errors={[errors.name]} />}
-      </Field>
+      <FieldGroup className="gap-4">
+        <Controller
+          name="name"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="name">Project name</FieldLabel>
+              <Input {...field} id="name" placeholder="Office Manager" aria-invalid={fieldState.invalid} />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
 
-      <Field>
-        <FieldLabel htmlFor="path">Project path</FieldLabel>
+        <Controller
+          name="path"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="path">Project path</FieldLabel>
 
-        <div className="flex gap-2">
-          <Input
-            id="path"
-            {...form.register("path")}
-            placeholder="C:\Users\F47\Desktop\Code\office-manager"
-            aria-invalid={Boolean(errors.path)}
-          />
+              <div className="flex gap-2">
+                <Input
+                  {...field}
+                  id="path"
+                  placeholder="C:\Users\F47\Desktop\Code\office-manager"
+                  aria-invalid={fieldState.invalid}
+                />
 
-          <Button type="button" variant="outline" onClick={handleBrowse} disabled={isBrowsing || isSubmitting}>
-            {isBrowsing ? <Loader2 className="size-4 animate-spin" /> : <FolderOpen className="size-4" />}
-            {isBrowsing ? "Opening..." : "Browse"}
-          </Button>
-        </div>
+                <Button type="button" variant="outline" onClick={handleBrowse} disabled={isBrowsing || isSubmitting}>
+                  {isBrowsing ? <Loader2 className="size-4 animate-spin" /> : <FolderOpen className="size-4" />}
+                  {isBrowsing ? "Opening..." : "Browse"}
+                </Button>
+              </div>
 
-        {errors.path && <FieldError errors={[errors.path]} />}
-      </Field>
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+      </FieldGroup>
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" disabled={isSubmitting} onClick={() => setIsOpen(false)}>
