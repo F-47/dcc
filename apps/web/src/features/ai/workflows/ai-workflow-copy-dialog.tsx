@@ -1,8 +1,15 @@
-import { useState } from "react";
-import { AI_TOOL_NAMES, type TAiWorkflow, type TAiWorkflowTool } from "@dcc/shared";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import {
+  AI_TOOL_NAMES,
+  aiWorkflowCopySchema,
+  type TAiWorkflow,
+  type TAiWorkflowCopy,
+  type TAiWorkflowTool,
+} from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
 import { useCopyAiWorkflow } from "@/services/ai-workflows";
 import { describeApiError } from "@/services/axios";
@@ -44,83 +51,103 @@ function AiWorkflowCopyDialog({ workflow, missingTools, projectId, isOpen, onClo
 }
 
 function AiWorkflowCopyForm({ workflow, missingTools, projectId, onClose }: Omit<Props, "isOpen">) {
-  const [tool, setTool] = useState<TAiWorkflowTool | null>(missingTools.length === 1 ? missingTools[0] : null);
-  const [agents, setAgents] = useState<string[]>(workflow.steps.map(() => ""));
-  const subagents = useToolSubagentNames(tool, projectId);
   const copyMutation = useCopyAiWorkflow(workflow.name, projectId);
-  const ready = tool !== null && agents.every(Boolean);
+  const form = useForm<TAiWorkflowCopy>({
+    resolver: zodResolver(aiWorkflowCopySchema),
+    defaultValues: {
+      from: workflow.tool,
+      tool: missingTools.length === 1 ? missingTools[0] : undefined,
+      agents: workflow.steps.map(() => ""),
+    },
+  });
+  const tool = useWatch({ control: form.control, name: "tool" }) ?? null;
+  const subagents = useToolSubagentNames(tool, projectId);
 
-  const chooseTool = (next: TAiWorkflowTool | null) => {
-    setTool(next);
-    setAgents(workflow.steps.map(() => ""));
-  };
-
-  const setAgent = (index: number, name: string) =>
-    setAgents((current) => current.map((agent, position) => (position === index ? name : agent)));
-
-  const submit = () => {
-    if (!tool) return;
-
-    copyMutation.mutate(
-      { from: workflow.tool, tool, agents },
-      {
-        onSuccess: (created) => {
-          toast.add({
-            title: `Added to ${AI_TOOL_NAMES[created.tool]}`,
-            description: `Run it there with ${workflowCommand(created.tool, created.name)}.`,
-            type: "success",
-          });
-          onClose();
-        },
-        onError: (error) =>
-          toast.add({
-            title: "Couldn't add the workflow",
-            description: describeApiError(error, "Something went wrong"),
-            type: "error",
-          }),
+  const onSubmit = (copy: TAiWorkflowCopy) =>
+    copyMutation.mutate(copy, {
+      onSuccess: (created) => {
+        toast.add({
+          title: `Added to ${AI_TOOL_NAMES[created.tool]}`,
+          description: `Run it there with ${workflowCommand(created.tool, created.name)}.`,
+          type: "success",
+        });
+        onClose();
       },
-    );
-  };
+      onError: (error) =>
+        toast.add({
+          title: "Couldn't add the workflow",
+          description: describeApiError(error, "Something went wrong"),
+          type: "error",
+        }),
+    });
 
   return (
-    <div className="grid gap-4">
-      <Field>
-        <FieldLabel htmlFor="copy-workflow-tool">AI tool</FieldLabel>
-        <AiToolSelect id="copy-workflow-tool" tools={missingTools} value={tool} onChange={chooseTool} />
-      </Field>
+    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
+      <FieldGroup className="gap-4">
+        <Controller
+          name="tool"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="copy-workflow-tool">AI tool</FieldLabel>
+              <AiToolSelect
+                id="copy-workflow-tool"
+                tools={missingTools}
+                value={field.value ?? null}
+                onChange={(next) => {
+                  field.onChange(next);
+                  workflow.steps.forEach((_, index) => form.setValue(`agents.${index}`, ""));
+                }}
+                invalid={fieldState.invalid}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
 
-      {tool && (
-        <div className="space-y-3">
-          <p className="text-sm font-medium">Steps</p>
-          {workflow.steps.map((step, index) => (
-            <div key={index} className="space-y-2 rounded-lg border p-3">
-              <div className="flex items-center gap-2">
-                <span className="text-muted-foreground w-5 text-sm tabular-nums">{index + 1}.</span>
-                <SubagentSelect
-                  label={`Subagent for step ${index + 1}`}
-                  names={subagents.names}
-                  isPending={subagents.isPending}
-                  value={agents[index]}
-                  onChange={(name) => setAgent(index, name)}
+        {tool && (
+          <div className="space-y-3">
+            <p className="text-sm font-medium">Steps</p>
+            {workflow.steps.map((step, index) => (
+              <div key={index} className="space-y-2 rounded-lg border p-3">
+                <Controller
+                  name={`agents.${index}`}
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <div className="flex items-center gap-2">
+                        <span className="text-muted-foreground w-5 text-sm tabular-nums">{index + 1}.</span>
+                        <SubagentSelect
+                          label={`Subagent for step ${index + 1}`}
+                          names={subagents.names}
+                          isPending={subagents.isPending}
+                          value={field.value}
+                          onChange={field.onChange}
+                          invalid={fieldState.invalid}
+                        />
+                      </div>
+                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    </Field>
+                  )}
                 />
+                <p className="text-muted-foreground text-sm whitespace-pre-wrap">
+                  Was <span className="text-foreground font-medium">{step.agent}</span>: {step.task}
+                </p>
               </div>
-              <p className="text-muted-foreground text-sm whitespace-pre-wrap">
-                Was <span className="text-foreground font-medium">{step.agent}</span>: {step.task}
-              </p>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </FieldGroup>
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" disabled={copyMutation.isPending} onClick={onClose}>
           Cancel
         </Button>
-        <Button type="button" disabled={!ready || copyMutation.isPending} onClick={submit}>
+        <Button type="submit" disabled={!tool || copyMutation.isPending}>
           {copyMutation.isPending ? "Adding…" : "Add"}
         </Button>
       </div>
-    </div>
+    </form>
   );
 }
 

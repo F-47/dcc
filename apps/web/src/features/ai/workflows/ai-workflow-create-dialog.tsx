@@ -7,11 +7,10 @@ import {
   AI_WORKFLOW_TOOLS,
   aiWorkflowCreateSchema,
   type TAiWorkflowCreate,
-  type TAiWorkflowTool,
 } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
@@ -51,7 +50,7 @@ function AiWorkflowCreateDialog({ projectId, isOpen, onClose }: Props) {
   );
 }
 
-function AiWorkflowCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "onClose">) {
+function AiWorkflowCreateForm({ projectId, onClose }: Omit<Props, "isOpen">) {
   const createMutation = useCreateAiWorkflow(projectId);
   const form = useForm<TAiWorkflowCreate>({
     resolver: zodResolver(aiWorkflowCreateSchema),
@@ -60,12 +59,7 @@ function AiWorkflowCreateForm({ projectId, onClose }: Pick<Props, "projectId" | 
   const tool = useWatch({ control: form.control, name: "tool" }) ?? null;
   const subagents = useToolSubagentNames(tool, projectId);
   const steps = useFieldArray({ control: form.control, name: "steps" });
-  const errors = form.formState.errors;
-
-  const chooseTool = (next: TAiWorkflowTool | null, onChange: (tool: TAiWorkflowTool | null) => void) => {
-    onChange(next);
-    form.getValues("steps").forEach((_, index) => form.setValue(`steps.${index}.agent`, ""));
-  };
+  const stepsError = form.formState.errors.steps?.root;
 
   const onSubmit = (workflow: TAiWorkflowCreate) =>
     createMutation.mutate(workflow, {
@@ -88,130 +82,149 @@ function AiWorkflowCreateForm({ projectId, onClose }: Pick<Props, "projectId" | 
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
-      <Field>
-        <FieldLabel htmlFor="workflow-tool">AI tool</FieldLabel>
+      <FieldGroup className="gap-4">
         <Controller
           name="tool"
           control={form.control}
-          render={({ field }) => (
-            <AiToolSelect
-              id="workflow-tool"
-              tools={AI_WORKFLOW_TOOLS}
-              value={field.value ?? null}
-              onChange={(next) => chooseTool(next, field.onChange)}
-              invalid={Boolean(errors.tool)}
-            />
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="workflow-tool">AI tool</FieldLabel>
+              <AiToolSelect
+                id="workflow-tool"
+                tools={AI_WORKFLOW_TOOLS}
+                value={field.value ?? null}
+                onChange={(next) => {
+                  field.onChange(next);
+                  form.getValues("steps").forEach((_, index) => form.setValue(`steps.${index}.agent`, ""));
+                }}
+                invalid={fieldState.invalid}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
           )}
         />
-        {errors.tool && <FieldError errors={[errors.tool]} />}
-      </Field>
 
-      {tool && (
-        <>
-          <Field>
-            <FieldLabel htmlFor="workflow-name">Name</FieldLabel>
-            <Input
-              id="workflow-name"
-              placeholder="feature"
-              {...form.register("name")}
-              aria-invalid={Boolean(errors.name)}
+        {tool && (
+          <>
+            <Controller
+              name="name"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="workflow-name">Name</FieldLabel>
+                  <Input {...field} id="workflow-name" placeholder="feature" aria-invalid={fieldState.invalid} />
+                  <FieldDescription>
+                    You run it as {workflowCommand(tool, "name")} in {AI_TOOL_NAMES[tool]}.
+                  </FieldDescription>
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
             />
-            <FieldDescription>
-              You run it as {workflowCommand(tool, "name")} in {AI_TOOL_NAMES[tool]}.
-            </FieldDescription>
-            {errors.name && <FieldError errors={[errors.name]} />}
-          </Field>
 
-          <Field>
-            <FieldLabel htmlFor="workflow-description">What it's for</FieldLabel>
-            <Input
-              id="workflow-description"
-              placeholder="Plan, build and review a feature"
-              {...form.register("description")}
-              aria-invalid={Boolean(errors.description)}
-            />
-            {errors.description && <FieldError errors={[errors.description]} />}
-          </Field>
-
-          <div className="space-y-3">
-            <p className="text-sm font-medium">Steps</p>
-            {steps.fields.map((step, index) => {
-              const stepErrors = errors.steps?.[index];
-              return (
-                <div key={step.id} className="space-y-2 rounded-lg border p-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground w-5 text-sm tabular-nums">{index + 1}.</span>
-                    <Controller
-                      name={`steps.${index}.agent`}
-                      control={form.control}
-                      render={({ field }) => (
-                        <SubagentSelect
-                          label={`Subagent for step ${index + 1}`}
-                          names={subagents.names}
-                          isPending={subagents.isPending}
-                          value={field.value}
-                          onChange={field.onChange}
-                          invalid={Boolean(stepErrors?.agent)}
-                        />
-                      )}
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Move step ${index + 1} up`}
-                      disabled={index === 0}
-                      onClick={() => steps.move(index, index - 1)}
-                    >
-                      <ArrowUp className="size-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Move step ${index + 1} down`}
-                      disabled={index === steps.fields.length - 1}
-                      onClick={() => steps.move(index, index + 1)}
-                    >
-                      <ArrowDown className="size-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Remove step ${index + 1}`}
-                      disabled={steps.fields.length === 1}
-                      onClick={() => steps.remove(index)}
-                    >
-                      <X className="size-4" />
-                    </Button>
-                  </div>
-                  <Textarea
-                    aria-label={`Task for step ${index + 1}`}
-                    rows={2}
-                    placeholder="Write a short plan for the request"
-                    {...form.register(`steps.${index}.task`)}
-                    aria-invalid={Boolean(stepErrors?.task)}
+            <Controller
+              name="description"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="workflow-description">What it's for</FieldLabel>
+                  <Input
+                    {...field}
+                    id="workflow-description"
+                    placeholder="Plan, build and review a feature"
+                    aria-invalid={fieldState.invalid}
                   />
-                  {stepErrors?.agent && <FieldError errors={[stepErrors.agent]} />}
-                  {stepErrors?.task && <FieldError errors={[stepErrors.task]} />}
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+
+            <div className="space-y-3">
+              <p className="text-sm font-medium">Steps</p>
+              {steps.fields.map((step, index) => (
+                <div key={step.id} className="space-y-2 rounded-lg border p-3">
+                  <Controller
+                    name={`steps.${index}.agent`}
+                    control={form.control}
+                    render={({ field, fieldState }) => (
+                      <Field data-invalid={fieldState.invalid}>
+                        <div className="flex items-center gap-2">
+                          <span className="text-muted-foreground w-5 text-sm tabular-nums">{index + 1}.</span>
+                          <SubagentSelect
+                            label={`Subagent for step ${index + 1}`}
+                            names={subagents.names}
+                            isPending={subagents.isPending}
+                            value={field.value}
+                            onChange={field.onChange}
+                            invalid={fieldState.invalid}
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`Move step ${index + 1} up`}
+                            disabled={index === 0}
+                            onClick={() => steps.move(index, index - 1)}
+                          >
+                            <ArrowUp className="size-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`Move step ${index + 1} down`}
+                            disabled={index === steps.fields.length - 1}
+                            onClick={() => steps.move(index, index + 1)}
+                          >
+                            <ArrowDown className="size-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`Remove step ${index + 1}`}
+                            disabled={steps.fields.length === 1}
+                            onClick={() => steps.remove(index)}
+                          >
+                            <X className="size-4" />
+                          </Button>
+                        </div>
+                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                      </Field>
+                    )}
+                  />
+                  <Controller
+                    name={`steps.${index}.task`}
+                    control={form.control}
+                    render={({ field, fieldState }) => (
+                      <Field data-invalid={fieldState.invalid}>
+                        <Textarea
+                          {...field}
+                          aria-label={`Task for step ${index + 1}`}
+                          rows={2}
+                          placeholder="Write a short plan for the request"
+                          aria-invalid={fieldState.invalid}
+                        />
+                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                      </Field>
+                    )}
+                  />
                 </div>
-              );
-            })}
-            {errors.steps?.root && <FieldError errors={[errors.steps.root]} />}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={steps.fields.length >= AI_WORKFLOW_MAX_STEPS}
-              onClick={() => steps.append({ agent: "", task: "" })}
-            >
-              <Plus className="size-4" />
-              Add step
-            </Button>
-          </div>
-        </>
-      )}
+              ))}
+              {stepsError && <FieldError errors={[stepsError]} />}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={steps.fields.length >= AI_WORKFLOW_MAX_STEPS}
+                onClick={() => steps.append({ agent: "", task: "" })}
+              >
+                <Plus className="size-4" />
+                Add step
+              </Button>
+            </div>
+          </>
+        )}
+      </FieldGroup>
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" disabled={createMutation.isPending} onClick={onClose}>
