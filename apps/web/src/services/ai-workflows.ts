@@ -3,9 +3,9 @@ import type { TAiWorkflow, TAiWorkflowCopy, TAiWorkflowCreate, TAiWorkflowTool }
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
-function workflowsKey(projectId?: string) {
-  return ["ai", "workflows", projectId ?? "global"] as const;
-}
+const aiWorkflowKeys = {
+  list: (projectId?: string) => ["ai", "workflows", projectId ?? "global"] as const,
+};
 
 function workflowsUrl(projectId?: string) {
   return projectId ? `/projects/${projectId}/ai/workflows` : "/ai/workflows";
@@ -18,7 +18,7 @@ async function getAiWorkflows(projectId?: string) {
 
 export function useGetAiWorkflows(projectId?: string) {
   return useQuery({
-    queryKey: workflowsKey(projectId),
+    queryKey: aiWorkflowKeys.list(projectId),
     queryFn: () => getAiWorkflows(projectId),
     refetchOnWindowFocus: true,
   });
@@ -34,7 +34,7 @@ export function useCreateAiWorkflow(projectId?: string) {
 
   return useMutation({
     mutationFn: (workflow: TAiWorkflowCreate) => createAiWorkflow(workflow, projectId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: workflowsKey(projectId) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aiWorkflowKeys.list(projectId) }),
   });
 }
 
@@ -51,7 +51,7 @@ export function useCopyAiWorkflow(name: string, projectId?: string) {
 
   return useMutation({
     mutationFn: (copy: TAiWorkflowCopy) => copyAiWorkflow(name, copy, projectId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: workflowsKey(projectId) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aiWorkflowKeys.list(projectId) }),
   });
 }
 
@@ -66,6 +66,6 @@ export function useRemoveAiWorkflow(projectId?: string) {
 
   return useMutation({
     mutationFn: (workflow: { name: string; tool: TAiWorkflowTool }) => removeAiWorkflow(workflow, projectId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: workflowsKey(projectId) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aiWorkflowKeys.list(projectId) }),
   });
 }

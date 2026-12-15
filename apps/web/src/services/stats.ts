@@ -3,7 +3,9 @@ import type { TStats } from "@dcc/shared";
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
-const statsKey = ["stats"] as const;
+const statsKeys = {
+  all: ["stats"] as const,
+};
 
 async function getStats(fresh = false) {
   const response = await api.get<TApiEnvelope<TStats>>("/stats", { params: fresh ? { fresh: true } : undefined });
@@ -12,7 +14,7 @@ async function getStats(fresh = false) {
 
 export function useGetStats() {
   return useQuery({
-    queryKey: statsKey,
+    queryKey: statsKeys.all,
     queryFn: () => getStats(),
   });
 }
@@ -23,7 +25,7 @@ export function useRefreshStats() {
   return useMutation({
     mutationFn: () => getStats(true),
     onSuccess: (stats) => {
-      queryClient.setQueryData(statsKey, stats);
+      queryClient.setQueryData(statsKeys.all, stats);
     },
   });
 }

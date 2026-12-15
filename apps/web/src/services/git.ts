@@ -12,7 +12,17 @@ import type {
   TSwitchRemoteProtocolPayload,
 } from "@dcc/shared";
 import { api } from "./axios";
+import { sshKeyKeys } from "./git-ssh-keys";
+import { projectKeys } from "./projects";
 import type { TApiEnvelope } from "./types";
+
+const gitKeys = {
+  overview: (projectId: string) => ["projects", projectId, "git", "overview"] as const,
+  status: (projectId: string) => ["projects", projectId, "git", "status"] as const,
+  account: (projectId: string) => ["projects", projectId, "git", "account"] as const,
+  branches: (projectId: string) => ["projects", projectId, "git", "branches"] as const,
+  commits: (projectId: string, params?: TGitCommitsQuery) => ["projects", projectId, "git", "commits", params] as const,
+};
 
 async function getGitOverview(projectId: string) {
   const response = await api.get<TApiEnvelope<TGitOverview>>(`/projects/${projectId}/git/overview`);
@@ -21,7 +31,7 @@ async function getGitOverview(projectId: string) {
 
 export function useGetGitOverview(projectId: string) {
   return useQuery({
-    queryKey: ["projects", projectId, "git", "overview"],
+    queryKey: gitKeys.overview(projectId),
     queryFn: () => getGitOverview(projectId),
     enabled: Boolean(projectId),
     refetchOnWindowFocus: true,
@@ -35,7 +45,7 @@ async function getGitStatus(projectId: string) {
 
 export function useGetGitStatus(projectId: string) {
   return useQuery({
-    queryKey: ["projects", projectId, "git", "status"],
+    queryKey: gitKeys.status(projectId),
     queryFn: () => getGitStatus(projectId),
     enabled: Boolean(projectId),
     refetchOnWindowFocus: true,
@@ -49,7 +59,7 @@ async function getRepositoryAccount(projectId: string) {
 
 export function useGetRepositoryAccount(projectId: string) {
   return useQuery({
-    queryKey: ["projects", projectId, "git", "account"],
+    queryKey: gitKeys.account(projectId),
     queryFn: () => getRepositoryAccount(projectId),
     enabled: Boolean(projectId),
     refetchOnWindowFocus: true,
@@ -60,9 +70,9 @@ function useStoreRepositoryAccount(projectId: string) {
   const queryClient = useQueryClient();
 
   return (repository: TRepositoryAccount) => {
-    queryClient.invalidateQueries({ queryKey: ["projects"], refetchType: "none" });
-    queryClient.invalidateQueries({ queryKey: ["git-ssh-keys"] });
-    queryClient.setQueryData(["projects", projectId, "git", "account"], repository);
+    queryClient.invalidateQueries({ queryKey: projectKeys.all, refetchType: "none" });
+    queryClient.invalidateQueries({ queryKey: sshKeyKeys.all });
+    queryClient.setQueryData(gitKeys.account(projectId), repository);
   };
 }
 
@@ -138,7 +148,7 @@ async function getGitBranches(projectId: string) {
 
 export function useGetGitBranches(projectId: string) {
   return useQuery({
-    queryKey: ["projects", projectId, "git", "branches"],
+    queryKey: gitKeys.branches(projectId),
     queryFn: () => getGitBranches(projectId),
     enabled: Boolean(projectId),
   });
@@ -154,7 +164,7 @@ async function getGitCommits(projectId: string, params?: TGitCommitsQuery) {
 
 export function useGetGitCommits(projectId: string, params?: TGitCommitsQuery) {
   return useQuery({
-    queryKey: ["projects", projectId, "git", "commits", params],
+    queryKey: gitKeys.commits(projectId, params),
     queryFn: () => getGitCommits(projectId, params),
     enabled: Boolean(projectId),
   });

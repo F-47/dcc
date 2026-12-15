@@ -3,6 +3,10 @@ import type { TAgentStatus } from "@dcc/shared";
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
+const healthKeys = {
+  agent: ["agent", "health"] as const,
+};
+
 async function getHealth() {
   const response = await api.get<TApiEnvelope<TAgentStatus>>("/health");
   return response.data.data;
@@ -10,7 +14,7 @@ async function getHealth() {
 
 export function useGetHealth() {
   return useQuery({
-    queryKey: ["agent", "health"],
+    queryKey: healthKeys.agent,
     queryFn: getHealth,
     refetchInterval: 5000,
     retry: false,

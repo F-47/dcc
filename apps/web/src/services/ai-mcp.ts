@@ -3,6 +3,11 @@ import type { TMcpServers } from "@dcc/shared";
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
+const mcpKeys = {
+  servers: (projectId?: string) =>
+    projectId ? (["ai", "project", projectId, "mcp-servers"] as const) : (["ai", "mcp-servers"] as const),
+};
+
 async function getMcpServers(projectId?: string) {
   const url = projectId ? `/projects/${projectId}/ai/mcp-servers` : "/ai/mcp-servers";
   const response = await api.get<TApiEnvelope<TMcpServers>>(url);
@@ -11,7 +16,7 @@ async function getMcpServers(projectId?: string) {
 
 export function useGetMcpServers(projectId?: string) {
   return useQuery({
-    queryKey: projectId ? ["ai", "project", projectId, "mcp-servers"] : ["ai", "mcp-servers"],
+    queryKey: mcpKeys.servers(projectId),
     queryFn: () => getMcpServers(projectId),
     refetchOnWindowFocus: true,
   });

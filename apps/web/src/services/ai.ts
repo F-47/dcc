@@ -26,20 +26,24 @@ import type { TApiEnvelope } from "./types";
 
 const aiKeys = {
   tools: ["ai", "tools"] as const,
-  toolUsage: (days: number) => ["ai", "tools", "usage", days] as const,
-  skills: ["ai", "skills"] as const,
-  skill: (skillId: string) => ["ai", "skills", skillId] as const,
-  usage: ["ai", "usage"] as const,
+  toolUsage: (days: number, projectId?: string) =>
+    projectId
+      ? (["ai", "project", projectId, "tools", "usage", days] as const)
+      : (["ai", "tools", "usage", days] as const),
+  project: (projectId: string) => ["ai", "project", projectId] as const,
+  skills: (projectId?: string) => (projectId ? (["ai", "project", projectId] as const) : (["ai", "skills"] as const)),
+  skill: (skillId: string, projectId?: string) =>
+    projectId ? (["ai", "project", projectId, "skills", skillId] as const) : (["ai", "skills", skillId] as const),
+  skillSyncPlan: (projectId?: string) =>
+    projectId ? (["ai", "project", projectId, "sync-plan"] as const) : (["ai", "skills", "sync-plan"] as const),
+  skillUsage: (projectId?: string) =>
+    projectId ? (["ai", "project", projectId, "usage"] as const) : (["ai", "usage"] as const),
   registry: (query: string) => ["ai", "registry", query] as const,
   registryRepo: (repo: string) => ["ai", "registry", "repo", repo] as const,
   registryLive: (sourceIds: string[]) => ["ai", "registry", "live", ...sourceIds] as const,
-  project: (projectId: string) => ["ai", "project", projectId] as const,
-  projectSkill: (projectId: string, skillId: string) => ["ai", "project", projectId, "skills", skillId] as const,
-  projectUsage: (projectId: string) => ["ai", "project", projectId, "usage"] as const,
   subagents: (projectId?: string) => ["ai", "subagents", projectId ?? "global"] as const,
   subagentModels: ["ai", "subagent-models"] as const,
   subagent: (subagentId: string, projectId?: string) => ["ai", "subagents", projectId ?? "global", subagentId] as const,
-  projectToolUsage: (projectId: string, days: number) => ["ai", "project", projectId, "tools", "usage", days] as const,
 };
 
 async function getAiTools() {
@@ -63,7 +67,7 @@ async function getAiUsage(days: number, projectId?: string) {
 
 export function useGetAiUsage(days: number, projectId?: string) {
   return useQuery({
-    queryKey: projectId ? aiKeys.projectToolUsage(projectId, days) : aiKeys.toolUsage(days),
+    queryKey: aiKeys.toolUsage(days, projectId),
     queryFn: () => getAiUsage(days, projectId),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
@@ -87,7 +91,7 @@ async function getSkills() {
 
 export function useGetSkills() {
   return useQuery({
-    queryKey: aiKeys.skills,
+    queryKey: aiKeys.skills(),
     queryFn: getSkills,
     refetchOnWindowFocus: true,
   });
@@ -100,7 +104,7 @@ async function getSkill(skillId: string, projectId?: string) {
 
 export function useGetSkill(skillId: string | null, projectId?: string) {
   return useQuery({
-    queryKey: projectId ? aiKeys.projectSkill(projectId, skillId ?? "") : aiKeys.skill(skillId ?? ""),
+    queryKey: aiKeys.skill(skillId ?? "", projectId),
     queryFn: () => getSkill(skillId ?? "", projectId),
     enabled: Boolean(skillId),
     refetchOnWindowFocus: true,
@@ -122,7 +126,7 @@ async function getSkillSyncPlan(projectId?: string) {
 
 export function useGetSkillSyncPlan(enabled: boolean, projectId?: string) {
   return useQuery({
-    queryKey: [...skillsKey(projectId), "sync-plan"],
+    queryKey: aiKeys.skillSyncPlan(projectId),
     queryFn: () => getSkillSyncPlan(projectId),
     enabled,
     staleTime: 0,
@@ -140,7 +144,7 @@ export function useSyncSkills(projectId?: string) {
 
   return useMutation({
     mutationFn: (skillId?: string) => syncSkills(projectId, skillId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: skillsKey(projectId) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.skills(projectId) }),
   });
 }
 
@@ -164,7 +168,7 @@ export function useRemoveSkill(projectId?: string) {
 
   return useMutation({
     mutationFn: (skillId: string) => removeSkill(skillId, projectId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: skillsKey(projectId) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.skills(projectId) }),
   });
 }
 
@@ -182,16 +186,8 @@ export function useGetProjectAi(projectId: string) {
   });
 }
 
-function skillsKey(projectId?: string) {
-  return projectId ? aiKeys.project(projectId) : aiKeys.skills;
-}
-
 function usageUrl(projectId?: string) {
   return projectId ? `/projects/${projectId}/ai/usage` : "/ai/skills/usage";
-}
-
-function usageKey(projectId?: string) {
-  return projectId ? aiKeys.projectUsage(projectId) : aiKeys.usage;
 }
 
 async function getSkillUsage(projectId?: string, fresh = false) {
@@ -202,7 +198,7 @@ async function getSkillUsage(projectId?: string, fresh = false) {
 
 export function useGetSkillUsage(projectId?: string) {
   return useQuery({
-    queryKey: usageKey(projectId),
+    queryKey: aiKeys.skillUsage(projectId),
     queryFn: () => getSkillUsage(projectId),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
@@ -215,8 +211,8 @@ export function useRefreshSkillUsage(projectId?: string) {
   return useMutation({
     mutationFn: () => getSkillUsage(projectId, true),
     onSuccess: (report) => {
-      queryClient.setQueryData(usageKey(projectId), report);
-      void queryClient.invalidateQueries({ queryKey: aiKeys.skills });
+      queryClient.setQueryData(aiKeys.skillUsage(projectId), report);
+      void queryClient.invalidateQueries({ queryKey: aiKeys.skills() });
     },
   });
 }
@@ -285,7 +281,7 @@ export function useInstallSkill(projectId?: string) {
 
   return useMutation({
     mutationFn: (request: TSkillInstall) => installSkill(request, projectId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: skillsKey(projectId) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.skills(projectId) }),
   });
 }
 

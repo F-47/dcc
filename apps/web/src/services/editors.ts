@@ -1,7 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TOpenFileInEditorPayload, TOpenInEditorPayload, TProjectEditors, TProjectWebLinks } from "@dcc/shared";
 import { api } from "./axios";
+import { projectKeys } from "./projects";
 import type { TApiEnvelope } from "./types";
+
+const editorKeys = {
+  project: (projectId: string) => ["projects", projectId, "editors"] as const,
+  webLinks: (projectId: string) => ["projects", projectId, "web-links"] as const,
+};
 
 async function getProjectEditors(projectId: string) {
   const response = await api.get<TApiEnvelope<TProjectEditors>>(`/projects/${projectId}/editors`);
@@ -10,7 +16,7 @@ async function getProjectEditors(projectId: string) {
 
 export function useGetProjectEditors(projectId: string) {
   return useQuery({
-    queryKey: ["projects", projectId, "editors"],
+    queryKey: editorKeys.project(projectId),
     queryFn: () => getProjectEditors(projectId),
     enabled: Boolean(projectId),
     staleTime: 5 * 60_000,
@@ -28,8 +34,8 @@ export function useOpenInEditor(projectId: string) {
   return useMutation({
     mutationFn: (payload: TOpenInEditorPayload) => openInEditor(projectId, payload),
     onSuccess: (editors) => {
-      queryClient.setQueryData(["projects", projectId, "editors"], editors);
-      queryClient.invalidateQueries({ queryKey: ["projects", "recent"] });
+      queryClient.setQueryData(editorKeys.project(projectId), editors);
+      queryClient.invalidateQueries({ queryKey: projectKeys.recent });
     },
   });
 }
@@ -61,7 +67,7 @@ async function getProjectWebLinks(projectId: string) {
 
 export function useGetProjectWebLinks(projectId: string) {
   return useQuery({
-    queryKey: ["projects", projectId, "web-links"],
+    queryKey: editorKeys.webLinks(projectId),
     queryFn: () => getProjectWebLinks(projectId),
     enabled: Boolean(projectId),
   });

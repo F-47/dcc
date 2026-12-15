@@ -35,7 +35,7 @@ function StartTerminal({ projectId, onStarted }: Props) {
 
   const start = (tool: TTerminalTool, targetProjectId: string | null) =>
     startMutation.mutate(
-      { projectId: targetProjectId, tool, cols: 120, rows: 30 },
+      { projectId: targetProjectId, tool },
       {
         onSuccess: (session) => onStarted(session.id),
         onError: (error) =>

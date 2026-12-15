@@ -2,19 +2,23 @@ import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/
 import { useEffect, useEffectEvent } from "react";
 import {
   TERMINAL_EVENTS,
-  type TAlertHooks,
   type TAiToolId,
+  type TAlertHooks,
   type TTerminalAlert,
   type TTerminalAlertCleared,
   type TTerminalSession,
-  type TTerminalStart,
+  type TTerminalTool,
 } from "@dcc/shared";
 import { askNotificationPermission } from "@/utils/browser-notifications";
 import { api } from "./axios";
 import { createAgentSocket } from "./socket";
 import type { TApiEnvelope } from "./types";
 
-const TERMINALS_KEY = ["ai", "terminals"] as const;
+const terminalKeys = {
+  sessions: ["ai", "terminals"] as const,
+  alerts: ["ai", "terminal-alerts"] as const,
+  alertHooks: ["ai", "alert-hooks"] as const,
+};
 
 async function getTerminals() {
   const response = await api.get<TApiEnvelope<TTerminalSession[]>>("/ai/terminals");
@@ -23,12 +27,10 @@ async function getTerminals() {
 
 export function useGetTerminals() {
   return useQuery({
-    queryKey: TERMINALS_KEY,
+    queryKey: terminalKeys.sessions,
     queryFn: getTerminals,
   });
 }
-
-const ALERTS_KEY = ["ai", "terminal-alerts"] as const;
 
 async function getTerminalAlerts() {
   const response = await api.get<TApiEnvelope<TTerminalAlert[]>>("/ai/terminals/alerts");
@@ -41,7 +43,7 @@ function toAlertKinds(alerts: TTerminalAlert[]) {
 
 export function useGetTerminalAlerts() {
   return useQuery({
-    queryKey: ALERTS_KEY,
+    queryKey: terminalKeys.alerts,
     queryFn: getTerminalAlerts,
     select: toAlertKinds,
   });
@@ -51,7 +53,7 @@ function withoutAlert(alerts: TTerminalAlert[] | undefined, sessionId: string) {
   return (alerts ?? []).filter((alert) => alert.sessionId !== sessionId);
 }
 
-type TStartTerminalVariables = TTerminalStart & { projectId: string | null };
+type TStartTerminalVariables = { tool: TTerminalTool; projectId: string | null };
 
 export function useLiveTerminals(onAlert: (alert: TTerminalAlert) => void) {
   const queryClient = useQueryClient();
@@ -60,21 +62,21 @@ export function useLiveTerminals(onAlert: (alert: TTerminalAlert) => void) {
   useEffect(() => {
     const socket = createAgentSocket();
     socket.on("connect", () => {
-      void queryClient.invalidateQueries({ queryKey: TERMINALS_KEY });
-      void queryClient.invalidateQueries({ queryKey: ALERTS_KEY });
+      void queryClient.invalidateQueries({ queryKey: terminalKeys.sessions });
+      void queryClient.invalidateQueries({ queryKey: terminalKeys.alerts });
     });
     socket.on(TERMINAL_EVENTS.sessions, (sessions: TTerminalSession[]) =>
-      queryClient.setQueryData(TERMINALS_KEY, sessions),
+      queryClient.setQueryData(terminalKeys.sessions, sessions),
     );
     socket.on(TERMINAL_EVENTS.alert, (alert: TTerminalAlert) => {
-      queryClient.setQueryData<TTerminalAlert[]>(ALERTS_KEY, (alerts) => [
+      queryClient.setQueryData<TTerminalAlert[]>(terminalKeys.alerts, (alerts) => [
         ...withoutAlert(alerts, alert.sessionId),
         alert,
       ]);
       handleAlert(alert);
     });
     socket.on(TERMINAL_EVENTS.alertCleared, ({ sessionId }: TTerminalAlertCleared) =>
-      queryClient.setQueryData<TTerminalAlert[]>(ALERTS_KEY, (alerts) => withoutAlert(alerts, sessionId)),
+      queryClient.setQueryData<TTerminalAlert[]>(terminalKeys.alerts, (alerts) => withoutAlert(alerts, sessionId)),
     );
 
     return () => {
@@ -95,7 +97,7 @@ export function useStartTerminal() {
   return useMutation({
     mutationFn: startTerminal,
     onMutate: askNotificationPermission,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: TERMINALS_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: terminalKeys.sessions }),
   });
 }
 
@@ -108,7 +110,7 @@ export function useCloseTerminal() {
 
   return useMutation({
     mutationFn: closeTerminal,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: TERMINALS_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: terminalKeys.sessions }),
   });
 }
 
@@ -121,21 +123,19 @@ export function useClearTerminalAlert() {
   const mutation = useMutation({
     mutationFn: clearTerminalAlert,
     onMutate: (sessionId) =>
-      queryClient.setQueryData<TTerminalAlert[]>(ALERTS_KEY, (alerts) => withoutAlert(alerts, sessionId)),
+      queryClient.setQueryData<TTerminalAlert[]>(terminalKeys.alerts, (alerts) => withoutAlert(alerts, sessionId)),
   });
 
   return (sessionId: string) => {
-    const alerts = queryClient.getQueryData<TTerminalAlert[]>(ALERTS_KEY) ?? [];
+    const alerts = queryClient.getQueryData<TTerminalAlert[]>(terminalKeys.alerts) ?? [];
     if (alerts.some((alert) => alert.sessionId === sessionId)) mutation.mutate(sessionId);
   };
 }
 
 export function useRefreshTerminals() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: TERMINALS_KEY });
+  return () => queryClient.invalidateQueries({ queryKey: terminalKeys.sessions });
 }
-
-const ALERT_HOOKS_KEY = ["ai", "alert-hooks"] as const;
 
 async function getAlertHooks() {
   const response = await api.get<TApiEnvelope<TAlertHooks>>("/ai/terminals/alert-hooks");
@@ -143,7 +143,7 @@ async function getAlertHooks() {
 }
 
 export function useGetAlertHooks() {
-  return useQuery({ queryKey: ALERT_HOOKS_KEY, queryFn: getAlertHooks });
+  return useQuery({ queryKey: terminalKeys.alertHooks, queryFn: getAlertHooks });
 }
 
 async function installAlertHooks(tools: TAiToolId[]) {
@@ -155,9 +155,9 @@ export function useInstallAlertHooks() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: ALERT_HOOKS_KEY,
+    mutationKey: terminalKeys.alertHooks,
     mutationFn: installAlertHooks,
-    onSuccess: (hooks) => queryClient.setQueryData(ALERT_HOOKS_KEY, hooks),
+    onSuccess: (hooks) => queryClient.setQueryData(terminalKeys.alertHooks, hooks),
   });
 }
 
@@ -170,12 +170,12 @@ export function useRemoveAlertHooks() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: ALERT_HOOKS_KEY,
+    mutationKey: terminalKeys.alertHooks,
     mutationFn: removeAlertHooks,
-    onSuccess: (hooks) => queryClient.setQueryData(ALERT_HOOKS_KEY, hooks),
+    onSuccess: (hooks) => queryClient.setQueryData(terminalKeys.alertHooks, hooks),
   });
 }
 
 export function useIsChangingAlertHooks() {
-  return useIsMutating({ mutationKey: ALERT_HOOKS_KEY }) > 0;
+  return useIsMutating({ mutationKey: terminalKeys.alertHooks }) > 0;
 }

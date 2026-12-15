@@ -3,7 +3,7 @@ import type { TDevServer, TStartDevServerPayload } from "@dcc/shared";
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
-const devServerKeys = {
+export const devServerKeys = {
   all: ["dev-servers"] as const,
   byProject: (projectId: string) => ["dev-servers", "project", projectId] as const,
 };

@@ -3,6 +3,10 @@ import type { TAiPermissions } from "@dcc/shared";
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
+const permissionKeys = {
+  project: (projectId: string) => ["ai", "project", projectId, "permissions"] as const,
+};
+
 async function getAiPermissions(projectId: string) {
   const response = await api.get<TApiEnvelope<TAiPermissions>>(`/projects/${projectId}/ai/permissions`);
   return response.data.data;
@@ -10,7 +14,7 @@ async function getAiPermissions(projectId: string) {
 
 export function useGetAiPermissions(projectId: string) {
   return useQuery({
-    queryKey: ["ai", "project", projectId, "permissions"],
+    queryKey: permissionKeys.project(projectId),
     queryFn: () => getAiPermissions(projectId),
     refetchOnWindowFocus: true,
   });

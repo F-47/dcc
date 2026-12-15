@@ -10,7 +10,14 @@ import type {
   TSetGitAccountIdentityPayload,
 } from "@dcc/shared";
 import { api } from "./axios";
+import { projectKeys } from "./projects";
 import type { TApiEnvelope } from "./types";
+
+export const gitAccountKeys = {
+  all: ["git-accounts"] as const,
+  global: ["git-accounts", "global"] as const,
+  identityOptions: ({ host, username }: TGitAccountKey) => ["git-identity-options", host, username] as const,
+};
 
 // Accounts decide what projects use, so a change to one refreshes both. Nothing waits for it, because
 // a removed account's row would be gone before it could report the result.
@@ -18,8 +25,8 @@ function useInvalidateGitAccounts() {
   const queryClient = useQueryClient();
 
   return () => {
-    queryClient.invalidateQueries({ queryKey: ["projects"] });
-    queryClient.invalidateQueries({ queryKey: ["git-accounts"] });
+    queryClient.invalidateQueries({ queryKey: projectKeys.all });
+    queryClient.invalidateQueries({ queryKey: gitAccountKeys.all });
   };
 }
 
@@ -30,7 +37,7 @@ async function getGitAccounts() {
 
 export function useGetGitAccounts() {
   return useQuery({
-    queryKey: ["git-accounts"],
+    queryKey: gitAccountKeys.all,
     queryFn: getGitAccounts,
     refetchOnWindowFocus: true,
   });
@@ -92,7 +99,7 @@ async function getGitIdentityOptions({ host, username }: TGitAccountKey) {
 
 export function useGetGitIdentityOptions({ host, username }: TGitAccountKey) {
   return useQuery({
-    queryKey: ["git-identity-options", host, username],
+    queryKey: gitAccountKeys.identityOptions({ host, username }),
     queryFn: () => getGitIdentityOptions({ host, username }),
   });
 }
@@ -104,7 +111,7 @@ async function getGlobalGitDefault() {
 
 export function useGetGlobalGitDefault() {
   return useQuery({
-    queryKey: ["git-accounts", "global"],
+    queryKey: gitAccountKeys.global,
     queryFn: getGlobalGitDefault,
     refetchOnWindowFocus: true,
   });
