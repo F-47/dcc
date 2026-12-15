@@ -17,6 +17,7 @@ pnpm monorepo:
 | Run web / agent  | `pnpm dev:web` / `pnpm dev:agent`                             |
 | Type-check web   | `pnpm -C apps/web exec tsc -b`                                |
 | Lint web / agent | `pnpm lint:web` (oxlint) / `pnpm -C apps/agent lint` (eslint) |
+| Web tests        | `pnpm -C apps/web test` (Vitest + Testing Library, jsdom)     |
 | Agent tests      | `pnpm -C apps/agent test`                                     |
 | Format           | `pnpm format`                                                 |
 
