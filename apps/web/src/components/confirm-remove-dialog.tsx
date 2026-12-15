@@ -16,6 +16,7 @@ type Props = {
   confirmLabel?: string;
   keepLabel?: string;
   pending?: boolean;
+  disabled?: boolean;
   onConfirm: () => void;
 };
 
@@ -37,7 +38,7 @@ function ConfirmRemoveDialog(props: Props) {
           <Button type="button" variant="ghost" onClick={() => props.onOpenChange(false)}>
             {keepLabel}
           </Button>
-          <Button type="button" variant="destructive" disabled={pending} onClick={props.onConfirm}>
+          <Button type="button" variant="destructive" disabled={pending || props.disabled} onClick={props.onConfirm}>
             {pending ? "Removing…" : confirmLabel}
           </Button>
         </DialogFooter>

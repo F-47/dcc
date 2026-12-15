@@ -6,8 +6,9 @@ import {
 } from '@nestjs/common';
 import { homedir } from 'node:os';
 import { openTerminal } from '../common/terminal.js';
-import { findAiTools } from './installed-ai-tools.js';
+import { findAiTools, findCommand } from './installed-ai-tools.js';
 import { installFor, KNOWN_AI_TOOLS } from './known-ai-tools.js';
+import { findUninstallCommand } from './uninstall-command.js';
 
 @Injectable()
 export class AiToolsService {
@@ -27,5 +28,25 @@ export class AiToolsService {
     }
 
     await openTerminal(homedir(), installFor(tool).run);
+  }
+
+  async uninstall(id: TAiToolId): Promise<void> {
+    const tool = KNOWN_AI_TOOLS.find((known) => known.id === id);
+
+    if (!tool) throw new NotFoundException('Unknown AI tool');
+
+    const path = await findCommand(tool.command);
+
+    if (!path) throw new ConflictException(`${tool.name} isn't installed`);
+
+    const uninstall = await findUninstallCommand(id, path);
+
+    if (!uninstall) {
+      throw new ConflictException(
+        `dcc can't tell how ${tool.name} was installed. Check its docs to uninstall it.`,
+      );
+    }
+
+    await openTerminal(homedir(), uninstall.run);
   }
 }

@@ -1,6 +1,6 @@
 import { AI_TOOL_NAMES, type TAiToolId } from '@dcc/shared';
 
-type TInstall = {
+export type TToolCommand = {
   shown: string;
   run: string;
 };
@@ -10,10 +10,10 @@ export type TKnownAiTool = {
   name: string;
   command: string;
   docsUrl: string;
-  install: { windows: TInstall; unix: TInstall };
+  install: { windows: TToolCommand; unix: TToolCommand };
 };
 
-function same(command: string): TInstall {
+export function same(command: string): TToolCommand {
   return { shown: command, run: command };
 }
 
@@ -66,7 +66,7 @@ export const KNOWN_AI_TOOLS: TKnownAiTool[] = [
   },
 ];
 
-export function installFor(tool: TKnownAiTool): TInstall {
+export function installFor(tool: TKnownAiTool): TToolCommand {
   return process.platform === 'win32'
     ? tool.install.windows
     : tool.install.unix;

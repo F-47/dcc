@@ -1,15 +1,18 @@
-import { CheckCircle2, Download, ExternalLink, SquareTerminal } from "lucide-react";
-import type { ReactNode } from "react";
+import { CheckCircle2, Download, ExternalLink, SquareTerminal, Trash2 } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import type { TAiPlan, TAiTool } from "@dcc/shared";
+import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import CopyTextButton from "@/components/copy-text-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast";
 import { useTerminalDrawer } from "@/hooks/use-terminal-drawer";
-import { useStartTerminal } from "@/services/ai-terminals";
+import { useUninstallAiTool } from "@/services/ai";
+import { useGetTerminals, useStartTerminal } from "@/services/ai-terminals";
 import { describeApiError } from "@/services/axios";
 import { formatDate } from "@/utils/date";
+import { pluralize } from "@/utils/pluralize";
 import AiToolAlerts from "./ai-tool-alerts";
 import AiToolIcon from "./ai-tool-icon";
 
@@ -22,6 +25,11 @@ type Props = {
 };
 
 function AiToolCard({ tool, plan, installing, onInstall, children }: Props) {
+  const [confirming, setConfirming] = useState(false);
+  const uninstallMutation = useUninstallAiTool();
+  const openTerminals =
+    useGetTerminals().data?.filter((session) => session.tool === tool.id && session.isRunning).length ?? 0;
+
   return (
     <Card className="gap-4 p-4">
       <div className="flex items-start justify-between gap-2">
@@ -65,16 +73,73 @@ function AiToolCard({ tool, plan, installing, onInstall, children }: Props) {
 
       <div className="mt-auto flex items-center justify-between gap-3 border-t pt-3">
         {tool.installed ? <AiToolOpenButton tool={tool} /> : <span />}
-        <a
-          href={tool.docsUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="text-muted-foreground hover:text-foreground inline-flex shrink-0 items-center gap-1 text-xs"
-        >
-          Docs
-          <ExternalLink className="size-3" />
-        </a>
+        <div className="flex shrink-0 items-center gap-2">
+          <a
+            href={tool.docsUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs"
+          >
+            Docs
+            <ExternalLink className="size-3" />
+          </a>
+          {tool.installed && (
+            <span
+              title={
+                tool.uninstallCommand
+                  ? `Uninstall ${tool.name}`
+                  : `dcc can't tell how ${tool.name} was installed. Check its docs to uninstall it.`
+              }
+            >
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={`Uninstall ${tool.name}`}
+                disabled={!tool.uninstallCommand}
+                onClick={() => setConfirming(true)}
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            </span>
+          )}
+        </div>
       </div>
+
+      <ConfirmRemoveDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={`Uninstall ${tool.name}?`}
+        body={
+          <>
+            dcc opens a terminal window and runs <code className="font-mono text-xs">{tool.uninstallCommand}</code>.
+            Your settings and history stay.{" "}
+            {openTerminals > 0
+              ? `Close your ${pluralize(openTerminals, `open ${tool.name} terminal`)} first.`
+              : `Close ${tool.name} everywhere else first, or its files may be in use.`}
+          </>
+        }
+        confirmLabel="Uninstall in a terminal"
+        pending={uninstallMutation.isPending}
+        disabled={openTerminals > 0}
+        onConfirm={() =>
+          uninstallMutation.mutate(tool.id, {
+            onSuccess: () => {
+              setConfirming(false);
+              toast.add({
+                title: "Uninstall started in a terminal window",
+                description: "When it finishes, come back here and the card updates.",
+                type: "success",
+              });
+            },
+            onError: (error) =>
+              toast.add({
+                title: `Couldn't uninstall ${tool.name}`,
+                description: describeApiError(error, "Something went wrong"),
+                type: "error",
+              }),
+          })
+        }
+      />
     </Card>
   );
 }

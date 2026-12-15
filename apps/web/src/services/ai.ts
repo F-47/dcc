@@ -84,6 +84,16 @@ export function useInstallAiTool() {
   });
 }
 
+async function uninstallAiTool(id: TAiToolId) {
+  await api.post(`/ai/tools/${id}/uninstall`);
+}
+
+export function useUninstallAiTool() {
+  return useMutation({
+    mutationFn: uninstallAiTool,
+  });
+}
+
 async function getSkills() {
   const response = await api.get<TApiEnvelope<TSkill[]>>("/ai/skills");
   return response.data.data;
