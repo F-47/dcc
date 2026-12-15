@@ -1,7 +1,9 @@
-import { useState } from "react";
-import type { TMemoryEntry } from "@dcc/shared";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import { memoryUpdateSchema, type TMemoryEntry, type TMemoryUpdate } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldError } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { useUpdateMemory } from "@/services/ai-memory";
@@ -14,10 +16,13 @@ type Props = {
 };
 
 function MemoryEditDialog({ entry, projectId, onClose }: Props) {
-  const [content, setContent] = useState(entry.content);
   const updateMutation = useUpdateMemory(projectId);
+  const form = useForm<TMemoryUpdate>({
+    resolver: zodResolver(memoryUpdateSchema),
+    defaultValues: { content: entry.content },
+  });
 
-  const save = () =>
+  const onSubmit = ({ content }: TMemoryUpdate) =>
     updateMutation.mutate(
       { fileName: entry.fileName, content },
       {
@@ -48,20 +53,32 @@ function MemoryEditDialog({ entry, projectId, onClose }: Props) {
             The whole file, front matter included. Claude Code reads it when the fact is relevant.
           </DialogDescription>
         </DialogHeader>
-        <Textarea
-          aria-label={`Contents of ${entry.fileName}`}
-          className="min-h-72 font-mono text-xs"
-          value={content}
-          onChange={(event) => setContent(event.target.value)}
-        />
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" disabled={updateMutation.isPending} onClick={onClose}>
-            Cancel
-          </Button>
-          <Button disabled={updateMutation.isPending || content === entry.content} onClick={save}>
-            {updateMutation.isPending ? "Saving…" : "Save"}
-          </Button>
-        </div>
+        <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
+          <Controller
+            name="content"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <Textarea
+                  {...field}
+                  aria-label={`Contents of ${entry.fileName}`}
+                  className="min-h-72 font-mono text-xs"
+                  aria-invalid={fieldState.invalid}
+                />
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </Field>
+            )}
+          />
+
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" disabled={updateMutation.isPending} onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={updateMutation.isPending || !form.formState.isDirty}>
+              {updateMutation.isPending ? "Saving…" : "Save"}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );
