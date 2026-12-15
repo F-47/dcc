@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AI_TOOL_IDS, AI_TOOL_NAMES, aiToolIdSchema, type TAiToolId } from "./ai-tools.js";
+import { AI_TOOL_IDS, AI_TOOL_NAMES, aiToolIdSchema, type TAiToolId } from "./ai/tools.js";
 
 export const SHELL_IDS = ["powershell", "cmd"] as const;
 
