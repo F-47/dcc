@@ -1,11 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
 import {
   AI_TOOL_NAMES,
   AI_WORKFLOW_MAX_STEPS,
   AI_WORKFLOW_TOOLS,
   aiWorkflowCreateSchema,
+  type TAiWorkflow,
   type TAiWorkflowCreate,
 } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
@@ -14,20 +16,23 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { useCreateAiWorkflow } from "@/services/ai-workflows";
+import { useCreateAiWorkflow, useUpdateAiWorkflow } from "@/services/ai-workflows";
 import { describeApiError } from "@/services/axios";
 import AiToolSelect from "../tools/ai-tool-select";
 import SubagentSelect from "./subagent-select";
 import { useToolSubagentNames } from "./use-tool-subagents";
 import { workflowCommand } from "./workflow-command";
 
+const editSchema = aiWorkflowCreateSchema.extend({ name: z.string() });
+
 type Props = {
+  workflow?: TAiWorkflow;
   projectId?: string;
   isOpen: boolean;
   onClose: () => void;
 };
 
-function AiWorkflowCreateDialog({ projectId, isOpen, onClose }: Props) {
+function AiWorkflowDialog({ workflow, projectId, isOpen, onClose }: Props) {
   return (
     <Dialog
       open={isOpen}
@@ -37,44 +42,49 @@ function AiWorkflowCreateDialog({ projectId, isOpen, onClose }: Props) {
     >
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>New AI workflow</DialogTitle>
+          <DialogTitle>
+            {workflow ? `Edit ${workflowCommand(workflow.tool, workflow.name)}` : "New AI workflow"}
+          </DialogTitle>
           <DialogDescription>
-            Steps run in order, each handed to one of the tool's subagents. dcc saves it as a command for that tool
-            {projectId ? " inside this project" : " in your home folder"}.
+            {workflow
+              ? `Changes apply to ${AI_TOOL_NAMES[workflow.tool]} only. Copies in other tools stay as they are.`
+              : `Steps run in order, each handed to one of the tool's subagents. dcc saves it as a command for that tool ${projectId ? "inside this project" : "in your home folder"}.`}
           </DialogDescription>
         </DialogHeader>
 
-        {isOpen && <AiWorkflowCreateForm projectId={projectId} onClose={onClose} />}
+        {isOpen && <AiWorkflowForm workflow={workflow} projectId={projectId} onClose={onClose} />}
       </DialogContent>
     </Dialog>
   );
 }
 
-function AiWorkflowCreateForm({ projectId, onClose }: Omit<Props, "isOpen">) {
+function AiWorkflowForm({ workflow, projectId, onClose }: Omit<Props, "isOpen">) {
   const createMutation = useCreateAiWorkflow(projectId);
+  const updateMutation = useUpdateAiWorkflow(projectId);
+  const saveMutation = workflow ? updateMutation : createMutation;
   const form = useForm<TAiWorkflowCreate>({
-    resolver: zodResolver(aiWorkflowCreateSchema),
-    defaultValues: { tool: undefined, name: "", description: "", steps: [{ agent: "", task: "" }] },
+    resolver: zodResolver(workflow ? editSchema : aiWorkflowCreateSchema),
+    defaultValues: workflow ?? { tool: undefined, name: "", description: "", steps: [{ agent: "", task: "" }] },
   });
   const tool = useWatch({ control: form.control, name: "tool" }) ?? null;
   const subagents = useToolSubagentNames(tool, projectId);
   const steps = useFieldArray({ control: form.control, name: "steps" });
   const stepsError = form.formState.errors.steps?.root;
 
-  const onSubmit = (workflow: TAiWorkflowCreate) =>
-    createMutation.mutate(workflow, {
-      onSuccess: (created) => {
-        const command = workflowCommand(created.tool, created.name);
+  const onSubmit = (values: TAiWorkflowCreate) =>
+    saveMutation.mutate(values, {
+      onSuccess: (saved) => {
+        const command = workflowCommand(saved.tool, saved.name);
         toast.add({
-          title: `Created ${command}`,
-          description: `Run it in ${AI_TOOL_NAMES[created.tool]} with ${command} and what to work on.`,
+          title: `${workflow ? "Saved" : "Created"} ${command}`,
+          description: `Run it in ${AI_TOOL_NAMES[saved.tool]} with ${command} and what to work on.`,
           type: "success",
         });
         onClose();
       },
       onError: (error) =>
         toast.add({
-          title: "Couldn't create the workflow",
+          title: `Couldn't ${workflow ? "save" : "create"} the workflow`,
           description: describeApiError(error, "Something went wrong"),
           type: "error",
         }),
@@ -83,43 +93,47 @@ function AiWorkflowCreateForm({ projectId, onClose }: Omit<Props, "isOpen">) {
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
       <FieldGroup className="gap-4">
-        <Controller
-          name="tool"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="workflow-tool">AI tool</FieldLabel>
-              <AiToolSelect
-                id="workflow-tool"
-                tools={AI_WORKFLOW_TOOLS}
-                value={field.value ?? null}
-                onChange={(next) => {
-                  field.onChange(next);
-                  form.getValues("steps").forEach((_, index) => form.setValue(`steps.${index}.agent`, ""));
-                }}
-                invalid={fieldState.invalid}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
+        {!workflow && (
+          <Controller
+            name="tool"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="workflow-tool">AI tool</FieldLabel>
+                <AiToolSelect
+                  id="workflow-tool"
+                  tools={AI_WORKFLOW_TOOLS}
+                  value={field.value ?? null}
+                  onChange={(next) => {
+                    field.onChange(next);
+                    form.getValues("steps").forEach((_, index) => form.setValue(`steps.${index}.agent`, ""));
+                  }}
+                  invalid={fieldState.invalid}
+                />
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </Field>
+            )}
+          />
+        )}
 
         {tool && (
           <>
-            <Controller
-              name="name"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="workflow-name">Name</FieldLabel>
-                  <Input {...field} id="workflow-name" placeholder="feature" aria-invalid={fieldState.invalid} />
-                  <FieldDescription>
-                    You run it as {workflowCommand(tool, "name")} in {AI_TOOL_NAMES[tool]}.
-                  </FieldDescription>
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
-            />
+            {!workflow && (
+              <Controller
+                name="name"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="workflow-name">Name</FieldLabel>
+                    <Input {...field} id="workflow-name" placeholder="feature" aria-invalid={fieldState.invalid} />
+                    <FieldDescription>
+                      You run it as {workflowCommand(tool, "name")} in {AI_TOOL_NAMES[tool]}.
+                    </FieldDescription>
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
+            )}
 
             <Controller
               name="description"
@@ -227,15 +241,21 @@ function AiWorkflowCreateForm({ projectId, onClose }: Omit<Props, "isOpen">) {
       </FieldGroup>
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" disabled={createMutation.isPending} onClick={onClose}>
+        <Button type="button" variant="ghost" disabled={saveMutation.isPending} onClick={onClose}>
           Cancel
         </Button>
-        <Button type="submit" disabled={!tool || createMutation.isPending}>
-          {createMutation.isPending ? "Creating…" : "Create workflow"}
+        <Button type="submit" disabled={!tool || saveMutation.isPending}>
+          {workflow
+            ? saveMutation.isPending
+              ? "Saving…"
+              : "Save workflow"
+            : saveMutation.isPending
+              ? "Creating…"
+              : "Create workflow"}
         </Button>
       </div>
     </form>
   );
 }
 
-export default AiWorkflowCreateDialog;
+export default AiWorkflowDialog;

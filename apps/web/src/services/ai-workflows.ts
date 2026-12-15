@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TAiWorkflow, TAiWorkflowCopy, TAiWorkflowCreate, TAiWorkflowTool } from "@dcc/shared";
+import type { TAiWorkflow, TAiWorkflowCopy, TAiWorkflowCreate, TAiWorkflowTool, TAiWorkflowUpdate } from "@dcc/shared";
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
@@ -34,6 +34,25 @@ export function useCreateAiWorkflow(projectId?: string) {
 
   return useMutation({
     mutationFn: (workflow: TAiWorkflowCreate) => createAiWorkflow(workflow, projectId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aiWorkflowKeys.list(projectId) }),
+  });
+}
+
+async function updateAiWorkflow({ tool, name, description, steps }: TAiWorkflowCreate, projectId?: string) {
+  const changes: TAiWorkflowUpdate = { description, steps };
+  const response = await api.put<TApiEnvelope<TAiWorkflow>>(
+    `${workflowsUrl(projectId)}/${encodeURIComponent(name)}`,
+    changes,
+    { params: { tool } },
+  );
+  return response.data.data;
+}
+
+export function useUpdateAiWorkflow(projectId?: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (workflow: TAiWorkflowCreate) => updateAiWorkflow(workflow, projectId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: aiWorkflowKeys.list(projectId) }),
   });
 }

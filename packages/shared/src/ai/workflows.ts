@@ -29,6 +29,10 @@ export const aiWorkflowCreateSchema = z.object({
 
 export type TAiWorkflowCreate = z.infer<typeof aiWorkflowCreateSchema>;
 
+export const aiWorkflowUpdateSchema = aiWorkflowCreateSchema.pick({ description: true, steps: true });
+
+export type TAiWorkflowUpdate = z.infer<typeof aiWorkflowUpdateSchema>;
+
 export type TAiWorkflow = TAiWorkflowCreate & {
   path: string;
 };

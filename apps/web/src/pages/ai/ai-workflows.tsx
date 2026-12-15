@@ -1,4 +1,4 @@
-import { ChevronRight, CopyPlus, Plus, Trash2, Workflow } from "lucide-react";
+import { ChevronRight, CopyPlus, Pencil, Plus, Trash2, Workflow } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { AI_TOOL_NAMES, AI_WORKFLOW_TOOLS, type TAiWorkflow } from "@dcc/shared";
@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import AiToolIcon from "@/features/ai/tools/ai-tool-icon";
 import AiWorkflowCopyDialog from "@/features/ai/workflows/ai-workflow-copy-dialog";
-import AiWorkflowCreateDialog from "@/features/ai/workflows/ai-workflow-create-dialog";
+import AiWorkflowDialog from "@/features/ai/workflows/ai-workflow-dialog";
 import { workflowCommand } from "@/features/ai/workflows/workflow-command";
 import { useGetAiWorkflows, useRemoveAiWorkflow } from "@/services/ai-workflows";
 import { describeApiError } from "@/services/axios";
@@ -75,7 +75,7 @@ function AiWorkflowsPage() {
         </ul>
       )}
 
-      <AiWorkflowCreateDialog projectId={projectId} isOpen={creating} onClose={() => setCreating(false)} />
+      <AiWorkflowDialog projectId={projectId} isOpen={creating} onClose={() => setCreating(false)} />
     </Root>
   );
 }
@@ -88,6 +88,7 @@ type TRowProps = {
 
 function AiWorkflowRow({ workflow, all, projectId }: TRowProps) {
   const [confirming, setConfirming] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [copying, setCopying] = useState(false);
   const removeMutation = useRemoveAiWorkflow(projectId);
   const command = workflowCommand(workflow.tool, workflow.name);
@@ -109,6 +110,15 @@ function AiWorkflowRow({ workflow, all, projectId }: TRowProps) {
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <CopyTextButton text={`${command} `} copiedTitle="Command copied" />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Edit ${command} in ${toolName}`}
+            title="Edit"
+            onClick={() => setEditing(true)}
+          >
+            <Pencil className="size-4" />
+          </Button>
           {missingTools.length > 0 && (
             <Button
               variant="ghost"
@@ -176,6 +186,8 @@ function AiWorkflowRow({ workflow, all, projectId }: TRowProps) {
           })
         }
       />
+
+      <AiWorkflowDialog workflow={workflow} projectId={projectId} isOpen={editing} onClose={() => setEditing(false)} />
 
       <AiWorkflowCopyDialog
         workflow={workflow}

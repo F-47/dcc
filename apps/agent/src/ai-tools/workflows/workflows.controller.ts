@@ -2,9 +2,11 @@ import {
   aiWorkflowCopySchema,
   aiWorkflowCreateSchema,
   aiWorkflowToolSchema,
+  aiWorkflowUpdateSchema,
   type TAiWorkflowCopy,
   type TAiWorkflowCreate,
   type TAiWorkflowTool,
+  type TAiWorkflowUpdate,
 } from '@dcc/shared';
 import {
   Controller,
@@ -13,6 +15,7 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import { ZodBody } from '../../common/decorators/zod-validation.decorator.js';
@@ -43,6 +46,15 @@ export class WorkflowsController {
     return this.workflowsService.copy(name, body);
   }
 
+  @Put('ai/workflows/:name')
+  updateGlobal(
+    @Param('name') name: string,
+    @Query('tool', toolPipe) tool: TAiWorkflowTool,
+    @ZodBody(aiWorkflowUpdateSchema) body: TAiWorkflowUpdate,
+  ) {
+    return this.workflowsService.update(name, tool, body);
+  }
+
   @Delete('ai/workflows/:name')
   async removeGlobal(
     @Param('name') name: string,
@@ -71,6 +83,16 @@ export class WorkflowsController {
     @ZodBody(aiWorkflowCopySchema) body: TAiWorkflowCopy,
   ) {
     return this.workflowsService.copy(name, body, projectId);
+  }
+
+  @Put('projects/:projectId/ai/workflows/:name')
+  updateProject(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Param('name') name: string,
+    @Query('tool', toolPipe) tool: TAiWorkflowTool,
+    @ZodBody(aiWorkflowUpdateSchema) body: TAiWorkflowUpdate,
+  ) {
+    return this.workflowsService.update(name, tool, body, projectId);
   }
 
   @Delete('projects/:projectId/ai/workflows/:name')
