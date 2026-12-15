@@ -1,6 +1,6 @@
 import type { TAiToolId } from '@dcc/shared';
 import { createReadStream } from 'node:fs';
-import { readdir, stat } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
@@ -19,42 +19,82 @@ export type TFileUsage = {
 
 export const NO_USAGE: TFileUsage = { events: [], firstAt: null };
 
-type TCached<T> = { mtimeMs: number; size: number; usage: T };
+const NEWLINE = 10;
 
-export class FileUsageCache<T = TFileUsage> {
-  private readonly files = new Map<string, TCached<T>>();
+// History files hold hundreds of MB, mostly tool output, so only lines with a marker are decoded.
+export async function forEachEntryWith(
+  path: string,
+  markers: string[],
+  onEntry: (entry: Record<string, unknown>, at: number) => void,
+): Promise<number | null> {
+  let firstAt: number | null = null;
+  let unfinished: Buffer[] = [];
 
-  constructor(private readonly empty: T) {}
+  const scan = (block: Buffer) => {
+    firstAt ??= findFirstTime(block);
 
-  async read(path: string, parse: (path: string) => Promise<T>): Promise<T> {
-    const info = await stat(path).catch(() => null);
+    for (const line of linesWith(block, markers)) {
+      const entry = parseJson(line);
+      const at = toTime(entry?.timestamp);
+      if (entry && at !== null) onEntry(entry, at);
+    }
+  };
 
-    if (!info) {
-      this.files.delete(path);
-      return this.empty;
+  const chunks = createReadStream(path, {
+    highWaterMark: 256 * 1024,
+  }) as AsyncIterable<Buffer>;
+
+  for await (const chunk of chunks) {
+    const end = chunk.lastIndexOf(NEWLINE) + 1;
+
+    if (end === 0) {
+      unfinished.push(chunk);
+      continue;
     }
 
-    const cached = this.files.get(path);
+    scan(Buffer.concat([...unfinished, chunk.subarray(0, end)]));
+    unfinished = [chunk.subarray(end)];
+  }
 
-    if (cached?.mtimeMs === info.mtimeMs && cached.size === info.size) {
-      return cached.usage;
+  scan(Buffer.concat(unfinished));
+
+  return firstAt;
+}
+
+function lineEnd(block: Buffer, from: number): number {
+  const end = block.indexOf(NEWLINE, from);
+
+  return end === -1 ? block.length : end;
+}
+
+function linesWith(block: Buffer, markers: string[]): string[] {
+  const lines = new Map<number, number>();
+
+  for (const marker of markers) {
+    let at = block.indexOf(marker);
+
+    while (at !== -1) {
+      const end = lineEnd(block, at);
+      lines.set(block.lastIndexOf(NEWLINE, at) + 1, end);
+      at = block.indexOf(marker, end);
     }
-
-    const usage = await parse(path);
-    this.files.set(path, { mtimeMs: info.mtimeMs, size: info.size, usage });
-
-    return usage;
   }
 
-  forgetMissing(present: Set<string>): void {
-    for (const path of this.files.keys()) {
-      if (!present.has(path)) this.files.delete(path);
-    }
+  return [...lines]
+    .sort(([a], [b]) => a - b)
+    .map(([start, end]) => block.toString('utf8', start, end));
+}
+
+function findFirstTime(block: Buffer): number | null {
+  for (let start = 0; start < block.length;) {
+    const end = lineEnd(block, start);
+    const at = toTime(parseJson(block.toString('utf8', start, end))?.timestamp);
+    if (at !== null) return at;
+
+    start = end + 1;
   }
 
-  clear(): void {
-    this.files.clear();
-  }
+  return null;
 }
 
 export async function forEachJsonLine(

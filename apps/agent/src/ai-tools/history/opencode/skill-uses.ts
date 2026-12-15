@@ -1,9 +1,7 @@
-import { stat } from 'node:fs/promises';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { readSqlite, tableNames } from '../sqlite.js';
-import { NO_USAGE, type TFileUsage } from '../history-files.js';
+import { firstOpencodeSessionAt } from './database.js';
+import type { TFileUsage } from '../history-files.js';
 
 type TSkillRow = { skill: unknown; at: unknown; cwd: unknown };
 
@@ -29,48 +27,8 @@ const SKILL_CALLS_V2_SQL = `
     and json_extract(c.value, '$.type') = 'tool'
     and json_extract(c.value, '$.name') = 'skill'`;
 
-export function opencodeDatabasePath(): string {
-  const dataHome =
-    process.env.XDG_DATA_HOME || join(homedir(), '.local', 'share');
-
-  return join(dataHome, 'opencode', 'opencode.db');
-}
-
-export class OpencodeHistory {
-  private cached: { signature: string; usage: TFileUsage } | null = null;
-
-  async read(): Promise<TFileUsage> {
-    const path = opencodeDatabasePath();
-    const signature = await this.signature(path);
-
-    if (signature === null) return NO_USAGE;
-    if (this.cached?.signature === signature) return this.cached.usage;
-
-    const usage = readDatabase(path);
-    this.cached = { signature, usage };
-
-    return usage;
-  }
-
-  clear(): void {
-    this.cached = null;
-  }
-
-  // Recent writes sit in the -wal file until SQLite checkpoints them into the main file.
-  private async signature(path: string): Promise<string | null> {
-    const [db, wal] = await Promise.all([
-      stat(path).catch(() => null),
-      stat(`${path}-wal`).catch(() => null),
-    ]);
-
-    if (!db) return null;
-
-    return [db.mtimeMs, db.size, wal?.mtimeMs ?? 0, wal?.size ?? 0].join(':');
-  }
-}
-
-function readDatabase(path: string): TFileUsage {
-  return readSqlite(path, NO_USAGE, (db) => {
+export function readOpencodeSkillUses(path: string): TFileUsage | null {
+  return readSqlite<TFileUsage | null>(path, null, (db) => {
     const tables = tableNames(db);
     const rows = tables.has('session_message')
       ? querySkillRows(db, SKILL_CALLS_V2_SQL)
@@ -96,22 +54,4 @@ function readDatabase(path: string): TFileUsage {
 
 function querySkillRows(db: DatabaseSync, sql: string): TSkillRow[] {
   return db.prepare(sql).all() as TSkillRow[];
-}
-
-export function firstOpencodeSessionAt(
-  db: DatabaseSync,
-  tables: Set<string>,
-): number | null {
-  const starts = ['session', 'session_v2']
-    .filter((table) => tables.has(table))
-    .map(
-      (table) =>
-        (
-          db.prepare(`select min(time_created) as at from ${table}`).get() as
-            { at: unknown } | undefined
-        )?.at,
-    )
-    .filter((at): at is number => typeof at === 'number');
-
-  return starts.length ? Math.min(...starts) : null;
 }

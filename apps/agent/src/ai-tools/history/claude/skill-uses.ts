@@ -1,14 +1,13 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import {
-  forEachJsonLine,
+  forEachEntryWith,
   listFilesDeep,
-  parseJson,
-  toTime,
   type TFileUsage,
   type TUsageEvent,
 } from '../history-files.js';
 
+const SKILL_MARKERS = ['"name":"Skill"', '<command-name>/'];
 const COMMAND_PATTERN = /<command-name>\/([\w:.-]+)<\/command-name>/g;
 
 export function listClaudeHistoryFiles(): Promise<string[]> {
@@ -19,23 +18,8 @@ export function listClaudeHistoryFiles(): Promise<string[]> {
 
 export async function readClaudeHistory(path: string): Promise<TFileUsage> {
   const events: TUsageEvent[] = [];
-  let firstAt: number | null = null;
 
-  await forEachJsonLine(path, (line) => {
-    const mentionsSkill =
-      line.includes('"name":"Skill"') || line.includes('<command-name>/');
-
-    if (firstAt !== null && !mentionsSkill) return;
-
-    const entry = parseJson(line);
-    if (!entry) return;
-
-    const at = toTime(entry.timestamp);
-    if (at === null) return;
-
-    firstAt ??= at;
-    if (!mentionsSkill) return;
-
+  const firstAt = await forEachEntryWith(path, SKILL_MARKERS, (entry, at) => {
     const cwd = typeof entry.cwd === 'string' ? entry.cwd : null;
 
     for (const { skill, callId } of findSkillCalls(entry)) {

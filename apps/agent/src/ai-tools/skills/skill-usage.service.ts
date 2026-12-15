@@ -12,9 +12,9 @@ import {
   listCodexHistoryFiles,
   readCodexHistory,
 } from '../history/codex/skill-uses.js';
-import { OpencodeHistory } from '../history/opencode/skill-uses.js';
+import { FileCache } from '../file-cache.js';
+import { OpencodeCache } from '../history/opencode/database.js';
 import {
-  FileUsageCache,
   NO_USAGE,
   type TFileUsage,
   type TUsageEvent,
@@ -58,9 +58,9 @@ function summarize(events: TUsageEvent[]): Record<string, TSkillUsage> {
 
 @Injectable()
 export class SkillUsageService {
-  private readonly claudeFiles = new FileUsageCache(NO_USAGE);
-  private readonly codexFiles = new FileUsageCache(NO_USAGE);
-  private readonly opencode = new OpencodeHistory();
+  private readonly claudeFiles = new FileCache(NO_USAGE);
+  private readonly codexFiles = new FileCache(NO_USAGE);
+  private readonly opencode = new OpencodeCache('skills', NO_USAGE);
   private inFlight: Promise<TFileUsage> | null = null;
 
   async report(
@@ -109,7 +109,7 @@ export class SkillUsageService {
         this.claudeFiles.read(path, readClaudeHistory),
       ),
       ...codexPaths.map((path) => this.codexFiles.read(path, readCodexHistory)),
-      this.opencode.read(),
+      this.opencode.read().then((usage) => usage ?? NO_USAGE),
     ]);
 
     return combine(parts);

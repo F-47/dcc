@@ -1,4 +1,4 @@
-import { forEachJsonLine, parseJson, toTime } from '../history-files.js';
+import { forEachEntryWith } from '../history-files.js';
 import {
   numberOr0,
   sumBreakdown,
@@ -17,18 +17,8 @@ type TClaudeMessage = { id?: unknown; model?: unknown; usage?: TClaudeUsage };
 
 export async function readClaudeTokens(path: string): Promise<TTokenHistory> {
   const records: TTokenRecord[] = [];
-  let firstAt: number | null = null;
 
-  await forEachJsonLine(path, (line) => {
-    const hasUsage = line.includes('"usage"');
-    if (firstAt !== null && !hasUsage) return;
-
-    const entry = parseJson(line);
-    const at = toTime(entry?.timestamp);
-    if (!entry || at === null) return;
-
-    firstAt ??= at;
-
+  const firstAt = await forEachEntryWith(path, ['"usage"'], (entry, at) => {
     const record = toRecord(entry, at);
     if (record) records.push(record);
   });
