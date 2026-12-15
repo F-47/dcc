@@ -1,8 +1,8 @@
 import { cn } from "cn";
 import { Star } from "lucide-react";
 import { useEffect, type MouseEvent } from "react";
-import type { TLineRange } from "@/utils/code-url";
 import { useHighlightedLines } from "@/hooks/use-highlighted-lines";
+import type { TLineRange } from "@/utils/code-url";
 
 type Props = {
   text: string;
@@ -43,7 +43,10 @@ function CodeLines({ text, path, selected, onSelectLine, markedLines, onToggleMa
           <div
             key={line}
             id={`L${line}`}
-            className={cn("group/line flex scroll-my-16", lineSelected && "bg-primary/10")}
+            className={cn(
+              "group/line flex scroll-my-16 [contain-intrinsic-size:auto_none_auto_1.25rem] [content-visibility:auto]",
+              lineSelected && "bg-primary/10",
+            )}
           >
             <span className="bg-card sticky left-0 flex w-6 shrink-0 items-center justify-center">
               <button

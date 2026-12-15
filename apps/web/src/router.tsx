@@ -1,47 +1,28 @@
+import type { ComponentType } from "react";
 import { createBrowserRouter } from "react-router";
 import DashboardLayout from "./components/layouts/dashboard-layout";
 import ProjectLayout from "./components/layouts/project-layout";
 import RootLayout from "./components/layouts/root-layout";
-import AiWorkflowsPage from "./pages/ai/ai-workflows";
-import McpServersPage from "./pages/ai/mcp-servers";
-import AiPage from "./pages/ai/overview";
-import ProjectAiPage from "./pages/ai/project-ai";
-import ProjectPermissionsPage from "./pages/ai/project-permissions";
-import ProjectSkillsPage from "./pages/ai/project-skills";
-import SkillPage from "./pages/ai/skill";
-import SkillsPage from "./pages/ai/skills";
-import SubagentPage from "./pages/ai/subagent";
-import SubagentsPage from "./pages/ai/subagents";
 import AuthGuard from "./pages/auth-guard";
-import DashboardPage from "./pages/dashboard";
-import DevServerLogsPage from "./pages/dev-servers/dev-server-logs";
-import DevServersPage from "./pages/dev-servers/dev-servers";
-import ProjectDevServersPage from "./pages/dev-servers/project-dev-servers";
 import RouteError from "./pages/error";
-import GitAccountsPage from "./pages/git/git-accounts";
-import GitChangesPage from "./pages/git/git-changes";
-import GitHistoryPage from "./pages/git/git-history";
-import GitPage from "./pages/git/overview";
 import NotFound from "./pages/not-found";
-import PairPage from "./pages/pair";
-import ProjectPage from "./pages/project";
-import ProjectsPage from "./pages/projects";
-import StatsPage from "./pages/stats";
-import TodosPage from "./pages/todos";
-import WorkflowEditorPage from "./pages/workflow-editor";
-import WorkflowsPage from "./pages/workflows";
+
+function lazyPage(load: () => Promise<{ default: ComponentType }>) {
+  return async () => ({ Component: (await load()).default });
+}
 
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
     errorElement: <RouteError />,
+    hydrateFallbackElement: <></>,
     handle: {
       title: "DCC",
     },
     children: [
       {
         path: "/pair",
-        element: <PairPage />,
+        lazy: lazyPage(() => import("./pages/pair")),
         handle: {
           title: "Pair",
         },
@@ -54,112 +35,112 @@ export const router = createBrowserRouter([
             children: [
               {
                 path: "/",
-                element: <DashboardPage />,
+                lazy: lazyPage(() => import("./pages/dashboard")),
                 handle: {
                   title: "Dashboard",
                 },
               },
               {
                 path: "/projects",
-                element: <ProjectsPage />,
+                lazy: lazyPage(() => import("./pages/projects")),
                 handle: {
                   title: "Projects",
                 },
               },
               {
                 path: "/stats",
-                element: <StatsPage />,
+                lazy: lazyPage(() => import("./pages/stats")),
                 handle: {
                   title: "Stats",
                 },
               },
               {
                 path: "/dev-servers",
-                element: <DevServersPage />,
+                lazy: lazyPage(() => import("./pages/dev-servers/dev-servers")),
                 handle: {
                   title: "Dev Servers",
                 },
               },
               {
                 path: "/workflows",
-                element: <WorkflowsPage />,
+                lazy: lazyPage(() => import("./pages/workflows")),
                 handle: {
                   title: "Workflows",
                 },
               },
               {
                 path: "/workflows/new",
-                element: <WorkflowEditorPage />,
+                lazy: lazyPage(() => import("./pages/workflow-editor")),
                 handle: {
                   title: "New Workflow",
                 },
               },
               {
                 path: "/workflows/:workflowId",
-                element: <WorkflowEditorPage />,
+                lazy: lazyPage(() => import("./pages/workflow-editor")),
                 handle: {
                   title: "Edit Workflow",
                 },
               },
               {
                 path: "/dev-servers/:serverId/logs",
-                element: <DevServerLogsPage />,
+                lazy: lazyPage(() => import("./pages/dev-servers/dev-server-logs")),
                 handle: {
                   title: "Server Logs",
                 },
               },
               {
                 path: "/ai",
-                element: <AiPage />,
+                lazy: lazyPage(() => import("./pages/ai/overview")),
                 handle: {
                   title: "AI",
                 },
               },
               {
                 path: "/ai/skills",
-                element: <SkillsPage />,
+                lazy: lazyPage(() => import("./pages/ai/skills")),
                 handle: {
                   title: "Skills",
                 },
               },
               {
                 path: "/ai/subagents",
-                element: <SubagentsPage />,
+                lazy: lazyPage(() => import("./pages/ai/subagents")),
                 handle: {
                   title: "Subagents",
                 },
               },
               {
                 path: "/ai/workflows",
-                element: <AiWorkflowsPage />,
+                lazy: lazyPage(() => import("./pages/ai/ai-workflows")),
                 handle: {
                   title: "AI workflows",
                 },
               },
               {
                 path: "/ai/mcp",
-                element: <McpServersPage />,
+                lazy: lazyPage(() => import("./pages/ai/mcp-servers")),
                 handle: {
                   title: "MCP servers",
                 },
               },
               {
                 path: "/ai/skills/:skillId",
-                element: <SkillPage />,
+                lazy: lazyPage(() => import("./pages/ai/skill")),
                 handle: {
                   title: "Skill",
                 },
               },
               {
                 path: "/ai/subagents/:subagentId",
-                element: <SubagentPage />,
+                lazy: lazyPage(() => import("./pages/ai/subagent")),
                 handle: {
                   title: "Subagent",
                 },
               },
               {
                 path: "/git-accounts",
-                element: <GitAccountsPage />,
+                lazy: lazyPage(() => import("./pages/git/git-accounts")),
                 handle: {
                   title: "Git Accounts",
                 },
@@ -175,7 +156,7 @@ export const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                element: <ProjectPage />,
+                lazy: lazyPage(() => import("./pages/project")),
               },
               {
                 path: "git",
@@ -185,18 +166,18 @@ export const router = createBrowserRouter([
                 children: [
                   {
                     index: true,
-                    element: <GitPage />,
+                    lazy: lazyPage(() => import("./pages/git/overview")),
                   },
                   {
                     path: "changes",
-                    element: <GitChangesPage />,
+                    lazy: lazyPage(() => import("./pages/git/git-changes")),
                     handle: {
                       title: "Git Changes",
                     },
                   },
                   {
                     path: "history",
-                    element: <GitHistoryPage />,
+                    lazy: lazyPage(() => import("./pages/git/git-history")),
                     handle: {
                       title: "Git History",
                     },
@@ -205,7 +186,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "code/*",
-                lazy: async () => ({ Component: (await import("./pages/code")).default }),
+                lazy: lazyPage(() => import("./pages/code")),
                 handle: {
                   title: "Code",
                 },
@@ -218,53 +199,53 @@ export const router = createBrowserRouter([
                 children: [
                   {
                     index: true,
-                    element: <ProjectAiPage />,
+                    lazy: lazyPage(() => import("./pages/ai/project-ai")),
                   },
                   {
                     path: "skills",
-                    element: <ProjectSkillsPage />,
+                    lazy: lazyPage(() => import("./pages/ai/project-skills")),
                     handle: {
                       title: "Skills",
                     },
                   },
                   {
                     path: "subagents",
-                    element: <SubagentsPage />,
+                    lazy: lazyPage(() => import("./pages/ai/subagents")),
                     handle: {
                       title: "Subagents",
                     },
                   },
                   {
                     path: "workflows",
-                    element: <AiWorkflowsPage />,
+                    lazy: lazyPage(() => import("./pages/ai/ai-workflows")),
                     handle: {
                       title: "AI workflows",
                     },
                   },
                   {
                     path: "mcp",
-                    element: <McpServersPage />,
+                    lazy: lazyPage(() => import("./pages/ai/mcp-servers")),
                     handle: {
                       title: "MCP servers",
                     },
                   },
                   {
                     path: "permissions",
-                    element: <ProjectPermissionsPage />,
+                    lazy: lazyPage(() => import("./pages/ai/project-permissions")),
                     handle: {
                       title: "AI permissions",
                     },
                   },
                   {
                     path: "skills/:skillId",
-                    element: <SkillPage />,
+                    lazy: lazyPage(() => import("./pages/ai/skill")),
                     handle: {
                       title: "Skill",
                     },
                   },
                   {
                     path: "subagents/:subagentId",
-                    element: <SubagentPage />,
+                    lazy: lazyPage(() => import("./pages/ai/subagent")),
                     handle: {
                       title: "Subagent",
                     },
@@ -273,21 +254,21 @@ export const router = createBrowserRouter([
               },
               {
                 path: "todos",
-                element: <TodosPage />,
+                lazy: lazyPage(() => import("./pages/todos")),
                 handle: {
                   title: "Todos",
                 },
               },
               {
                 path: "dev-servers",
-                element: <ProjectDevServersPage />,
+                lazy: lazyPage(() => import("./pages/dev-servers/project-dev-servers")),
                 handle: {
                   title: "Dev Servers",
                 },
               },
               {
                 path: "dev-servers/:serverId/logs",
-                element: <DevServerLogsPage />,
+                lazy: lazyPage(() => import("./pages/dev-servers/dev-server-logs")),
                 handle: {
                   title: "Server Logs",
                 },
