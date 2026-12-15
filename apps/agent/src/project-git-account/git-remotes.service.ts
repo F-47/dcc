@@ -5,6 +5,7 @@ import { parseGitRemote, type TParsedRemote } from './git-remote.parser.js';
 
 // Host names end up in the user's SSH config, which may run commands that contain them.
 const PLAIN_HOST = /^[a-z0-9][a-z0-9._-]*$/;
+const REMOTE_LINE = /^([^\t\n]+)\t(.+) \((?:fetch|push)\)/gm;
 
 // `url` may contain a login, so it stays in the agent.
 export type TNamedRemote = TParsedRemote & {
@@ -18,16 +19,22 @@ export class GitRemotesService {
   constructor(private readonly gitCommands: GitCommands) {}
 
   async findAll(path: string): Promise<TNamedRemote[]> {
-    const names = (await this.gitCommands.run(['remote'], path))
-      .split(/\r?\n/)
-      .filter(Boolean)
-      .sort((a, b) => Number(b === 'origin') - Number(a === 'origin'));
-
+    const output = await this.gitCommands.run(['remote', '-v'], path);
+    const urls = new Map(
+      [...output.matchAll(REMOTE_LINE)].map(([, name, url]) => [
+        `${name}\t${url}`,
+        { name, url },
+      ]),
+    );
     const remotes = await Promise.all(
-      names.map((name) => this.findByName(path, name)),
+      [...urls.values()]
+        .sort(
+          (a, b) => Number(b.name === 'origin') - Number(a.name === 'origin'),
+        )
+        .map(({ name, url }) => describeRemote(name, url)),
     );
 
-    return remotes.flat();
+    return remotes.filter((remote) => remote !== null);
   }
 
   async setUrl(path: string, name: string, url: string): Promise<void> {
@@ -35,32 +42,6 @@ export class GitRemotesService {
       ['remote', 'set-url', '--end-of-options', name, url],
       path,
     );
-  }
-
-  private async findByName(
-    path: string,
-    name: string,
-  ): Promise<TNamedRemote[]> {
-    const [fetchUrls, pushUrls] = await Promise.all([
-      this.readUrls(path, name),
-      this.readUrls(path, name, ['--push']),
-    ]);
-    const remotes = await Promise.all(
-      [...new Set([...fetchUrls, ...pushUrls])].map((url) =>
-        describeRemote(name, url),
-      ),
-    );
-
-    return remotes.filter((remote) => remote !== null);
-  }
-
-  private async readUrls(path: string, name: string, options: string[] = []) {
-    const output = await this.gitCommands.run(
-      ['remote', 'get-url', ...options, '--all', '--end-of-options', name],
-      path,
-    );
-
-    return output.split(/\r?\n/).filter(Boolean);
   }
 }
 

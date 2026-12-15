@@ -9,6 +9,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { dirname, join } from 'node:path';
+import { pathExists } from '../common/file-checks.js';
 import { createPaginatedResponse } from '../common/pagination.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { GitCommands } from './git.commands.js';
@@ -106,6 +108,8 @@ export class GitService {
   }
 
   async isGitRepository(path: string): Promise<boolean> {
+    if (await hasGitFolder(path)) return true;
+
     try {
       await this.gitCommands.run(['rev-parse', '--is-inside-work-tree'], path);
       return true;
@@ -129,22 +133,29 @@ export class GitService {
 
   private async readCommits(path: string, query: TGitCommitsQuery) {
     const revision = query.branch
-      ? await this.resolveBranch(query.branch, path)
-      : 'HEAD';
+      ? [await this.resolveBranch(query.branch, path)]
+      : [];
 
-    const output = await this.gitCommands.run(
-      [
-        'log',
-        '--format=%x1e%H%x00%h%x00%s%x00%an%x00%ae%x00%aI',
-        '-n',
-        String(query.limit + 1),
-        '--skip',
-        String(query.offset),
-        '--end-of-options',
-        revision,
-      ],
-      path,
-    );
+    const output = await this.gitCommands
+      .run(
+        [
+          'log',
+          '--format=%x1e%H%x00%h%x00%s%x00%an%x00%ae%x00%aI',
+          '-n',
+          String(query.limit + 1),
+          '--skip',
+          String(query.offset),
+          '--end-of-options',
+          ...revision,
+        ],
+        path,
+      )
+      .catch((error: unknown) => {
+        const stderr = this.gitCommands.getStderr(error);
+        if (stderr.includes('does not have any commits yet')) return '';
+
+        throw error;
+      });
 
     return createPaginatedResponse(parseGitCommits(output), query);
   }
@@ -170,4 +181,13 @@ export class GitService {
 
     throw notFound;
   }
+}
+
+// Starting Git takes about 50ms on Windows. Worktrees and submodules have a .git file, so Git answers for those.
+async function hasGitFolder(path: string): Promise<boolean> {
+  if (await pathExists(join(path, '.git', 'HEAD'))) return true;
+
+  const parent = dirname(path);
+
+  return parent !== path && hasGitFolder(parent);
 }

@@ -12,6 +12,7 @@ import { GitService } from './git.service.js';
 
 vi.mock('node:fs/promises', () => ({
   stat: vi.fn(),
+  access: vi.fn(() => Promise.reject(new Error('ENOENT'))),
 }));
 
 type TGitMockResult =

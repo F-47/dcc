@@ -82,17 +82,14 @@ export class RepositoryActivityReader {
   }
 
   private async countUnpushedCommits(path: string): Promise<number> {
-    const hasCommits = await this.gitCommands
-      .run(['rev-parse', '--verify', '--quiet', 'HEAD'], path)
-      .then(() => true)
-      .catch(() => false);
+    const output = await this.gitCommands
+      .run(['rev-list', '--count', 'HEAD', '--not', '--remotes'], path)
+      .catch((error: unknown) => {
+        const stderr = this.gitCommands.getStderr(error);
+        if (stderr.includes('unknown revision')) return '0';
 
-    if (!hasCommits) return 0;
-
-    const output = await this.gitCommands.run(
-      ['rev-list', '--count', 'HEAD', '--not', '--remotes'],
-      path,
-    );
+        throw error;
+      });
 
     return Number(output.trim());
   }
