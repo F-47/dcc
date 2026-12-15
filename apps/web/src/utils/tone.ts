@@ -1,6 +1,3 @@
-// Static class strings so Tailwind can see them.
-
-// Identity tones from the violet family (chart tokens). Used for icon tiles, never for text or buttons.
 export const TONES = [
   "bg-chart-1/15 text-chart-1 border-chart-1/25",
   "bg-chart-2/15 text-chart-2 border-chart-2/25",
@@ -9,7 +6,6 @@ export const TONES = [
   "bg-chart-5/15 text-chart-5 border-chart-5/25",
 ] as const;
 
-// Only for real machine/data state (clean, dirty, overdue...), never decorative.
 export const STATE_TONES = {
   success: "bg-success/15 text-success border-success/25",
   warning: "bg-warning/15 text-warning border-warning/25",

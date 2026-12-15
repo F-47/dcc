@@ -45,6 +45,10 @@ export class GitLoginsService {
     return search.logins;
   }
 
+  forgetFinishedSearch(): void {
+    if (this.lastSearch?.finishedAt) this.lastSearch = null;
+  }
+
   private async search(): Promise<TGitLogin[]> {
     const found = await Promise.all(
       GIT_LOGIN_STORES.map(async (store) =>

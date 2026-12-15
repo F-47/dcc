@@ -25,6 +25,8 @@ export class GitAccountsController {
 
   @Get()
   findAll() {
+    this.gitLoginsService.forgetFinishedSearch();
+
     return this.gitAccountsService.findAll();
   }
 
@@ -53,6 +55,8 @@ export class GitAccountsController {
 
   @Get('global')
   findGlobal() {
+    this.gitLoginsService.forgetFinishedSearch();
+
     return this.gitAccountsService.findGlobal();
   }
 
