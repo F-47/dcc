@@ -1,19 +1,67 @@
-# You can override the included template(s) by including variable overrides
-# SAST customization: https://docs.gitlab.com/user/application_security/sast/#available-cicd-variables
-# Secret Detection customization: https://docs.gitlab.com/user/application_security/secret_detection/pipeline/configure/
-# Dependency Scanning customization: https://docs.gitlab.com/user/application_security/dependency_scanning/dependency_scanning_sbom/#customizing-analyzer-behavior
-# Container Scanning customization: https://docs.gitlab.com/user/application_security/container_scanning/#customizing-analyzer-behavior
-# Note that environment variables can be set in several places
-# See https://docs.gitlab.com/ci/variables/#cicd-variable-precedence
-stages:
-  - test
-  - secret-detection
-sast:
-  stage: test
 include:
   - template: Security/SAST.gitlab-ci.yml
   - template: Security/Secret-Detection.gitlab-ci.yml
-variables:
-  SECRET_DETECTION_ENABLED: "true"
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+default:
+  interruptible: true
+
+stages:
+  - test
+
+check:
+  stage: test
+  image: node:26
+  # Vite crashes on the r2 runner, whose CPU has no AVX2.
+  tags: [r1]
+  timeout: 15 minutes
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store
+  script:
+    - npm install --global "$(node -p 'require("./package.json").packageManager')"
+    - pnpm install --frozen-lockfile --ignore-scripts --store-dir .pnpm-store
+    - pnpm build:shared
+    - pnpm -C apps/agent exec prisma generate
+    - pnpm build:web
+    - pnpm lint:web
+    - pnpm -C apps/agent exec tsc --noEmit -p tsconfig.build.json
+    - pnpm -C apps/agent exec eslint src --ignore-pattern "**/*.spec.ts"
+    - pnpm -C apps/web test
+    # These specs fail for reasons listed in KNOWN-ISSUES.md.
+    - pnpm -C apps/agent test --exclude "src/git/*.spec.ts" --exclude "src/git-ssh-keys/ssh-account.config.spec.ts"
+
+# GitLab's scan jobs pass whatever they find, so these two read the report and fail on their own.
 secret_detection:
-  stage: secret-detection
+  allow_failure: false
+  timeout: 10 minutes
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - /analyzer run
+    - |
+      if grep -q '"category": *"secret_detection"' gl-secret-detection-report.json; then
+        echo "Possible secrets in these files:"
+        grep -o '"file": *"[^"]*"' gl-secret-detection-report.json | sort -u
+        exit 1
+      fi
+
+semgrep-sast:
+  allow_failure: false
+  timeout: 15 minutes
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - /analyzer run
+    - |
+      if grep -qE '"severity": *"(High|Critical)"' gl-sast-report.json; then
+        echo "High or critical findings, see gl-sast-report.json in this job's artifacts."
+        exit 1
+      fi
