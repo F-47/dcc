@@ -82,7 +82,7 @@ function AgentCopyForm({ agent, projectId, onClose }: Omit<Props, "isOpen">) {
         <AiToolSelect id="copy-agent-tool" tools={missingTools} value={tool} onChange={chooseTool} />
       </Field>
 
-      {tool && <AgentModelField options={modelsQuery.data?.[tool]} value={model} onChange={setModel} />}
+      {tool && <AgentModelField options={modelsQuery.data?.[tool]} isError={modelsQuery.isError} value={model} onChange={setModel} />}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" disabled={copyMutation.isPending} onClick={onClose}>

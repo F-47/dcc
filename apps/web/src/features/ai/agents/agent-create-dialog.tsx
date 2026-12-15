@@ -98,7 +98,7 @@ function AgentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "onCl
             name="model"
             control={form.control}
             render={({ field }) => (
-              <AgentModelField options={modelsQuery.data?.[tool]} value={field.value} onChange={field.onChange} />
+              <AgentModelField options={modelsQuery.data?.[tool]} isError={modelsQuery.isError} value={field.value} onChange={field.onChange} />
             )}
           />
 

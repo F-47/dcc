@@ -11,11 +11,13 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 
 type Props = {
   options: TAgentModelOption[] | undefined;
+  isError: boolean;
   value: string | null;
   onChange: (model: string | null) => void;
 };
 
-function AgentModelField({ options, value, onChange }: Props) {
+function AgentModelField({ options, isError, value, onChange }: Props) {
+  const isLoading = !options && !isError;
   const selected = options?.find((option) => option.value === value) ?? null;
 
   return (
@@ -27,14 +29,14 @@ function AgentModelField({ options, value, onChange }: Props) {
         onValueChange={(option: TAgentModelOption | null) => onChange(option?.value ?? null)}
         itemToStringLabel={(option: TAgentModelOption) => option.label}
         isItemEqualToValue={(option: TAgentModelOption, other: TAgentModelOption) => option.value === other.value}
-        disabled={!options}
+        disabled={isLoading}
       >
         <ComboboxInput
           id="agent-model"
           className="w-full"
-          placeholder={options ? "Same as the main agent" : "Loading models…"}
+          placeholder={isLoading ? "Loading models…" : "Same as the main agent"}
           showClear={selected !== null}
-          disabled={!options}
+          disabled={isLoading}
         />
         <ComboboxContent>
           <ComboboxEmpty>No model matches.</ComboboxEmpty>
@@ -47,7 +49,9 @@ function AgentModelField({ options, value, onChange }: Props) {
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
-      <FieldDescription>Leave it empty to use whatever the main conversation runs on.</FieldDescription>
+      <FieldDescription>
+        {isError ? "Couldn't load the models. " : ""}Leave it empty to use whatever the main conversation runs on.
+      </FieldDescription>
     </Field>
   );
 }
