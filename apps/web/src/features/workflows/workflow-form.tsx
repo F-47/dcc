@@ -1,10 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Plus, Save } from "lucide-react";
-import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
+import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { WORKFLOW_STEPS_MAX, type TWorkflow, type TWorkflowMode, type TWorkflowPayload } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
@@ -34,8 +34,7 @@ function WorkflowForm({ workflow }: Props) {
   });
 
   const rows = useFieldArray({ control: form.control, name: "steps" });
-  const errors = form.formState.errors;
-  const mode = useWatch({ control: form.control, name: "mode" });
+  const rowsError = form.formState.errors.steps?.root;
 
   const projectOptions = (projectsQuery.data?.items ?? []).map((project) => ({
     value: String(project.id),
@@ -62,26 +61,27 @@ function WorkflowForm({ workflow }: Props) {
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field>
-          <FieldLabel htmlFor="workflow-name">Name</FieldLabel>
-          <Input
-            id="workflow-name"
-            placeholder="e.g. Start dcc"
-            aria-invalid={Boolean(errors.name)}
-            {...form.register("name")}
-          />
-          {errors.name && <FieldError errors={[errors.name]} />}
-        </Field>
+      <FieldGroup className="grid gap-4 sm:grid-cols-2">
+        <Controller
+          name="name"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="workflow-name">Name</FieldLabel>
+              <Input {...field} id="workflow-name" placeholder="e.g. Start dcc" aria-invalid={fieldState.invalid} />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
 
-        <Field>
-          <FieldLabel>Run rows</FieldLabel>
-          <Controller
-            control={form.control}
-            name="mode"
-            render={({ field }) => (
+        <Controller
+          name="mode"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="workflow-mode">Run rows</FieldLabel>
               <Select items={MODE_OPTIONS} value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger className="w-full">
+                <SelectTrigger id="workflow-mode" className="w-full" aria-invalid={fieldState.invalid}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -92,11 +92,14 @@ function WorkflowForm({ workflow }: Props) {
                   ))}
                 </SelectContent>
               </Select>
-            )}
-          />
-          <p className="text-muted-foreground text-xs">{MODE_OPTIONS.find((option) => option.value === mode)?.hint}</p>
-        </Field>
-      </div>
+              <FieldDescription className="text-xs">
+                {MODE_OPTIONS.find((option) => option.value === field.value)?.hint}
+              </FieldDescription>
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+      </FieldGroup>
 
       <div className="space-y-3">
         <div>
@@ -123,7 +126,7 @@ function WorkflowForm({ workflow }: Props) {
           ))}
         </ol>
 
-        {errors.steps?.root && <FieldError errors={[errors.steps.root]} />}
+        {rowsError && <FieldError errors={[rowsError]} />}
 
         <Button
           type="button"
