@@ -7,10 +7,10 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { useCreateAgent, useGetAgentModels } from "@/services/ai";
+import { useCreateSubagent, useGetSubagentModels } from "@/services/ai";
 import { describeApiError } from "@/services/axios";
 import AiToolSelect from "../tools/ai-tool-select";
-import AgentModelField from "./agent-model-field";
+import SubagentModelField from "./subagent-model-field";
 
 type Props = {
   projectId?: string;
@@ -18,7 +18,7 @@ type Props = {
   onClose: () => void;
 };
 
-function AgentCreateDialog({ projectId, isOpen, onClose }: Props) {
+function SubagentCreateDialog({ projectId, isOpen, onClose }: Props) {
   return (
     <Dialog
       open={isOpen}
@@ -35,19 +35,19 @@ function AgentCreateDialog({ projectId, isOpen, onClose }: Props) {
           </DialogDescription>
         </DialogHeader>
 
-        {isOpen && <AgentCreateForm projectId={projectId} onClose={onClose} />}
+        {isOpen && <SubagentCreateForm projectId={projectId} onClose={onClose} />}
       </DialogContent>
     </Dialog>
   );
 }
 
-function AgentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "onClose">) {
-  const createMutation = useCreateAgent(projectId);
+function SubagentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "onClose">) {
+  const createMutation = useCreateSubagent(projectId);
   const form = useForm<TSubagentCreate>({
     resolver: zodResolver(subagentCreateSchema),
     defaultValues: { tool: undefined, model: null, name: "", description: "", instructions: "" },
   });
-  const modelsQuery = useGetAgentModels();
+  const modelsQuery = useGetSubagentModels();
   const tool = useWatch({ control: form.control, name: "tool" });
   const errors = form.formState.errors;
 
@@ -98,7 +98,12 @@ function AgentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "onCl
             name="model"
             control={form.control}
             render={({ field }) => (
-              <AgentModelField options={modelsQuery.data?.[tool]} isError={modelsQuery.isError} value={field.value} onChange={field.onChange} />
+              <SubagentModelField
+                options={modelsQuery.data?.[tool]}
+                isError={modelsQuery.isError}
+                value={field.value}
+                onChange={field.onChange}
+              />
             )}
           />
 
@@ -152,4 +157,4 @@ function AgentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "onCl
   );
 }
 
-export default AgentCreateDialog;
+export default SubagentCreateDialog;

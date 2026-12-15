@@ -17,26 +17,29 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { ProjectsService } from '../../projects/projects.service.js';
 import {
-  globalAgentFolders,
-  projectAgentFolders,
-  type TAgentFolder,
-} from './agent-folders.js';
-import { writeAgentContent } from './agent-file.js';
-import { readAgentDetail, scanAgents } from './agents.scan.js';
-import { trashAgentFile } from './agents.remove.js';
-import { builtInAgents } from './built-in-agents.js';
+  globalSubagentFolders,
+  projectSubagentFolders,
+  type TSubagentFolder,
+} from './subagent-folders.js';
+import { writeSubagentContent } from './subagent-file.js';
+import { readSubagentDetail, scanSubagents } from './subagents.scan.js';
+import { trashSubagentFile } from './subagents.remove.js';
+import { builtInSubagents } from './built-in-subagents.js';
 
 @Injectable()
-export class AgentsService {
+export class SubagentsService {
   constructor(private readonly projectsService: ProjectsService) {}
 
   async findAll(projectId?: number): Promise<TSubagent[]> {
     const custom = await this.findCustom(projectId);
-    return projectId ? custom : [...custom, ...builtInAgents()];
+    return projectId ? custom : [...custom, ...builtInSubagents()];
   }
 
-  async findOne(agentId: string, projectId?: number): Promise<TSubagentDetail> {
-    return readAgentDetail(await this.locate(agentId, projectId));
+  async findOne(
+    subagentId: string,
+    projectId?: number,
+  ): Promise<TSubagentDetail> {
+    return readSubagentDetail(await this.locate(subagentId, projectId));
   }
 
   async create(agent: TSubagentCreate, projectId?: number): Promise<TSubagent> {
@@ -58,16 +61,16 @@ export class AgentsService {
     );
     if (!folder) throw new NotFoundException('No agents folder for this tool');
 
-    await writeAgentFile(agent, folder);
+    await writeSubagentFile(agent, folder);
     return this.findByName(agent.name, projectId);
   }
 
   async copy(
-    agentId: string,
+    subagentId: string,
     target: TSubagentCopy,
     projectId?: number,
   ): Promise<TSubagent> {
-    const source = await this.findOne(agentId, projectId);
+    const source = await this.findOne(subagentId, projectId);
     const parsed = subagentCreateSchema.safeParse({
       ...target,
       name: source.name.toLowerCase(),
@@ -85,38 +88,38 @@ export class AgentsService {
   }
 
   async remove(
-    agentId: string,
+    subagentId: string,
     projectId?: number,
   ): Promise<TSubagentRemoveResult> {
-    const agent = await this.locate(agentId, projectId);
+    const agent = await this.locate(subagentId, projectId);
     const folders = await this.folders(projectId);
     const trashedTo: string[] = [];
 
     for (const file of agent.files) {
       const folder = folders.find((item) => item.tool === file.tool);
-      if (folder) trashedTo.push(await trashAgentFile(file, folder));
+      if (folder) trashedTo.push(await trashSubagentFile(file, folder));
     }
 
     return { trashedTo };
   }
 
   private async findCustom(projectId?: number): Promise<TSubagent[]> {
-    return scanAgents(
+    return scanSubagents(
       await this.folders(projectId),
       projectId ? 'project' : 'global',
     );
   }
 
-  private async folders(projectId?: number): Promise<TAgentFolder[]> {
-    if (!projectId) return globalAgentFolders();
+  private async folders(projectId?: number): Promise<TSubagentFolder[]> {
+    if (!projectId) return globalSubagentFolders();
 
     const project = await this.projectsService.findOne(projectId);
-    return projectAgentFolders(resolve(project.path));
+    return projectSubagentFolders(resolve(project.path));
   }
 
-  private async locate(agentId: string, projectId?: number) {
+  private async locate(subagentId: string, projectId?: number) {
     const agent = (await this.findCustom(projectId)).find(
-      (item) => item.id === agentId,
+      (item) => item.id === subagentId,
     );
     if (!agent) throw new NotFoundException('Subagent not found');
 
@@ -133,16 +136,16 @@ export class AgentsService {
   }
 }
 
-async function writeAgentFile(
+async function writeSubagentFile(
   agent: TSubagentCreate,
-  folder: TAgentFolder,
+  folder: TSubagentFolder,
 ): Promise<void> {
   await mkdir(folder.path, { recursive: true });
 
   try {
     await writeFile(
       join(folder.path, `${agent.name}${folder.extension}`),
-      writeAgentContent(agent),
+      writeSubagentContent(agent),
       { flag: 'wx' },
     );
   } catch (error) {

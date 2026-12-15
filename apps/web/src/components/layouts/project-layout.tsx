@@ -85,7 +85,7 @@ function ProjectLayout() {
         },
         {
           label: "Subagents",
-          href: `/projects/${projectId}/ai/agents`,
+          href: `/projects/${projectId}/ai/subagents`,
           icon: Bot,
         },
         {
@@ -155,7 +155,7 @@ function ProjectLayout() {
   const gitCrumb = { label: "Git", href: `${basePath}/git` };
   const aiCrumb = { label: "AI", href: `${basePath}/ai` };
   const skillsCrumb = { label: "Skills", href: `${basePath}/ai/skills` };
-  const agentsCrumb = { label: "Subagents", href: `${basePath}/ai/agents` };
+  const subagentsCrumb = { label: "Subagents", href: `${basePath}/ai/subagents` };
   const sectionCrumbs: Record<string, TBreadcrumbItem[]> = {
     "": [{ label: "Overview" }],
     "/git": [{ label: "Git" }],
@@ -165,11 +165,11 @@ function ProjectLayout() {
     "/ai": [{ label: "AI" }],
     "/ai/skills": [aiCrumb, { label: "Skills" }],
     "/ai/skill": [aiCrumb, skillsCrumb, { label: "Skill" }],
-    "/ai/agents": [aiCrumb, { label: "Subagents" }],
+    "/ai/subagents": [aiCrumb, { label: "Subagents" }],
     "/ai/workflows": [aiCrumb, { label: "AI workflows" }],
     "/ai/mcp": [aiCrumb, { label: "MCP servers" }],
     "/ai/permissions": [aiCrumb, { label: "Permissions" }],
-    "/ai/agent": [aiCrumb, agentsCrumb, { label: "Subagent" }],
+    "/ai/subagent": [aiCrumb, subagentsCrumb, { label: "Subagent" }],
     "/todos": [{ label: "Todos" }],
     "/dev-servers": [{ label: "Dev Servers" }],
     "/dev-servers/logs": [{ label: "Dev Servers", href: `${basePath}/dev-servers` }, { label: "Logs" }],
@@ -180,7 +180,7 @@ function ProjectLayout() {
     .replace(/^\/dev-servers\/[^/]+\/logs$/, "/dev-servers/logs")
     .replace(/^\/code\/.+$/, "/code")
     .replace(/^\/ai\/skills\/[^/]+$/, "/ai/skill")
-    .replace(/^\/ai\/agents\/[^/]+$/, "/ai/agent");
+    .replace(/^\/ai\/subagents\/[^/]+$/, "/ai/subagent");
 
   const breadcrumbItems: TBreadcrumbItem[] = [
     { label: "Projects", href: "/projects" },

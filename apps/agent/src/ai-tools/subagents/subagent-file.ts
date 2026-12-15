@@ -3,17 +3,17 @@ import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
 import { stringify as stringifyYaml } from 'yaml';
 import { splitFrontMatter, textOrNull } from '../front-matter.js';
 
-export type TAgentContent = {
+export type TSubagentContent = {
   name: string | null;
   description: string | null;
   model: string | null;
   instructions: string;
 };
 
-export function readAgentContent(
+export function readSubagentContent(
   text: string,
   extension: '.md' | '.toml',
-): TAgentContent {
+): TSubagentContent {
   if (extension === '.toml') return readToml(text);
 
   const { data, body } = splitFrontMatter(text);
@@ -26,7 +26,7 @@ export function readAgentContent(
   };
 }
 
-export function writeAgentContent(agent: TSubagentCreate): string {
+export function writeSubagentContent(agent: TSubagentCreate): string {
   const { tool, model } = agent;
 
   if (tool === 'codex') {
@@ -47,7 +47,7 @@ export function writeAgentContent(agent: TSubagentCreate): string {
   return `---\n${stringifyYaml(frontMatter)}---\n\n${agent.instructions}\n`;
 }
 
-function readToml(text: string): TAgentContent {
+function readToml(text: string): TSubagentContent {
   let data: Record<string, unknown>;
 
   try {
