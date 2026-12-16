@@ -85,7 +85,7 @@ function AiToolOpenButton({ tool }: { tool: TAiTool }) {
 
   const open = () =>
     startMutation.mutate(
-      { projectId: null, tool: tool.id, cols: 120, rows: 30 },
+      { projectId: null, tool: tool.id },
       {
         onSuccess: (session) => drawer.show(session.id),
         onError: (error) =>

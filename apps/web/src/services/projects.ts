@@ -10,6 +10,14 @@ import type {
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
+export const projectKeys = {
+  all: ["projects"] as const,
+  list: (params: TPaginationQuery) => ["projects", params] as const,
+  recent: ["projects", "recent"] as const,
+  detail: (id: string) => ["projects", id] as const,
+  scripts: (id: string) => ["projects", id, "scripts"] as const,
+};
+
 async function getProjects(params: TPaginationQuery = {}) {
   const response = await api.get<TApiEnvelope<TPaginatedResponse<TGetProject>>>("/projects", {
     params,
@@ -20,7 +28,7 @@ async function getProjects(params: TPaginationQuery = {}) {
 
 export function useGetProjects(params: TPaginationQuery = {}) {
   return useQuery({
-    queryKey: ["projects", params],
+    queryKey: projectKeys.list(params),
     queryFn: () => getProjects(params),
     placeholderData: keepPreviousData,
   });
@@ -33,7 +41,7 @@ async function getRecentProjects() {
 
 export function useGetRecentProjects() {
   return useQuery({
-    queryKey: ["projects", "recent"],
+    queryKey: projectKeys.recent,
     queryFn: getRecentProjects,
   });
 }
@@ -50,9 +58,9 @@ export function useMarkProjectAsOpened(id: string) {
   return useMutation({
     mutationFn: () => markProjectAsOpened(id),
     onSuccess: (response) => {
-      queryClient.setQueryData(["projects", id], response);
+      queryClient.setQueryData(projectKeys.detail(id), response);
       queryClient.invalidateQueries({
-        queryKey: ["projects", "recent"],
+        queryKey: projectKeys.recent,
       });
     },
   });
@@ -65,7 +73,7 @@ async function getProjectById(id: string) {
 
 export function useGetProjectById(id: string) {
   return useQuery({
-    queryKey: ["projects", id],
+    queryKey: projectKeys.detail(id),
     queryFn: () => getProjectById(id),
     enabled: Boolean(id),
   });
@@ -79,7 +87,7 @@ async function getProjectScripts(id: string) {
 
 export function useGetProjectScripts(id: string) {
   return useQuery({
-    queryKey: ["projects", id, "scripts"],
+    queryKey: projectKeys.scripts(id),
     queryFn: () => getProjectScripts(id),
     enabled: Boolean(id),
   });
@@ -97,7 +105,7 @@ export function useCreateProject() {
   return useMutation({
     mutationFn: createProject,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      queryClient.invalidateQueries({ queryKey: projectKeys.all });
     },
   });
 }
@@ -114,8 +122,8 @@ export function useUpdateProject(id: string) {
   return useMutation({
     mutationFn: (project: TUpdateProjectPayload) => updateProject(id, project),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects", id] });
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      queryClient.invalidateQueries({ queryKey: projectKeys.detail(id) });
+      queryClient.invalidateQueries({ queryKey: projectKeys.all });
     },
   });
 }
@@ -131,7 +139,7 @@ export function useDeleteProject() {
   return useMutation({
     mutationFn: deleteProject,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      queryClient.invalidateQueries({ queryKey: projectKeys.all });
     },
   });
 }

@@ -9,7 +9,15 @@ import type {
   TTrustSshHostPayload,
 } from "@dcc/shared";
 import { api } from "./axios";
+import { gitAccountKeys } from "./git-accounts";
+import { projectKeys } from "./projects";
 import type { TApiEnvelope } from "./types";
+
+export const sshKeyKeys = {
+  all: ["git-ssh-keys"] as const,
+  account: ({ host, username }: TGitAccountKey) => ["git-ssh-keys", host, username] as const,
+  usage: ({ host, username }: TGitAccountKey) => ["git-ssh-keys", host, username, "usage"] as const,
+};
 
 async function getSshKeyFiles() {
   const response = await api.get<TApiEnvelope<TSshKeyFile[]>>("/git-ssh-keys");
@@ -17,7 +25,7 @@ async function getSshKeyFiles() {
 }
 
 const sshKeyFilesQuery = queryOptions({
-  queryKey: ["git-ssh-keys"],
+  queryKey: sshKeyKeys.all,
   queryFn: getSshKeyFiles,
 });
 
@@ -34,7 +42,7 @@ async function getSshKey({ host, username }: TGitAccountKey) {
 
 function sshKeyQuery({ host, username }: TGitAccountKey) {
   return queryOptions({
-    queryKey: ["git-ssh-keys", host, username],
+    queryKey: sshKeyKeys.account({ host, username }),
     queryFn: () => getSshKey({ host, username }),
   });
 }
@@ -52,7 +60,7 @@ async function getSshKeyUsage({ host, username }: TGitAccountKey) {
 
 function sshKeyUsageQuery({ host, username }: TGitAccountKey) {
   return queryOptions({
-    queryKey: ["git-ssh-keys", host, username, "usage"],
+    queryKey: sshKeyKeys.usage({ host, username }),
     queryFn: () => getSshKeyUsage({ host, username }),
   });
 }
@@ -75,9 +83,9 @@ function useInvalidateSshKeys() {
   const queryClient = useQueryClient();
 
   return () => {
-    queryClient.invalidateQueries({ queryKey: ["git-ssh-keys"] });
-    queryClient.invalidateQueries({ queryKey: ["git-accounts"] });
-    queryClient.invalidateQueries({ queryKey: ["projects"] });
+    queryClient.invalidateQueries({ queryKey: sshKeyKeys.all });
+    queryClient.invalidateQueries({ queryKey: gitAccountKeys.all });
+    queryClient.invalidateQueries({ queryKey: projectKeys.all });
   };
 }
 

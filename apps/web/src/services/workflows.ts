@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type Query } from "@tanstack/react-query";
 import type { TWorkflow, TWorkflowPayload } from "@dcc/shared";
 import { api } from "./axios";
+import { devServerKeys } from "./dev-servers";
 import type { TApiEnvelope } from "./types";
 
 const workflowKeys = {
@@ -40,7 +41,7 @@ function useInvalidateWorkflows() {
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: workflowKeys.all }),
-      queryClient.invalidateQueries({ queryKey: ["dev-servers"] }),
+      queryClient.invalidateQueries({ queryKey: devServerKeys.all }),
     ]);
 }
 

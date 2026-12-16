@@ -1,6 +1,7 @@
 import {
   isShell,
   TERMINAL_TOOL_NAMES,
+  terminalStartSchema,
   type TTerminalExit,
   type TTerminalOutput,
   type TTerminalResize,
@@ -110,7 +111,7 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
     project: Pick<TTerminalSession, 'projectId' | 'projectName'>,
   ): Promise<TTerminalSession> {
     const session = await this.open(
-      { tool: 'cmd', cols: 120, rows: 30 },
+      terminalStartSchema.parse({ tool: 'cmd' }),
       cwd,
       project,
     );

@@ -3,6 +3,10 @@ import type { TCreateTodoPayload, TGetTodo, TSetTodoCompletionPayload, TUpdateTo
 import { api } from "./axios";
 import type { TApiEnvelope } from "./types";
 
+const todoKeys = {
+  project: (projectId: string) => ["projects", projectId, "todos"] as const,
+};
+
 async function getTodos(projectId: string) {
   const response = await api.get<TApiEnvelope<TGetTodo[]>>(`/projects/${projectId}/todos`);
   return response.data.data;
@@ -10,7 +14,7 @@ async function getTodos(projectId: string) {
 
 export function useGetTodos(projectId: string) {
   return useQuery({
-    queryKey: ["projects", projectId, "todos"],
+    queryKey: todoKeys.project(projectId),
     queryFn: () => getTodos(projectId),
     enabled: Boolean(projectId),
   });
@@ -27,7 +31,7 @@ export function useCreateTodo(projectId: string) {
   return useMutation({
     mutationFn: (todo: TCreateTodoPayload) => createTodo(projectId, todo),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects", projectId, "todos"] });
+      queryClient.invalidateQueries({ queryKey: todoKeys.project(projectId) });
     },
   });
 }
@@ -43,7 +47,7 @@ export function useUpdateTodo(projectId: string) {
   return useMutation({
     mutationFn: ({ todoId, todo }: { todoId: number; todo: TUpdateTodoPayload }) => updateTodo(projectId, todoId, todo),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects", projectId, "todos"] });
+      queryClient.invalidateQueries({ queryKey: todoKeys.project(projectId) });
     },
   });
 }
@@ -63,7 +67,7 @@ export function useSetTodoCompletion(projectId: string) {
     mutationFn: ({ todoId, isCompleted }: { todoId: number; isCompleted: boolean }) =>
       setTodoCompletion(projectId, todoId, { isCompleted }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects", projectId, "todos"] });
+      queryClient.invalidateQueries({ queryKey: todoKeys.project(projectId) });
     },
   });
 }
@@ -79,7 +83,7 @@ export function useDeleteTodo(projectId: string) {
   return useMutation({
     mutationFn: (todoId: number) => deleteTodo(projectId, todoId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects", projectId, "todos"] });
+      queryClient.invalidateQueries({ queryKey: todoKeys.project(projectId) });
     },
   });
 }

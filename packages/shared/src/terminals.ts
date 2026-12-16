@@ -39,7 +39,8 @@ const terminalSizeSchema = {
 
 export const terminalStartSchema = z.strictObject({
   tool: z.enum(TERMINAL_TOOL_IDS),
-  ...terminalSizeSchema,
+  cols: terminalSizeSchema.cols.default(120),
+  rows: terminalSizeSchema.rows.default(30),
 });
 
 export type TTerminalStart = z.infer<typeof terminalStartSchema>;
