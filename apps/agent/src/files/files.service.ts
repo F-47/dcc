@@ -28,6 +28,7 @@ import {
 
 const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 const BINARY_SNIFF_BYTES = 8000;
+const LISTING_REUSE_MS = 2_000;
 const IMAGE_TYPES: Record<string, string> = {
   '.avif': 'image/avif',
   '.gif': 'image/gif',
@@ -41,6 +42,11 @@ const IMAGE_TYPES: Record<string, string> = {
 
 @Injectable()
 export class FilesService {
+  private readonly listings = new Map<
+    string,
+    { paths: Promise<TFilePaths>; expiresAt: number }
+  >();
+
   constructor(
     private readonly gitService: GitService,
     private readonly gitCommands: GitCommands,
@@ -54,7 +60,7 @@ export class FilesService {
       return readFolder(root, folder.relative);
     }
 
-    const { paths } = await listGitPaths(this.gitCommands, root);
+    const { paths } = await this.listRepository(root);
 
     return entriesUnder(paths, folder.relative);
   }
@@ -63,8 +69,25 @@ export class FilesService {
     const root = await this.gitService.getProjectPath(projectId);
 
     return (await this.gitService.isGitRepository(root))
-      ? listGitPaths(this.gitCommands, root)
+      ? this.listRepository(root)
       : listFolderPaths(root);
+  }
+
+  // Opening a nested file asks for each of its folders in turn, and they all come from the same listing.
+  private listRepository(root: string): Promise<TFilePaths> {
+    const known = this.listings.get(root);
+
+    if (known && known.expiresAt > Date.now()) return known.paths;
+
+    const paths = listGitPaths(this.gitCommands, root);
+
+    this.listings.set(root, {
+      paths,
+      expiresAt: Date.now() + LISTING_REUSE_MS,
+    });
+    paths.catch(() => this.listings.delete(root));
+
+    return paths;
   }
 
   async readContent(projectId: number, path: string): Promise<TFileContent> {

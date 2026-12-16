@@ -18,21 +18,24 @@ export class ProjectWebLinksService {
 
     if (!(await this.gitService.isGitRepository(path))) return null;
 
-    const [remote] = await this.gitRemotes.findAll(path);
+    const [[remote], branch] = await Promise.all([
+      this.gitRemotes.findAll(path),
+      this.gitCommands.run(['branch', '--show-current'], path),
+    ]);
 
     if (!remote) return null;
 
-    return buildWebLinks(remote, await this.readBranch(path, remote.name));
+    return buildWebLinks(
+      remote,
+      await this.readBranch(path, remote.name, branch.trim()),
+    );
   }
 
   private async readBranch(
     path: string,
     remote: string,
+    name: string,
   ): Promise<TBranchState | null> {
-    const name = (
-      await this.gitCommands.run(['branch', '--show-current'], path)
-    ).trim();
-
     if (!name) return null;
 
     const [isPushed, defaultBranch] = await Promise.all([
