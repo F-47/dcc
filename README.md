@@ -1,53 +1,104 @@
 # Developer Command Center (dcc)
 
-A local-first dashboard that helps developers manage their development projects and common development operations from one interface. Instead of switching between project folders, terminals, Git tools, and browser tabs, dcc lets you inspect projects, check Git status, control development processes, and monitor live logs from a single dashboard.
+A local-first dashboard for managing development projects. It brings Git, dev servers, terminals, Docker status, AI coding tools and todos into one interface.
 
-**Status:** Planning - see [plan.md](plan.md) for the architecture draft and open decisions.
+dcc runs entirely on the developer's own machine: a React web app talks to a local NestJS **agent**, which reads project folders, runs Git and starts processes. Projects stay where they are; dcc only stores their path and its own data.
 
-## Features (MVP)
+**Status:** in active development. Open problems are listed in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
-### Dashboard
+## Features
 
-- Summary of registered projects.
-- Running and stopped process counts.
-- Recent activity and process errors.
-- Quick access to project details.
+- **Projects:** register local folders and detect their framework, language, package manager and monorepo packages. Removing a project never deletes its files.
+- **Git:** branch, changed files, branches and commit history.
+- **Git accounts:** choose which account a project commits and signs in with, including SSH keys. dcc stores no Git tokens; Git gets them from GitHub CLI, GitLab CLI or the credential manager.
+- **Dev servers:** start, stop and restart package scripts or commands, with live logs and port checks.
+- **Workflows:** start several servers and commands together, in order or in parallel.
+- **Terminals:** run AI tools and shells inside dcc, with alerts when a tool finishes or needs input.
+- **AI tools:** skills, subagents, workflows, memory, MCP servers, permissions and token usage. Claude Code, Codex, OpenCode and Antigravity are supported, but not every feature covers every tool.
+- **Docker:** view a project's Compose services, their status and port conflicts. dcc doesn't start or stop containers.
+- **Code viewer, bookmarks, todos and stats.**
 
-### Projects
+Planned work is in [UPCOMING-FEATURES.md](UPCOMING-FEATURES.md).
 
-- Register existing local project directories without copying files.
-- List registered projects with name, directory, and repository status.
-- Update project metadata.
-- Remove a project from the dashboard without deleting its files.
+### Out of scope
 
-### Git overview
+Remote servers, cloud deployment, team accounts and hosted use.
 
-- Detect whether a project is a Git repository.
-- Show the current branch, working-tree status, and changed-file counts.
-- Show recent commits.
-- Report Git errors in a user-friendly format.
+## Getting started
 
-### Processes and logs
+You need Git, Node.js 26 (the version CI uses) and pnpm. The exact pnpm version is in `package.json` under `packageManager`.
 
-- Start and stop approved development processes for a project.
-- Track process lifecycle state (starting, running, stopped, failed) and exit codes.
-- Stream standard output and error output live via WebSockets.
-- Detect unexpected process exits and prevent duplicate process starts.
+1. Install the dependencies:
 
-### Health
+   ```bash
+   pnpm install
+   ```
 
-- Backend health and readiness endpoint, including database connectivity.
+2. Create `apps/agent/.env`:
 
-## Non-goals (MVP)
+   ```dotenv
+   DATABASE_URL="file:./dev.db"
+   ```
 
-The MVP does not include remote server management, cloud deployment, Docker container management, team multi-user collaboration, hosted accounts, or CI pipeline management. These may come in later phases.
+3. Create `apps/web/.env`:
 
-## Planned technology stack
+   ```dotenv
+   VITE_API_URL=http://127.0.0.1:3000/api
+   ```
 
-- **Frontend:** React, Vite, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query, axios
-- **Backend:** NestJS, REST + WebSockets, Prisma, PostgreSQL
-- **Tooling:** pnpm, GitLab CI/CD
+4. Build the shared package and set up the database:
+
+   ```bash
+   pnpm build:shared
+   pnpm -C apps/agent exec prisma generate
+   pnpm -C apps/agent exec prisma migrate deploy
+   ```
+
+5. Start the agent and the web app in two terminals:
+
+   ```bash
+   pnpm dev:agent
+   pnpm dev:web
+   ```
+
+6. Open <http://localhost:4173> and enter the 6-digit pairing code printed by the agent. The code expires after 5 minutes; restart the agent to get a new one.
+
+### Agent settings
+
+| Variable       | Default                                       | Purpose                           |
+| -------------- | --------------------------------------------- | --------------------------------- |
+| `DATABASE_URL` | none, required                                | Path of the SQLite database       |
+| `PORT`         | `3000`                                        | Agent port                        |
+| `CORS_ORIGINS` | `http://localhost:4173,http://127.0.0.1:4173` | Web origins that may call the API |
+
+If you change `PORT`, update `VITE_API_URL` too.
+
+### Platform support
+
+dcc is developed mainly on Windows. Opening a workflow step in a separate terminal window works only there.
+
+## Architecture
+
+| Folder            | Contents                                                                |
+| ----------------- | ----------------------------------------------------------------------- |
+| `apps/web`        | React, Vite, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query, axios |
+| `apps/agent`      | NestJS REST API and Socket.IO, Prisma on SQLite                         |
+| `packages/shared` | zod schemas and types used by both apps                                 |
+
+REST handles actions and data. Socket.IO carries dev server logs, terminal input and output, and terminal alerts.
+
+### Security
+
+The agent can run commands with the user's own permissions, so access to it is restricted:
+
+- It listens on `127.0.0.1` only and rejects requests whose `Host` is not `localhost` or `127.0.0.1` with the agent's port.
+- Browser requests and sockets are limited to the origins in `CORS_ORIGINS`.
+- Every route needs a session token from pairing, except pairing itself, the health check and terminal alerts, which use their own tokens.
+- Session tokens last 30 days, and the database stores only their hash.
 
 ## Documentation
 
-- [plan.md](plan.md) - full architecture design draft, decisions, and implementation phases.
+- [apps/agent/README.md](apps/agent/README.md): how the backend is organized
+- [AGENTS.md](AGENTS.md): commands, folder structure and Git conventions
+- [GLOSSARY.md](GLOSSARY.md): terms used in the code
+- [plan.md](plan.md): the original MVP plan and what changed since
