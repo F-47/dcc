@@ -2,13 +2,32 @@
 
 ## Architecture Design Draft
 
-**Status:** Draft v0.4  
+**Status:** Original MVP plan, kept for its reasoning. The [README](README.md) describes the current app.  
 **Version:** 0.4  
 **Scope:** MVP with room to grow  
 **Target users:** Individual developers  
 **Initial environment:** Local machine  
 **Repository platform:** GitLab  
 **Work tracking:** GitLab only; feature descriptions live in the README
+
+---
+
+## What Changed Since This Plan
+
+The sections below describe the plan, not always the result. Where they differ, this table is right.
+
+| Topic              | Planned                                | Built                                                                                    |
+| ------------------ | -------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Database           | PostgreSQL                             | SQLite through Prisma, so no database server is needed                                   |
+| Docker             | Out of scope                           | Shows Compose services, status and port conflicts; doesn't manage containers             |
+| Running commands   | Approved process types only            | Users can also run their own commands in dev servers, workflows and terminals            |
+| Access protection  | To be decided                          | Pairing code and session token, plus host and origin checks                              |
+| Process history    | `ProcessSession` table                 | Kept in memory while the agent runs                                                      |
+| API prefix         | `/api/v1`                              | `/api`, with different routes from section 8.1; section 8.1.1 lists the Git account ones |
+| WebSocket events   | `process.*`                            | Log events for dev servers, and events for terminals and alerts                          |
+| Health check       | Includes the database                  | Reports uptime only                                                                      |
+| Backend folders    | `modules/` and `infrastructure/`       | One folder per feature in `apps/agent/src`                                               |
+| Added later        | Not planned                            | Git accounts per project, workflows, terminals, AI tools, code viewer, bookmarks, stats  |
 
 ---
 
@@ -159,7 +178,7 @@ A hosted backend cannot directly access files or start processes on a developer'
 | Backend                      | NestJS                                                | Application logic and API                   |
 | API                          | REST                                                  | Standard application operations             |
 | Real-time communication      | WebSockets                                            | Live logs and process updates               |
-| Database                     | PostgreSQL                                            | Persistent application data                 |
+| Database                     | PostgreSQL (SQLite was used instead)                  | Persistent application data                 |
 | ORM                          | Prisma                                                | Database access and schema migrations       |
 | Version control integration  | Git CLI                                               | Local repository inspection                 |
 | Process management           | Node.js child processes                               | Start, stop, and monitor approved processes |
@@ -740,7 +759,7 @@ The frontend and backend can initially run as separate development services. A u
 Decisions made so far (2026-10-14):
 
 - **Backend:** NestJS.
-- **Database:** PostgreSQL. It needs a local instance (probably easiest through Docker), but that's fine. If we ever split the app into microservices we can revisit storage, but that's not an MVP thing.
+- **Database:** PostgreSQL, later replaced by SQLite. The original reasoning: it needs a local instance (probably easiest through Docker), but that's fine. If we ever split the app into microservices we can revisit storage, but that's not an MVP thing.
 - **Execution:** In the MVP the NestJS backend just runs on the local machine, no separate agent. Machine-facing stuff stays behind adapters (process manager, Git CLI) so we could pull an agent out later if we really need one.
 - **Work tracking:** No Jira. Features go in the README, GitLab handles everything else.
 
