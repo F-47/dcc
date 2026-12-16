@@ -4,8 +4,8 @@ import { Link } from "react-router";
 import type { TRegistrySkill, TRegistrySource, TSkill } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { pluralize } from "@/utils/pluralize";
+import { skillPageUrl } from "../skill-url";
 import { missingTools, toolNames } from "./skill-sync-label";
-import { skillPageUrl } from "./skill-url";
 
 type Props = {
   skill: TRegistrySkill;

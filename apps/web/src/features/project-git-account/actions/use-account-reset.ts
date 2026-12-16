@@ -1,7 +1,7 @@
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";
 import { useResetRepositoryAccount } from "@/services/git/git";
-import { isUsingGlobalDefault } from "./git-account";
+import { isUsingGlobalDefault } from "../git-account";
 
 export function useAccountReset(projectId: string) {
   const resetMutation = useResetRepositoryAccount(projectId);

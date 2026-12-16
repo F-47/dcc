@@ -1,8 +1,8 @@
 import { KeyRound, PlugZap, Settings2 } from "lucide-react";
 import { Link } from "react-router";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import type { TSshActions } from "./actions/ssh-actions";
 import RemoteSwitchItems from "./remote-switch-items";
-import type { TSshActions } from "./ssh-actions";
 
 type Props = {
   canCheck: boolean;

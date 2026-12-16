@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TGitConnectionCheck } from "@dcc/shared";
 import { toast } from "@/components/ui/toast";
 import { useCheckRepositoryAccount } from "@/services/git/git";
-import { createRemote, createRepository } from "./git-account.test-data";
+import { createRemote, createRepository } from "../git-account.test-data";
 import { useConnectionCheck } from "./use-connection-check";
 
 vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));

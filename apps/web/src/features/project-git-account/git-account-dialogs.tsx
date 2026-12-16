@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import GitIdentityDialog from "../git-accounts/git-identity-dialog";
-import type { TGitAccountSelection } from "./use-git-account-selection";
+import type { TGitAccountSelection } from "./actions/use-git-account-selection";
 
 type Props = {
   repository: TRepositoryAccount;

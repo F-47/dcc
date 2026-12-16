@@ -12,7 +12,7 @@ import {
   isSameAccount,
   isUsingGlobalDefault,
   remotesAfterSelecting,
-} from "./git-account";
+} from "../git-account";
 import type { TGitAccountSelection } from "./use-git-account-selection";
 import type { TRemoteProtocol, useRemoteSwitch } from "./use-remote-switch";
 

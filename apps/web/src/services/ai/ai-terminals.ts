@@ -9,7 +9,7 @@ import {
   type TTerminalSession,
   type TTerminalTool,
 } from "@dcc/shared";
-import { askNotificationPermission } from "@/utils/browser-notifications";
+import { askNotificationPermission } from "@/utils/alerts/browser-notifications";
 import { api } from "../api/axios";
 import { createAgentSocket } from "../api/socket";
 import type { TApiEnvelope } from "../api/types";
