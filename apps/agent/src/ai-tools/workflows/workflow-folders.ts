@@ -1,7 +1,7 @@
 import type { TAiWorkflowTool } from '@dcc/shared';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { configHome } from '../config-home.js';
+import { configHome } from '../config-files/config-home.js';
 
 export type TWorkflowFolder = {
   tool: TAiWorkflowTool;

@@ -8,8 +8,8 @@ import {
   textOf,
   textsOf,
   unreadablePaths,
-} from '../config-file.js';
-import { maskedCommand, maskedUrl } from '../masked-secrets.js';
+} from '../config-files/config-file.js';
+import { maskedCommand, maskedUrl } from '../config-files/masked-secrets.js';
 
 export async function readAntigravityMcp(
   projectPath?: string,

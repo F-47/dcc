@@ -9,7 +9,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { nullIfMissing } from '../../common/file-checks.js';
-import { configHome } from '../config-home.js';
+import { configHome } from '../config-files/config-home.js';
 import { codexHome } from '../history/codex/skill-uses.js';
 
 const COPY_MARKER =

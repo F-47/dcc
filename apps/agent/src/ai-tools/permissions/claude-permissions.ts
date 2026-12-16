@@ -7,7 +7,7 @@ import type {
 } from '@dcc/shared';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { claudeProjectEntry } from '../claude-json.js';
+import { claudeProjectEntry } from '../config-files/claude-json.js';
 import {
   isRecord,
   readConfigFile,
@@ -15,7 +15,7 @@ import {
   textsOf,
   unreadablePaths,
   type TConfigFile,
-} from '../config-file.js';
+} from '../config-files/config-file.js';
 import { hooksFrom } from './settings-hooks.js';
 
 type TSettingsFile = {

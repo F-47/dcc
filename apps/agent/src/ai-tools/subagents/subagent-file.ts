@@ -1,7 +1,7 @@
 import type { TSubagentCreate } from '@dcc/shared';
 import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
 import { stringify as stringifyYaml } from 'yaml';
-import { splitFrontMatter, textOrNull } from '../front-matter.js';
+import { splitFrontMatter, textOrNull } from '../config-files/front-matter.js';
 
 export type TSubagentContent = {
   name: string | null;

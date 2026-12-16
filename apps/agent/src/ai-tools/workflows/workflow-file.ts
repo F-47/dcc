@@ -9,7 +9,7 @@ import {
   setFrontMatterValue,
   splitFrontMatter,
   textOrNull,
-} from '../front-matter.js';
+} from '../config-files/front-matter.js';
 
 const STEPS_MARKER = 'Do the steps below in order.';
 const CONTINUATION = '   ';

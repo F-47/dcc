@@ -1,5 +1,5 @@
 import { recordEntries, type TRecord } from './config-file.js';
-import { isSameFolder } from './history/session-folder.js';
+import { isSameFolder } from '../history/session-folder.js';
 
 export function claudeProjectEntry(
   claudeJson: TRecord | null,

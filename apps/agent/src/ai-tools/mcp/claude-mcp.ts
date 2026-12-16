@@ -6,7 +6,7 @@ import type {
 } from '@dcc/shared';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { claudeProjectEntry } from '../claude-json.js';
+import { claudeProjectEntry } from '../config-files/claude-json.js';
 import {
   keysOf,
   readConfigFile,
@@ -15,8 +15,8 @@ import {
   textsOf,
   unreadablePaths,
   type TRecord,
-} from '../config-file.js';
-import { maskedCommand, maskedUrl } from '../masked-secrets.js';
+} from '../config-files/config-file.js';
+import { maskedCommand, maskedUrl } from '../config-files/masked-secrets.js';
 
 const TRANSPORTS: Record<string, TMcpTransport> = {
   stdio: 'stdio',

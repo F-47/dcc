@@ -15,8 +15,8 @@ import {
   unreadablePaths,
   type TConfigFile,
   type TRecord,
-} from '../config-file.js';
-import { configHome } from '../config-home.js';
+} from '../config-files/config-file.js';
+import { configHome } from '../config-files/config-home.js';
 
 type TOpencodeFile = {
   scope: TPermissionScope;

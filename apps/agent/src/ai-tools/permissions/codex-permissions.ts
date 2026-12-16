@@ -14,7 +14,7 @@ import {
   unreadablePaths,
   type TConfigFile,
   type TRecord,
-} from '../config-file.js';
+} from '../config-files/config-file.js';
 import { codexHome } from '../history/codex/skill-uses.js';
 import { isSameFolder } from '../history/session-folder.js';
 import { readCodexRules, type TCodexRule } from './codex-rules.js';
