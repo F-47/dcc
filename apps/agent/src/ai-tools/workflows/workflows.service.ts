@@ -5,6 +5,7 @@ import {
   type TAiWorkflowCopy,
   type TAiWorkflowCreate,
   type TAiWorkflowTool,
+  type TAiWorkflowUpdate,
 } from '@dcc/shared';
 import {
   BadRequestException,
@@ -15,8 +16,13 @@ import {
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { nullIfMissing } from '../../common/file-checks.js';
+import { resolveRepositoryFile } from '../../common/repository-file.js';
 import { ProjectsService } from '../../projects/projects.service.js';
-import { parseWorkflow, writeWorkflowContent } from './workflow-file.js';
+import {
+  parseWorkflow,
+  updateWorkflowContent,
+  writeWorkflowContent,
+} from './workflow-file.js';
 import {
   workflowFilePath,
   workflowFolders,
@@ -54,6 +60,26 @@ export class WorkflowsService {
       },
     );
     return { ...workflow, path };
+  }
+
+  async update(
+    name: string,
+    tool: TAiWorkflowTool,
+    changes: TAiWorkflowUpdate,
+    projectId?: number,
+  ): Promise<TAiWorkflow> {
+    const workflow = {
+      ...(await this.findOne(name, tool, projectId)),
+      ...changes,
+    };
+    if (projectId !== undefined) {
+      const project = await this.projectsService.findOne(projectId);
+      await resolveRepositoryFile(project.path, workflow.path);
+    }
+    const content = await readFile(workflow.path, 'utf8');
+
+    await writeFile(workflow.path, updateWorkflowContent(content, workflow));
+    return workflow;
   }
 
   async copy(
