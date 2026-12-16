@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { pathExists } from '../common/file-checks.js';
 import { findPathFolders } from '../common/run-tool.js';
+import { FileCache } from './file-cache.js';
 import {
   installFor,
   KNOWN_AI_TOOLS,
@@ -14,6 +15,8 @@ const execFileAsync = promisify(execFile);
 
 const VERSION_TIMEOUT_MS = 10_000;
 const VERSION_PATTERN = /\d+\.\d+\.\d+[\w.+-]*/;
+
+const versions = new FileCache<string | null>(null);
 
 export function findAiTools(): Promise<TAiTool[]> {
   return Promise.all(KNOWN_AI_TOOLS.map(detect));
@@ -27,7 +30,9 @@ async function detect(tool: TKnownAiTool): Promise<TAiTool> {
     name: tool.name,
     command: tool.command,
     installed: path !== null,
-    version: path ? await readVersion(path) : null,
+    version: path
+      ? await versions.read(path, readVersion).catch(() => null)
+      : null,
     path,
     installCommand: installFor(tool).shown,
     docsUrl: tool.docsUrl,
@@ -52,12 +57,9 @@ export async function findCommand(command: string): Promise<string | null> {
 }
 
 async function readVersion(path: string): Promise<string | null> {
-  try {
-    const stdout = await runAiTool(path, ['--version'], VERSION_TIMEOUT_MS);
-    return stdout.match(VERSION_PATTERN)?.[0] ?? null;
-  } catch {
-    return null;
-  }
+  const stdout = await runAiTool(path, ['--version'], VERSION_TIMEOUT_MS);
+
+  return stdout.match(VERSION_PATTERN)?.[0] ?? null;
 }
 
 export async function runAiTool(

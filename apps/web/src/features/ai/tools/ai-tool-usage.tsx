@@ -15,6 +15,7 @@ const dollars = new Intl.NumberFormat(undefined, { style: "currency", currency: 
 function AiToolUsage({ usage, days, since }: Props) {
   const name = AI_TOOL_NAMES[usage.tool];
   const { breakdown } = usage;
+
   const historyIsShorter = usage.historySince !== null && usage.historySince > since;
 
   if (!usage.readable) {
@@ -34,7 +35,8 @@ function AiToolUsage({ usage, days, since }: Props) {
           {compact.format(breakdown ? breakdown.input + breakdown.output : usage.totalTokens)}
         </p>
         <p className="text-muted-foreground text-xs">
-          {breakdown ? "tokens in and out" : "tokens"} · {pluralize(usage.sessions, "session")}
+          {breakdown ? "tokens in and out" : "tokens"} ·{" "}
+          <span className="text-foreground">{pluralize(usage.sessions, "session")}</span>
         </p>
       </div>
 

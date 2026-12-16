@@ -1,8 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { readSqlite, tableNames } from '../sqlite.js';
-import { firstOpencodeSessionAt, opencodeDatabasePath } from './skill-uses.js';
+import { firstOpencodeSessionAt } from './database.js';
 import {
-  NO_TOKENS,
   numberOr0,
   sumBreakdown,
   type TTokenHistory,
@@ -56,8 +55,8 @@ const MESSAGES_SQL = `
   left join session_v2 s on s.id = m.session_id
   where m.type in ('assistant', 'compaction')`;
 
-export function readOpencodeTokens(): TTokenHistory {
-  return readSqlite(opencodeDatabasePath(), NO_TOKENS, (db) => {
+export function readOpencodeTokens(path: string): TTokenHistory | null {
+  return readSqlite<TTokenHistory | null>(path, null, (db) => {
     const tables = tableNames(db);
     const rows = queryRows(
       db,

@@ -15,8 +15,8 @@ import { readClaudePlan } from './history/claude/plan.js';
 import { readClaudeTokens } from './history/claude/tokens.js';
 import { readCodexPlan } from './history/codex/plan.js';
 import { readCodexTokens } from './history/codex/tokens.js';
-import { readOpencodeTokens } from './history/opencode/tokens.js';
-import { FileUsageCache } from './history/history-files.js';
+import { FileCache } from './file-cache.js';
+import { OpencodeCache } from './history/opencode/database.js';
 import { isInsideFolder } from './history/session-folder.js';
 import {
   NO_TOKENS,
@@ -30,7 +30,8 @@ type TRange = { since: number; days: string[] };
 
 @Injectable()
 export class AiUsageService {
-  private readonly claudeFiles = new FileUsageCache<TTokenHistory>(NO_TOKENS);
+  private readonly claudeFiles = new FileCache<TTokenHistory>(NO_TOKENS);
+  private readonly opencode = new OpencodeCache('tokens', NO_TOKENS);
 
   constructor(private readonly projectsService: ProjectsService) {}
 
@@ -39,14 +40,17 @@ export class AiUsageService {
     fresh: boolean,
     folder?: string,
   ): Promise<TAiUsageReport> {
-    if (fresh) this.claudeFiles.clear();
+    if (fresh) {
+      this.claudeFiles.clear();
+      this.opencode.clear();
+    }
 
     const range = lastDays(days);
     const inFolder = (history: TTokenHistory) =>
       folder ? onlyInFolder(history, folder) : history;
-    const opencode = readOpencodeTokens();
-    const [claude, codex, claudePlan, codexPlan] = await Promise.all([
+    const [claude, opencode, codex, claudePlan, codexPlan] = await Promise.all([
       this.readClaude(),
+      this.opencode.read(),
       readCodexTokens(),
       readClaudePlan(),
       readCodexPlan(),
@@ -57,7 +61,9 @@ export class AiUsageService {
       since: new Date(range.since).toISOString(),
       tools: [
         summarize('claude-code', inFolder(claude), range, claudePlan),
-        summarize('opencode', inFolder(opencode), range, null),
+        opencode
+          ? summarize('opencode', inFolder(opencode), range, null)
+          : unreadable('opencode'),
         summarize('codex', inFolder(codex), range, codexPlan),
         unreadable('antigravity'),
       ],
@@ -115,10 +121,13 @@ function dayKey(at: number): string {
 }
 
 function onlyInFolder(history: TTokenHistory, folder: string): TTokenHistory {
+  const folders = new Set(history.records.map((record) => record.cwd));
+  const inside = new Set(
+    [...folders].filter((cwd) => cwd !== null && isInsideFolder(cwd, folder)),
+  );
+
   return {
-    records: history.records.filter(
-      (record) => record.cwd !== null && isInsideFolder(record.cwd, folder),
-    ),
+    records: history.records.filter((record) => inside.has(record.cwd)),
     firstAt: history.firstAt,
   };
 }
