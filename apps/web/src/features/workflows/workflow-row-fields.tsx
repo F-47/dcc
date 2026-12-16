@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
 import type { TWorkflowPayload } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
+import { Field, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -56,7 +56,6 @@ function WorkflowRowFields({
   onRemove,
 }: Props) {
   const row = useWatch({ control: form.control, name: `steps.${index}` });
-  const errors = form.formState.errors.steps?.[index];
 
   const hasProject = row.projectId !== "" && row.projectId !== NO_PROJECT;
   const scriptsQuery = useGetProjectScripts(hasProject ? row.projectId : "");
@@ -73,27 +72,29 @@ function WorkflowRowFields({
     { value: CUSTOM_COMMAND, label: "Custom command" },
   ];
 
-  const handleProjectChange = (value: string | null) => {
-    form.setValue(`steps.${index}.projectId`, value ?? "", { shouldValidate: true });
-    form.setValue(`steps.${index}.target`, "");
-    form.setValue(`steps.${index}.cwd`, "");
-  };
-
   return (
     <li className="border-border bg-card grid gap-3 rounded-lg border p-3 md:grid-cols-[2rem_minmax(0,12rem)_minmax(0,14rem)_minmax(0,1fr)_auto] md:items-start">
       <span className="text-muted-foreground pt-2 text-sm tabular-nums">{index + 1}.</span>
 
-      <div className="space-y-1">
-        <Controller
-          control={form.control}
-          name={`steps.${index}.projectId`}
-          render={({ field }) => (
+      <Controller
+        name={`steps.${index}.projectId`}
+        control={form.control}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid} className="gap-1">
             <Select
               items={[{ value: NO_PROJECT, label: "(no project)" }, ...projectOptions]}
               value={field.value}
-              onValueChange={handleProjectChange}
+              onValueChange={(value) => {
+                form.setValue(`steps.${index}.projectId`, value ?? "", { shouldValidate: true });
+                form.setValue(`steps.${index}.target`, "");
+                form.setValue(`steps.${index}.cwd`, "");
+              }}
             >
-              <SelectTrigger className="w-full" aria-label={`Row ${index + 1} project`}>
+              <SelectTrigger
+                className="w-full"
+                aria-label={`Row ${index + 1} project`}
+                aria-invalid={fieldState.invalid}
+              >
                 <SelectValue placeholder="Project" />
               </SelectTrigger>
               <SelectContent>
@@ -106,21 +107,22 @@ function WorkflowRowFields({
                 ))}
               </SelectContent>
             </Select>
-          )}
-        />
-        {errors?.projectId && <FieldError errors={[errors.projectId]} />}
-      </div>
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
 
-      <div className="space-y-1">
-        {hasProject ? (
-          <Controller
-            control={form.control}
-            name={`steps.${index}.target`}
-            render={({ field }) => (
+      {hasProject ? (
+        <Controller
+          name={`steps.${index}.target`}
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid} className="gap-1">
               <Select items={scriptOptions} value={field.value} onValueChange={(value) => field.onChange(value ?? "")}>
                 <SelectTrigger
                   className="w-full"
                   aria-label={`Row ${index + 1} script`}
+                  aria-invalid={fieldState.invalid}
                   disabled={scriptsQuery.isPending}
                 >
                   <SelectValue placeholder={scriptsQuery.isPending ? "Loading scripts..." : "Script"} />
@@ -140,30 +142,38 @@ function WorkflowRowFields({
                   <SelectItem value={CUSTOM_COMMAND}>Custom command</SelectItem>
                 </SelectContent>
               </Select>
-            )}
-          />
-        ) : (
-          <p className="text-muted-foreground pt-2 text-sm">
-            {row.projectId === NO_PROJECT ? "Custom command" : "Pick a project first"}
-          </p>
-        )}
-        {errors?.target && <FieldError errors={[errors.target]} />}
-      </div>
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+      ) : (
+        <p className="text-muted-foreground pt-2 text-sm">
+          {row.projectId === NO_PROJECT ? "Custom command" : "Pick a project first"}
+        </p>
+      )}
 
       <div className="space-y-2">
         {isCustomRow(row) && (
           <div className="space-y-1">
-            <Input
-              placeholder="e.g. npx prisma studio"
-              className="font-mono"
-              aria-label={`Row ${index + 1} command`}
-              aria-invalid={Boolean(errors?.command)}
-              {...form.register(`steps.${index}.command`)}
-            />
-            {errors?.command && <FieldError errors={[errors.command]} />}
             <Controller
+              name={`steps.${index}.command`}
               control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid} className="gap-1">
+                  <Input
+                    {...field}
+                    placeholder="e.g. npx prisma studio"
+                    className="font-mono"
+                    aria-label={`Row ${index + 1} command`}
+                    aria-invalid={fieldState.invalid}
+                  />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+            <Controller
               name={`steps.${index}.runIn`}
+              control={form.control}
               render={({ field }) => (
                 <Select items={RUN_IN_OPTIONS} value={field.value} onValueChange={field.onChange}>
                   <SelectTrigger size="sm" className="w-fit text-xs" aria-label={`Row ${index + 1} runs`}>
@@ -224,29 +234,42 @@ function WorkflowRowFields({
 function FolderField({ form, index }: Pick<Props, "form" | "index">) {
   const browseController = useRef<AbortController | null>(null);
 
-  const browse = async () => {
-    browseController.current?.abort();
-    const controller = new AbortController();
-    browseController.current = controller;
-
-    try {
-      const folder = await selectProjectFolder(controller.signal);
-      if (folder) form.setValue(`steps.${index}.cwd`, folder, { shouldDirty: true });
-    } catch (error) {
-      if (controller.signal.aborted) return;
-      toast.add({ title: "Couldn't open the folder picker", description: describeApiError(error, ""), type: "error" });
-    }
-  };
-
   return (
     <div className="flex gap-2">
-      <Input
-        placeholder="Runs in your home folder"
-        className="font-mono text-xs"
-        aria-label={`Row ${index + 1} folder`}
-        {...form.register(`steps.${index}.cwd`)}
+      <Controller
+        name={`steps.${index}.cwd`}
+        control={form.control}
+        render={({ field }) => (
+          <Input
+            {...field}
+            placeholder="Runs in your home folder"
+            className="font-mono text-xs"
+            aria-label={`Row ${index + 1} folder`}
+          />
+        )}
       />
-      <Button type="button" variant="outline" size="sm" onClick={browse}>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={async () => {
+          browseController.current?.abort();
+          const controller = new AbortController();
+          browseController.current = controller;
+
+          try {
+            const folder = await selectProjectFolder(controller.signal);
+            if (folder) form.setValue(`steps.${index}.cwd`, folder, { shouldDirty: true });
+          } catch (error) {
+            if (controller.signal.aborted) return;
+            toast.add({
+              title: "Couldn't open the folder picker",
+              description: describeApiError(error, ""),
+              type: "error",
+            });
+          }
+        }}
+      >
         <FolderOpen className="size-4" />
         Browse
       </Button>
