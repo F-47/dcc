@@ -1,6 +1,7 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Trash2 } from "lucide-react";
-import { useState } from "react";
-import { BOOKMARK_NOTE_MAX } from "@dcc/shared";
+import { Controller, useForm } from "react-hook-form";
+import { BOOKMARK_NOTE_MAX, updateBookmarkPayloadSchema, type TUpdateBookmarkPayload } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Field, FieldError } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import type { TLineRange } from "@/utils/code-url";
 import { describeLines } from "./bookmark-url";
@@ -37,7 +39,10 @@ function BookmarkNoteDialog({
   onRemove,
   onOpenChange,
 }: Props) {
-  const [note, setNote] = useState(initialNote ?? "");
+  const form = useForm<TUpdateBookmarkPayload>({
+    resolver: zodResolver(updateBookmarkPayloadSchema),
+    defaultValues: { note: initialNote ?? "" },
+  });
   const lines = describeLines(range);
 
   return (
@@ -51,20 +56,24 @@ function BookmarkNoteDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form
-          className="space-y-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            onSave(note.trim());
-          }}
-        >
-          <Textarea
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            maxLength={BOOKMARK_NOTE_MAX}
-            placeholder="Optional note, e.g. “auth flow starts here”"
-            aria-label="Note"
-            autoFocus
+        <form className="space-y-4" noValidate onSubmit={form.handleSubmit(({ note }) => onSave(note?.trim() ?? ""))}>
+          <Controller
+            name="note"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <Textarea
+                  {...field}
+                  value={field.value ?? ""}
+                  maxLength={BOOKMARK_NOTE_MAX}
+                  placeholder="Optional note, e.g. “auth flow starts here”"
+                  aria-label="Note"
+                  aria-invalid={fieldState.invalid}
+                  autoFocus
+                />
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </Field>
+            )}
           />
 
           <DialogFooter className={onRemove ? "sm:justify-between" : undefined}>

@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import {
   gitCommitIdentitySchema,
   type TGitAccount,
@@ -8,7 +8,7 @@ import {
   type TGitIdentityOption,
 } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
@@ -33,15 +33,9 @@ function GitIdentityForm({ account, onClose, onSaved }: Props) {
     },
   });
 
-  const errors = form.formState.errors;
   const accountOption = options.find((option) => !option.isFallback);
   const hasAccountOptions = accountOption !== undefined;
   const isPending = setIdentityMutation.isPending;
-
-  const handlePick = ({ name, email }: TGitIdentityOption) => {
-    form.setValue("name", name, { shouldDirty: true, shouldValidate: true });
-    form.setValue("email", email, { shouldDirty: true, shouldValidate: true });
-  };
 
   // A first identity starts from what the site reports, unless something was typed meanwhile.
   useEffect(() => {
@@ -71,23 +65,37 @@ function GitIdentityForm({ account, onClose, onSaved }: Props) {
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
-      <Field>
-        <FieldLabel htmlFor="name">Name</FieldLabel>
-        <Input id="name" {...form.register("name")} placeholder="Ada Lovelace" aria-invalid={Boolean(errors.name)} />
-        {errors.name && <FieldError errors={[errors.name]} />}
-      </Field>
-
-      <Field>
-        <FieldLabel htmlFor="email">Email</FieldLabel>
-        <Input
-          id="email"
-          type="email"
-          {...form.register("email")}
-          placeholder="ada@example.com"
-          aria-invalid={Boolean(errors.email)}
+      <FieldGroup className="gap-4">
+        <Controller
+          name="name"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="name">Name</FieldLabel>
+              <Input {...field} id="name" placeholder="Ada Lovelace" aria-invalid={fieldState.invalid} />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
         />
-        {errors.email && <FieldError errors={[errors.email]} />}
-      </Field>
+
+        <Controller
+          name="email"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="email">Email</FieldLabel>
+              <Input
+                {...field}
+                id="email"
+                type="email"
+                placeholder="ada@example.com"
+                aria-invalid={fieldState.invalid}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+      </FieldGroup>
 
       <div className="h-38 space-y-2">
         {isLoadingOptions && <IdentityOptionsSkeleton host={account.host} />}
@@ -101,7 +109,10 @@ function GitIdentityForm({ account, onClose, onSaved }: Props) {
         <IdentityOptions
           label={hasAccountOptions ? `From ${account.host}` : "Your global Git identity, if it belongs to this account"}
           options={options}
-          onPick={handlePick}
+          onPick={({ name, email }) => {
+            form.setValue("name", name, { shouldDirty: true, shouldValidate: true });
+            form.setValue("email", email, { shouldDirty: true, shouldValidate: true });
+          }}
         />
       </div>
 

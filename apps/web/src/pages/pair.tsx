@@ -1,13 +1,21 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
+import { pairPayloadSchema, type TPairPayload } from "@dcc/shared";
+import { Button } from "@/components/ui/button";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { pair } from "@/services/auth";
 import { describeApiError } from "@/services/axios";
 
 function PairPage() {
-  const [code, setCode] = useState("");
   const navigate = useNavigate();
+  const form = useForm<TPairPayload>({
+    resolver: zodResolver(pairPayloadSchema),
+    defaultValues: { code: "" },
+  });
 
   const mutation = useMutation({
     mutationFn: pair,
@@ -50,37 +58,35 @@ function PairPage() {
           <p className="text-muted-foreground mt-3 text-xs">The code expires after 5 minutes.</p>
         </div>
 
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (/^\d{6}$/.test(code)) mutation.mutate(code);
-          }}
-        >
-          <label htmlFor="pairing-code" className="text-foreground mb-2 block text-sm font-medium">
-            Pairing code
-          </label>
-          <input
-            id="pairing-code"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            placeholder="000000"
-            value={code}
-            onChange={(event) => {
-              setCode(event.target.value.replace(/\D/g, "").slice(0, 6));
-              mutation.reset();
-            }}
-            className="border-input focus:border-ring focus:ring-ring/20 text-foreground w-full rounded-lg border px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] transition outline-none"
+        <form noValidate onSubmit={form.handleSubmit(({ code }) => mutation.mutate(code))} className="grid gap-5">
+          <Controller
+            name="code"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="pairing-code">Pairing code</FieldLabel>
+                <Input
+                  {...field}
+                  id="pairing-code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  placeholder="000000"
+                  onChange={(event) => {
+                    field.onChange(event.target.value.replace(/\D/g, ""));
+                    mutation.reset();
+                  }}
+                  className="h-auto px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] md:text-2xl"
+                  aria-invalid={fieldState.invalid}
+                />
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </Field>
+            )}
           />
 
-          <button
-            type="submit"
-            disabled={code.length !== 6 || mutation.isPending}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground mt-5 w-full rounded-lg px-4 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
-          >
+          <Button type="submit" disabled={mutation.isPending} className="h-auto w-full py-3">
             {mutation.isPending ? "Connecting..." : "Connect agent"}
-          </button>
+          </Button>
         </form>
       </div>
     </main>

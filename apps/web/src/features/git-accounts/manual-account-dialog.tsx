@@ -1,9 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { manualGitAccountSchema, type TGitAccount, type TManualGitAccountPayload } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/axios";
@@ -62,30 +62,27 @@ function ManualAccountForm({ account, onClose }: Pick<Props, "account" | "onClos
     },
   });
 
-  const errors = form.formState.errors;
-
-  const handleSuccess = ({ username, host }: TGitAccount) => {
-    toast.add({
-      title: account ? "Git account updated" : "Git account added",
-      description: account
-        ? `${username} on ${host} was saved. Select it again in projects that use it.`
-        : `Choose ${username} on ${host} in a project, then check its connection.`,
-      type: "success",
-    });
-
-    onClose();
-  };
-
-  const handleError = (error: Error) => {
-    toast.add({
-      title: "Error saving Git account",
-      description: describeApiError(error, "Couldn't save the Git account"),
-      type: "error",
-    });
-  };
-
   const onSubmit = (payload: TManualGitAccountPayload) => {
-    const options = { onSuccess: handleSuccess, onError: handleError };
+    const options = {
+      onSuccess: ({ username, host }: TGitAccount) => {
+        toast.add({
+          title: account ? "Git account updated" : "Git account added",
+          description: account
+            ? `${username} on ${host} was saved. Select it again in projects that use it.`
+            : `Choose ${username} on ${host} in a project, then check its connection.`,
+          type: "success",
+        });
+
+        onClose();
+      },
+      onError: (error: Error) => {
+        toast.add({
+          title: "Error saving Git account",
+          description: describeApiError(error, "Couldn't save the Git account"),
+          type: "error",
+        });
+      },
+    };
 
     if (account) updateMutation.mutate({ account, payload }, options);
     else addMutation.mutate(payload, options);
@@ -93,19 +90,28 @@ function ManualAccountForm({ account, onClose }: Pick<Props, "account" | "onClos
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
-      {FIELDS.map(({ name, label, placeholder }) => (
-        <Field key={name}>
-          <FieldLabel htmlFor={name}>{label}</FieldLabel>
-          <Input
-            id={name}
-            type={name === "email" ? "email" : "text"}
-            {...form.register(name)}
-            placeholder={placeholder}
-            aria-invalid={Boolean(errors[name])}
+      <FieldGroup className="gap-4">
+        {FIELDS.map(({ name, label, placeholder }) => (
+          <Controller
+            key={name}
+            name={name}
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={name}>{label}</FieldLabel>
+                <Input
+                  {...field}
+                  id={name}
+                  type={name === "email" ? "email" : "text"}
+                  placeholder={placeholder}
+                  aria-invalid={fieldState.invalid}
+                />
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </Field>
+            )}
           />
-          {errors[name] && <FieldError errors={[errors[name]]} />}
-        </Field>
-      ))}
+        ))}
+      </FieldGroup>
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" disabled={isPending} onClick={onClose}>
