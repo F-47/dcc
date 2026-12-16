@@ -7,7 +7,7 @@ import EmptyState from "@/components/states/empty-state";
 import QueryFallback from "@/components/states/query-fallback";
 import ProjectBookmarksSection from "@/features/bookmarks/project-bookmarks-section";
 import DockerPanel from "@/features/docker/docker-panel";
-import { useGetProjectById } from "@/services/projects";
+import { useGetProjectById } from "@/services/projects/projects";
 import { formatDate } from "@/utils/date";
 import { TONES } from "@/utils/tone";
 

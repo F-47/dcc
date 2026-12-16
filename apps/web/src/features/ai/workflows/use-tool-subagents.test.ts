@@ -1,10 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TSubagent } from "@dcc/shared";
-import { useGetSubagents } from "@/services/ai";
+import { useGetSubagents } from "@/services/ai/ai";
 import { useToolSubagentNames } from "./use-tool-subagents";
 
-vi.mock("@/services/ai", () => ({ useGetSubagents: vi.fn() }));
+vi.mock("@/services/ai/ai", () => ({ useGetSubagents: vi.fn() }));
 
 const agent = (name: string, tools: TSubagent["tools"]) => ({ name, tools }) as TSubagent;
 

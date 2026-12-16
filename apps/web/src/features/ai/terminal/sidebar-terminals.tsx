@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { useMatch } from "react-router";
 import { TERMINAL_TOOL_NAMES } from "@dcc/shared";
 import { useTerminalDrawer } from "@/hooks/use-terminal-drawer";
-import { useGetTerminals } from "@/services/ai-terminals";
+import { useGetTerminals } from "@/services/ai/ai-terminals";
 import StartTerminal from "./start-terminal";
 import { terminalPlace } from "./terminal-place";
 import TerminalStatus from "./terminal-status";

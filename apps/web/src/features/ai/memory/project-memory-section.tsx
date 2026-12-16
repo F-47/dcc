@@ -7,8 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
-import { useGetProjectMemory, useOpenMemoryFolder, useRemoveMemory } from "@/services/ai-memory";
-import { describeApiError } from "@/services/axios";
+import { useGetProjectMemory, useOpenMemoryFolder, useRemoveMemory } from "@/services/ai/ai-memory";
+import { describeApiError } from "@/services/api/axios";
 import MemoryEditDialog from "./memory-edit-dialog";
 
 type Props = {

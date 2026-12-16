@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createQueryWrapper } from "@/query-test-wrapper";
-import { api } from "./axios";
+import { api } from "./api/axios";
 import { useCreateTodo, useDeleteTodo, useGetTodos } from "./todos";
 
 const envelope = (data: unknown) => ({ data: { data } }) as never;

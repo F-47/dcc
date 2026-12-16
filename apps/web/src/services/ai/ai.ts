@@ -21,8 +21,8 @@ import type {
   TSubagentModels,
   TSubagentRemoveResult,
 } from "@dcc/shared";
-import { api } from "./axios";
-import type { TApiEnvelope } from "./types";
+import { api } from "../api/axios";
+import type { TApiEnvelope } from "../api/types";
 
 const aiKeys = {
   tools: ["ai", "tools"] as const,

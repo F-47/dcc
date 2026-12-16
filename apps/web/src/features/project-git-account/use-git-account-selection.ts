@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import type { TGitAccount, TRepositoryAccount } from "@dcc/shared";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
-import { useSelectRepositoryAccount } from "@/services/git";
+import { describeApiError } from "@/services/api/axios";
+import { useSelectRepositoryAccount } from "@/services/git/git";
 
 export type TGitAccountSelection = ReturnType<typeof useGitAccountSelection>;
 

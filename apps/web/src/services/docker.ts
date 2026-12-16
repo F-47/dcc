@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { TDockerOverview } from "@dcc/shared";
-import { api } from "./axios";
-import type { TApiEnvelope } from "./types";
+import { api } from "./api/axios";
+import type { TApiEnvelope } from "./api/types";
 
 const dockerKeys = {
   overview: (projectId: string) => ["projects", projectId, "docker"] as const,

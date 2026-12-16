@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type Query } from "@tanstack/react-query";
 import type { TDevServer, TStartDevServerPayload } from "@dcc/shared";
-import { api } from "./axios";
-import type { TApiEnvelope } from "./types";
+import { api } from "../api/axios";
+import type { TApiEnvelope } from "../api/types";
 
 export const devServerKeys = {
   all: ["dev-servers"] as const,

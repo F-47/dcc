@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { TAgentStatus } from "@dcc/shared";
-import { api } from "./axios";
-import type { TApiEnvelope } from "./types";
+import { api } from "./api/axios";
+import type { TApiEnvelope } from "./api/types";
 
 const healthKeys = {
   agent: ["agent", "health"] as const,

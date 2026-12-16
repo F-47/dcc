@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TOpenFileInEditorPayload, TOpenInEditorPayload, TProjectEditors, TProjectWebLinks } from "@dcc/shared";
-import { api } from "./axios";
+import { api } from "../api/axios";
+import type { TApiEnvelope } from "../api/types";
 import { projectKeys } from "./projects";
-import type { TApiEnvelope } from "./types";
 
 const editorKeys = {
   project: (projectId: string) => ["projects", projectId, "editors"] as const,

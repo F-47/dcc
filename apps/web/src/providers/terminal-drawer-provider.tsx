@@ -6,7 +6,7 @@ import {
   type TTerminalDrawer,
   type TTerminalSnapPoint,
 } from "@/hooks/use-terminal-drawer";
-import { useClearTerminalAlert, useGetTerminalAlerts } from "@/services/ai-terminals";
+import { useClearTerminalAlert, useGetTerminalAlerts } from "@/services/ai/ai-terminals";
 import { setDocumentBadge } from "@/utils/document-title";
 
 const NO_ALERTS: TTerminalDrawer["alerts"] = new Map();

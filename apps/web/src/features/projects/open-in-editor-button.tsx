@@ -11,8 +11,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
-import { useGetProjectEditors, useGetProjectWebLinks, useOpenInEditor, useOpenInTerminal } from "@/services/editors";
+import { describeApiError } from "@/services/api/axios";
+import {
+  useGetProjectEditors,
+  useGetProjectWebLinks,
+  useOpenInEditor,
+  useOpenInTerminal,
+} from "@/services/projects/editors";
 import WebLinkItems from "./web-link-items";
 
 type Props = {

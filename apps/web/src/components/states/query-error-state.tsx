@@ -1,7 +1,7 @@
 import { AlertCircle, ArrowLeft, RotateCcw } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
-import { describeApiError } from "@/services/axios";
+import { describeApiError } from "@/services/api/axios";
 
 type Props = {
   title: string;

@@ -10,9 +10,9 @@ import {
   type TTerminalTool,
 } from "@dcc/shared";
 import { askNotificationPermission } from "@/utils/browser-notifications";
-import { api } from "./axios";
-import { createAgentSocket } from "./socket";
-import type { TApiEnvelope } from "./types";
+import { api } from "../api/axios";
+import { createAgentSocket } from "../api/socket";
+import type { TApiEnvelope } from "../api/types";
 
 const terminalKeys = {
   sessions: ["ai", "terminals"] as const,

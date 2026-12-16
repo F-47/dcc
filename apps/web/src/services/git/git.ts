@@ -11,10 +11,10 @@ import type {
   TSelectGitAccountPayload,
   TSwitchRemoteProtocolPayload,
 } from "@dcc/shared";
-import { api } from "./axios";
+import { api } from "../api/axios";
+import type { TApiEnvelope } from "../api/types";
+import { projectKeys } from "../projects/projects";
 import { sshKeyKeys } from "./git-ssh-keys";
-import { projectKeys } from "./projects";
-import type { TApiEnvelope } from "./types";
 
 const gitKeys = {
   overview: (projectId: string) => ["projects", projectId, "git", "overview"] as const,

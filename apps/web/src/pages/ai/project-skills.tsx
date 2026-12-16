@@ -2,7 +2,7 @@ import { useParams } from "react-router";
 import SectionError from "@/components/states/section-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import SkillsSection from "@/features/ai/skills/skills-section";
-import { useGetProjectAi } from "@/services/ai";
+import { useGetProjectAi } from "@/services/ai/ai";
 
 function ProjectSkillsPage() {
   const { projectId = "" } = useParams();

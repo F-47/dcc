@@ -6,8 +6,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Field, FieldError } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { useUpdateMemory } from "@/services/ai-memory";
-import { describeApiError } from "@/services/axios";
+import { useUpdateMemory } from "@/services/ai/ai-memory";
+import { describeApiError } from "@/services/api/axios";
 
 type Props = {
   entry: TMemoryEntry;

@@ -5,7 +5,7 @@ import { devServerCommandLine, devServerLabel, type TDevServer } from "@dcc/shar
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { TDevServerAction } from "@/services/dev-servers";
+import type { TDevServerAction } from "@/services/dev-servers/dev-servers";
 import { formatDate } from "@/utils/date";
 import { devServerLogsUrl } from "@/utils/dev-server-url";
 import DevServerStatusBadge from "./dev-server-status-badge";

@@ -1,12 +1,12 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "@/components/ui/toast";
-import { useResetRepositoryAccount } from "@/services/git";
+import { useResetRepositoryAccount } from "@/services/git/git";
 import { createRepository } from "./git-account.test-data";
 import { useAccountReset } from "./use-account-reset";
 
 vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
-vi.mock("@/services/git", () => ({ useResetRepositoryAccount: vi.fn() }));
+vi.mock("@/services/git/git", () => ({ useResetRepositoryAccount: vi.fn() }));
 
 const resetAccount = vi.fn();
 

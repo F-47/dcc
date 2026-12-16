@@ -8,10 +8,10 @@ import type {
   TSshKeyUsage,
   TTrustSshHostPayload,
 } from "@dcc/shared";
-import { api } from "./axios";
+import { api } from "../api/axios";
+import type { TApiEnvelope } from "../api/types";
+import { projectKeys } from "../projects/projects";
 import { gitAccountKeys } from "./git-accounts";
-import { projectKeys } from "./projects";
-import type { TApiEnvelope } from "./types";
 
 export const sshKeyKeys = {
   all: ["git-ssh-keys"] as const,

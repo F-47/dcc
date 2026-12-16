@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { TFileContent, TFileEntry, TFilePaths } from "@dcc/shared";
-import { api } from "./axios";
-import type { TApiEnvelope } from "./types";
+import { api } from "../api/axios";
+import type { TApiEnvelope } from "../api/types";
 
 const fileKeys = {
   folder: (projectId: string, dir: string) => ["projects", projectId, "files", "folder", dir] as const,

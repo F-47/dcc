@@ -11,7 +11,7 @@ import SubagentCopyDialog from "@/features/ai/subagents/subagent-copy-dialog";
 import SubagentCreateDialog from "@/features/ai/subagents/subagent-create-dialog";
 import { missingToolsOf } from "@/features/ai/subagents/subagent-missing-tools";
 import AiToolIcon from "@/features/ai/tools/ai-tool-icon";
-import { useGetSubagents } from "@/services/ai";
+import { useGetSubagents } from "@/services/ai/ai";
 
 const BUILT_IN_DOCS: Record<Exclude<TAiToolId, "claude-code">, string> = {
   opencode: "https://opencode.ai/docs/agents/#built-ins",

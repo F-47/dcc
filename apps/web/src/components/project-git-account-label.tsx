@@ -2,9 +2,9 @@ import { cn } from "cn";
 import { CircleUser } from "lucide-react";
 import type { TGetProject } from "@dcc/shared";
 import { describeCurrentAccount } from "@/features/project-git-account/git-account";
-import type { ApiError } from "@/services/axios";
-import { useGetRepositoryAccount } from "@/services/git";
-import { useGetGitAccounts, useGetGlobalGitDefault } from "@/services/git-accounts";
+import type { ApiError } from "@/services/api/axios";
+import { useGetRepositoryAccount } from "@/services/git/git";
+import { useGetGitAccounts, useGetGlobalGitDefault } from "@/services/git/git-accounts";
 
 type Props = {
   project: TGetProject;

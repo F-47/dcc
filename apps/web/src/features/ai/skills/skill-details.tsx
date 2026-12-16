@@ -2,8 +2,8 @@ import { FolderOpen } from "lucide-react";
 import { AI_TOOL_NAMES, type TAiToolId, type TSkill, type TSkillUsageReport } from "@dcc/shared";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/toast";
-import { useOpenSkillFolder } from "@/services/ai";
-import { describeApiError } from "@/services/axios";
+import { useOpenSkillFolder } from "@/services/ai/ai";
+import { describeApiError } from "@/services/api/axios";
 import { describeSkillUsage, findSkillUsage } from "./skill-usage-label";
 
 type Props = {

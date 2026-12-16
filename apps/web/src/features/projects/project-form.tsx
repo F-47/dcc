@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
-import { selectProjectFolder, useCreateProject, useUpdateProject } from "@/services/projects";
+import { describeApiError } from "@/services/api/axios";
+import { selectProjectFolder, useCreateProject, useUpdateProject } from "@/services/projects/projects";
 
 type Props = {
   project?: TGetProject;

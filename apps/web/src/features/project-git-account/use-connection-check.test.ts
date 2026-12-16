@@ -2,12 +2,12 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TGitConnectionCheck } from "@dcc/shared";
 import { toast } from "@/components/ui/toast";
-import { useCheckRepositoryAccount } from "@/services/git";
+import { useCheckRepositoryAccount } from "@/services/git/git";
 import { createRemote, createRepository } from "./git-account.test-data";
 import { useConnectionCheck } from "./use-connection-check";
 
 vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
-vi.mock("@/services/git", () => ({ useCheckRepositoryAccount: vi.fn() }));
+vi.mock("@/services/git/git", () => ({ useCheckRepositoryAccount: vi.fn() }));
 
 const checkConnection = vi.fn();
 

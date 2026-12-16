@@ -3,7 +3,7 @@ import PageIntro from "@/components/page-intro";
 import SectionError from "@/components/states/section-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import SkillsSection from "@/features/ai/skills/skills-section";
-import { useGetSkills } from "@/services/ai";
+import { useGetSkills } from "@/services/ai/ai";
 
 function SkillsPage() {
   const skillsQuery = useGetSkills();

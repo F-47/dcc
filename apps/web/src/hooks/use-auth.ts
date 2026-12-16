@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { clearToken, getToken } from "@/services/api/token-storage";
 import { me } from "@/services/auth";
-import { clearToken, getToken } from "@/services/token-storage";
 
 export function useAuth() {
   const token = getToken();

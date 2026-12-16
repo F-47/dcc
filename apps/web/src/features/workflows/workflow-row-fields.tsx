@@ -16,8 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
-import { selectProjectFolder, useGetProjectScripts } from "@/services/projects";
+import { describeApiError } from "@/services/api/axios";
+import { selectProjectFolder, useGetProjectScripts } from "@/services/projects/projects";
 import {
   CUSTOM_COMMAND,
   isCustomRow,

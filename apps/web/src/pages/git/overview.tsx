@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button";
 import BookmarkStar from "@/features/bookmarks/bookmark-star";
 import ChangedFileRow from "@/features/git/changed-file-row";
 import { primaryChangeCode } from "@/features/git/git-status";
-import { useGetGitOverview } from "@/services/git";
-import { useGetProjectById } from "@/services/projects";
+import { useGetGitOverview } from "@/services/git/git";
+import { useGetProjectById } from "@/services/projects/projects";
 import { formatDate } from "@/utils/date";
 import { STATE_TONES, TONES } from "@/utils/tone";
 

@@ -3,7 +3,7 @@ import { AI_TOOL_IDS, AI_TOOL_NAMES } from "@dcc/shared";
 import SectionError from "@/components/states/section-error";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useGetAiUsage } from "@/services/ai";
+import { useGetAiUsage } from "@/services/ai/ai";
 import AiToolIcon from "./ai-tool-icon";
 import AiToolUsage from "./ai-tool-usage";
 import UsageDaysSwitch from "./usage-days-switch";

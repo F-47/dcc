@@ -3,8 +3,8 @@ import SectionError from "@/components/states/section-error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
-import { useCopyInstructions, useGetGlobalInstructions, useOpenInstructions } from "@/services/ai-memory";
-import { describeApiError } from "@/services/axios";
+import { useCopyInstructions, useGetGlobalInstructions, useOpenInstructions } from "@/services/ai/ai-memory";
+import { describeApiError } from "@/services/api/axios";
 import AiToolIcon from "../tools/ai-tool-icon";
 
 const STATUS_TEXT: Record<TInstructionsStatus, string> = {

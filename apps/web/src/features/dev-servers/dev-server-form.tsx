@@ -13,9 +13,9 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
-import { describeApiError, type ApiError } from "@/services/axios";
-import { useStartDevServer } from "@/services/dev-servers";
-import { useGetProjectScripts } from "@/services/projects";
+import { describeApiError, type ApiError } from "@/services/api/axios";
+import { useStartDevServer } from "@/services/dev-servers/dev-servers";
+import { useGetProjectScripts } from "@/services/projects/projects";
 
 const NO_WORKSPACES: TProjectWorkspace[] = [];
 

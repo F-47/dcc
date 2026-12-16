@@ -1,8 +1,8 @@
 import type { TGitAccount } from "@dcc/shared";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { describeApiError } from "@/services/axios";
-import { useGetSshKey, useGetSshKeyFiles, useGetSshKeyUsage } from "@/services/git-ssh-keys";
+import { describeApiError } from "@/services/api/axios";
+import { useGetSshKey, useGetSshKeyFiles, useGetSshKeyUsage } from "@/services/git/git-ssh-keys";
 import SshKeyChoice from "./ssh-key-choice";
 import SshKeySetup from "./ssh-key-setup";
 

@@ -1,8 +1,8 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createQueryWrapper } from "@/query-test-wrapper";
+import { getToken, setToken } from "@/services/api/token-storage";
 import { me } from "@/services/auth";
-import { getToken, setToken } from "@/services/token-storage";
 import { useAuth } from "./use-auth";
 
 vi.mock("@/services/auth", () => ({ me: vi.fn() }));

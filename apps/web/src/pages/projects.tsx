@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import ProjectCard from "@/features/projects/project-card";
 import ProjectForm from "@/features/projects/project-form";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { useGetProjects } from "@/services/projects";
+import { useGetProjects } from "@/services/projects/projects";
 import { TONES } from "@/utils/tone";
 
 const PAGE_SIZE = 12;

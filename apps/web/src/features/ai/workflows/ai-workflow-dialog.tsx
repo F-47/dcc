@@ -16,8 +16,8 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { useCreateAiWorkflow, useUpdateAiWorkflow } from "@/services/ai-workflows";
-import { describeApiError } from "@/services/axios";
+import { useCreateAiWorkflow, useUpdateAiWorkflow } from "@/services/ai/ai-workflows";
+import { describeApiError } from "@/services/api/axios";
 import AiToolSelect from "../tools/ai-tool-select";
 import SubagentSelect from "./subagent-select";
 import { useToolSubagentNames } from "./use-tool-subagents";

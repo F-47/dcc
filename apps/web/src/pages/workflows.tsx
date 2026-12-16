@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import WorkflowCard from "@/features/workflows/workflow-card";
-import { describeApiError } from "@/services/axios";
+import { describeApiError } from "@/services/api/axios";
 import { useGetWorkflows, useWorkflowAction } from "@/services/workflows";
 
 function WorkflowsPage() {

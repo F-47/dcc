@@ -1,7 +1,7 @@
 import type { TAuthSession, TPairPayload, TPairResponse } from "@dcc/shared";
-import { api } from "./axios";
-import { setToken } from "./token-storage";
-import type { TApiEnvelope } from "./types";
+import { api } from "./api/axios";
+import { setToken } from "./api/token-storage";
+import type { TApiEnvelope } from "./api/types";
 
 export async function pair(code: string) {
   const payload: TPairPayload = { code };

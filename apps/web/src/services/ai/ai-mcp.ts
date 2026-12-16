@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { TMcpServers } from "@dcc/shared";
-import { api } from "./axios";
-import type { TApiEnvelope } from "./types";
+import { api } from "../api/axios";
+import type { TApiEnvelope } from "../api/types";
 
 const mcpKeys = {
   servers: (projectId?: string) =>

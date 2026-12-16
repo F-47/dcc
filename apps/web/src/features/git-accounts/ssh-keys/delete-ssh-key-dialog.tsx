@@ -1,8 +1,8 @@
 import type { TGitAccountKey } from "@dcc/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
-import { useDeleteSshKey } from "@/services/git-ssh-keys";
+import { describeApiError } from "@/services/api/axios";
+import { useDeleteSshKey } from "@/services/git/git-ssh-keys";
 import { describeUsers, fileNameOf } from "./ssh-key";
 
 type Props = {

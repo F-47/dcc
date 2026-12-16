@@ -5,12 +5,12 @@ import SectionError from "@/components/states/section-error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
-import { useGetAiTools, useGetAiUsage, useInstallAiTool } from "@/services/ai";
-import { useGetAlertHooks, useInstallAlertHooks, useIsChangingAlertHooks } from "@/services/ai-terminals";
-import { describeApiError } from "@/services/axios";
+import { useGetAiTools, useGetAiUsage, useInstallAiTool } from "@/services/ai/ai";
+import { useGetAlertHooks, useInstallAlertHooks, useIsChangingAlertHooks } from "@/services/ai/ai-terminals";
+import { describeApiError } from "@/services/api/axios";
 import AiToolCard from "./ai-tool-card";
-import { alertSetupToast } from "./alert-setup-toast";
 import AiToolUsage from "./ai-tool-usage";
+import { alertSetupToast } from "./alert-setup-toast";
 import UsageDaysSwitch from "./usage-days-switch";
 
 function AiToolsSection() {

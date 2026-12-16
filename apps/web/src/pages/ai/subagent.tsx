@@ -12,8 +12,8 @@ import SkillText from "@/features/ai/skills/skill-text";
 import SubagentCopyDialog from "@/features/ai/subagents/subagent-copy-dialog";
 import { missingToolsOf } from "@/features/ai/subagents/subagent-missing-tools";
 import AiToolIcon from "@/features/ai/tools/ai-tool-icon";
-import { useGetSubagent, useRemoveSubagent } from "@/services/ai";
-import { describeApiError } from "@/services/axios";
+import { useGetSubagent, useRemoveSubagent } from "@/services/ai/ai";
+import { describeApiError } from "@/services/api/axios";
 
 function SubagentPage() {
   const { projectId, subagentId = "" } = useParams<{ projectId: string; subagentId: string }>();

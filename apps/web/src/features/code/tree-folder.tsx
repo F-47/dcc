@@ -3,7 +3,7 @@ import { ChevronRight, File, Folder, FolderOpen } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useGetFolder } from "@/services/files";
+import { useGetFolder } from "@/services/projects/files";
 import { toCodeUrl } from "@/utils/code-url";
 
 type Props = {

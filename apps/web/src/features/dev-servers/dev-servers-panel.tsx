@@ -5,8 +5,8 @@ import type { TDevServer } from "@dcc/shared";
 import EmptyState from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { describeApiError } from "@/services/axios";
-import { countDevServers, useDevServerAction } from "@/services/dev-servers";
+import { describeApiError } from "@/services/api/axios";
+import { countDevServers, useDevServerAction } from "@/services/dev-servers/dev-servers";
 import DevServerList from "./dev-server-list";
 
 type Props = {

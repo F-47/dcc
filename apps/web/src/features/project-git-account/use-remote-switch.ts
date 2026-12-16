@@ -1,7 +1,7 @@
 import type { TSwitchRemoteProtocolPayload } from "@dcc/shared";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
-import { useSwitchRemoteProtocol } from "@/services/git";
+import { describeApiError } from "@/services/api/axios";
+import { useSwitchRemoteProtocol } from "@/services/git/git";
 
 export type TRemoteProtocol = TSwitchRemoteProtocolPayload["protocol"];
 

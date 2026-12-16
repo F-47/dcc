@@ -1,5 +1,5 @@
 import { TERMINAL_SNAP_POINTS, useTerminalDrawer, type TTerminalSnapPoint } from "@/hooks/use-terminal-drawer";
-import { useGetTerminals } from "@/services/ai-terminals";
+import { useGetTerminals } from "@/services/ai/ai-terminals";
 
 const SPACER_HEIGHTS = new Map<TTerminalSnapPoint, string>([
   [TERMINAL_SNAP_POINTS.lowered, TERMINAL_SNAP_POINTS.lowered],

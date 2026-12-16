@@ -10,8 +10,8 @@ import { Input } from "@/components/ui/input";
 import BookmarkStar from "@/features/bookmarks/bookmark-star";
 import ChangedFileRow from "@/features/git/changed-file-row";
 import { CHANGE_GROUPS, groupGitFiles, type TChangeGroup } from "@/features/git/git-status";
-import { useGetProjectEditors } from "@/services/editors";
-import { useGetGitStatus } from "@/services/git";
+import { useGetGitStatus } from "@/services/git/git";
+import { useGetProjectEditors } from "@/services/projects/editors";
 import { STATE_TONES } from "@/utils/tone";
 
 const GROUP_TONES: Record<TChangeGroup, string> = {

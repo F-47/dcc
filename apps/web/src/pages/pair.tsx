@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { describeApiError } from "@/services/api/axios";
 import { pair } from "@/services/auth";
-import { describeApiError } from "@/services/axios";
 
 function PairPage() {
   const navigate = useNavigate();

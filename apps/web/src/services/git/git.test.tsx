@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createQueryWrapper } from "@/query-test-wrapper";
-import { api } from "./axios";
+import { api } from "../api/axios";
 import { useResetRepositoryAccount, useSelectRepositoryAccount, useSwitchRemoteProtocol } from "./git";
 
 const ACCOUNT_KEY = ["projects", "4", "git", "account"];
