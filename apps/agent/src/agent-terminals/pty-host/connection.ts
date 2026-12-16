@@ -6,13 +6,13 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { sendMessage } from './pty-host.protocol.js';
+import { sendMessage } from './protocol.js';
 
 type TPtyHostAddress = { address: string; token: string };
 
 const STATE_FOLDER = join(homedir(), '.dcc');
 const STATE_FILE = join(STATE_FOLDER, 'pty-host.json');
-const HOST_SCRIPT = fileURLToPath(new URL('./pty-host.js', import.meta.url));
+const HOST_SCRIPT = fileURLToPath(new URL('./host.js', import.meta.url));
 const LAUNCH_TIMEOUT_MS = 5_000;
 const RETRY_MS = 100;
 

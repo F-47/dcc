@@ -25,14 +25,14 @@ import { Subject } from 'rxjs';
 import { findCommand } from '../ai-tools/installed/installed-ai-tools.js';
 import { KNOWN_AI_TOOLS } from '../ai-tools/installed/known-ai-tools.js';
 import { ProjectsService } from '../projects/projects.service.js';
-import { connectPtyHost } from './pty-host.connection.js';
+import { connectPtyHost } from './pty-host/connection.js';
 import {
   onMessage,
   sendMessage,
   type TPtyAttached,
   type TPtyHostEvent,
   type TPtyHostRequest,
-} from './pty-host.protocol.js';
+} from './pty-host/protocol.js';
 import { TerminalAlertsService } from './alerts/terminal-alerts.service.js';
 
 type TPendingRequest = {
