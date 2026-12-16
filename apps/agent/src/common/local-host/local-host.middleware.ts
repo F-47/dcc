@@ -12,7 +12,7 @@ export class LocalHostMiddleware implements NestMiddleware {
   private readonly allowedHosts: Set<string>;
 
   constructor(config: ConfigService) {
-    this.allowedHosts = getLocalHosts(config.get<number>('port'));
+    this.allowedHosts = getLocalHosts(config.getOrThrow<number>('port'));
   }
 
   use(request: IncomingMessage, _response: ServerResponse, next: () => void) {

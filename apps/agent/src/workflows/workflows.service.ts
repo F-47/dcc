@@ -73,7 +73,6 @@ function contentKey(step: Partial<TStepContent>): string {
   ]);
 }
 
-// A run's statuses point at row ids, so an unchanged row keeps its id.
 function toStepChanges(
   stored: TStoredWorkflow['steps'],
   steps: TWorkflowStepPayload[],
