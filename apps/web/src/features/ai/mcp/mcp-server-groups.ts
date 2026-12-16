@@ -31,7 +31,7 @@ export function groupMcpServers(servers: TMcpServer[]): TMcpServerGroup[] {
     const setup = setups.get(key);
 
     if (setup) {
-      setup.tools.push(server.tool);
+      if (!setup.tools.includes(server.tool)) setup.tools.push(server.tool);
       setup.configPaths.push(server.configPath);
     } else {
       setups.set(key, { server, tools: [server.tool], configPaths: [server.configPath] });

@@ -1,6 +1,4 @@
-import { Bot } from "lucide-react";
 import { useParams } from "react-router";
-import EmptyState from "@/components/states/empty-state";
 import SectionError from "@/components/states/section-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import SkillsSection from "@/features/ai/skills/skills-section";
@@ -27,12 +25,6 @@ function ProjectSkillsPage() {
           error={aiQuery.error}
           fallback="Couldn't read this project's skills"
           onRetry={() => aiQuery.refetch()}
-        />
-      ) : aiQuery.data.skills.length === 0 ? (
-        <EmptyState
-          icon={Bot}
-          title="No project skills"
-          description="Add a skill under .claude/skills, .opencode/skills or .agents/skills to see it here."
         />
       ) : (
         <SkillsSection skills={aiQuery.data.skills} projectId={projectId} />

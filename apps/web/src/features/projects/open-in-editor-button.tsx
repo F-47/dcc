@@ -81,12 +81,12 @@ function OpenInEditorButton({ projectId }: Props) {
         </DropdownMenuItem>
       )),
     data.terminal && (
-      <DropdownMenuItem onClick={handleOpenTerminal}>
+      <DropdownMenuItem key="terminal" onClick={handleOpenTerminal}>
         <SquareTerminal className="size-4" />
         Open in terminal
       </DropdownMenuItem>
     ),
-    webLinks && <WebLinkItems links={webLinks} />,
+    webLinks && <WebLinkItems key="web-links" links={webLinks} />,
   ].filter((section) => section !== false && section != null);
   const hasMenu = menuSections.length > 0;
 

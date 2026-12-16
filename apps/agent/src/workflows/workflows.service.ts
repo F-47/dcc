@@ -21,22 +21,25 @@ const workflowInclude = {
   },
 } as const;
 
+type TStepContent = {
+  projectId: number | null;
+  workspacePath: string | null;
+  script: string | null;
+  command: string | null;
+  cwd: string | null;
+  runIn: string;
+};
+
 type TStoredWorkflow = {
   id: number;
   name: string;
   mode: string;
   createdAt: Date;
   updatedAt: Date;
-  steps: {
+  steps: (TStepContent & {
     id: number;
-    projectId: number | null;
-    workspacePath: string | null;
-    script: string | null;
-    command: string | null;
-    cwd: string | null;
-    runIn: string;
     project: { name: string } | null;
-  }[];
+  })[];
 };
 
 function toStepRow(step: TWorkflowStepPayload, order: number) {
@@ -56,6 +59,48 @@ function toStepRow(step: TWorkflowStepPayload, order: number) {
     ...('script' in step
       ? { script: step.script }
       : { command: step.command, runIn: step.runIn }),
+  };
+}
+
+function contentKey(step: Partial<TStepContent>): string {
+  return JSON.stringify([
+    step.projectId ?? null,
+    step.workspacePath ?? null,
+    step.script ?? null,
+    step.command ?? null,
+    step.cwd ?? null,
+    step.runIn ?? 'BACKGROUND',
+  ]);
+}
+
+// A run's statuses point at row ids, so an unchanged row keeps its id.
+function toStepChanges(
+  stored: TStoredWorkflow['steps'],
+  steps: TWorkflowStepPayload[],
+) {
+  const unmatched = [...stored];
+  const update: { where: { id: number }; data: { order: number } }[] = [];
+  const create: ReturnType<typeof toStepRow>[] = [];
+
+  steps.forEach((step, order) => {
+    const row = toStepRow(step, order);
+    const index = unmatched.findIndex(
+      (item) => contentKey(item) === contentKey(row),
+    );
+
+    if (index === -1) {
+      create.push(row);
+      return;
+    }
+
+    const [{ id }] = unmatched.splice(index, 1);
+    update.push({ where: { id }, data: { order } });
+  });
+
+  return {
+    deleteMany: { id: { notIn: update.map(({ where }) => where.id) } },
+    update,
+    create,
   };
 }
 
@@ -95,7 +140,7 @@ export class WorkflowsService {
   }
 
   async update(id: number, data: TWorkflowPayload): Promise<TWorkflow> {
-    await this.findStored(id);
+    const stored = await this.findStored(id);
 
     if (this.runner.isRunning(id)) {
       throw new ConflictException('Stop the workflow before editing it');
@@ -103,20 +148,15 @@ export class WorkflowsService {
 
     await this.ensureProjectsExist(data.steps);
 
-    const [, workflow] = await this.prisma.$transaction([
-      this.prisma.workflowStep.deleteMany({ where: { workflowId: id } }),
-      this.prisma.workflow.update({
-        where: { id },
-        data: {
-          name: data.name,
-          mode: data.mode,
-          steps: { create: data.steps.map(toStepRow) },
-        },
-        include: workflowInclude,
-      }),
-    ]);
-
-    this.runner.forget(id);
+    const workflow = await this.prisma.workflow.update({
+      where: { id },
+      data: {
+        name: data.name,
+        mode: data.mode,
+        steps: toStepChanges(stored.steps, data.steps),
+      },
+      include: workflowInclude,
+    });
 
     return this.toResponse(workflow);
   }

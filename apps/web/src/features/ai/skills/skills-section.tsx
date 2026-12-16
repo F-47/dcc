@@ -1,5 +1,6 @@
-import { RefreshCw } from "lucide-react";
+import { Bot, RefreshCw } from "lucide-react";
 import type { TSkill } from "@dcc/shared";
+import EmptyState from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useGetSkillUsage, useRefreshSkillUsage } from "@/services/ai";
@@ -51,7 +52,15 @@ function SkillsSection({ skills, projectId }: Props) {
         </div>
       </div>
 
-      <SkillsTable skills={skills} projectId={projectId} usage={usageQuery.data} />
+      {skills.length === 0 ? (
+        <EmptyState
+          icon={Bot}
+          title={projectId ? "No project skills" : "No skills yet"}
+          description="Install one from the skills.sh registry, or add it yourself under .claude/skills, .opencode/skills or .agents/skills."
+        />
+      ) : (
+        <SkillsTable skills={skills} projectId={projectId} usage={usageQuery.data} />
+      )}
     </div>
   );
 }

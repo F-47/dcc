@@ -32,17 +32,6 @@ function monthLabel(weeks: THeatmapDay[][], index: number) {
   return month === previousMonth ? "" : month;
 }
 
-function HeatmapSquare({ day }: { day: THeatmapDay }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger render={<div className={cn("size-4 rounded-sm", LEVEL_CLASSES[day.level])} />} />
-      <TooltipContent>
-        {pluralize(day.count, "commit")} on {formatDate(toUtcMidnight(day.date), "calendarWeekday")}
-      </TooltipContent>
-    </Tooltip>
-  );
-}
-
 function ActivityHeatmap({ days }: Props) {
   const weeks = splitIntoWeeks(days);
   const total = days.reduce((sum, { count }) => sum + count, 0);
@@ -65,7 +54,12 @@ function ActivityHeatmap({ days }: Props) {
             <div key={week[0].date} className={COLUMN}>
               <span className="w-4 overflow-visible whitespace-nowrap">{monthLabel(weeks, index)}</span>
               {week.map((day) => (
-                <HeatmapSquare key={day.date} day={day} />
+                <Tooltip key={day.date}>
+                  <TooltipTrigger render={<div className={cn("size-4 rounded-sm", LEVEL_CLASSES[day.level])} />} />
+                  <TooltipContent>
+                    {pluralize(day.count, "commit")} on {formatDate(toUtcMidnight(day.date), "calendarWeekday")}
+                  </TooltipContent>
+                </Tooltip>
               ))}
             </div>
           ))}

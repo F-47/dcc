@@ -39,7 +39,7 @@ export function useGetGitAccounts() {
   return useQuery({
     queryKey: gitAccountKeys.all,
     queryFn: getGitAccounts,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: "always",
   });
 }
 
@@ -113,7 +113,7 @@ export function useGetGlobalGitDefault() {
   return useQuery({
     queryKey: gitAccountKeys.global,
     queryFn: getGlobalGitDefault,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: "always",
   });
 }
 
