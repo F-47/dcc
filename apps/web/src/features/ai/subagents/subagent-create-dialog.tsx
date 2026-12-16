@@ -3,7 +3,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { AI_TOOL_IDS, AI_TOOL_NAMES, subagentCreateSchema, type TSubagentCreate } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
@@ -49,7 +49,6 @@ function SubagentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "o
   });
   const modelsQuery = useGetSubagentModels();
   const tool = useWatch({ control: form.control, name: "tool" });
-  const errors = form.formState.errors;
 
   const onSubmit = (agent: TSubagentCreate) =>
     createMutation.mutate(agent, {
@@ -71,79 +70,95 @@ function SubagentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "o
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
-      <Field>
-        <FieldLabel htmlFor="agent-tool">AI tool</FieldLabel>
+      <FieldGroup className="gap-4">
         <Controller
           name="tool"
           control={form.control}
-          render={({ field }) => (
-            <AiToolSelect
-              id="agent-tool"
-              tools={AI_TOOL_IDS}
-              value={field.value ?? null}
-              onChange={(next) => {
-                field.onChange(next);
-                form.setValue("model", null);
-              }}
-              invalid={Boolean(errors.tool)}
-            />
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="subagent-tool">AI tool</FieldLabel>
+              <AiToolSelect
+                id="subagent-tool"
+                tools={AI_TOOL_IDS}
+                value={field.value ?? null}
+                onChange={(next) => {
+                  field.onChange(next);
+                  form.setValue("model", null);
+                }}
+                invalid={fieldState.invalid}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
           )}
         />
-        {errors.tool && <FieldError errors={[errors.tool]} />}
-      </Field>
 
-      {tool && (
-        <>
-          <Controller
-            name="model"
-            control={form.control}
-            render={({ field }) => (
-              <SubagentModelField
-                options={modelsQuery.data?.[tool]}
-                isError={modelsQuery.isError}
-                value={field.value}
-                onChange={field.onChange}
-              />
-            )}
-          />
-
-          <Field>
-            <FieldLabel htmlFor="agent-name">Name</FieldLabel>
-            <Input
-              id="agent-name"
-              placeholder="code-reviewer"
-              {...form.register("name")}
-              aria-invalid={Boolean(errors.name)}
+        {tool && (
+          <>
+            <Controller
+              name="model"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <SubagentModelField
+                  options={modelsQuery.data?.[tool]}
+                  isError={modelsQuery.isError}
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={fieldState.error}
+                />
+              )}
             />
-            {errors.name && <FieldError errors={[errors.name]} />}
-          </Field>
 
-          <Field>
-            <FieldLabel htmlFor="agent-description">When to use it</FieldLabel>
-            <Input
-              id="agent-description"
-              placeholder="Reviews a diff for bugs before it's committed"
-              {...form.register("description")}
-              aria-invalid={Boolean(errors.description)}
+            <Controller
+              name="name"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="subagent-name">Name</FieldLabel>
+                  <Input {...field} id="subagent-name" placeholder="code-reviewer" aria-invalid={fieldState.invalid} />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
             />
-            <FieldDescription>The main agent reads this to decide when to hand a task over.</FieldDescription>
-            {errors.description && <FieldError errors={[errors.description]} />}
-          </Field>
 
-          <Field>
-            <FieldLabel htmlFor="agent-instructions">Instructions</FieldLabel>
-            <Textarea
-              id="agent-instructions"
-              rows={8}
-              className="font-mono text-xs"
-              placeholder="You review code changes. Look for bugs first, then risky patterns…"
-              {...form.register("instructions")}
-              aria-invalid={Boolean(errors.instructions)}
+            <Controller
+              name="description"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="subagent-description">When to use it</FieldLabel>
+                  <Input
+                    {...field}
+                    id="subagent-description"
+                    placeholder="Reviews a diff for bugs before it's committed"
+                    aria-invalid={fieldState.invalid}
+                  />
+                  <FieldDescription>The main agent reads this to decide when to hand a task over.</FieldDescription>
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
             />
-            {errors.instructions && <FieldError errors={[errors.instructions]} />}
-          </Field>
-        </>
-      )}
+
+            <Controller
+              name="instructions"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="subagent-instructions">Instructions</FieldLabel>
+                  <Textarea
+                    {...field}
+                    id="subagent-instructions"
+                    rows={8}
+                    className="font-mono text-xs"
+                    placeholder="You review code changes. Look for bugs first, then risky patterns…"
+                    aria-invalid={fieldState.invalid}
+                  />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+          </>
+        )}
+      </FieldGroup>
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" disabled={createMutation.isPending} onClick={onClose}>
