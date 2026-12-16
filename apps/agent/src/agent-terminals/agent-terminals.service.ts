@@ -22,8 +22,8 @@ import type { Socket } from 'node:net';
 import { homedir } from 'node:os';
 import { resolve } from 'node:path';
 import { Subject } from 'rxjs';
-import { findCommand } from '../ai-tools/installed-ai-tools.js';
-import { KNOWN_AI_TOOLS } from '../ai-tools/known-ai-tools.js';
+import { findCommand } from '../ai-tools/installed/installed-ai-tools.js';
+import { KNOWN_AI_TOOLS } from '../ai-tools/installed/known-ai-tools.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { connectPtyHost } from './pty-host.connection.js';
 import {

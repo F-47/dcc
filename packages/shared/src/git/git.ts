@@ -1,6 +1,6 @@
 import { z } from "zod";
+import { paginationQuerySchema, type TPaginatedResponse } from "../pagination.js";
 import type { TGitAccountKey } from "./git-accounts.js";
-import { paginationQuerySchema, type TPaginatedResponse } from "./pagination.js";
 
 export type TGitFile = {
   status: string;

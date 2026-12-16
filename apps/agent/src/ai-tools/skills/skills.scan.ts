@@ -7,7 +7,7 @@ import {
 import { createHash } from 'node:crypto';
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { splitFrontMatter, textOrNull } from '../front-matter.js';
+import { splitFrontMatter, textOrNull } from '../config-files/front-matter.js';
 import { isWorkflowFile } from '../workflows/workflow-file.js';
 import type { TSkillFolder } from './skill-folders.js';
 

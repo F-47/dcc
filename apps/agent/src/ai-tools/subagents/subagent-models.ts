@@ -7,7 +7,7 @@ import { Logger } from '@nestjs/common';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { codexHome } from '../history/codex/skill-uses.js';
-import { findCommand, runAiTool } from '../installed-ai-tools.js';
+import { findCommand, runAiTool } from '../installed/installed-ai-tools.js';
 
 const OPENCODE_MODELS_TIMEOUT_MS = 20_000;
 const OPENCODE_MODELS_TTL_MS = 10 * 60_000;

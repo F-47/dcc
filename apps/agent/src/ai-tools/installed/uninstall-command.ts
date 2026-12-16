@@ -1,8 +1,8 @@
 import type { TAiToolId } from '@dcc/shared';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { pathExists } from '../common/file-checks.js';
-import { isSameFolder } from './history/session-folder.js';
+import { pathExists } from '../../common/file-checks.js';
+import { isSameFolder } from '../history/session-folder.js';
 import { same, type TToolCommand } from './known-ai-tools.js';
 
 const isWindows = process.platform === 'win32';

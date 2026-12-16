@@ -6,9 +6,9 @@ import {
 } from '@nestjs/common';
 import { homedir } from 'node:os';
 import { openTerminal } from '../common/terminal.js';
-import { findAiTools, findCommand } from './installed-ai-tools.js';
-import { installFor, KNOWN_AI_TOOLS } from './known-ai-tools.js';
-import { findUninstallCommand } from './uninstall-command.js';
+import { findAiTools, findCommand } from './installed/installed-ai-tools.js';
+import { installFor, KNOWN_AI_TOOLS } from './installed/known-ai-tools.js';
+import { findUninstallCommand } from './installed/uninstall-command.js';
 
 @Injectable()
 export class AiToolsService {

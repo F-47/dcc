@@ -2,9 +2,9 @@ import type { TAiTool } from '@dcc/shared';
 import { execFile } from 'node:child_process';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { pathExists } from '../common/file-checks.js';
-import { findPathFolders } from '../common/run-tool.js';
-import { FileCache } from './file-cache.js';
+import { pathExists } from '../../common/file-checks.js';
+import { findPathFolders } from '../../common/run-tool.js';
+import { FileCache } from '../file-cache.js';
 import {
   installFor,
   KNOWN_AI_TOOLS,

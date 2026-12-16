@@ -1,6 +1,6 @@
 import type { TMcpScope, TMcpServer, TMcpServers } from '@dcc/shared';
 import { join } from 'node:path';
-import { configHome } from '../config-home.js';
+import { configHome } from '../config-files/config-home.js';
 import {
   isRecord,
   keysOf,
@@ -11,8 +11,8 @@ import {
   textsOf,
   unreadablePaths,
   type TRecord,
-} from '../config-file.js';
-import { maskedCommand, maskedUrl } from '../masked-secrets.js';
+} from '../config-files/config-file.js';
+import { maskedCommand, maskedUrl } from '../config-files/masked-secrets.js';
 
 const CONFIG_NAMES = ['opencode.json', 'opencode.jsonc'];
 

@@ -10,8 +10,8 @@ import {
   textsOf,
   unreadablePaths,
   type TRecord,
-} from '../config-file.js';
-import { maskedCommand, maskedUrl } from '../masked-secrets.js';
+} from '../config-files/config-file.js';
+import { maskedCommand, maskedUrl } from '../config-files/masked-secrets.js';
 
 function headerNames(entry: TRecord): string[] {
   const bearer = textOf(entry.bearer_token_env_var) ? ['Authorization'] : [];

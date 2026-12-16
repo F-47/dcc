@@ -4,7 +4,7 @@ import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 import { nullIfMissing } from '../../common/file-checks.js';
-import { splitFrontMatter, textOrNull } from '../front-matter.js';
+import { splitFrontMatter, textOrNull } from '../config-files/front-matter.js';
 
 const INDEX_FILE = 'MEMORY.md';
 const INDEX_LINK = /\]\(([^)\s]+\.md)\)/g;

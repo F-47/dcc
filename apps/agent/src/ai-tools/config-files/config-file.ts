@@ -1,6 +1,6 @@
 import { parse as parseJsonc, type ParseError } from 'jsonc-parser';
 import { readFile } from 'node:fs/promises';
-import { nullIfMissing } from '../common/file-checks.js';
+import { nullIfMissing } from '../../common/file-checks.js';
 
 export type TRecord = Record<string, unknown>;
 
