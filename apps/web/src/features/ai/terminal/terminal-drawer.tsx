@@ -1,13 +1,8 @@
 import { cn } from "cn";
 import { ChevronDown, ChevronUp, Maximize2, Minimize2, SquareTerminal } from "lucide-react";
-import { useEffect, useEffectEvent, useState } from "react";
+import { lazy, Suspense, useEffect, useEffectEvent, useState } from "react";
 import { useMatch } from "react-router";
-import {
-  TERMINAL_TOOL_NAMES,
-  type TTerminalAlert,
-  type TTerminalAlertKind,
-  type TTerminalSession,
-} from "@dcc/shared";
+import { TERMINAL_TOOL_NAMES, type TTerminalAlert, type TTerminalAlertKind, type TTerminalSession } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
@@ -20,7 +15,8 @@ import { isUserAway } from "@/utils/user-presence";
 import StartTerminal from "./start-terminal";
 import { terminalPlace } from "./terminal-place";
 import TerminalTabs from "./terminal-tabs";
-import TerminalView from "./terminal-view";
+
+const TerminalView = lazy(() => import("./terminal-view"));
 
 const SNAP_POINTS: TTerminalSnapPoint[] = Object.values(TERMINAL_SNAP_POINTS);
 
@@ -167,12 +163,14 @@ function TerminalDrawer() {
 
             <div className="flex min-h-0 flex-1 flex-col p-2">
               {hasOpened && selected && (
-                <TerminalView
-                  key={selected.id}
-                  sessionId={selected.id}
-                  isFocused={drawer.isOpen}
-                  onExit={() => void refreshTerminals()}
-                />
+                <Suspense>
+                  <TerminalView
+                    key={selected.id}
+                    sessionId={selected.id}
+                    isFocused={drawer.isOpen}
+                    onExit={() => void refreshTerminals()}
+                  />
+                </Suspense>
               )}
             </div>
           </div>

@@ -10,6 +10,14 @@ export default defineConfig({
       "@": path.resolve(import.meta.dirname, "src"),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Without this, code shared between pages is split into dozens of tiny files that load slower.
+        codeSplitting: { groups: [{ name: "shared", test: /^(?!.*shiki)/, minShareCount: 3 }] },
+      },
+    },
+  },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
     environment: "jsdom",
