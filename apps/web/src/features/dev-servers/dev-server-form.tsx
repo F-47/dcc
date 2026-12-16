@@ -9,7 +9,7 @@ import {
   type TStartDevServerPayload,
 } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
@@ -38,7 +38,6 @@ function DevServerForm({ projectId, setIsOpen }: Props) {
     },
   });
 
-  const errors = form.formState.errors;
   const workspacePath = useWatch({ control: form.control, name: "workspacePath" });
 
   const selectedWorkspace = workspaces.find((workspace) => workspace.path === workspacePath);
@@ -58,17 +57,6 @@ function DevServerForm({ projectId, setIsOpen }: Props) {
     form.setValue("workspacePath", workspace.path);
     form.setValue("script", workspace.scripts[0]?.name ?? "");
   }, [workspaces, form]);
-
-  const handleWorkspaceChange = (value: string | null) => {
-    if (!value) return;
-
-    const workspace = workspaces.find((item) => item.path === value);
-
-    form.setValue("workspacePath", value, { shouldValidate: true });
-    form.setValue("script", workspace?.scripts[0]?.name ?? "", {
-      shouldValidate: true,
-    });
-  };
 
   const onSubmit = (values: TStartDevServerPayload) => {
     startMutation.mutate(values, {
@@ -100,90 +88,105 @@ function DevServerForm({ projectId, setIsOpen }: Props) {
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
-      <Field>
-        <FieldLabel>Workspace</FieldLabel>
-
+      <FieldGroup className="gap-4">
         <Controller
-          control={form.control}
           name="workspacePath"
-          render={({ field }) => (
-            <Select
-              value={field.value}
-              onValueChange={handleWorkspaceChange}
-              disabled={isLoadingScripts || workspaces.length === 0 || isSubmitting}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select a workspace" />
-              </SelectTrigger>
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="workspacePath">Workspace</FieldLabel>
 
-              <SelectContent>
-                {workspaces.map((workspace) => (
-                  <SelectItem key={workspace.path} value={workspace.path}>
-                    {workspace.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              <Select
+                value={field.value}
+                onValueChange={(value) => {
+                  if (!value) return;
+
+                  const workspace = workspaces.find((item) => item.path === value);
+
+                  form.setValue("workspacePath", value, { shouldValidate: true });
+                  form.setValue("script", workspace?.scripts[0]?.name ?? "", { shouldValidate: true });
+                }}
+                disabled={isLoadingScripts || workspaces.length === 0 || isSubmitting}
+              >
+                <SelectTrigger id="workspacePath" aria-invalid={fieldState.invalid}>
+                  <SelectValue placeholder="Select a workspace" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {workspaces.map((workspace) => (
+                    <SelectItem key={workspace.path} value={workspace.path}>
+                      {workspace.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
           )}
         />
-
-        {errors.workspacePath && <FieldError errors={[errors.workspacePath]} />}
-      </Field>
-
-      <Field>
-        <FieldLabel>Script</FieldLabel>
 
         <Controller
-          control={form.control}
           name="script"
-          render={({ field }) => (
-            <Select value={field.value} onValueChange={field.onChange} disabled={!selectedWorkspace || isSubmitting}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a script" />
-              </SelectTrigger>
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="script">Script</FieldLabel>
 
-              <SelectContent>
-                {availableScripts.map((script) => (
-                  <SelectItem key={script.name} value={script.name}>
-                    {script.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              <Select value={field.value} onValueChange={field.onChange} disabled={!selectedWorkspace || isSubmitting}>
+                <SelectTrigger id="script" aria-invalid={fieldState.invalid}>
+                  <SelectValue placeholder="Select a script" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {availableScripts.map((script) => (
+                    <SelectItem key={script.name} value={script.name}>
+                      {script.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+
+              {selectedWorkspace && (
+                <FieldDescription className="text-xs">
+                  {selectedWorkspace.packageManager} · {selectedWorkspace.path}
+                </FieldDescription>
+              )}
+            </Field>
           )}
         />
 
-        {errors.script && <FieldError errors={[errors.script]} />}
+        <Controller
+          name="port"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="port">
+                Port <span className="text-muted-foreground">(optional)</span>
+              </FieldLabel>
 
-        {selectedWorkspace && (
-          <p className="text-muted-foreground text-xs">
-            {selectedWorkspace.packageManager} · {selectedWorkspace.path}
-          </p>
-        )}
-      </Field>
+              <Input
+                {...field}
+                id="port"
+                type="number"
+                min={1}
+                max={65535}
+                placeholder="e.g. 5173"
+                aria-invalid={fieldState.invalid}
+                disabled={isSubmitting}
+              />
 
-      <Field>
-        <FieldLabel htmlFor="port">
-          Port <span className="text-muted-foreground">(optional)</span>
-        </FieldLabel>
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
 
-        <Input
-          id="port"
-          type="number"
-          min={1}
-          max={65535}
-          placeholder="e.g. 5173"
-          {...form.register("port")}
-          aria-invalid={Boolean(errors.port)}
-          disabled={isSubmitting}
+              <FieldDescription className="text-xs">
+                Vite, Next.js, Astro and Nuxt get a --port flag; other tools receive the PORT environment variable.
+              </FieldDescription>
+            </Field>
+          )}
         />
-
-        {errors.port && <FieldError errors={[errors.port]} />}
-
-        <p className="text-muted-foreground text-xs">
-          Vite, Next.js, Astro and Nuxt get a --port flag; other tools receive the PORT environment variable.
-        </p>
-      </Field>
+      </FieldGroup>
 
       {scriptsQuery.isError && (
         <p className="text-destructive text-sm">
