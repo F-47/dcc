@@ -6,8 +6,8 @@ import {
   sendMessage,
   type TPtyHostEvent,
   type TPtyHostRequest,
-} from './pty-host.protocol.js';
-import { PtySessions } from './pty-sessions.js';
+} from './protocol.js';
+import { PtySessions } from './sessions.js';
 
 const FIRST_CONNECT_TIMEOUT_MS = 30_000;
 

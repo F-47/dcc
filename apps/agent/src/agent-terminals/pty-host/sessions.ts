@@ -1,7 +1,7 @@
 import type { TTerminalSession } from '@dcc/shared';
 import { spawn, type IPty } from 'node-pty';
-import type { TPtyAttached, TPtyStart } from './pty-host.protocol.js';
-import { releaseExitedPty, stopPty } from './pty-cleanup.js';
+import type { TPtyAttached, TPtyStart } from './protocol.js';
+import { releaseExitedPty, stopPty } from './cleanup.js';
 
 type TLiveSession = {
   session: TTerminalSession;
