@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TRepositoryAccount } from "@dcc/shared";
-import { createAccount, createGlobalDefault, createRemote, createRepository, keyOf } from "./git-account.test-data";
+import { createAccount, createGlobalDefault, createRemote, createRepository, keyOf } from "../git-account.test-data";
 import { buildSshActions } from "./ssh-actions";
 import type { TGitAccountSelection } from "./use-git-account-selection";
 

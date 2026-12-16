@@ -6,8 +6,8 @@ import { toast } from "@/components/ui/toast";
 import { useGetSkillUsage, useRefreshSkillUsage } from "@/services/ai/ai";
 import { describeApiError } from "@/services/api/axios";
 import { formatDate } from "@/utils/date";
-import SkillInstallDialog from "./skill-install-dialog";
-import SkillsSyncDialog from "./skills-sync-dialog";
+import SkillInstallDialog from "./install/skill-install-dialog";
+import SkillsSyncDialog from "./install/skills-sync-dialog";
 import SkillsTable from "./skills-table";
 
 type Props = {

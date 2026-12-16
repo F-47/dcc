@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "@/components/ui/toast";
 import { useSelectRepositoryAccount } from "@/services/git/git";
-import { createAccount, createRepository } from "./git-account.test-data";
+import { createAccount, createRepository } from "../git-account.test-data";
 import { useGitAccountSelection } from "./use-git-account-selection";
 
 vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));

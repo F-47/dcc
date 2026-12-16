@@ -18,14 +18,14 @@ import { useGetProjectById } from "@/services/projects/projects";
 import { isAddedManually } from "../git-accounts/account-status";
 import SshKeyDialog from "../git-accounts/ssh-keys/ssh-key-dialog";
 import { buildAccountItems, type TAccountItem } from "./account-items";
+import { buildSshActions } from "./actions/ssh-actions";
+import { useAccountReset } from "./actions/use-account-reset";
+import { useConnectionCheck } from "./actions/use-connection-check";
+import { useGitAccountSelection } from "./actions/use-git-account-selection";
+import { useRemoteSwitch } from "./actions/use-remote-switch";
 import { describeCurrentAccount, describeRepository, findUsableAccounts, isSameAccount } from "./git-account";
 import GitAccountActions from "./git-account-actions";
 import GitAccountDialogs from "./git-account-dialogs";
-import { buildSshActions } from "./ssh-actions";
-import { useAccountReset } from "./use-account-reset";
-import { useConnectionCheck } from "./use-connection-check";
-import { useGitAccountSelection } from "./use-git-account-selection";
-import { useRemoteSwitch } from "./use-remote-switch";
 
 type Props = {
   projectId: string;
