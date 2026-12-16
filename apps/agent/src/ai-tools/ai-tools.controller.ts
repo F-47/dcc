@@ -43,4 +43,9 @@ export class AiToolsController {
   install(@Param('id', new ZodValidationPipe(aiToolIdSchema)) id: TAiToolId) {
     return this.aiToolsService.install(id);
   }
+
+  @Post('ai/tools/:id/uninstall')
+  uninstall(@Param('id', new ZodValidationPipe(aiToolIdSchema)) id: TAiToolId) {
+    return this.aiToolsService.uninstall(id);
+  }
 }

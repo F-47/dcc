@@ -10,6 +10,7 @@ import {
   KNOWN_AI_TOOLS,
   type TKnownAiTool,
 } from './known-ai-tools.js';
+import { findUninstallCommand } from './uninstall-command.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -24,6 +25,7 @@ export function findAiTools(): Promise<TAiTool[]> {
 
 async function detect(tool: TKnownAiTool): Promise<TAiTool> {
   const path = await findCommand(tool.command);
+  const uninstall = path ? await findUninstallCommand(tool.id, path) : null;
 
   return {
     id: tool.id,
@@ -35,6 +37,7 @@ async function detect(tool: TKnownAiTool): Promise<TAiTool> {
       : null,
     path,
     installCommand: installFor(tool).shown,
+    uninstallCommand: uninstall?.shown ?? null,
     docsUrl: tool.docsUrl,
   };
 }

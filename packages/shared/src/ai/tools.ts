@@ -21,5 +21,6 @@ export type TAiTool = {
   version: string | null;
   path: string | null;
   installCommand: string;
+  uninstallCommand: string | null;
   docsUrl: string;
 };
