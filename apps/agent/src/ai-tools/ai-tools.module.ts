@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ProjectsModule } from '../projects/projects.module.js';
-import { AgentsController } from './agents/agents.controller.js';
-import { AgentsService } from './agents/agents.service.js';
+import { SubagentsController } from './subagents/subagents.controller.js';
+import { SubagentsService } from './subagents/subagents.service.js';
 import { AiToolsController } from './ai-tools.controller.js';
 import { AiToolsService } from './ai-tools.service.js';
 import { AiUsageService } from './ai-usage.service.js';
@@ -21,7 +21,7 @@ import { WorkflowsService } from './workflows/workflows.service.js';
   imports: [ProjectsModule],
   controllers: [
     AiToolsController,
-    AgentsController,
+    SubagentsController,
     McpController,
     MemoryController,
     PermissionsController,
@@ -29,7 +29,7 @@ import { WorkflowsService } from './workflows/workflows.service.js';
     WorkflowsController,
   ],
   providers: [
-    AgentsService,
+    SubagentsService,
     AiToolsService,
     AiUsageService,
     McpService,

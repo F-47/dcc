@@ -3,13 +3,13 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { configHome } from '../config-home.js';
 
-export type TAgentFolder = {
+export type TSubagentFolder = {
   tool: TAiToolId;
   path: string;
   extension: '.md' | '.toml';
 };
 
-export function globalAgentFolders(): TAgentFolder[] {
+export function globalSubagentFolders(): TSubagentFolder[] {
   const home = homedir();
 
   return [
@@ -32,7 +32,7 @@ export function globalAgentFolders(): TAgentFolder[] {
   ];
 }
 
-export function projectAgentFolders(projectPath: string): TAgentFolder[] {
+export function projectSubagentFolders(projectPath: string): TSubagentFolder[] {
   return [
     {
       tool: 'claude-code',

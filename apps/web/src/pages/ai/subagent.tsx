@@ -8,23 +8,23 @@ import SectionError from "@/components/states/section-error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
-import AgentCopyDialog from "@/features/ai/agents/agent-copy-dialog";
-import { missingToolsOf } from "@/features/ai/agents/agent-missing-tools";
 import SkillText from "@/features/ai/skills/skill-text";
+import SubagentCopyDialog from "@/features/ai/subagents/subagent-copy-dialog";
+import { missingToolsOf } from "@/features/ai/subagents/subagent-missing-tools";
 import AiToolIcon from "@/features/ai/tools/ai-tool-icon";
-import { useGetAgent, useRemoveAgent } from "@/services/ai";
+import { useGetSubagent, useRemoveSubagent } from "@/services/ai";
 import { describeApiError } from "@/services/axios";
 
-function AgentPage() {
-  const { projectId, agentId = "" } = useParams<{ projectId: string; agentId: string }>();
+function SubagentPage() {
+  const { projectId, subagentId = "" } = useParams<{ projectId: string; subagentId: string }>();
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
   const [copying, setCopying] = useState(false);
-  const agentQuery = useGetAgent(agentId, projectId);
-  const removeMutation = useRemoveAgent(projectId);
-  const backUrl = projectId ? `/projects/${projectId}/ai/agents` : "/ai/agents";
+  const subagentQuery = useGetSubagent(subagentId, projectId);
+  const removeMutation = useRemoveSubagent(projectId);
+  const backUrl = projectId ? `/projects/${projectId}/ai/subagents` : "/ai/subagents";
 
-  if (agentQuery.isPending) {
+  if (subagentQuery.isPending) {
     return (
       <main className="space-y-4">
         <Skeleton className="h-20 rounded-xl" />
@@ -33,17 +33,17 @@ function AgentPage() {
     );
   }
 
-  if (agentQuery.isError) {
+  if (subagentQuery.isError) {
     return (
       <SectionError
-        error={agentQuery.error}
+        error={subagentQuery.error}
         fallback="Couldn't read this subagent"
-        onRetry={() => agentQuery.refetch()}
+        onRetry={() => subagentQuery.refetch()}
       />
     );
   }
 
-  const agent = agentQuery.data;
+  const agent = subagentQuery.data;
   const missingTools = missingToolsOf(agent);
 
   const remove = () =>
@@ -90,7 +90,7 @@ function AgentPage() {
         </Button>
       </div>
 
-      <AgentCopyDialog agent={agent} projectId={projectId} isOpen={copying} onClose={() => setCopying(false)} />
+      <SubagentCopyDialog agent={agent} projectId={projectId} isOpen={copying} onClose={() => setCopying(false)} />
 
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
         <section className="bg-card min-w-0 rounded-xl border lg:order-first">
@@ -127,4 +127,4 @@ function AgentPage() {
   );
 }
 
-export default AgentPage;
+export default SubagentPage;

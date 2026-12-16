@@ -1,6 +1,5 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
-  TAgentModels,
   TAiTool,
   TAiToolId,
   TAiUsageReport,
@@ -19,6 +18,7 @@ import type {
   TSubagentCopy,
   TSubagentCreate,
   TSubagentDetail,
+  TSubagentModels,
   TSubagentRemoveResult,
 } from "@dcc/shared";
 import { api } from "./axios";
@@ -36,9 +36,9 @@ const aiKeys = {
   project: (projectId: string) => ["ai", "project", projectId] as const,
   projectSkill: (projectId: string, skillId: string) => ["ai", "project", projectId, "skills", skillId] as const,
   projectUsage: (projectId: string) => ["ai", "project", projectId, "usage"] as const,
-  agents: (projectId?: string) => ["ai", "agents", projectId ?? "global"] as const,
-  agentModels: ["ai", "agent-models"] as const,
-  agent: (agentId: string, projectId?: string) => ["ai", "agents", projectId ?? "global", agentId] as const,
+  subagents: (projectId?: string) => ["ai", "subagents", projectId ?? "global"] as const,
+  subagentModels: ["ai", "subagent-models"] as const,
+  subagent: (subagentId: string, projectId?: string) => ["ai", "subagents", projectId ?? "global", subagentId] as const,
   projectToolUsage: (projectId: string, days: number) => ["ai", "project", projectId, "tools", "usage", days] as const,
 };
 
@@ -289,87 +289,87 @@ export function useInstallSkill(projectId?: string) {
   });
 }
 
-function agentsUrl(projectId?: string) {
-  return projectId ? `/projects/${projectId}/ai/agents` : "/ai/agents";
+function subagentsUrl(projectId?: string) {
+  return projectId ? `/projects/${projectId}/ai/subagents` : "/ai/subagents";
 }
 
-async function getAgentModels() {
-  const response = await api.get<TApiEnvelope<TAgentModels>>("/ai/agent-models");
+async function getSubagentModels() {
+  const response = await api.get<TApiEnvelope<TSubagentModels>>("/ai/subagent-models");
   return response.data.data;
 }
 
-export function useGetAgentModels() {
+export function useGetSubagentModels() {
   return useQuery({
-    queryKey: aiKeys.agentModels,
-    queryFn: getAgentModels,
+    queryKey: aiKeys.subagentModels,
+    queryFn: getSubagentModels,
     staleTime: 10 * 60_000,
   });
 }
 
-async function getAgents(projectId?: string) {
-  const response = await api.get<TApiEnvelope<TSubagent[]>>(agentsUrl(projectId));
+async function getSubagents(projectId?: string) {
+  const response = await api.get<TApiEnvelope<TSubagent[]>>(subagentsUrl(projectId));
   return response.data.data;
 }
 
-export function useGetAgents(projectId?: string) {
+export function useGetSubagents(projectId?: string) {
   return useQuery({
-    queryKey: aiKeys.agents(projectId),
-    queryFn: () => getAgents(projectId),
+    queryKey: aiKeys.subagents(projectId),
+    queryFn: () => getSubagents(projectId),
     refetchOnWindowFocus: true,
   });
 }
 
-async function getAgent(agentId: string, projectId?: string) {
-  const response = await api.get<TApiEnvelope<TSubagentDetail>>(`${agentsUrl(projectId)}/${agentId}`);
+async function getSubagent(subagentId: string, projectId?: string) {
+  const response = await api.get<TApiEnvelope<TSubagentDetail>>(`${subagentsUrl(projectId)}/${subagentId}`);
   return response.data.data;
 }
 
-export function useGetAgent(agentId: string, projectId?: string) {
+export function useGetSubagent(subagentId: string, projectId?: string) {
   return useQuery({
-    queryKey: aiKeys.agent(agentId, projectId),
-    queryFn: () => getAgent(agentId, projectId),
-    enabled: Boolean(agentId),
+    queryKey: aiKeys.subagent(subagentId, projectId),
+    queryFn: () => getSubagent(subagentId, projectId),
+    enabled: Boolean(subagentId),
   });
 }
 
-async function createAgent(agent: TSubagentCreate, projectId?: string) {
-  const response = await api.post<TApiEnvelope<TSubagent>>(agentsUrl(projectId), agent);
+async function createSubagent(agent: TSubagentCreate, projectId?: string) {
+  const response = await api.post<TApiEnvelope<TSubagent>>(subagentsUrl(projectId), agent);
   return response.data.data;
 }
 
-export function useCreateAgent(projectId?: string) {
+export function useCreateSubagent(projectId?: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (agent: TSubagentCreate) => createAgent(agent, projectId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.agents(projectId) }),
+    mutationFn: (agent: TSubagentCreate) => createSubagent(agent, projectId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.subagents(projectId) }),
   });
 }
 
-async function copyAgent(agentId: string, target: TSubagentCopy, projectId?: string) {
-  const response = await api.post<TApiEnvelope<TSubagent>>(`${agentsUrl(projectId)}/${agentId}/copies`, target);
+async function copySubagent(subagentId: string, target: TSubagentCopy, projectId?: string) {
+  const response = await api.post<TApiEnvelope<TSubagent>>(`${subagentsUrl(projectId)}/${subagentId}/copies`, target);
   return response.data.data;
 }
 
-export function useCopyAgent(agentId: string, projectId?: string) {
+export function useCopySubagent(subagentId: string, projectId?: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (target: TSubagentCopy) => copyAgent(agentId, target, projectId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.agents(projectId) }),
+    mutationFn: (target: TSubagentCopy) => copySubagent(subagentId, target, projectId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.subagents(projectId) }),
   });
 }
 
-async function removeAgent(agentId: string, projectId?: string) {
-  const response = await api.delete<TApiEnvelope<TSubagentRemoveResult>>(`${agentsUrl(projectId)}/${agentId}`);
+async function removeSubagent(subagentId: string, projectId?: string) {
+  const response = await api.delete<TApiEnvelope<TSubagentRemoveResult>>(`${subagentsUrl(projectId)}/${subagentId}`);
   return response.data.data;
 }
 
-export function useRemoveAgent(projectId?: string) {
+export function useRemoveSubagent(projectId?: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (agentId: string) => removeAgent(agentId, projectId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.agents(projectId) }),
+    mutationFn: (subagentId: string) => removeSubagent(subagentId, projectId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.subagents(projectId) }),
   });
 }

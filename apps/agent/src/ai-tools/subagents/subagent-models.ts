@@ -1,7 +1,7 @@
 import {
-  FIXED_AGENT_MODELS,
-  type TAgentModelOption,
-  type TAgentModels,
+  FIXED_SUBAGENT_MODELS,
+  type TSubagentModelOption,
+  type TSubagentModels,
 } from '@dcc/shared';
 import { Logger } from '@nestjs/common';
 import { readFile } from 'node:fs/promises';
@@ -19,24 +19,24 @@ type TCodexModel = {
   visibility?: unknown;
 };
 
-const logger = new Logger('AgentModels');
-let openCodeCache: { at: number; models: TAgentModelOption[] } | null = null;
+const logger = new Logger('SubagentModels');
+let openCodeCache: { at: number; models: TSubagentModelOption[] } | null = null;
 
-export async function listAgentModels(): Promise<TAgentModels> {
+export async function listSubagentModels(): Promise<TSubagentModels> {
   const [opencode, codex] = await Promise.all([
     listOpenCodeModels(),
     listCodexModels(),
   ]);
 
   return {
-    'claude-code': FIXED_AGENT_MODELS['claude-code'] ?? [],
+    'claude-code': FIXED_SUBAGENT_MODELS['claude-code'] ?? [],
     opencode,
     codex,
-    antigravity: FIXED_AGENT_MODELS.antigravity ?? [],
+    antigravity: FIXED_SUBAGENT_MODELS.antigravity ?? [],
   };
 }
 
-async function listOpenCodeModels(): Promise<TAgentModelOption[]> {
+async function listOpenCodeModels(): Promise<TSubagentModelOption[]> {
   if (openCodeCache && Date.now() - openCodeCache.at < OPENCODE_MODELS_TTL_MS) {
     return openCodeCache.models;
   }
@@ -65,7 +65,7 @@ async function listOpenCodeModels(): Promise<TAgentModelOption[]> {
 }
 
 // Codex keeps the models offered to this account in a local cache file.
-async function listCodexModels(): Promise<TAgentModelOption[]> {
+async function listCodexModels(): Promise<TSubagentModelOption[]> {
   let text: string;
 
   try {

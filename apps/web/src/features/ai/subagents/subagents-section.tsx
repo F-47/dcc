@@ -6,11 +6,11 @@ import EmptyState from "@/components/states/empty-state";
 import SectionError from "@/components/states/section-error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useGetAgents } from "@/services/ai";
+import { useGetSubagents } from "@/services/ai";
 import AiToolIcon from "../tools/ai-tool-icon";
-import AgentCopyDialog from "./agent-copy-dialog";
-import AgentCreateDialog from "./agent-create-dialog";
-import { missingToolsOf } from "./agent-missing-tools";
+import SubagentCopyDialog from "./subagent-copy-dialog";
+import SubagentCreateDialog from "./subagent-create-dialog";
+import { missingToolsOf } from "./subagent-missing-tools";
 
 const BUILT_IN_DOCS: Record<Exclude<TAiToolId, "claude-code">, string> = {
   opencode: "https://opencode.ai/docs/agents/#built-ins",
@@ -30,13 +30,13 @@ type Props = {
   projectId?: string;
 };
 
-function agentPageUrl(agentId: string, projectId?: string) {
-  return projectId ? `/projects/${projectId}/ai/agents/${agentId}` : `/ai/agents/${agentId}`;
+function agentPageUrl(subagentId: string, projectId?: string) {
+  return projectId ? `/projects/${projectId}/ai/subagents/${subagentId}` : `/ai/subagents/${subagentId}`;
 }
 
-function AgentsSection({ intro, projectId }: Props) {
+function SubagentsSection({ intro, projectId }: Props) {
   const [creating, setCreating] = useState(false);
-  const agentsQuery = useGetAgents(projectId);
+  const subagentsQuery = useGetSubagents(projectId);
 
   return (
     <section className="space-y-4">
@@ -48,24 +48,24 @@ function AgentsSection({ intro, projectId }: Props) {
         </Button>
       </div>
 
-      {agentsQuery.isPending ? (
+      {subagentsQuery.isPending ? (
         <Skeleton className="h-24 rounded-xl" />
-      ) : agentsQuery.isError ? (
+      ) : subagentsQuery.isError ? (
         <SectionError
-          error={agentsQuery.error}
+          error={subagentsQuery.error}
           fallback="Couldn't read your subagents"
-          onRetry={() => agentsQuery.refetch()}
+          onRetry={() => subagentsQuery.refetch()}
         />
       ) : (
-        <AgentLists agents={agentsQuery.data} projectId={projectId} />
+        <SubagentLists agents={subagentsQuery.data} projectId={projectId} />
       )}
 
-      <AgentCreateDialog projectId={projectId} isOpen={creating} onClose={() => setCreating(false)} />
+      <SubagentCreateDialog projectId={projectId} isOpen={creating} onClose={() => setCreating(false)} />
     </section>
   );
 }
 
-function AgentLists({ agents, projectId }: { agents: TSubagent[]; projectId?: string }) {
+function SubagentLists({ agents, projectId }: { agents: TSubagent[]; projectId?: string }) {
   const [copying, setCopying] = useState<TSubagent | null>(null);
   const custom = agents.filter((agent) => !agent.builtIn);
   const builtIn = agents.filter((agent) => agent.builtIn);
@@ -83,7 +83,7 @@ function AgentLists({ agents, projectId }: { agents: TSubagent[]; projectId?: st
           {custom.map((agent) => (
             <li key={agent.id} className="hover:bg-muted/50 flex items-center">
               <Link to={agentPageUrl(agent.id, projectId)} className="min-w-0 flex-1">
-                <AgentRow agent={agent} />
+                <SubagentRow agent={agent} />
               </Link>
               {missingToolsOf(agent).length > 0 && (
                 <Button
@@ -111,19 +111,19 @@ function AgentLists({ agents, projectId }: { agents: TSubagent[]; projectId?: st
           <ul className="divide-y rounded-xl border">
             {builtIn.map((agent) => (
               <li key={agent.id}>
-                <AgentRow agent={agent} />
+                <SubagentRow agent={agent} />
               </li>
             ))}
           </ul>
         </div>
       )}
 
-      {copying && <AgentCopyDialog agent={copying} projectId={projectId} isOpen onClose={() => setCopying(null)} />}
+      {copying && <SubagentCopyDialog agent={copying} projectId={projectId} isOpen onClose={() => setCopying(null)} />}
     </div>
   );
 }
 
-function AgentRow({ agent }: { agent: TSubagent }) {
+function SubagentRow({ agent }: { agent: TSubagent }) {
   return (
     <div className="flex items-center justify-between gap-4 p-4">
       <div className="min-w-0 space-y-1">
@@ -150,4 +150,4 @@ function AgentRow({ agent }: { agent: TSubagent }) {
   );
 }
 
-export default AgentsSection;
+export default SubagentsSection;

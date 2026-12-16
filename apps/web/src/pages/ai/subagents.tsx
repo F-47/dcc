@@ -1,14 +1,14 @@
 import { Bot } from "lucide-react";
 import { useParams } from "react-router";
 import PageIntro from "@/components/page-intro";
-import AgentsSection from "@/features/ai/agents/agents-section";
+import SubagentsSection from "@/features/ai/subagents/subagents-section";
 
-function AgentsPage() {
+function SubagentsPage() {
   const { projectId } = useParams<{ projectId: string }>();
 
   if (projectId) {
     return (
-      <AgentsSection
+      <SubagentsSection
         projectId={projectId}
         intro={
           <div>
@@ -25,7 +25,7 @@ function AgentsPage() {
 
   return (
     <main>
-      <AgentsSection
+      <SubagentsSection
         intro={
           <PageIntro
             icon={Bot}
@@ -39,4 +39,4 @@ function AgentsPage() {
   );
 }
 
-export default AgentsPage;
+export default SubagentsPage;

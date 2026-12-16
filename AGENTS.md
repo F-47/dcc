@@ -27,7 +27,7 @@ Slow suites: `apps/agent/src/project-git-account` specs take about 2.5 minutes a
 
 Grouped by feature in flat folders.
 
-- One feature = one folder. When it grows past about 10 files, split it into subfolders by sub-topic (e.g. `features/ai/agents/`, `skills/`, `tools/`), so each folder holds only related files.
+- One feature = one folder. When it grows past about 10 files, split it into subfolders by sub-topic (e.g. `features/ai/subagents/`, `skills/`, `tools/`), so each folder holds only related files.
 - Name a file by its job: `port.ts`, `dev-server.logs.ts`, `folder-picker.errors.ts`. No `.utils.ts`, no barrel `index.ts`, no single-file folders.
 - Used by one feature: stays in it. Used by several: `common/` (agent), `components/` or `utils/` (web).
 - Prefer one component or one function over wrappers and near-duplicate helpers.

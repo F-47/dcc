@@ -1,13 +1,13 @@
 import type { TAiToolId, TSubagent } from '@dcc/shared';
 
-type TBuiltInAgent = {
+type TBuiltInSubagent = {
   tool: TAiToolId;
   name: string;
   description: string;
 };
 
 // Built into each tool's program, so there is no file to read; taken from each tool's docs (checked 2026-12-09).
-const BUILT_IN_AGENTS: TBuiltInAgent[] = [
+const BUILT_IN_SUBAGENTS: TBuiltInSubagent[] = [
   {
     tool: 'claude-code',
     name: 'Explore',
@@ -67,8 +67,8 @@ const BUILT_IN_AGENTS: TBuiltInAgent[] = [
   },
 ];
 
-export function builtInAgents(): TSubagent[] {
-  return BUILT_IN_AGENTS.map((agent) => ({
+export function builtInSubagents(): TSubagent[] {
+  return BUILT_IN_SUBAGENTS.map((agent) => ({
     id: `built-in-${agent.tool}-${agent.name.toLowerCase()}`,
     name: agent.name,
     description: agent.description,

@@ -1,19 +1,19 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TSubagent } from "@dcc/shared";
-import { useGetAgents } from "@/services/ai";
+import { useGetSubagents } from "@/services/ai";
 import { useToolSubagentNames } from "./use-tool-subagents";
 
-vi.mock("@/services/ai", () => ({ useGetAgents: vi.fn() }));
+vi.mock("@/services/ai", () => ({ useGetSubagents: vi.fn() }));
 
 const agent = (name: string, tools: TSubagent["tools"]) => ({ name, tools }) as TSubagent;
 
-const globalAgents = [agent("reviewer", ["claude-code", "codex"]), agent("planner", ["claude-code"])];
-const projectAgents = [agent("deployer", ["claude-code"]), agent("reviewer", ["claude-code"])];
+const globalSubagents = [agent("reviewer", ["claude-code", "codex"]), agent("planner", ["claude-code"])];
+const projectSubagents = [agent("deployer", ["claude-code"]), agent("reviewer", ["claude-code"])];
 
 beforeEach(() => {
-  vi.mocked(useGetAgents).mockImplementation(
-    (projectId) => ({ data: projectId ? projectAgents : globalAgents, isPending: false }) as never,
+  vi.mocked(useGetSubagents).mockImplementation(
+    (projectId) => ({ data: projectId ? projectSubagents : globalSubagents, isPending: false }) as never,
   );
 });
 

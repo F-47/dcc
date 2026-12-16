@@ -2,8 +2,6 @@ import { createBrowserRouter } from "react-router";
 import DashboardLayout from "./components/layouts/dashboard-layout";
 import ProjectLayout from "./components/layouts/project-layout";
 import RootLayout from "./components/layouts/root-layout";
-import AgentPage from "./pages/ai/agent";
-import AgentsPage from "./pages/ai/agents";
 import AiWorkflowsPage from "./pages/ai/ai-workflows";
 import McpServersPage from "./pages/ai/mcp-servers";
 import AiPage from "./pages/ai/overview";
@@ -12,6 +10,8 @@ import ProjectPermissionsPage from "./pages/ai/project-permissions";
 import ProjectSkillsPage from "./pages/ai/project-skills";
 import SkillPage from "./pages/ai/skill";
 import SkillsPage from "./pages/ai/skills";
+import SubagentPage from "./pages/ai/subagent";
+import SubagentsPage from "./pages/ai/subagents";
 import AuthGuard from "./pages/auth-guard";
 import DashboardPage from "./pages/dashboard";
 import DevServerLogsPage from "./pages/dev-servers/dev-server-logs";
@@ -123,8 +123,8 @@ export const router = createBrowserRouter([
                 },
               },
               {
-                path: "/ai/agents",
-                element: <AgentsPage />,
+                path: "/ai/subagents",
+                element: <SubagentsPage />,
                 handle: {
                   title: "Subagents",
                 },
@@ -151,8 +151,8 @@ export const router = createBrowserRouter([
                 },
               },
               {
-                path: "/ai/agents/:agentId",
-                element: <AgentPage />,
+                path: "/ai/subagents/:subagentId",
+                element: <SubagentPage />,
                 handle: {
                   title: "Subagent",
                 },
@@ -228,8 +228,8 @@ export const router = createBrowserRouter([
                     },
                   },
                   {
-                    path: "agents",
-                    element: <AgentsPage />,
+                    path: "subagents",
+                    element: <SubagentsPage />,
                     handle: {
                       title: "Subagents",
                     },
@@ -263,8 +263,8 @@ export const router = createBrowserRouter([
                     },
                   },
                   {
-                    path: "agents/:agentId",
-                    element: <AgentPage />,
+                    path: "subagents/:subagentId",
+                    element: <SubagentPage />,
                     handle: {
                       title: "Subagent",
                     },

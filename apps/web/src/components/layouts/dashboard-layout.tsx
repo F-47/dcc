@@ -24,7 +24,7 @@ const AI_NAV = {
   children: [
     { label: "AI Overview", href: "/ai", icon: LayoutDashboard },
     { label: "Skills", href: "/ai/skills", icon: Sparkles },
-    { label: "Subagents", href: "/ai/agents", icon: Bot },
+    { label: "Subagents", href: "/ai/subagents", icon: Bot },
     { label: "Workflows", href: "/ai/workflows", icon: ListOrdered },
     { label: "MCP servers", href: "/ai/mcp", icon: Plug },
   ],
