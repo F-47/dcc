@@ -4,8 +4,8 @@ import type { TSkill } from "@dcc/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { useRemoveSkill } from "@/services/ai";
-import { describeApiError } from "@/services/axios";
+import { useRemoveSkill } from "@/services/ai/ai";
+import { describeApiError } from "@/services/api/axios";
 
 type Props = {
   skill: TSkill;

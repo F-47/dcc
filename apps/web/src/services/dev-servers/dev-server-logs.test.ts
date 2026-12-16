@@ -1,11 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEV_SERVER_LOG_EVENTS, DEV_SERVER_LOG_LIMIT, type TDevServerLog } from "@dcc/shared";
-import { asAgentSocket, createFakeSocket, type TFakeSocket } from "./agent-socket.test-data";
+import { asAgentSocket, createFakeSocket, type TFakeSocket } from "../api/agent-socket.test-data";
+import { createAgentSocket } from "../api/socket";
 import { useDevServerLogs } from "./dev-server-logs";
-import { createAgentSocket } from "./socket";
 
-vi.mock("./socket", () => ({ createAgentSocket: vi.fn() }));
+vi.mock("../api/socket", () => ({ createAgentSocket: vi.fn() }));
 
 let socket: TFakeSocket;
 

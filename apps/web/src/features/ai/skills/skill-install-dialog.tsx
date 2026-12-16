@@ -7,8 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { useInstallSkill, useLiveRegistrySources, useSearchSkillRegistry, useSyncSkills } from "@/services/ai";
-import { describeApiError, type ApiError } from "@/services/axios";
+import { useInstallSkill, useLiveRegistrySources, useSearchSkillRegistry, useSyncSkills } from "@/services/ai/ai";
+import { describeApiError, type ApiError } from "@/services/api/axios";
 import RegistrySkillRow from "./registry-skill-row";
 import { describeSyncResult } from "./skill-sync-label";
 

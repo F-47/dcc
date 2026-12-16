@@ -2,7 +2,7 @@ import { Server } from "lucide-react";
 import PageIntro from "@/components/page-intro";
 import DevServersPanel from "@/features/dev-servers/dev-servers-panel";
 import StartDevServerDialog from "@/features/dev-servers/start-dev-server-dialog";
-import { useGetDevServers } from "@/services/dev-servers";
+import { useGetDevServers } from "@/services/dev-servers/dev-servers";
 
 function DevServersPage() {
   const serversQuery = useGetDevServers();

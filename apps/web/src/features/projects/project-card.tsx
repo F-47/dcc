@@ -16,8 +16,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
-import { useDeleteProject } from "@/services/projects";
+import { describeApiError } from "@/services/api/axios";
+import { useDeleteProject } from "@/services/projects/projects";
 import { formatRelativeTime } from "@/utils/date";
 import { getProjectTone } from "@/utils/tone";
 import ProjectForm from "./project-form";

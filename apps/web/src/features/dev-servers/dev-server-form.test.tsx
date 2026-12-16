@@ -3,13 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TProjectWorkspace } from "@dcc/shared";
 import { toast } from "@/components/ui/toast";
-import { useStartDevServer } from "@/services/dev-servers";
-import { useGetProjectScripts } from "@/services/projects";
+import { useStartDevServer } from "@/services/dev-servers/dev-servers";
+import { useGetProjectScripts } from "@/services/projects/projects";
 import DevServerForm from "./dev-server-form";
 
 vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
-vi.mock("@/services/dev-servers", () => ({ useStartDevServer: vi.fn() }));
-vi.mock("@/services/projects", () => ({ useGetProjectScripts: vi.fn() }));
+vi.mock("@/services/dev-servers/dev-servers", () => ({ useStartDevServer: vi.fn() }));
+vi.mock("@/services/projects/projects", () => ({ useGetProjectScripts: vi.fn() }));
 
 const startServer = vi.fn();
 const setIsOpen = vi.fn();

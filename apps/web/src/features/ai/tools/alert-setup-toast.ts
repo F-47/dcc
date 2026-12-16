@@ -1,6 +1,6 @@
 import { AI_TOOL_NAMES, type TAiToolId, type TAlertHooks } from "@dcc/shared";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
+import { describeApiError } from "@/services/api/axios";
 
 export function alertSetupToast(tools: TAiToolId[]) {
   return {

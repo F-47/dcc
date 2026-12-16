@@ -1,7 +1,7 @@
 import { SquareTerminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTerminalDrawer } from "@/hooks/use-terminal-drawer";
-import { useGetTerminals } from "@/services/ai-terminals";
+import { useGetTerminals } from "@/services/ai/ai-terminals";
 
 function TerminalToggle() {
   const drawer = useTerminalDrawer();

@@ -9,8 +9,8 @@ import SkillDetails from "@/features/ai/skills/skill-details";
 import SkillRemoveButton from "@/features/ai/skills/skill-remove-button";
 import { describeSyncResult, missingTools, toolNames } from "@/features/ai/skills/skill-sync-label";
 import SkillText from "@/features/ai/skills/skill-text";
-import { useGetSkill, useGetSkillUsage, useSyncSkills } from "@/services/ai";
-import { describeApiError } from "@/services/axios";
+import { useGetSkill, useGetSkillUsage, useSyncSkills } from "@/services/ai/ai";
+import { describeApiError } from "@/services/api/axios";
 
 function SkillPage() {
   const { projectId, skillId = "" } = useParams<{ projectId: string; skillId: string }>();

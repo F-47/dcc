@@ -7,8 +7,8 @@ import type {
   TProjectScripts,
   TUpdateProjectPayload,
 } from "@dcc/shared";
-import { api } from "./axios";
-import type { TApiEnvelope } from "./types";
+import { api } from "../api/axios";
+import type { TApiEnvelope } from "../api/types";
 
 export const projectKeys = {
   all: ["projects"] as const,

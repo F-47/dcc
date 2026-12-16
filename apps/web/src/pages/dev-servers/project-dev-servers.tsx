@@ -3,7 +3,7 @@ import { useParams } from "react-router";
 import PageIntro from "@/components/page-intro";
 import DevServersPanel from "@/features/dev-servers/dev-servers-panel";
 import StartDevServerDialog from "@/features/dev-servers/start-dev-server-dialog";
-import { useGetProjectDevServers } from "@/services/dev-servers";
+import { useGetProjectDevServers } from "@/services/dev-servers/dev-servers";
 
 function ProjectDevServersPage() {
   const { projectId = "" } = useParams<{ projectId: string }>();

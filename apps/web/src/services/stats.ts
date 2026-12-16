@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TStats } from "@dcc/shared";
-import { api } from "./axios";
-import type { TApiEnvelope } from "./types";
+import { api } from "./api/axios";
+import type { TApiEnvelope } from "./api/types";
 
 const statsKeys = {
   all: ["stats"] as const,

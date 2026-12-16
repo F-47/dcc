@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TAiWorkflow, TAiWorkflowCopy, TAiWorkflowCreate, TAiWorkflowTool, TAiWorkflowUpdate } from "@dcc/shared";
-import { api } from "./axios";
-import type { TApiEnvelope } from "./types";
+import { api } from "../api/axios";
+import type { TApiEnvelope } from "../api/types";
 
 const aiWorkflowKeys = {
   list: (projectId?: string) => ["ai", "workflows", projectId ?? "global"] as const,

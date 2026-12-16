@@ -14,10 +14,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
-import { useGetAiTools } from "@/services/ai";
-import { useStartTerminal } from "@/services/ai-terminals";
-import { describeApiError } from "@/services/axios";
-import { useGetRecentProjects } from "@/services/projects";
+import { useGetAiTools } from "@/services/ai/ai";
+import { useStartTerminal } from "@/services/ai/ai-terminals";
+import { describeApiError } from "@/services/api/axios";
+import { useGetRecentProjects } from "@/services/projects/projects";
 import TerminalToolIcon from "./terminal-tool-icon";
 
 type Props = {

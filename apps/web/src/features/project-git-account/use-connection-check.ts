@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { TRepositoryAccount } from "@dcc/shared";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
-import { useCheckRepositoryAccount } from "@/services/git";
+import { describeApiError } from "@/services/api/axios";
+import { useCheckRepositoryAccount } from "@/services/git/git";
 
 export function useConnectionCheck(projectId: string) {
   const checkMutation = useCheckRepositoryAccount(projectId);

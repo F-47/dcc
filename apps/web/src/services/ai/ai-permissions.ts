@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { TAiPermissions } from "@dcc/shared";
-import { api } from "./axios";
-import type { TApiEnvelope } from "./types";
+import { api } from "../api/axios";
+import type { TApiEnvelope } from "../api/types";
 
 const permissionKeys = {
   project: (projectId: string) => ["ai", "project", projectId, "permissions"] as const,

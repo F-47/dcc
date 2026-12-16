@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { usePrefetchSshKey } from "@/services/git-ssh-keys";
+import { usePrefetchSshKey } from "@/services/git/git-ssh-keys";
 import { STATE_TONES } from "@/utils/tone";
 import { findLoginSources, isAddedManually, isGlobalDefault } from "./account-status";
 import GitGlobalDialog from "./git-global-dialog";

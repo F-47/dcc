@@ -3,10 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TGetProject } from "@dcc/shared";
-import { useGetRecentProjects } from "@/services/projects";
+import { useGetRecentProjects } from "@/services/projects/projects";
 import RecentProjectsSection from "./recent-projects-section";
 
-vi.mock("@/services/projects", () => ({ useGetRecentProjects: vi.fn() }));
+vi.mock("@/services/projects/projects", () => ({ useGetRecentProjects: vi.fn() }));
 vi.mock("./recent-project-row", () => ({
   default: ({ project }: { project: TGetProject }) => <li>{project.name}</li>,
 }));

@@ -7,8 +7,8 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { useCreateSubagent, useGetSubagentModels } from "@/services/ai";
-import { describeApiError } from "@/services/axios";
+import { useCreateSubagent, useGetSubagentModels } from "@/services/ai/ai";
+import { describeApiError } from "@/services/api/axios";
 import AiToolSelect from "../tools/ai-tool-select";
 import SubagentModelField from "./subagent-model-field";
 

@@ -3,11 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TGetProject } from "@dcc/shared";
 import { toast } from "@/components/ui/toast";
-import { selectProjectFolder, useCreateProject, useUpdateProject } from "@/services/projects";
+import { selectProjectFolder, useCreateProject, useUpdateProject } from "@/services/projects/projects";
 import ProjectForm from "./project-form";
 
 vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
-vi.mock("@/services/projects", () => ({
+vi.mock("@/services/projects/projects", () => ({
   useCreateProject: vi.fn(),
   useUpdateProject: vi.fn(),
   selectProjectFolder: vi.fn(),

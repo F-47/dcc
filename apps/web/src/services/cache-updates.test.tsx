@@ -1,11 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createQueryWrapper } from "@/query-test-wrapper";
-import { useRefreshSkillUsage } from "./ai";
-import { useCopyInstructions } from "./ai-memory";
-import { api } from "./axios";
-import { useOpenInEditor } from "./editors";
-import { useMarkProjectAsOpened } from "./projects";
+import { useRefreshSkillUsage } from "./ai/ai";
+import { useCopyInstructions } from "./ai/ai-memory";
+import { api } from "./api/axios";
+import { useOpenInEditor } from "./projects/editors";
+import { useMarkProjectAsOpened } from "./projects/projects";
 import { useRefreshStats } from "./stats";
 
 const answer = { from: "agent" };

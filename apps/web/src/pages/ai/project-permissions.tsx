@@ -3,7 +3,7 @@ import SectionError from "@/components/states/section-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PERMISSION_TOOLS } from "@/features/ai/permissions/permission-tools";
 import ToolPermissions from "@/features/ai/permissions/tool-permissions";
-import { useGetAiPermissions } from "@/services/ai-permissions";
+import { useGetAiPermissions } from "@/services/ai/ai-permissions";
 
 function ProjectPermissionsPage() {
   const { projectId = "" } = useParams();

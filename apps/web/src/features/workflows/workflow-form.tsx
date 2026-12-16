@@ -8,8 +8,8 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
-import { useGetProjects } from "@/services/projects";
+import { describeApiError } from "@/services/api/axios";
+import { useGetProjects } from "@/services/projects/projects";
 import { useSaveWorkflow } from "@/services/workflows";
 import { EMPTY_ROW, toFormValues, workflowFormSchema, type TWorkflowFormValues } from "./workflow-form-schema";
 import WorkflowRowFields from "./workflow-row-fields";

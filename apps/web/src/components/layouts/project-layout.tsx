@@ -20,7 +20,7 @@ import SidebarTerminals from "@/features/ai/terminal/sidebar-terminals";
 import TerminalDrawerSpacer from "@/features/ai/terminal/terminal-drawer-spacer";
 import GitAccountMenu from "@/features/project-git-account/git-account-menu";
 import OpenInEditorButton from "@/features/projects/open-in-editor-button";
-import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects";
+import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects/projects";
 import { getProjectTone } from "@/utils/tone";
 import PageLoading from "../states/page-loading";
 import QueryFallback from "../states/query-fallback";

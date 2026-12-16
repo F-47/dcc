@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { describeApiError } from "@/services/axios";
-import { useGetImageUrl } from "@/services/files";
+import { describeApiError } from "@/services/api/axios";
+import { useGetImageUrl } from "@/services/projects/files";
 
 type Props = {
   projectId: string;

@@ -14,8 +14,8 @@ import AiToolIcon from "@/features/ai/tools/ai-tool-icon";
 import AiWorkflowCopyDialog from "@/features/ai/workflows/ai-workflow-copy-dialog";
 import AiWorkflowDialog from "@/features/ai/workflows/ai-workflow-dialog";
 import { workflowCommand } from "@/features/ai/workflows/workflow-command";
-import { useGetAiWorkflows, useRemoveAiWorkflow } from "@/services/ai-workflows";
-import { describeApiError } from "@/services/axios";
+import { useGetAiWorkflows, useRemoveAiWorkflow } from "@/services/ai/ai-workflows";
+import { describeApiError } from "@/services/api/axios";
 
 function AiWorkflowsPage() {
   const { projectId } = useParams<{ projectId: string }>();

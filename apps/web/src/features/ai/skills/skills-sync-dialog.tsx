@@ -11,8 +11,8 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
-import { useGetSkillSyncPlan, useSyncSkills } from "@/services/ai";
-import { describeApiError } from "@/services/axios";
+import { useGetSkillSyncPlan, useSyncSkills } from "@/services/ai/ai";
+import { describeApiError } from "@/services/api/axios";
 import { pluralize } from "@/utils/pluralize";
 import { describeSyncResult, toolNames } from "./skill-sync-label";
 

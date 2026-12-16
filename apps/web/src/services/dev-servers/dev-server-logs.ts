@@ -7,7 +7,7 @@ import {
   type TSubscribeDevServerLogsPayload,
   type TSubscribeDevServerLogsReply,
 } from "@dcc/shared";
-import { createAgentSocket } from "./socket";
+import { createAgentSocket } from "../api/socket";
 
 const FLUSH_INTERVAL_MS = 100;
 const SUBSCRIBE_TIMEOUT_MS = 5_000;

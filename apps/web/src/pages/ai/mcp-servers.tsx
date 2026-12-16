@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { groupMcpServers, type TMcpSetup } from "@/features/ai/mcp/mcp-server-groups";
 import AiToolIcon from "@/features/ai/tools/ai-tool-icon";
-import { useGetMcpServers } from "@/services/ai-mcp";
+import { useGetMcpServers } from "@/services/ai/ai-mcp";
 
 const TRANSPORT_LABELS: Record<TMcpTransport, string> = {
   stdio: "Local command",

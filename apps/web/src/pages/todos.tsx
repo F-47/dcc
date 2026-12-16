@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import TodoForm from "@/features/todos/todo-form";
-import { describeApiError } from "@/services/axios";
+import { describeApiError } from "@/services/api/axios";
 import { useDeleteTodo, useGetTodos, useSetTodoCompletion } from "@/services/todos";
 import { formatDate, todayLocalDay } from "@/utils/date";
 import { STATE_TONES, TONES } from "@/utils/tone";

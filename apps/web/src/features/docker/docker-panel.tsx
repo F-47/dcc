@@ -1,11 +1,11 @@
 import { AlertCircle, Container, ExternalLink, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
 import type { TDockerOverview, TDockerPort, TDockerService } from "@dcc/shared";
+import CopyTextButton from "@/components/copy-text-button";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { describeApiError } from "@/services/axios";
+import { describeApiError } from "@/services/api/axios";
 import { useGetDockerOverview } from "@/services/docker";
-import CopyTextButton from "@/components/copy-text-button";
 import DockerStateBadge from "./docker-state-badge";
 
 const ENGINE_NOTICES: Record<"missing" | "stopped", string> = {

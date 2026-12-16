@@ -3,9 +3,9 @@ import { LoaderCircle, LogOut } from "lucide-react";
 import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
+import { describeApiError } from "@/services/api/axios";
+import { clearToken } from "@/services/api/token-storage";
 import { logout } from "@/services/auth";
-import { describeApiError } from "@/services/axios";
-import { clearToken } from "@/services/token-storage";
 
 function Logout() {
   const navigate = useNavigate();

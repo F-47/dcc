@@ -12,9 +12,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useGetRepositoryAccount } from "@/services/git";
-import { useGetGitAccounts, useGetGlobalGitDefault } from "@/services/git-accounts";
-import { useGetProjectById } from "@/services/projects";
+import { useGetRepositoryAccount } from "@/services/git/git";
+import { useGetGitAccounts, useGetGlobalGitDefault } from "@/services/git/git-accounts";
+import { useGetProjectById } from "@/services/projects/projects";
 import { isAddedManually } from "../git-accounts/account-status";
 import SshKeyDialog from "../git-accounts/ssh-keys/ssh-key-dialog";
 import { buildAccountItems, type TAccountItem } from "./account-items";

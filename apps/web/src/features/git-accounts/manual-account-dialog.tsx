@@ -6,8 +6,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
-import { useAddGitAccount, useUpdateGitAccount } from "@/services/git-accounts";
+import { describeApiError } from "@/services/api/axios";
+import { useAddGitAccount, useUpdateGitAccount } from "@/services/git/git-accounts";
 
 const FIELDS = [
   { name: "host", label: "Git host", placeholder: "gitlab.com" },

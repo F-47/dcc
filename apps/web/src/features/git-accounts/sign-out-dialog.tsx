@@ -1,8 +1,8 @@
 import type { TGitAccount, TGitLoginSource } from "@dcc/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
-import { useRemoveGitLogin } from "@/services/git-accounts";
+import { describeApiError } from "@/services/api/axios";
+import { useRemoveGitLogin } from "@/services/git/git-accounts";
 
 type Props = {
   account: TGitAccount;

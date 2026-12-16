@@ -4,7 +4,7 @@ import SectionError from "@/components/states/section-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import ProjectMemorySection from "@/features/ai/memory/project-memory-section";
 import ProjectUsageSection from "@/features/ai/tools/project-usage-section";
-import { useGetProjectAi } from "@/services/ai";
+import { useGetProjectAi } from "@/services/ai/ai";
 import { toCodeUrl } from "@/utils/code-url";
 
 function ProjectAiPage() {

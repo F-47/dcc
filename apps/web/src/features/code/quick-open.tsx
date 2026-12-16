@@ -4,7 +4,7 @@ import { Star } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { useGetFilePaths } from "@/services/files";
+import { useGetFilePaths } from "@/services/projects/files";
 import { toCodeUrl } from "@/utils/code-url";
 
 type Props = {

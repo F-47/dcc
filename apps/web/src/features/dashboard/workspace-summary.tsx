@@ -1,7 +1,7 @@
 import { FolderKanban, Server } from "lucide-react";
 import { Link } from "react-router";
-import { countDevServers, useGetDevServers } from "@/services/dev-servers";
-import { useGetProjects } from "@/services/projects";
+import { countDevServers, useGetDevServers } from "@/services/dev-servers/dev-servers";
+import { useGetProjects } from "@/services/projects/projects";
 import { pluralize } from "@/utils/pluralize";
 
 function WorkspaceSummary() {

@@ -7,8 +7,8 @@ import {
   useInstallAlertHooks,
   useIsChangingAlertHooks,
   useRemoveAlertHooks,
-} from "@/services/ai-terminals";
-import { describeApiError } from "@/services/axios";
+} from "@/services/ai/ai-terminals";
+import { describeApiError } from "@/services/api/axios";
 import { alertSetupToast } from "./alert-setup-toast";
 
 type Props = {
@@ -44,10 +44,7 @@ function AiToolAlerts({ tool }: Props) {
     });
 
   return (
-    <div
-      className="flex items-center justify-between gap-2 text-sm"
-      title={limitation ?? undefined}
-    >
+    <div className="flex items-center justify-between gap-2 text-sm" title={limitation ?? undefined}>
       <span className="text-muted-foreground flex items-center gap-1.5">
         {isOn ? <BellRing className="size-4" /> : <BellOff className="size-4" />}
         {isOn ? "Alerts on" : "Alerts off"}

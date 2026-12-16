@@ -7,7 +7,7 @@ import {
   type TTerminalExit,
   type TTerminalOutput,
 } from "@dcc/shared";
-import { createAgentSocket } from "./socket";
+import { createAgentSocket } from "../api/socket";
 
 const ATTACH_TIMEOUT_MS = 5_000;
 

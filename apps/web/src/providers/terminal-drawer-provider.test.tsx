@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 import { MemoryRouter, useNavigate } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TERMINAL_SNAP_POINTS, useTerminalDrawer } from "@/hooks/use-terminal-drawer";
-import { useClearTerminalAlert, useGetTerminalAlerts } from "@/services/ai-terminals";
+import { useClearTerminalAlert, useGetTerminalAlerts } from "@/services/ai/ai-terminals";
 import { TerminalDrawerProvider } from "./terminal-drawer-provider";
 
-vi.mock("@/services/ai-terminals", () => ({ useGetTerminalAlerts: vi.fn(), useClearTerminalAlert: vi.fn() }));
+vi.mock("@/services/ai/ai-terminals", () => ({ useGetTerminalAlerts: vi.fn(), useClearTerminalAlert: vi.fn() }));
 
 function wrapper({ children }: { children: ReactNode }) {
   return (

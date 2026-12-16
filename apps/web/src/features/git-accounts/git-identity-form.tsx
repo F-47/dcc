@@ -12,8 +12,8 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
-import { useGetGitIdentityOptions, useSetGitAccountIdentity } from "@/services/git-accounts";
+import { describeApiError } from "@/services/api/axios";
+import { useGetGitIdentityOptions, useSetGitAccountIdentity } from "@/services/git/git-accounts";
 
 type Props = {
   account: TGitAccount;

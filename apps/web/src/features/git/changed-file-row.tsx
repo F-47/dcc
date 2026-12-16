@@ -6,8 +6,8 @@ import type { TGitFile } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { describeApiError } from "@/services/axios";
-import { useGetProjectEditors, useOpenFileInEditor } from "@/services/editors";
+import { describeApiError } from "@/services/api/axios";
+import { useGetProjectEditors, useOpenFileInEditor } from "@/services/projects/editors";
 import { toCodeUrl } from "@/utils/code-url";
 import { changeLabel } from "./git-status";
 

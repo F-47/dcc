@@ -1,11 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "@/components/ui/toast";
-import { useSwitchRemoteProtocol } from "@/services/git";
+import { useSwitchRemoteProtocol } from "@/services/git/git";
 import { useRemoteSwitch } from "./use-remote-switch";
 
 vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
-vi.mock("@/services/git", () => ({ useSwitchRemoteProtocol: vi.fn() }));
+vi.mock("@/services/git/git", () => ({ useSwitchRemoteProtocol: vi.fn() }));
 
 const switchRemote = vi.fn();
 

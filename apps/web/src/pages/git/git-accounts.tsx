@@ -9,7 +9,7 @@ import { isAddedManually } from "@/features/git-accounts/account-status";
 import GitAccountRow from "@/features/git-accounts/git-account-row";
 import GitIdentityDialog from "@/features/git-accounts/git-identity-dialog";
 import ManualAccountDialog from "@/features/git-accounts/manual-account-dialog";
-import { useGetGitAccounts, useGetGlobalGitDefault } from "@/services/git-accounts";
+import { useGetGitAccounts, useGetGlobalGitDefault } from "@/services/git/git-accounts";
 
 function GitAccountsPage() {
   const [accountToEdit, setAccountToEdit] = useState<TGitAccount | null>(null);

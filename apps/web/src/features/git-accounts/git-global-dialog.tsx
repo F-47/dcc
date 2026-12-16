@@ -9,8 +9,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
-import { useSetGlobalGitAccount } from "@/services/git-accounts";
+import { describeApiError } from "@/services/api/axios";
+import { useSetGlobalGitAccount } from "@/services/git/git-accounts";
 
 type Props = {
   account: TGitAccount;

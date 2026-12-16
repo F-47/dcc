@@ -5,8 +5,8 @@ import PageIntro from "@/components/page-intro";
 import { Button } from "@/components/ui/button";
 import DevServerStatusBadge from "@/features/dev-servers/dev-server-status-badge";
 import LogViewer from "@/features/dev-servers/log-viewer";
-import { useDevServerLogs, type TLogConnection } from "@/services/dev-server-logs";
-import { useGetDevServers } from "@/services/dev-servers";
+import { useDevServerLogs, type TLogConnection } from "@/services/dev-servers/dev-server-logs";
+import { useGetDevServers } from "@/services/dev-servers/dev-servers";
 
 const CONNECTION_LABELS: Record<TLogConnection, string> = {
   connecting: "Connecting...",

@@ -1,11 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TERMINAL_EVENTS, TERMINAL_INPUT_MAX, type TTerminalSession } from "@dcc/shared";
-import { asAgentSocket, createFakeSocket, type TFakeSocket } from "./agent-socket.test-data";
+import { asAgentSocket, createFakeSocket, type TFakeSocket } from "../api/agent-socket.test-data";
+import { createAgentSocket } from "../api/socket";
 import { useTerminalStream } from "./ai-terminal-stream";
-import { createAgentSocket } from "./socket";
 
-vi.mock("./socket", () => ({ createAgentSocket: vi.fn() }));
+vi.mock("../api/socket", () => ({ createAgentSocket: vi.fn() }));
 
 let socket: TFakeSocket;
 const handlers = { onReset: vi.fn(), onOutput: vi.fn(), onExit: vi.fn() };

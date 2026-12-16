@@ -14,8 +14,8 @@ import PageIntro from "@/components/page-intro";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { describeApiError } from "@/services/axios";
-import { useGetGitBranches, useGetGitCommits } from "@/services/git";
+import { describeApiError } from "@/services/api/axios";
+import { useGetGitBranches, useGetGitCommits } from "@/services/git/git";
 import { formatDate } from "@/utils/date";
 
 const PAGE_SIZE = 20;

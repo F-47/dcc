@@ -1,5 +1,5 @@
 import type { TAiToolId } from "@dcc/shared";
-import { useGetSubagents } from "@/services/ai";
+import { useGetSubagents } from "@/services/ai/ai";
 
 export function useToolSubagentNames(tool: TAiToolId | null, projectId?: string) {
   const globalQuery = useGetSubagents();

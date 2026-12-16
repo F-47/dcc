@@ -9,9 +9,9 @@ import type {
   TRemoveGitLoginQuery,
   TSetGitAccountIdentityPayload,
 } from "@dcc/shared";
-import { api } from "./axios";
-import { projectKeys } from "./projects";
-import type { TApiEnvelope } from "./types";
+import { api } from "../api/axios";
+import type { TApiEnvelope } from "../api/types";
+import { projectKeys } from "../projects/projects";
 
 export const gitAccountKeys = {
   all: ["git-accounts"] as const,

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { TBookmark } from "@dcc/shared";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
+import { describeApiError } from "@/services/api/axios";
 import { useCreateBookmark, useDeleteBookmark, useGetProjectBookmarks, useUpdateBookmark } from "@/services/bookmarks";
 import type { TLineRange } from "@/utils/code-url";
 import BookmarkNoteDialog from "./bookmark-note-dialog";

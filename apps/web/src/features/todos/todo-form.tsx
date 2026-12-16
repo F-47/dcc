@@ -7,7 +7,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { describeApiError } from "@/services/axios";
+import { describeApiError } from "@/services/api/axios";
 import { useCreateTodo, useUpdateTodo } from "@/services/todos";
 
 type Props = {

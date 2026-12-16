@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient, type Query } from "@tanstack/react-query";
 import type { TWorkflow, TWorkflowPayload } from "@dcc/shared";
-import { api } from "./axios";
-import { devServerKeys } from "./dev-servers";
-import type { TApiEnvelope } from "./types";
+import { api } from "./api/axios";
+import type { TApiEnvelope } from "./api/types";
+import { devServerKeys } from "./dev-servers/dev-servers";
 
 const workflowKeys = {
   all: ["workflows"] as const,
