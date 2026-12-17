@@ -1,23 +1,27 @@
 import {
   ForbiddenException,
-  InternalServerErrorException,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { execFile } from 'node:child_process';
 import { stat } from 'node:fs/promises';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GitCommands } from './git.commands.js';
 
-vi.mock('node:child_process', () => ({
-  execFile: vi.fn(),
-}));
+const mockedExecFile = vi.hoisted(() => vi.fn());
+
+vi.mock('node:child_process', async () => {
+  const { promisify } = await import('node:util');
+
+  return {
+    execFile: Object.assign(vi.fn(), { [promisify.custom]: mockedExecFile }),
+  };
+});
 
 vi.mock('node:fs/promises', () => ({
   stat: vi.fn(),
+  access: vi.fn(() => Promise.reject(new Error('ENOENT'))),
 }));
 
-const mockedExecFile = vi.mocked(execFile);
 const mockedStat = vi.mocked(stat);
 
 const projectPath = '/projects/test-project';
@@ -40,31 +44,13 @@ describe('GitCommands', () => {
   });
 
   const mockExecFileSuccess = (stdout: string) => {
-    mockedExecFile.mockImplementation(((...args: unknown[]) => {
-      const callback = args[args.length - 1] as (
-        error: Error | null,
-        stdout: string,
-        stderr: string,
-      ) => void;
-
-      callback(null, stdout, '');
-
-      return {} as ReturnType<typeof execFile>;
-    }) as typeof execFile);
+    mockedExecFile.mockResolvedValue({ stdout, stderr: '' });
   };
 
   const mockExecFileFailure = (error: Error, stderr = '') => {
-    mockedExecFile.mockImplementation(((...args: unknown[]) => {
-      const callback = args[args.length - 1] as (
-        error: Error | null,
-        stdout: string,
-        stderr: string,
-      ) => void;
-
-      callback(error, '', stderr);
-
-      return {} as ReturnType<typeof execFile>;
-    }) as typeof execFile);
+    mockedExecFile.mockRejectedValue(
+      Object.assign(error, { stdout: '', stderr }),
+    );
   };
 
   describe('run', () => {
@@ -82,17 +68,13 @@ describe('GitCommands', () => {
           cwd: projectPath,
           encoding: 'utf8',
           windowsHide: true,
-          maxBuffer: 1024 * 1024,
+          timeout: 30_000,
+          env: expect.objectContaining({ GIT_TERMINAL_PROMPT: '0' }) as unknown,
         },
-        expect.any(Function),
       );
     });
 
     it('should throw ServiceUnavailableException when Git is unavailable', async () => {
-      mockedStat.mockResolvedValue({
-        isDirectory: () => true,
-      } as Awaited<ReturnType<typeof stat>>);
-
       mockExecFileFailure(createFsError('ENOENT'));
 
       await expect(gitCommands.run(['status'], projectPath)).rejects.toThrow(
@@ -102,17 +84,7 @@ describe('GitCommands', () => {
       );
     });
 
-    it('should throw NotFoundException when Git is unavailable and the project directory does not exist', async () => {
-      mockedStat.mockRejectedValue(createFsError('ENOENT'));
-
-      mockExecFileFailure(createFsError('ENOENT'));
-
-      await expect(gitCommands.run(['status'], projectPath)).rejects.toThrow(
-        new NotFoundException('The project directory does not exist.'),
-      );
-    });
-
-    it('should attach stderr to Git execution errors', async () => {
+    it('should keep stderr on Git execution errors', async () => {
       mockExecFileFailure(
         new Error('Command failed'),
         'fatal: not a git repository',
@@ -201,14 +173,11 @@ describe('GitCommands', () => {
       },
     );
 
-    it('should throw InternalServerErrorException for unexpected filesystem errors', async () => {
-      mockedStat.mockRejectedValue(new Error('Unexpected filesystem error'));
+    it('should pass on unexpected filesystem errors', async () => {
+      const error = new Error('Unexpected filesystem error');
+      mockedStat.mockRejectedValue(error);
 
-      await expect(ensureProjectDirectory()).rejects.toThrow(
-        new InternalServerErrorException(
-          'Failed to access the project directory.',
-        ),
-      );
+      await expect(ensureProjectDirectory()).rejects.toBe(error);
     });
   });
 });
