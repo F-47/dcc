@@ -8,12 +8,14 @@ type Props<T extends TAiToolId> = {
   value: T | null;
   onChange: (tool: T | null) => void;
   invalid?: boolean;
+  label?: string;
+  disabled?: boolean;
 };
 
-function AiToolSelect<T extends TAiToolId>({ id, tools, value, onChange, invalid }: Props<T>) {
+function AiToolSelect<T extends TAiToolId>({ id, tools, value, onChange, invalid, label, disabled }: Props<T>) {
   return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger id={id} className="w-full" aria-invalid={invalid}>
+    <Select value={value} onValueChange={onChange} disabled={disabled}>
+      <SelectTrigger id={id} className="w-full" aria-label={label} aria-invalid={invalid}>
         <SelectValue>
           {(chosen: T | null) =>
             chosen ? (

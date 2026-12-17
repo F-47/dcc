@@ -9,6 +9,7 @@ import { ZodQuery } from '../common/decorators/zod-validation.decorator.js';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { AiToolsService } from './ai-tools.service.js';
 import { AiUsageService } from './ai-usage.service.js';
+import { listAiModels } from './installed/ai-models.js';
 
 @Controller()
 export class AiToolsController {
@@ -20,6 +21,11 @@ export class AiToolsController {
   @Get('ai/tools')
   findAll() {
     return this.aiToolsService.findAll();
+  }
+
+  @Get('ai/tools/:id/models')
+  models(@Param('id', new ZodValidationPipe(aiToolIdSchema)) id: TAiToolId) {
+    return listAiModels(id);
   }
 
   @Get('ai/tools/usage')

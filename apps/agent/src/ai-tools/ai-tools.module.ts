@@ -7,6 +7,8 @@ import { AiToolsService } from './ai-tools.service.js';
 import { AiUsageService } from './ai-usage.service.js';
 import { MemoryController } from './memory/memory.controller.js';
 import { MemoryService } from './memory/memory.service.js';
+import { DefaultsController } from './defaults/defaults.controller.js';
+import { DefaultsService } from './defaults/defaults.service.js';
 import { McpController } from './mcp/mcp.controller.js';
 import { McpService } from './mcp/mcp.service.js';
 import { PermissionsController } from './permissions/permissions.controller.js';
@@ -21,6 +23,7 @@ import { WorkflowsService } from './workflows/workflows.service.js';
   imports: [ProjectsModule],
   controllers: [
     AiToolsController,
+    DefaultsController,
     SubagentsController,
     McpController,
     MemoryController,
@@ -32,6 +35,7 @@ import { WorkflowsService } from './workflows/workflows.service.js';
     SubagentsService,
     AiToolsService,
     AiUsageService,
+    DefaultsService,
     McpService,
     MemoryService,
     PermissionsService,

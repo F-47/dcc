@@ -14,6 +14,7 @@ export * from "./files.js";
 export * from "./bookmarks.js";
 export * from "./workflows.js";
 export * from "./ai/tools.js";
+export * from "./ai/defaults.js";
 export * from "./ai/skills.js";
 export * from "./ai/skill-registry.js";
 export * from "./ai/usage.js";

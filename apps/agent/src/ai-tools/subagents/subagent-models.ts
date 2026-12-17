@@ -36,7 +36,7 @@ export async function listSubagentModels(): Promise<TSubagentModels> {
   };
 }
 
-async function listOpenCodeModels(): Promise<TSubagentModelOption[]> {
+export async function listOpenCodeModels(): Promise<TSubagentModelOption[]> {
   if (openCodeCache && Date.now() - openCodeCache.at < OPENCODE_MODELS_TTL_MS) {
     return openCodeCache.models;
   }
@@ -65,7 +65,7 @@ async function listOpenCodeModels(): Promise<TSubagentModelOption[]> {
 }
 
 // Codex keeps the models offered to this account in a local cache file.
-async function listCodexModels(): Promise<TSubagentModelOption[]> {
+export async function listCodexModels(): Promise<TSubagentModelOption[]> {
   let text: string;
 
   try {
