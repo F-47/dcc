@@ -1,6 +1,8 @@
 import {
   type TStartDevServerRequest,
+  type TStartTestRunPayload,
   startDevServerRequestSchema,
+  startTestRunSchema,
 } from '@dcc/shared';
 import {
   Controller,
@@ -34,6 +36,20 @@ export class DevServersController {
     data: TStartDevServerRequest,
   ) {
     return this.devServersService.start(projectId, data);
+  }
+
+  @Get('projects/:projectId/test-runs')
+  findTestRuns(@Param('projectId', ParseIntPipe) projectId: number) {
+    return this.devServersService.findAllByProject(projectId, 'TEST');
+  }
+
+  @Post('projects/:projectId/test-runs')
+  startTestRun(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @ZodBody(startTestRunSchema)
+    data: TStartTestRunPayload,
+  ) {
+    return this.devServersService.startTestRun(projectId, data);
   }
 
   @Post('dev-servers/:serverId/stop')

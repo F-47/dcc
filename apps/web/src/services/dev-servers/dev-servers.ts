@@ -49,7 +49,7 @@ async function startDevServer(projectId: string, data: TStartDevServerPayload) {
   return response.data.data;
 }
 
-async function stopDevServer(serverId: string) {
+export async function stopDevServer(serverId: string) {
   const response = await api.post<TApiEnvelope<TDevServer>>(`/dev-servers/${serverId}/stop`);
   return response.data.data;
 }
