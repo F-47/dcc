@@ -67,6 +67,7 @@ function DevServerLogsPage() {
       <LogViewer
         key={serverId}
         logs={logs}
+        label="Development server output"
         emptyMessage={connection === "live" ? "No output yet." : CONNECTION_LABELS[connection]}
       />
     </main>
