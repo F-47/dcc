@@ -1,9 +1,11 @@
 import {
   type TCreateTodoPayload,
+  type TGiveTodosToAi,
   type TRemoveTodoQuery,
   type TSetTodoCompletionPayload,
   type TUpdateTodoPayload,
   createTodoPayloadSchema,
+  giveTodosToAiSchema,
   removeTodoQuerySchema,
   setTodoCompletionSchema,
   updateTodoPayloadSchema,
@@ -23,6 +25,7 @@ import {
 } from '../common/decorators/zod-validation.decorator.js';
 import { IssueSyncService } from './issue-sync.service.js';
 import { TodoIssuesService } from './todo-issues.service.js';
+import { TodoTaskService } from './todo-task.service.js';
 import { TodosService } from './todos.service.js';
 
 @Controller('projects/:projectId/todos')
@@ -31,6 +34,7 @@ export class TodosController {
     private readonly todosService: TodosService,
     private readonly todoIssuesService: TodoIssuesService,
     private readonly issueSyncService: IssueSyncService,
+    private readonly todoTaskService: TodoTaskService,
   ) {}
 
   @Get('issue-target')
@@ -41,6 +45,14 @@ export class TodosController {
   @Post('sync-issues')
   syncIssues(@Param('projectId', ParseIntPipe) projectId: number) {
     return this.issueSyncService.sync(projectId);
+  }
+
+  @Post('give-to-ai')
+  giveToAi(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @ZodBody(giveTodosToAiSchema) data: TGiveTodosToAi,
+  ) {
+    return this.todoTaskService.giveToAi(projectId, data);
   }
 
   @Post()

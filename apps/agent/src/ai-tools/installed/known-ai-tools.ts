@@ -5,11 +5,19 @@ export type TToolCommand = {
   run: string;
 };
 
+// `folder` holds the files the prompt refers to, outside the project.
+export type TStartPrompt = {
+  prompt: string;
+  folder: string;
+  model: string | null;
+};
+
 export type TKnownAiTool = {
   id: TAiToolId;
   name: string;
   command: string;
   docsUrl: string;
+  promptArgs: (start: TStartPrompt) => string[];
   install: { windows: TToolCommand; unix: TToolCommand };
 };
 
@@ -23,6 +31,11 @@ export const KNOWN_AI_TOOLS: TKnownAiTool[] = [
     name: AI_TOOL_NAMES['claude-code'],
     command: 'claude',
     docsUrl: 'https://code.claude.com/docs',
+    promptArgs: ({ prompt, folder, model }) => [
+      `--add-dir=${folder}`,
+      ...modelArgs(model),
+      prompt,
+    ],
     install: {
       windows: {
         shown: 'irm https://claude.ai/install.ps1 | iex',
@@ -36,6 +49,12 @@ export const KNOWN_AI_TOOLS: TKnownAiTool[] = [
     name: AI_TOOL_NAMES.opencode,
     command: 'opencode',
     docsUrl: 'https://opencode.ai/docs',
+    // Only OpenCode's mini screen can start with a chosen model.
+    promptArgs: ({ prompt, model }) => [
+      ...(model ? ['mini', ...modelArgs(model)] : []),
+      '--prompt',
+      prompt,
+    ],
     install: {
       windows: same('npm install -g @opencode/cli'),
       unix: same('curl -fsSL https://opencode.ai/v2/install | bash'),
@@ -46,6 +65,7 @@ export const KNOWN_AI_TOOLS: TKnownAiTool[] = [
     name: AI_TOOL_NAMES.codex,
     command: 'codex',
     docsUrl: 'https://developers.openai.com/codex',
+    promptArgs: ({ prompt, model }) => [...modelArgs(model), prompt],
     install: {
       windows: same('npm install -g @openai/codex'),
       unix: same('curl -fsSL https://chatgpt.com/codex/install.sh | sh'),
@@ -56,6 +76,13 @@ export const KNOWN_AI_TOOLS: TKnownAiTool[] = [
     name: AI_TOOL_NAMES.antigravity,
     command: 'agy',
     docsUrl: 'https://antigravity.google/docs/cli',
+    promptArgs: ({ prompt, folder, model }) => [
+      '--add-dir',
+      folder,
+      ...modelArgs(model),
+      '--prompt-interactive',
+      prompt,
+    ],
     install: {
       windows: {
         shown: 'irm https://antigravity.google/cli/install.ps1 | iex',
@@ -70,4 +97,8 @@ export function installFor(tool: TKnownAiTool): TToolCommand {
   return process.platform === 'win32'
     ? tool.install.windows
     : tool.install.unix;
+}
+
+function modelArgs(model: string | null): string[] {
+  return model ? [`--model=${model}`] : [];
 }

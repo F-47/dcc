@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { aiChoiceSchema } from "./ai/defaults.js";
 import { textField } from "./fields.js";
 
 export const createTodoPayloadSchema = z.strictObject({
@@ -28,6 +29,12 @@ export const setTodoCompletionSchema = z.object({
 export const removeTodoQuerySchema = z.strictObject({
   closeIssue: z.stringbool().default(false),
 });
+
+export const giveTodosToAiSchema = aiChoiceSchema.extend({
+  todoIds: z.array(z.int().positive()).min(1, "Pick at least one todo").max(100, "Pick at most 100 todos"),
+});
+
+export type TGiveTodosToAi = z.infer<typeof giveTodosToAiSchema>;
 
 export type TRemoveTodoQuery = z.infer<typeof removeTodoQuerySchema>;
 
