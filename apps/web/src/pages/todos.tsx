@@ -29,6 +29,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import CreateIssueDialog from "@/features/todos/create-issue-dialog";
 import TodoForm from "@/features/todos/todo-form";
@@ -53,6 +54,7 @@ function TodosPage() {
   const deleteMutation = useDeleteTodo(projectId);
   const isCreatingIssue = useIsCreatingTodoWithIssue(projectId);
 
+  const [tab, setTab] = useState<"open" | "completed">("open");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingTodo, setEditingTodo] = useState<TGetTodo | null>(null);
   const [issueTodo, setIssueTodo] = useState<TGetTodo | null>(null);
@@ -94,6 +96,7 @@ function TodosPage() {
 
   const openTodos = todos.filter((todo) => !todo.isCompleted);
   const completedTodos = todos.filter((todo) => todo.isCompleted);
+  const shownTodos = tab === "open" ? openTodos : completedTodos;
   const overdueCount = openTodos.filter((todo) => isOverdue(todo)).length;
 
   const handleCompletionChange = (todo: TGetTodo, isCompleted: boolean) => {
@@ -195,16 +198,24 @@ function TodosPage() {
           description="Add your first todo to start tracking the work left to do for this project."
         />
       ) : (
-        <section className="space-y-5">
-          <div>
-            <h2 className="text-foreground text-lg font-semibold">All todos</h2>
-            <p className="text-muted-foreground text-sm">
-              {openTodos.length} open · {completedTodos.length} completed
-            </p>
-          </div>
+        <Tabs value={tab} onValueChange={setTab} className="gap-4">
+          <TabsList>
+            <TabsTrigger value="open" className="px-3">
+              Open ({openTodos.length})
+            </TabsTrigger>
+            <TabsTrigger value="completed" className="px-3">
+              Completed ({completedTodos.length})
+            </TabsTrigger>
+          </TabsList>
 
-          <div className="border-border divide-border divide-y rounded-xl border">
-            {todos.map((todo) => {
+          <TabsContent value={tab} className="border-border divide-border divide-y rounded-xl border">
+            {shownTodos.length === 0 && (
+              <p className="text-muted-foreground p-6 text-center">
+                {tab === "open" ? "Nothing left to do." : "Nothing completed yet."}
+              </p>
+            )}
+
+            {shownTodos.map((todo) => {
               const overdue = isOverdue(todo);
 
               return (
@@ -244,8 +255,6 @@ function TodosPage() {
                             {overdue ? "Overdue" : "Due"} {formatDate(todo.dueDate, "calendarDay")}
                           </Badge>
                         )}
-
-                        {todo.isCompleted && <Badge variant="secondary">Completed</Badge>}
                       </div>
 
                       {todo.description && (
@@ -300,8 +309,8 @@ function TodosPage() {
                 </div>
               );
             })}
-          </div>
-        </section>
+          </TabsContent>
+        </Tabs>
       )}
 
       <CreateIssueDialog projectId={projectId} todo={issueTodo} onClose={() => setIssueTodo(null)} />
