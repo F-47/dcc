@@ -1,6 +1,5 @@
 import {
   ConflictException,
-  InternalServerErrorException,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -74,6 +73,17 @@ describe('GitService', () => {
   });
 
   describe('status', () => {
+    it('should throw NotFoundException without running Git when the project directory does not exist', async () => {
+      const error = new NotFoundException(
+        'The project directory does not exist.',
+      );
+      gitCommands.ensureProjectDirectory.mockRejectedValue(error);
+
+      await expect(service.status(1)).rejects.toBe(error);
+
+      expect(gitCommands.run).not.toHaveBeenCalled();
+    });
+
     it('should return isGitRepository false when the project is not a Git repository', async () => {
       mockGitSequence({
         error: new Error('Git command failed'),
@@ -181,26 +191,24 @@ describe('GitService', () => {
       );
     });
 
-    it('should throw InternalServerErrorException when checking the repository fails unexpectedly', async () => {
+    it('should pass on the Git error when checking the repository fails unexpectedly', async () => {
+      const error = new Error('Git command failed');
       mockGitSequence({
-        error: new Error('Git command failed'),
+        error,
         stderr: 'fatal: unexpected Git error',
       });
 
-      await expect(service.status(1)).rejects.toThrow(
-        new InternalServerErrorException('Failed to check Git repository.'),
-      );
+      await expect(service.status(1)).rejects.toBe(error);
     });
 
-    it('should throw InternalServerErrorException when retrieving Git status fails unexpectedly', async () => {
+    it('should pass on the Git error when retrieving Git status fails unexpectedly', async () => {
+      const error = new Error('Git command failed');
       mockGitSequence(repositoryValidation(), {
-        error: new Error('Git command failed'),
+        error,
         stderr: 'fatal: unexpected Git error',
       });
 
-      await expect(service.status(1)).rejects.toThrow(
-        new InternalServerErrorException('Failed to retrieve Git status.'),
-      );
+      await expect(service.status(1)).rejects.toBe(error);
 
       expect(gitCommands.run).toHaveBeenCalledTimes(2);
     });
@@ -316,26 +324,24 @@ describe('GitService', () => {
       );
     });
 
-    it('should throw InternalServerErrorException when checking the repository fails unexpectedly', async () => {
+    it('should pass on the Git error when checking the repository fails unexpectedly', async () => {
+      const error = new Error('Git command failed');
       mockGitSequence({
-        error: new Error('Git command failed'),
+        error,
         stderr: 'fatal: unexpected Git error',
       });
 
-      await expect(service.branches(1)).rejects.toThrow(
-        new InternalServerErrorException('Failed to check Git repository.'),
-      );
+      await expect(service.branches(1)).rejects.toBe(error);
     });
 
-    it('should throw InternalServerErrorException when retrieving branches fails unexpectedly', async () => {
+    it('should pass on the Git error when retrieving branches fails unexpectedly', async () => {
+      const error = new Error('Git command failed');
       mockGitSequence(repositoryValidation(), {
-        error: new Error('Git command failed'),
+        error,
         stderr: 'fatal: unexpected Git error',
       });
 
-      await expect(service.branches(1)).rejects.toThrow(
-        new InternalServerErrorException('Failed to retrieve Git branches.'),
-      );
+      await expect(service.branches(1)).rejects.toBe(error);
     });
   });
 
@@ -445,10 +451,11 @@ describe('GitService', () => {
     });
 
     it('should throw NotFoundException when the branch does not exist', async () => {
-      mockGitSequence(repositoryValidation(), '', {
+      const missingRef = {
         error: new Error('Git command failed'),
         stderr: 'fatal: Needed a single revision',
-      });
+      };
+      mockGitSequence(repositoryValidation(), '', missingRef, missingRef);
 
       await expect(
         service.commits(1, {
@@ -480,7 +487,7 @@ describe('GitService', () => {
       expect(gitCommands.run).toHaveBeenCalledTimes(2);
     });
 
-    it('should throw InternalServerErrorException when Git returns malformed commit output', async () => {
+    it('should throw when Git returns malformed commit output', async () => {
       mockGitSequence(
         repositoryValidation(),
         '\x1eabc123\0abc1234\0Incomplete commit',
@@ -488,21 +495,18 @@ describe('GitService', () => {
 
       await expect(
         service.commits(1, { limit: 20, offset: 0 }),
-      ).rejects.toThrow(
-        new InternalServerErrorException('Failed to retrieve Git commits.'),
-      );
+      ).rejects.toThrow('Invalid Git commit output.');
     });
 
-    it('should throw InternalServerErrorException when retrieving commits fails unexpectedly', async () => {
+    it('should pass on the Git error when retrieving commits fails unexpectedly', async () => {
+      const error = new Error('Git command failed');
       mockGitSequence(repositoryValidation(), {
-        error: new Error('Git command failed'),
+        error,
         stderr: 'fatal: unexpected Git error',
       });
 
-      await expect(
-        service.commits(1, { limit: 20, offset: 0 }),
-      ).rejects.toThrow(
-        new InternalServerErrorException('Failed to retrieve Git commits.'),
+      await expect(service.commits(1, { limit: 20, offset: 0 })).rejects.toBe(
+        error,
       );
     });
   });
