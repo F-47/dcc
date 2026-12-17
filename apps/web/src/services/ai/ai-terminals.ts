@@ -2,6 +2,7 @@ import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/
 import { useEffect, useEffectEvent } from "react";
 import {
   TERMINAL_EVENTS,
+  type TAiChoice,
   type TAiToolId,
   type TAlertHooks,
   type TGiveTodosToAi,
@@ -112,6 +113,24 @@ export function useGiveTodosToAi(projectId: string) {
 
   return useMutation({
     mutationFn: (data: TGiveTodosToAi) => giveTodosToAi(projectId, data),
+    onMutate: askNotificationPermission,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: terminalKeys.sessions }),
+  });
+}
+
+type TFixTestsVariables = TAiChoice & { runId: string };
+
+async function fixTestsWithAi(projectId: string, { runId, ...data }: TFixTestsVariables) {
+  const url = `/projects/${projectId}/test-runs/${runId}/fix-with-ai`;
+  const response = await api.post<TApiEnvelope<TTerminalSession>>(url, data);
+  return response.data.data;
+}
+
+export function useFixTestsWithAi(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (variables: TFixTestsVariables) => fixTestsWithAi(projectId, variables),
     onMutate: askNotificationPermission,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: terminalKeys.sessions }),
   });
