@@ -23,6 +23,7 @@ import { AuthGuard } from './auth/auth.guard.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProjectGitAccountModule } from './project-git-account/project-git-account.module.js';
+import { ProjectSummaryModule } from './project-summary/project-summary.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { BookmarksModule } from './bookmarks/bookmarks.module.js';
 import { FilesModule } from './files/files.module.js';
@@ -40,6 +41,7 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     PrismaModule,
     HealthModule,
     ProjectsModule,
+    ProjectSummaryModule,
     AuthModule,
     GitModule,
     GitAccountsModule,

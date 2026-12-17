@@ -1,0 +1,27 @@
+import { aiChoiceSchema, type TAiChoice } from '@dcc/shared';
+import { Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
+import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
+import { ProjectSummaryService } from './project-summary.service.js';
+
+@Controller()
+export class ProjectSummaryController {
+  constructor(private readonly summaryService: ProjectSummaryService) {}
+
+  @Get('summaries/in-progress')
+  findInProgress() {
+    return this.summaryService.findInProgress();
+  }
+
+  @Get('projects/:projectId/summary')
+  find(@Param('projectId', ParseIntPipe) projectId: number) {
+    return this.summaryService.find(projectId);
+  }
+
+  @Post('projects/:projectId/summary')
+  generate(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @ZodBody(aiChoiceSchema) choice: TAiChoice,
+  ) {
+    return this.summaryService.generate(projectId, choice);
+  }
+}
