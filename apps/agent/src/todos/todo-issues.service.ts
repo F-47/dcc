@@ -39,6 +39,11 @@ export class TodoIssuesService {
     }
   }
 
+  // An issue being created is already online but not linked to its todo yet.
+  isCreatingIssue(): boolean {
+    return this.creating.size > 0;
+  }
+
   async createIssue(projectId: number, todoId: number) {
     const todo = await this.todosService.findOne(projectId, todoId);
 

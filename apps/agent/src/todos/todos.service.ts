@@ -75,12 +75,6 @@ export class TodosService {
     });
   }
 
-  async remove(projectId: number, todoId: number) {
-    return this.prisma.projectTodo.delete({
-      where: { id: todoId, projectId },
-    });
-  }
-
   private async ensureProjectExists(projectId: number) {
     const project = await this.prisma.project.findUnique({
       where: { id: projectId },

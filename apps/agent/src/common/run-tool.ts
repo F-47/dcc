@@ -22,13 +22,20 @@ export async function runTool(
     cwd = homedir(),
     timeout = 5_000,
     env = {},
-  }: { cwd?: string; timeout?: number; env?: NodeJS.ProcessEnv } = {},
+    maxBuffer,
+  }: {
+    cwd?: string;
+    timeout?: number;
+    env?: NodeJS.ProcessEnv;
+    maxBuffer?: number;
+  } = {},
 ) {
   const { stdout } = await execFileAsync(command, args, {
     cwd,
     encoding: 'utf8',
     windowsHide: true,
     timeout,
+    maxBuffer,
     env: { ...process.env, ...NON_INTERACTIVE_ENV, ...env },
   });
 

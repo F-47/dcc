@@ -16,6 +16,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
+import { IssueSyncService } from './issue-sync.service.js';
 import { TodoIssuesService } from './todo-issues.service.js';
 import { TodosService } from './todos.service.js';
 
@@ -24,11 +25,17 @@ export class TodosController {
   constructor(
     private readonly todosService: TodosService,
     private readonly todoIssuesService: TodoIssuesService,
+    private readonly issueSyncService: IssueSyncService,
   ) {}
 
   @Get('issue-target')
   findIssueTarget(@Param('projectId', ParseIntPipe) projectId: number) {
     return this.todoIssuesService.findTarget(projectId);
+  }
+
+  @Post('sync-issues')
+  syncIssues(@Param('projectId', ParseIntPipe) projectId: number) {
+    return this.issueSyncService.sync(projectId);
   }
 
   @Post()
@@ -86,6 +93,6 @@ export class TodosController {
     @Param('projectId', ParseIntPipe) projectId: number,
     @Param('todoId', ParseIntPipe) todoId: number,
   ) {
-    return this.todosService.remove(projectId, todoId);
+    return this.issueSyncService.remove(projectId, todoId);
   }
 }

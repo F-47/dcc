@@ -9,6 +9,7 @@ import {
   ListTodo,
   Pencil,
   Plus,
+  RefreshCw,
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
@@ -19,6 +20,7 @@ import OverviewCard from "@/components/overview-card";
 import PageIntro from "@/components/page-intro";
 import EmptyState from "@/components/states/empty-state";
 import QueryFallback from "@/components/states/query-fallback";
+import SectionError from "@/components/states/section-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,8 +36,16 @@ import { toast } from "@/components/ui/toast";
 import CreateIssueDialog from "@/features/todos/create-issue-dialog";
 import TodoForm from "@/features/todos/todo-form";
 import { describeApiError } from "@/services/api/axios";
-import { useDeleteTodo, useGetTodos, useIsCreatingTodoWithIssue, useSetTodoCompletion } from "@/services/todos";
+import {
+  useDeleteTodo,
+  useGetIssueTarget,
+  useGetTodos,
+  useIsCreatingTodoWithIssue,
+  useSetTodoCompletion,
+  useSyncIssues,
+} from "@/services/todos";
 import { formatDate, todayLocalDay } from "@/utils/date";
+import { pluralize } from "@/utils/pluralize";
 import { STATE_TONES, TONES } from "@/utils/tone";
 
 function isOverdue(todo: TGetTodo): boolean {
@@ -52,6 +62,8 @@ function TodosPage() {
 
   const completionMutation = useSetTodoCompletion(projectId);
   const deleteMutation = useDeleteTodo(projectId);
+  const { data: issueTarget } = useGetIssueTarget(projectId);
+  const syncQuery = useSyncIssues(projectId);
   const isCreatingIssue = useIsCreatingTodoWithIssue(projectId);
 
   const [tab, setTab] = useState<"open" | "completed">("open");
@@ -117,6 +129,18 @@ function TodosPage() {
     );
   };
 
+  const handleSync = async () => {
+    const { data: result, isError } = await syncQuery.refetch();
+    if (isError || !result) return;
+
+    toast.add({
+      title: "Issues synced",
+      description:
+        result.added > 0 ? `${pluralize(result.added, "todo")} added.` : "Everything was already up to date.",
+      type: "success",
+    });
+  };
+
   const handleDelete = () => {
     if (!deletingTodo) return;
 
@@ -150,29 +174,45 @@ function TodosPage() {
           description="Track what's left to do for this project and check it off as you go."
         />
 
-        <Dialog open={isFormOpen} onOpenChange={(open) => !isCreatingIssue && handleFormChange(open)}>
-          <DialogTrigger
-            render={
-              <Button>
-                <Plus className="size-4" />
-                Add todo
-              </Button>
-            }
-          />
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{editingTodo ? "Edit todo" : "Add new todo"}</DialogTitle>
-              <DialogDescription>
-                {editingTodo
-                  ? "Update the details of your todo."
-                  : "Create a new todo to keep track of your project tasks."}
-              </DialogDescription>
-            </DialogHeader>
+        <div className="flex shrink-0 gap-2">
+          <Button
+            variant="outline"
+            disabled={!issueTarget?.repository || syncQuery.isFetching}
+            title={issueTarget?.reason ?? undefined}
+            onClick={() => void handleSync()}
+          >
+            <RefreshCw className={`size-4 ${syncQuery.isFetching ? "animate-spin" : ""}`} />
+            {syncQuery.isFetching ? "Syncing..." : "Sync issues"}
+          </Button>
 
-            <TodoForm todo={editingTodo ?? undefined} projectId={projectId} setIsOpen={handleFormChange} />
-          </DialogContent>
-        </Dialog>
+          <Dialog open={isFormOpen} onOpenChange={(open) => !isCreatingIssue && handleFormChange(open)}>
+            <DialogTrigger
+              render={
+                <Button>
+                  <Plus className="size-4" />
+                  Add todo
+                </Button>
+              }
+            />
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{editingTodo ? "Edit todo" : "Add new todo"}</DialogTitle>
+                <DialogDescription>
+                  {editingTodo
+                    ? "Update the details of your todo."
+                    : "Create a new todo to keep track of your project tasks."}
+                </DialogDescription>
+              </DialogHeader>
+
+              <TodoForm todo={editingTodo ?? undefined} projectId={projectId} setIsOpen={handleFormChange} />
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
+
+      {syncQuery.isError && !syncQuery.isFetching && (
+        <SectionError error={syncQuery.error} fallback="Couldn't sync issues." onRetry={() => void handleSync()} />
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <OverviewCard label="Total" value={String(todos.length)} icon={ListChecks} tone={TONES[0]} />
