@@ -1,6 +1,7 @@
 import { Navigate, Outlet } from "react-router";
 import TerminalDrawer from "@/features/ai/terminal/terminal-drawer";
 import DefaultToolDialog from "@/features/ai/tools/default-tool-dialog";
+import SummaryToasts from "@/features/projects/summary/summary-toasts";
 import { useAuth } from "@/hooks/use-auth";
 import { TerminalDrawerProvider } from "@/providers/terminal-drawer-provider";
 import AgentConnection from "./agent-connection";
@@ -24,6 +25,7 @@ function AuthGuard() {
     <TerminalDrawerProvider>
       <Outlet />
       <TerminalDrawer />
+      <SummaryToasts />
       <DefaultToolDialog />
     </TerminalDrawerProvider>
   );
