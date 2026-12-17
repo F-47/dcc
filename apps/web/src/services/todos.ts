@@ -2,6 +2,7 @@ import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/
 import type {
   TCreateTodoPayload,
   TGetTodo,
+  TIssueSyncResult,
   TIssueTarget,
   TSetTodoCompletionPayload,
   TUpdateTodoPayload,
@@ -10,10 +11,12 @@ import { api } from "./api/axios";
 import type { TApiEnvelope } from "./api/types";
 
 const ISSUE_TIMEOUT_MS = 40_000;
+const ISSUE_SYNC_FRESH_MS = 30_000;
 
 const todoKeys = {
   project: (projectId: string) => ["projects", projectId, "todos"] as const,
   createWithIssue: (projectId: string) => ["projects", projectId, "todos", "create-with-issue"] as const,
+  issueSync: (projectId: string) => ["issue-sync", projectId] as const,
   issueTarget: (projectId: string) => ["projects", projectId, "issue-target"] as const,
 };
 
@@ -55,6 +58,37 @@ export function useGetIssueTarget(projectId: string) {
   return useQuery({
     queryKey: todoKeys.issueTarget(projectId),
     queryFn: () => getIssueTarget(projectId),
+  });
+}
+
+async function syncIssues(projectId: string) {
+  const response = await api.post<TApiEnvelope<TIssueSyncResult>>(
+    `/projects/${projectId}/todos/sync-issues`,
+    undefined,
+    { timeout: ISSUE_TIMEOUT_MS },
+  );
+  return response.data.data;
+}
+
+export function useSyncIssues(projectId: string) {
+  const queryClient = useQueryClient();
+  const { data: issueTarget } = useGetIssueTarget(projectId);
+
+  return useQuery({
+    queryKey: todoKeys.issueSync(projectId),
+    queryFn: async () => {
+      const result = await syncIssues(projectId);
+
+      if (result.added > 0) {
+        await queryClient.invalidateQueries({ queryKey: todoKeys.project(projectId) });
+      }
+
+      return result;
+    },
+    enabled: Boolean(issueTarget?.repository),
+    staleTime: ISSUE_SYNC_FRESH_MS,
+    refetchOnWindowFocus: true,
+    retry: false,
   });
 }
 
