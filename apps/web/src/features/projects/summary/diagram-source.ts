@@ -1,4 +1,4 @@
-import type { TArchitecture, TDataModel } from "@dcc/shared";
+import type { TArchitecture, TDataModel, TFlow } from "@dcc/shared";
 
 const PART_SHAPES: Record<TArchitecture["parts"][number]["kind"], [open: string, close: string]> = {
   app: ["[", "]"],
@@ -74,4 +74,19 @@ export function toDataModelDiagram({ entities, relations }: TDataModel): string 
   });
 
   return ["erDiagram", ...entityLines, ...relationLines].join("\n");
+}
+
+export function toFlowDiagram({ steps }: TFlow): string {
+  const names = [...new Set(steps.flatMap(({ from, to }) => [from, to]))];
+  const ids = new Map(names.map((name, index) => [name, `a${index}`]));
+
+  return [
+    "sequenceDiagram",
+    "autonumber",
+    ...names.map((name) => `participant ${ids.get(name)} as ${toPlainText(name)}`),
+    ...steps.map(
+      ({ from, to, message, isReply }) =>
+        `${ids.get(from)}${isReply ? "-->>" : "->>"}${ids.get(to)}: ${toPlainText(message)}`,
+    ),
+  ].join("\n");
 }
