@@ -14,7 +14,15 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         // Without this, code shared between pages is split into dozens of tiny files that load slower.
-        codeSplitting: { groups: [{ name: "shared", test: /^(?!.*shiki)/, minShareCount: 3 }] },
+        codeSplitting: {
+          groups: [
+            {
+              name: "shared",
+              test: /^(?!.*(shiki|mermaid|d3|dompurify|lodash|marked|roughjs|khroma|dayjs))/,
+              minShareCount: 3,
+            },
+          ],
+        },
       },
     },
   },
