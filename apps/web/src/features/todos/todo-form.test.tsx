@@ -3,11 +3,16 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TGetTodo } from "@dcc/shared";
 import { toast } from "@/components/ui/toast";
-import { useCreateTodo, useUpdateTodo } from "@/services/todos";
+import { useCreateTodo, useCreateTodoWithIssue, useGetIssueTarget, useUpdateTodo } from "@/services/todos";
 import TodoForm from "./todo-form";
 
 vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
-vi.mock("@/services/todos", () => ({ useCreateTodo: vi.fn(), useUpdateTodo: vi.fn() }));
+vi.mock("@/services/todos", () => ({
+  useCreateTodo: vi.fn(),
+  useCreateTodoWithIssue: vi.fn(),
+  useGetIssueTarget: vi.fn(),
+  useUpdateTodo: vi.fn(),
+}));
 
 const createTodo = vi.fn();
 const updateTodo = vi.fn();
@@ -16,6 +21,8 @@ const setIsOpen = vi.fn();
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(useCreateTodo).mockReturnValue({ mutate: createTodo, isPending: false } as never);
+  vi.mocked(useCreateTodoWithIssue).mockReturnValue({ mutate: vi.fn(), isPending: false } as never);
+  vi.mocked(useGetIssueTarget).mockReturnValue({ data: { repository: null, reason: "No remote." } } as never);
   vi.mocked(useUpdateTodo).mockReturnValue({ mutate: updateTodo, isPending: false } as never);
 });
 

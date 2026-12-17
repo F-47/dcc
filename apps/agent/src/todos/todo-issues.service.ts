@@ -1,3 +1,4 @@
+import type { TIssueTarget } from '@dcc/shared';
 import {
   BadGatewayException,
   BadRequestException,
@@ -23,6 +24,20 @@ export class TodoIssuesService {
     private readonly gitService: GitService,
     private readonly gitRemotes: GitRemotesService,
   ) {}
+
+  async findTarget(projectId: number): Promise<TIssueTarget> {
+    try {
+      const { host, repository } = await this.findRepository(projectId);
+
+      return { repository: `${host}/${repository}`, reason: null };
+    } catch (error) {
+      if (error instanceof BadRequestException) {
+        return { repository: null, reason: error.message };
+      }
+
+      throw error;
+    }
+  }
 
   async createIssue(projectId: number, todoId: number) {
     const todo = await this.todosService.findOne(projectId, todoId);

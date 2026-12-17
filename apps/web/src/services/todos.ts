@@ -1,5 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TCreateTodoPayload, TGetTodo, TSetTodoCompletionPayload, TUpdateTodoPayload } from "@dcc/shared";
+import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type {
+  TCreateTodoPayload,
+  TGetTodo,
+  TIssueTarget,
+  TSetTodoCompletionPayload,
+  TUpdateTodoPayload,
+} from "@dcc/shared";
 import { api } from "./api/axios";
 import type { TApiEnvelope } from "./api/types";
 
@@ -7,6 +13,8 @@ const ISSUE_TIMEOUT_MS = 40_000;
 
 const todoKeys = {
   project: (projectId: string) => ["projects", projectId, "todos"] as const,
+  createWithIssue: (projectId: string) => ["projects", projectId, "todos", "create-with-issue"] as const,
+  issueTarget: (projectId: string) => ["projects", projectId, "issue-target"] as const,
 };
 
 async function getTodos(projectId: string) {
@@ -38,11 +46,48 @@ export function useCreateTodo(projectId: string) {
   });
 }
 
+async function getIssueTarget(projectId: string) {
+  const response = await api.get<TApiEnvelope<TIssueTarget>>(`/projects/${projectId}/todos/issue-target`);
+  return response.data.data;
+}
+
+export function useGetIssueTarget(projectId: string) {
+  return useQuery({
+    queryKey: todoKeys.issueTarget(projectId),
+    queryFn: () => getIssueTarget(projectId),
+  });
+}
+
 async function createTodoIssue(projectId: string, todoId: number) {
   const response = await api.post<TApiEnvelope<TGetTodo>>(`/projects/${projectId}/todos/${todoId}/issue`, undefined, {
     timeout: ISSUE_TIMEOUT_MS,
   });
   return response.data.data;
+}
+
+async function createTodoWithIssue(projectId: string, todo: TCreateTodoPayload) {
+  const created = await createTodo(projectId, todo);
+
+  try {
+    await createTodoIssue(projectId, created.id);
+    return { issueError: null };
+  } catch (error) {
+    return { issueError: error };
+  }
+}
+
+export function useCreateTodoWithIssue(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: todoKeys.createWithIssue(projectId),
+    mutationFn: (todo: TCreateTodoPayload) => createTodoWithIssue(projectId, todo),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: todoKeys.project(projectId) }),
+  });
+}
+
+export function useIsCreatingTodoWithIssue(projectId: string) {
+  return useIsMutating({ mutationKey: todoKeys.createWithIssue(projectId) }) > 0;
 }
 
 export function useCreateTodoIssue(projectId: string) {

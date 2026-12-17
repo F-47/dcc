@@ -40,5 +40,7 @@ export type TGetTodo = TTodo & {
   updatedAt: string;
 };
 
+export type TIssueTarget = { repository: string; reason: null } | { repository: null; reason: string };
+
 export type TCreateTodoPayload = z.infer<typeof createTodoPayloadSchema>;
 export type TUpdateTodoPayload = z.infer<typeof updateTodoPayloadSchema>;
