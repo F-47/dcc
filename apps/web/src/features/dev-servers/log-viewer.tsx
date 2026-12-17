@@ -1,5 +1,5 @@
 import { ArrowDown } from "lucide-react";
-import { memo, useLayoutEffect, useRef, useState } from "react";
+import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { TDevServerLog } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/utils/date";
@@ -8,10 +8,12 @@ const BOTTOM_THRESHOLD_PX = 24;
 
 type Props = {
   logs: TDevServerLog[];
+  label: string;
   emptyMessage: string;
+  footer?: ReactNode;
 };
 
-function LogViewer({ logs, emptyMessage }: Props) {
+function LogViewer({ logs, label, emptyMessage, footer }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isFollowing, setIsFollowing] = useState(true);
 
@@ -30,34 +32,38 @@ function LogViewer({ logs, emptyMessage }: Props) {
   };
 
   return (
-    <div className="border-border bg-card relative overflow-hidden rounded-xl border">
-      <div
-        ref={containerRef}
-        onScroll={handleScroll}
-        role="log"
-        aria-live="off"
-        aria-label="Development server output"
-        tabIndex={0}
-        className="focus-visible:ring-ring h-[60vh] min-h-80 overflow-auto p-4 font-mono text-xs leading-5 outline-none focus-visible:ring-2 focus-visible:ring-inset"
-      >
-        {logs.length === 0 ? (
-          <p className="text-muted-foreground">{emptyMessage}</p>
-        ) : (
-          logs.map((log) => <LogLine key={log.seq} log={log} />)
+    <div className="border-border bg-card overflow-hidden rounded-xl border">
+      <div className="relative">
+        <div
+          ref={containerRef}
+          onScroll={handleScroll}
+          role="log"
+          aria-live="off"
+          aria-label={label}
+          tabIndex={0}
+          className="focus-visible:ring-ring h-[60vh] min-h-80 overflow-auto p-4 font-mono text-xs leading-5 outline-none focus-visible:ring-2 focus-visible:ring-inset"
+        >
+          {logs.length === 0 ? (
+            <p className="text-muted-foreground">{emptyMessage}</p>
+          ) : (
+            logs.map((log) => <LogLine key={log.seq} log={log} />)
+          )}
+        </div>
+
+        {!isFollowing && (
+          <Button
+            size="sm"
+            variant="secondary"
+            className="absolute right-6 bottom-4"
+            onClick={() => setIsFollowing(true)}
+          >
+            <ArrowDown className="size-4" />
+            Jump to latest
+          </Button>
         )}
       </div>
 
-      {!isFollowing && (
-        <Button
-          size="sm"
-          variant="secondary"
-          className="absolute right-6 bottom-4"
-          onClick={() => setIsFollowing(true)}
-        >
-          <ArrowDown className="size-4" />
-          Jump to latest
-        </Button>
-      )}
+      {footer}
     </div>
   );
 }
