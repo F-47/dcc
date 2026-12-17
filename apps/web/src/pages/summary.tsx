@@ -15,7 +15,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
+import { toArchitectureDiagram, toDataModelDiagram } from "@/features/projects/summary/diagram-source";
+import MermaidDiagram from "@/features/projects/summary/mermaid-diagram";
 import { useAiChoice } from "@/hooks/use-ai-choice";
 import { describeApiError } from "@/services/api/axios";
 import { useGenerateProjectSummary, useGetProjectSummary } from "@/services/projects/project-summary";
@@ -108,44 +111,83 @@ function SummaryPage() {
           description={
             hasNoTool
               ? "No AI tool is installed. Add one on the AI page."
-              : "An AI tool reads the project and writes what it does, its main technologies and how to run it."
+              : "An AI tool reads the project and writes an overview and diagrams of the architecture and database."
           }
           action={generateButton}
         />
       )}
 
       {summary && (
-        <div className="space-y-6 rounded-xl border p-5">
-          <p className="max-w-[75ch] leading-relaxed whitespace-pre-wrap">{summary.overview}</p>
+        <Tabs defaultValue="overview" className="gap-4">
+          <TabsList>
+            <TabsTrigger value="overview" className="px-3">
+              Overview
+            </TabsTrigger>
+            <TabsTrigger value="architecture" className="px-3">
+              Architecture
+            </TabsTrigger>
+            <TabsTrigger value="data" className="px-3">
+              Data model
+            </TabsTrigger>
+          </TabsList>
 
-          {summary.stack.length > 0 && (
-            <section className="space-y-2">
-              <h2 className="text-base font-semibold">Stack</h2>
-              <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
-                {summary.stack.map(({ name, use }) => (
-                  <li key={name}>
-                    <span className="font-medium">{name}</span>
-                    <span className="text-muted-foreground"> · {use}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <TabsContent value="overview" className="space-y-6 rounded-xl border p-5">
+            <p className="max-w-[75ch] leading-relaxed whitespace-pre-wrap">{summary.overview}</p>
 
-          {summary.run.length > 0 && (
-            <section className="space-y-2">
-              <h2 className="text-base font-semibold">How to run it</h2>
-              <ol className="space-y-2">
-                {summary.run.map(({ command, description }, index) => (
-                  <li key={index} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <CopyTextButton text={command} copiedTitle="Command copied" />
-                    <span className="text-muted-foreground">{description}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-        </div>
+            {summary.stack.length > 0 && (
+              <section className="space-y-2">
+                <h2 className="text-base font-semibold">Stack</h2>
+                <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+                  {summary.stack.map(({ name, use }) => (
+                    <li key={name}>
+                      <span className="font-medium">{name}</span>
+                      <span className="text-muted-foreground"> · {use}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {summary.run.length > 0 && (
+              <section className="space-y-2">
+                <h2 className="text-base font-semibold">How to run it</h2>
+                <ol className="space-y-2">
+                  {summary.run.map(({ command, description }, index) => (
+                    <li key={index} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <CopyTextButton text={command} copiedTitle="Command copied" />
+                      <span className="text-muted-foreground">{description}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+          </TabsContent>
+
+          <TabsContent value="architecture" className="space-y-4">
+            <MermaidDiagram title="Architecture" source={toArchitectureDiagram(summary.architecture)} />
+            <ul className="divide-border divide-y rounded-xl border">
+              {summary.architecture.parts.map(({ name, path, role }) => (
+                <li key={name} className="space-y-1 p-3">
+                  <p className="flex flex-wrap items-center gap-2 font-medium">
+                    {name}
+                    {path && <code className="text-muted-foreground text-xs font-normal">{path}</code>}
+                  </p>
+                  <p className="text-muted-foreground">{role}</p>
+                </li>
+              ))}
+            </ul>
+          </TabsContent>
+
+          <TabsContent value="data">
+            {summary.dataModel.entities.length > 0 ? (
+              <MermaidDiagram title="Data model" source={toDataModelDiagram(summary.dataModel)} />
+            ) : (
+              <p className="text-muted-foreground rounded-xl border p-4">
+                No database tables were found in this project.
+              </p>
+            )}
+          </TabsContent>
+        </Tabs>
       )}
 
       <Dialog open={isConfirming} onOpenChange={setIsConfirming}>
