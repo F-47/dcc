@@ -35,17 +35,35 @@ const dataModelSchema = z.strictObject({
   ),
 });
 
+const flowSchema = z.strictObject({
+  name: textSchema,
+  description: z.string(),
+  steps: z.array(z.strictObject({ from: textSchema, to: textSchema, message: textSchema, isReply: z.boolean() })),
+});
+
+const securityPointsSchema = z.array(z.strictObject({ name: textSchema, description: z.string() }));
+
+const securitySchema = z.strictObject({
+  access: z.string(),
+  mechanisms: securityPointsSchema,
+  trustBoundaries: securityPointsSchema,
+  limitations: securityPointsSchema,
+});
+
 export const projectSummarySchema = z.strictObject({
   overview: textSchema,
   stack: z.array(z.strictObject({ name: textSchema, use: z.string() })),
   run: z.array(z.strictObject({ command: textSchema, description: z.string() })),
   architecture: architectureSchema,
   dataModel: dataModelSchema,
+  flows: z.array(flowSchema),
+  security: securitySchema,
 });
 
 export const savedSummarySchema = projectSummarySchema.extend({ writtenBy: aiChoiceSchema });
 
 export type TArchitecture = z.infer<typeof architectureSchema>;
+export type TFlow = z.infer<typeof flowSchema>;
 export type TDataModel = z.infer<typeof dataModelSchema>;
 export type TProjectSummary = z.infer<typeof projectSummarySchema>;
 export type TSavedSummary = z.infer<typeof savedSummarySchema>;

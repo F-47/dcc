@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
-import { toArchitectureDiagram, toDataModelDiagram } from "@/features/projects/summary/diagram-source";
+import { toArchitectureDiagram, toDataModelDiagram, toFlowDiagram } from "@/features/projects/summary/diagram-source";
 import MermaidDiagram from "@/features/projects/summary/mermaid-diagram";
 import { useAiChoice } from "@/hooks/use-ai-choice";
 import { describeApiError } from "@/services/api/axios";
@@ -111,7 +111,7 @@ function SummaryPage() {
           description={
             hasNoTool
               ? "No AI tool is installed. Add one on the AI page."
-              : "An AI tool reads the project and writes an overview and diagrams of the architecture and database."
+              : "An AI tool reads the project and writes an overview, diagrams of the architecture, database and key flows, and notes on security."
           }
           action={generateButton}
         />
@@ -128,6 +128,12 @@ function SummaryPage() {
             </TabsTrigger>
             <TabsTrigger value="data" className="px-3">
               Data model
+            </TabsTrigger>
+            <TabsTrigger value="flows" className="px-3">
+              Key flows
+            </TabsTrigger>
+            <TabsTrigger value="security" className="px-3">
+              Security
             </TabsTrigger>
           </TabsList>
 
@@ -186,6 +192,49 @@ function SummaryPage() {
                 No database tables were found in this project.
               </p>
             )}
+          </TabsContent>
+
+          <TabsContent value="flows" className="space-y-6">
+            {summary.flows.length === 0 && (
+              <p className="text-muted-foreground rounded-xl border p-4">No key flows were found in this project.</p>
+            )}
+            {summary.flows.map((flow) => (
+              <section key={flow.name} className="space-y-2">
+                <h2 className="text-base font-semibold">{flow.name}</h2>
+                <p className="text-muted-foreground max-w-[75ch]">{flow.description}</p>
+                <MermaidDiagram title={flow.name} source={toFlowDiagram(flow)} />
+              </section>
+            ))}
+          </TabsContent>
+
+          <TabsContent value="security" className="space-y-6 rounded-xl border p-5">
+            <p className="text-muted-foreground">
+              A description of what the AI tool found while reading the code, not a security review.
+            </p>
+            <section className="space-y-2">
+              <h2 className="text-base font-semibold">Sign-in and access</h2>
+              <p className="max-w-[75ch] leading-relaxed">{summary.security.access}</p>
+            </section>
+            {(
+              [
+                ["Protections", summary.security.mechanisms],
+                ["Trust boundaries", summary.security.trustBoundaries],
+                ["Known limitations", summary.security.limitations],
+              ] as const
+            ).map(([title, points]) => (
+              <section key={title} className="space-y-2">
+                <h2 className="text-base font-semibold">{title}</h2>
+                {points.length === 0 && <p className="text-muted-foreground">None found.</p>}
+                <ul className="space-y-2">
+                  {points.map(({ name, description }) => (
+                    <li key={name} className="max-w-[75ch]">
+                      <span className="font-medium">{name}</span>
+                      <p className="text-muted-foreground">{description}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
           </TabsContent>
         </Tabs>
       )}
