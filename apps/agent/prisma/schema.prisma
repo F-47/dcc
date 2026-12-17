@@ -43,6 +43,12 @@ model ProjectMetadata {
   project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
 }
 
+model AiDefault {
+  task  String  @id
+  tool  String
+  model String?
+}
+
 model ProjectPackage {
   id             Int      @id @default(autoincrement())
   projectId      Int

@@ -23,7 +23,7 @@ export const FIXED_SUBAGENT_MODELS: Partial<TSubagentModels> = {
   ],
 };
 
-const subagentModelSchema = z.string().regex(/^[A-Za-z0-9][\w.:/#@-]{0,127}$/, "Invalid model name");
+export const subagentModelSchema = z.string().regex(/^[A-Za-z0-9][\w.:/#@-]{0,127}$/, "Invalid model name");
 
 const subagentToolAndModel = {
   tool: aiToolIdSchema,
