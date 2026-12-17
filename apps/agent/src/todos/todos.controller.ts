@@ -16,11 +16,15 @@ import {
   Post,
 } from '@nestjs/common';
 import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
+import { TodoIssuesService } from './todo-issues.service.js';
 import { TodosService } from './todos.service.js';
 
 @Controller('projects/:projectId/todos')
 export class TodosController {
-  constructor(private readonly todosService: TodosService) {}
+  constructor(
+    private readonly todosService: TodosService,
+    private readonly todoIssuesService: TodoIssuesService,
+  ) {}
 
   @Post()
   create(
@@ -52,6 +56,14 @@ export class TodosController {
     data: TUpdateTodoPayload,
   ) {
     return this.todosService.update(projectId, todoId, data);
+  }
+
+  @Post(':todoId/issue')
+  createIssue(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Param('todoId', ParseIntPipe) todoId: number,
+  ) {
+    return this.todoIssuesService.createIssue(projectId, todoId);
   }
 
   @Patch(':todoId/completion')
