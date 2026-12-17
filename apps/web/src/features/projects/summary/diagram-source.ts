@@ -41,7 +41,7 @@ export function toArchitectureDiagram({ parts, links }: TArchitecture): string {
   const partLines = groups.flatMap((group, groupIndex) => {
     const lines = parts.flatMap((part, index) => {
       const [open, close] = PART_SHAPES[part.kind];
-      return part.group === group ? [`p${index}${open}${toLabel(part.name)}${close}`] : [];
+      return part.group === group ? [`p${index}${open}${toLabel(part.name)}${close}:::${part.kind}`] : [];
     });
 
     return group ? [`subgraph g${groupIndex}[${toLabel(group)}]`, ...lines, "end"] : lines;

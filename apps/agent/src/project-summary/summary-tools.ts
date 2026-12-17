@@ -1,4 +1,5 @@
-import { projectSummarySchema, type TAiToolId } from '@dcc/shared';
+import type { TAiToolId, TSummaryUsage } from '@dcc/shared';
+import { createHash } from 'node:crypto';
 import { glob, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -8,19 +9,24 @@ const CLAUDE_BUDGET_USD = 5;
 const SECRET_FILES = ['.env*', '*.pem', '*.key'];
 
 // Claude Code's validator only knows draft-07.
-const SUMMARY_JSON_SCHEMA = JSON.stringify(
-  z.toJSONSchema(projectSummarySchema, { target: 'draft-7' }),
-);
+function toJsonSchema(schema: z.ZodType): string {
+  return JSON.stringify(z.toJSONSchema(schema, { target: 'draft-7' }));
+}
 
 type TSummaryRequest = {
   prompt: string;
+  schema: z.ZodType;
   projectPath: string;
   model: string | null;
 };
 
 type TSummaryRun = { args: string[]; input?: string; env?: NodeJS.ProcessEnv };
 
-type TSummaryReply = { summary?: unknown; error?: string };
+type TSummaryReply = {
+  summary?: unknown;
+  usage?: TSummaryUsage;
+  error?: string;
+};
 
 type TSummaryTool = {
   prepare: (request: TSummaryRequest) => TSummaryRun | Promise<TSummaryRun>;
@@ -33,6 +39,35 @@ const claudeReplySchema = z.object({
   result: z.string().optional(),
   errors: z.array(z.string()).optional(),
   structured_output: z.unknown().optional(),
+  // Per model, because Claude Code can use a second, smaller one along the way.
+  modelUsage: z
+    .record(
+      z.string(),
+      z.object({
+        inputTokens: z.number(),
+        outputTokens: z.number(),
+        cacheReadInputTokens: z.number(),
+        cacheCreationInputTokens: z.number(),
+      }),
+    )
+    .optional()
+    .catch(undefined),
+  total_cost_usd: z.number().optional().catch(undefined),
+});
+
+const codexEventSchema = z.object({
+  type: z.string(),
+  item: z.object({ type: z.string(), text: z.string().optional() }).optional(),
+  error: z.object({ message: z.string().optional() }).optional(),
+  usage: z
+    .object({
+      input_tokens: z.number(),
+      cached_input_tokens: z.number().default(0),
+      cache_write_input_tokens: z.number().default(0),
+      output_tokens: z.number(),
+    })
+    .optional()
+    .catch(undefined),
 });
 
 const antigravityReplySchema = z.object({
@@ -42,13 +77,27 @@ const antigravityReplySchema = z.object({
 
 const openCodeEventSchema = z.object({
   type: z.string(),
-  part: z.object({ text: z.string().optional() }).optional(),
+  part: z
+    .object({
+      text: z.string().optional(),
+      cost: z.number().optional().catch(undefined),
+      tokens: z
+        .object({
+          input: z.number(),
+          output: z.number(),
+          reasoning: z.number().default(0),
+          cache: z.object({ read: z.number(), write: z.number() }),
+        })
+        .optional()
+        .catch(undefined),
+    })
+    .optional(),
   error: z.object({ message: z.string().optional() }).optional(),
 });
 
 export const SUMMARY_TOOLS: Record<TAiToolId, TSummaryTool> = {
   'claude-code': {
-    prepare: ({ prompt, model }) => ({
+    prepare: ({ prompt, schema, model }) => ({
       args: [
         '--print',
         // Restricted mode ignores the project's own settings and hooks, which could run commands.
@@ -59,7 +108,7 @@ export const SUMMARY_TOOLS: Record<TAiToolId, TSummaryTool> = {
         '--tools=Read,Glob',
         `--disallowedTools=${SECRET_FILES.map((file) => `Read(**/${file})`).join()}`,
         '--output-format=json',
-        `--json-schema=${SUMMARY_JSON_SCHEMA}`,
+        `--json-schema=${toJsonSchema(schema)}`,
         ...(model ? [`--model=${model}`] : []),
       ],
       input: prompt,
@@ -75,11 +124,22 @@ export const SUMMARY_TOOLS: Record<TAiToolId, TSummaryTool> = {
 
       return reply.is_error
         ? { error: reply.result ?? reply.errors?.join(' ') ?? 'unknown reason' }
-        : { summary: reply.structured_output };
+        : {
+            summary: reply.structured_output,
+            usage: toUsage(
+              Object.values(reply.modelUsage ?? {}).map((model) => ({
+                input: model.inputTokens,
+                output: model.outputTokens,
+                cacheRead: model.cacheReadInputTokens,
+                cacheWrite: model.cacheCreationInputTokens,
+              })),
+              reply.total_cost_usd,
+            ),
+          };
     },
   },
   codex: {
-    prepare: async ({ prompt, model }) => ({
+    prepare: async ({ prompt, schema, model }) => ({
       args: [
         'exec',
         '--sandbox=read-only',
@@ -92,24 +152,52 @@ export const SUMMARY_TOOLS: Record<TAiToolId, TSummaryTool> = {
         '--ignore-user-config',
         '--ignore-rules',
         '--skip-git-repo-check',
-        `--output-schema=${await writeSchemaFile()}`,
+        '--json',
+        `--output-schema=${await writeSchemaFile(schema)}`,
         ...(model ? [`--model=${model}`] : []),
         '-',
       ],
       input: `${prompt}\n\nOnly read files inside this folder, and never open ${SECRET_FILES.join(', ')} files.`,
     }),
-    read: (output) => ({ summary: JSON.parse(output) }),
+    read: (output) => {
+      const events = readEvents(output, codexEventSchema);
+      const failure = events.find(({ type }) => type === 'turn.failed');
+      if (failure) return { error: failure.error?.message ?? 'unknown reason' };
+
+      const answer = events.findLast(
+        ({ item }) => item?.type === 'agent_message',
+      );
+
+      return {
+        summary: JSON.parse(answer?.item?.text ?? ''),
+        usage: toUsage(
+          events.flatMap(({ usage }) =>
+            usage
+              ? {
+                  // Codex counts the cached tokens as input too.
+                  input:
+                    usage.input_tokens -
+                    usage.cached_input_tokens -
+                    usage.cache_write_input_tokens,
+                  output: usage.output_tokens,
+                  cacheRead: usage.cached_input_tokens,
+                  cacheWrite: usage.cache_write_input_tokens,
+                }
+              : [],
+          ),
+        ),
+      };
+    },
   },
   opencode: {
-    prepare: ({ prompt, model }) => ({
+    prepare: ({ prompt, schema, model }) => ({
       args: [
         'run',
         '--standalone',
-        '--archived',
         '--format=json',
         ...(model ? [`--model=${model}`] : []),
       ],
-      input: `${prompt}\n\nReply with only a JSON object that matches this JSON Schema, without a code block:\n${SUMMARY_JSON_SCHEMA}`,
+      input: `${prompt}\n\nReply with only a JSON object that matches this JSON Schema, without a code block:\n${toJsonSchema(schema)}`,
       env: {
         OPENCODE_CONFIG_CONTENT: JSON.stringify({
           permissions: [
@@ -126,10 +214,7 @@ export const SUMMARY_TOOLS: Record<TAiToolId, TSummaryTool> = {
       },
     }),
     read: (output) => {
-      const events = output
-        .split('\n')
-        .filter((line) => line.startsWith('{'))
-        .map((line) => openCodeEventSchema.parse(JSON.parse(line)));
+      const events = readEvents(output, openCodeEventSchema);
       const failure = events.find(({ type }) => type === 'error');
       if (failure) return { error: failure.error?.message ?? 'unknown reason' };
 
@@ -139,11 +224,24 @@ export const SUMMARY_TOOLS: Record<TAiToolId, TSummaryTool> = {
         summary: JSON.parse(
           text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1),
         ),
+        usage: toUsage(
+          events.flatMap(({ part }) =>
+            part?.tokens
+              ? {
+                  input: part.tokens.input,
+                  output: part.tokens.output + part.tokens.reasoning,
+                  cacheRead: part.tokens.cache.read,
+                  cacheWrite: part.tokens.cache.write,
+                }
+              : [],
+          ),
+          events.reduce((total, { part }) => total + (part?.cost ?? 0), 0),
+        ),
       };
     },
   },
   antigravity: {
-    prepare: async ({ prompt, projectPath, model }) => ({
+    prepare: async ({ prompt, schema, projectPath, model }) => ({
       args: [
         '--mode=plan',
         '--sandbox',
@@ -160,7 +258,7 @@ export const SUMMARY_TOOLS: Record<TAiToolId, TSummaryTool> = {
           },
         })}`,
         '--output-format=json',
-        `--json-schema=${await writeSchemaFile()}`,
+        `--json-schema=${await writeSchemaFile(schema)}`,
         ...(model ? [`--model=${model}`] : []),
         '--print',
         `${prompt}\n\nUse only your file reading and file search tools, never commands, and only inside this folder.`,
@@ -178,6 +276,34 @@ export const SUMMARY_TOOLS: Record<TAiToolId, TSummaryTool> = {
   },
 };
 
+function readEvents<T>(output: string, schema: z.ZodType<T>): T[] {
+  return output
+    .split('\n')
+    .filter((line) => line.startsWith('{'))
+    .map((line) => schema.parse(JSON.parse(line)));
+}
+
+// Adds up the steps of one run. A cost of 0 means the tool doesn't know it, not that it was free.
+function toUsage(
+  steps: TSummaryUsage['tokens'][],
+  costUsd = 0,
+): TSummaryUsage | undefined {
+  if (steps.length === 0) return undefined;
+
+  const sum = (key: keyof TSummaryUsage['tokens']) =>
+    steps.reduce((total, step) => total + step[key], 0);
+
+  return {
+    tokens: {
+      input: sum('input'),
+      output: sum('output'),
+      cacheRead: sum('cacheRead'),
+      cacheWrite: sum('cacheWrite'),
+    },
+    costUsd: costUsd || null,
+  };
+}
+
 // Antigravity only blocks exact paths, not patterns.
 async function findSecretFiles(projectPath: string): Promise<string[]> {
   const files = glob(
@@ -193,10 +319,13 @@ async function findSecretFiles(projectPath: string): Promise<string[]> {
   return paths;
 }
 
-async function writeSchemaFile(): Promise<string> {
-  const path = join(DCC_FOLDER, 'summary-schema.json');
+// Named after its content, because two summaries written at once can ask for other sections.
+async function writeSchemaFile(schema: z.ZodType): Promise<string> {
+  const content = toJsonSchema(schema);
+  const hash = createHash('sha256').update(content).digest('hex').slice(0, 12);
+  const path = join(DCC_FOLDER, `summary-schema-${hash}.json`);
   await mkdir(DCC_FOLDER, { recursive: true });
-  await writeFile(path, SUMMARY_JSON_SCHEMA);
+  await writeFile(path, content);
 
   return path;
 }

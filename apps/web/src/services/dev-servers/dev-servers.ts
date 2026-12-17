@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type Query } from "@tanstack/react-query";
-import type { TDevServer, TStartDevServerPayload } from "@dcc/shared";
+import type { TDevServer, TStartDevServerRequest } from "@dcc/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
 
@@ -44,7 +44,7 @@ export function useGetProjectDevServers(projectId: string) {
   });
 }
 
-async function startDevServer(projectId: string, data: TStartDevServerPayload) {
+async function startDevServer(projectId: string, data: TStartDevServerRequest) {
   const response = await api.post<TApiEnvelope<TDevServer>>(`/projects/${projectId}/dev-servers`, data);
   return response.data.data;
 }
@@ -69,7 +69,7 @@ export function useStartDevServer(projectId: string) {
   const invalidate = useInvalidateDevServers();
 
   return useMutation({
-    mutationFn: (data: TStartDevServerPayload) => startDevServer(projectId, data),
+    mutationFn: (data: TStartDevServerRequest) => startDevServer(projectId, data),
     onSuccess: invalidate,
   });
 }
