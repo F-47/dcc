@@ -69,19 +69,45 @@ export async function runAiTool(
   path: string,
   args: string[],
   timeout: number,
+  {
+    input,
+    ...options
+  }: {
+    cwd?: string;
+    maxBuffer?: number;
+    input?: string;
+  } = {},
 ): Promise<string> {
-  // Windows only runs .cmd shims through a shell, which needs the path quoted.
+  // Windows only runs .cmd shims through a shell, which needs quotes. cmd.exe still expands %,
+  // so untrusted text must go through `input`, never `args`.
   const needsShell = /\.cmd$/i.test(path);
-  const { stdout } = await execFileAsync(
-    needsShell ? `"${path}"` : path,
-    args,
-    {
-      encoding: 'utf8',
-      timeout,
-      windowsHide: true,
-      shell: needsShell,
-    },
-  );
+  const quote = (text: string) =>
+    needsShell ? `"${text.replaceAll('"', '\\"')}"` : text;
+  const running = execFileAsync(quote(path), args.map(quote), {
+    ...options,
+    encoding: 'utf8',
+    windowsHide: true,
+    shell: needsShell,
+  });
+  running.child.stdin?.on('error', () => {});
+  running.child.stdin?.end(input);
 
-  return stdout;
+  // execFile's own timeout stops only the shell, and the tool behind a .cmd shim would keep running.
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    if (needsShell) {
+      execFile('taskkill', ['/PID', String(running.child.pid), '/T', '/F']);
+    } else {
+      running.child.kill();
+    }
+  }, timeout);
+
+  try {
+    return (await running).stdout;
+  } catch (error) {
+    throw Object.assign(error as Error, { killed: timedOut });
+  } finally {
+    clearTimeout(timer);
+  }
 }

@@ -20,6 +20,7 @@ model Project {
 
   gitAccount GitAccount? @relation(fields: [gitAccountId], references: [id], onDelete: SetNull)
   metadata  ProjectMetadata?
+  summary   ProjectSummary?
   packages  ProjectPackage[]
   todos     ProjectTodo[]
   dismissedIssues DismissedIssue[]
@@ -41,6 +42,14 @@ model ProjectMetadata {
   updatedAt     DateTime @updatedAt
 
   project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ProjectSummary {
+  projectId   Int      @id
+  content     String
+  generatedAt DateTime
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
 }
 
 model AiDefault {
