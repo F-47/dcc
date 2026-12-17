@@ -82,9 +82,12 @@ export async function runAiTool(
   // Windows only runs .cmd shims through a shell, which needs quotes. cmd.exe still expands %,
   // so untrusted text must go through `input`, never `args`.
   const needsShell = /\.cmd$/i.test(path);
-  const quote = (text: string) =>
-    needsShell ? `"${text.replaceAll('"', '\\"')}"` : text;
-  const running = execFileAsync(quote(path), args.map(quote), {
+  const quote = (text: string) => `"${text.replaceAll('"', '\\"')}"`;
+  // Node warns about separate arguments with a shell, because it only joins them.
+  const [file, fileArgs] = needsShell
+    ? [[path, ...args].map(quote).join(' '), []]
+    : [path, args];
+  const running = execFileAsync(file, fileArgs, {
     ...options,
     // OpenCode trusts PWD over its real working folder.
     env: {
