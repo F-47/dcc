@@ -34,6 +34,7 @@ export type TGetTodo = TTodo & {
   projectId: number;
   isCompleted: boolean;
   completedAt: string | null;
+  issueUrl: string | null;
   order: number;
   createdAt: string;
   updatedAt: string;

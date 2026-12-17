@@ -3,6 +3,8 @@ import {
   CalendarClock,
   CheckCircle2,
   Circle,
+  CircleDot,
+  ExternalLink,
   ListChecks,
   ListTodo,
   Pencil,
@@ -28,6 +30,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
+import CreateIssueDialog from "@/features/todos/create-issue-dialog";
 import TodoForm from "@/features/todos/todo-form";
 import { describeApiError } from "@/services/api/axios";
 import { useDeleteTodo, useGetTodos, useSetTodoCompletion } from "@/services/todos";
@@ -51,6 +54,7 @@ function TodosPage() {
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingTodo, setEditingTodo] = useState<TGetTodo | null>(null);
+  const [issueTodo, setIssueTodo] = useState<TGetTodo | null>(null);
   const [deletingTodo, setDeletingTodo] = useState<TGetTodo | null>(null);
 
   const isFormOpen = isCreateOpen || Boolean(editingTodo);
@@ -254,6 +258,31 @@ function TodosPage() {
                   </button>
 
                   <div className="flex shrink-0 gap-1">
+                    {todo.issueUrl && (
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        nativeButton={false}
+                        render={<a href={todo.issueUrl} target="_blank" rel="noreferrer" />}
+                        aria-label={`Open the issue for "${todo.title}"`}
+                        title="Open issue"
+                      >
+                        <ExternalLink />
+                      </Button>
+                    )}
+
+                    {!todo.issueUrl && !todo.isCompleted && (
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => setIssueTodo(todo)}
+                        aria-label={`Create an issue for "${todo.title}"`}
+                        title="Create issue"
+                      >
+                        <CircleDot />
+                      </Button>
+                    )}
+
                     <Button variant="ghost" size="icon-sm" onClick={() => setEditingTodo(todo)} aria-label="Edit todo">
                       <Pencil />
                     </Button>
@@ -273,6 +302,8 @@ function TodosPage() {
           </div>
         </section>
       )}
+
+      <CreateIssueDialog projectId={projectId} todo={issueTodo} onClose={() => setIssueTodo(null)} />
 
       <ConfirmRemoveDialog
         open={Boolean(deletingTodo)}

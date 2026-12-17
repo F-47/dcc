@@ -3,6 +3,8 @@ import type { TCreateTodoPayload, TGetTodo, TSetTodoCompletionPayload, TUpdateTo
 import { api } from "./api/axios";
 import type { TApiEnvelope } from "./api/types";
 
+const ISSUE_TIMEOUT_MS = 40_000;
+
 const todoKeys = {
   project: (projectId: string) => ["projects", projectId, "todos"] as const,
 };
@@ -30,6 +32,24 @@ export function useCreateTodo(projectId: string) {
 
   return useMutation({
     mutationFn: (todo: TCreateTodoPayload) => createTodo(projectId, todo),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: todoKeys.project(projectId) });
+    },
+  });
+}
+
+async function createTodoIssue(projectId: string, todoId: number) {
+  const response = await api.post<TApiEnvelope<TGetTodo>>(`/projects/${projectId}/todos/${todoId}/issue`, undefined, {
+    timeout: ISSUE_TIMEOUT_MS,
+  });
+  return response.data.data;
+}
+
+export function useCreateTodoIssue(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (todoId: number) => createTodoIssue(projectId, todoId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: todoKeys.project(projectId) });
     },
