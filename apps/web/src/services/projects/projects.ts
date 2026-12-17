@@ -79,6 +79,23 @@ export function useGetProjectById(id: string) {
   });
 }
 
+async function scanProject(id: string) {
+  const response = await api.post<TApiEnvelope<TGetProject>>(`/projects/${id}/scan`);
+  return response.data.data;
+}
+
+export function useScanProject(id: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => scanProject(id),
+    onSuccess: (project) => {
+      queryClient.setQueryData(projectKeys.detail(id), project);
+      queryClient.invalidateQueries({ queryKey: projectKeys.all });
+    },
+  });
+}
+
 async function getProjectScripts(id: string) {
   const response = await api.get<TApiEnvelope<TProjectScripts>>(`/projects/${id}/scripts`);
 

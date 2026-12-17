@@ -304,6 +304,24 @@ describe('ProjectMetadataService', () => {
       expect(stack.packages.map((p) => p.path)).toEqual(['a/b']);
     });
 
+    it('skips copies of the project in dot folders', async () => {
+      const root = await createFixture({
+        'package.json': pkg({ workspaces: ['packages/*'] }),
+        'packages/core/package.json': pkg({ name: 'core' }),
+        'packages/core/index.ts': 'export {};',
+        '.claude/worktrees/agent-1/package.json': pkg({ name: 'copy' }),
+        '.claude/worktrees/agent-1/a.js': 'module.exports = {};',
+        '.claude/worktrees/agent-1/packages/core/package.json': pkg({
+          name: 'core',
+        }),
+      });
+
+      const stack = await service.detect(root);
+
+      expect(stack.packages.map(({ path }) => path)).toEqual(['packages/core']);
+      expect(stack.language).toBe('TypeScript');
+    });
+
     it('skips node_modules while looking for workspace packages', async () => {
       const root = await createFixture({
         'package.json': pkg({ name: 'root', workspaces: ['packages/*'] }),
