@@ -26,6 +26,7 @@ export class TodosService {
       where: { projectId },
       orderBy: [
         { isCompleted: 'asc' },
+        { completedAt: 'desc' },
         { order: 'asc' },
         { createdAt: 'desc' },
       ],
