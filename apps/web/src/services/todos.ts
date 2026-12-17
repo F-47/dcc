@@ -4,6 +4,7 @@ import type {
   TGetTodo,
   TIssueSyncResult,
   TIssueTarget,
+  TSavedTodo,
   TSetTodoCompletionPayload,
   TUpdateTodoPayload,
 } from "@dcc/shared";
@@ -79,7 +80,7 @@ export function useSyncIssues(projectId: string) {
     queryFn: async () => {
       const result = await syncIssues(projectId);
 
-      if (result.added > 0) {
+      if (result.added + result.updated > 0) {
         await queryClient.invalidateQueries({ queryKey: todoKeys.project(projectId) });
       }
 
@@ -136,7 +137,9 @@ export function useCreateTodoIssue(projectId: string) {
 }
 
 async function updateTodo(projectId: string, todoId: number, todo: TUpdateTodoPayload) {
-  const response = await api.patch<TApiEnvelope<TGetTodo>>(`/projects/${projectId}/todos/${todoId}`, todo);
+  const response = await api.patch<TApiEnvelope<TSavedTodo>>(`/projects/${projectId}/todos/${todoId}`, todo, {
+    timeout: ISSUE_TIMEOUT_MS,
+  });
   return response.data.data;
 }
 
@@ -152,9 +155,10 @@ export function useUpdateTodo(projectId: string) {
 }
 
 async function setTodoCompletion(projectId: string, todoId: number, payload: TSetTodoCompletionPayload) {
-  const response = await api.patch<TApiEnvelope<TGetTodo>>(
+  const response = await api.patch<TApiEnvelope<TSavedTodo>>(
     `/projects/${projectId}/todos/${todoId}/completion`,
     payload,
+    { timeout: ISSUE_TIMEOUT_MS },
   );
   return response.data.data;
 }
@@ -171,8 +175,13 @@ export function useSetTodoCompletion(projectId: string) {
   });
 }
 
-async function deleteTodo(projectId: string, todoId: number) {
-  const response = await api.delete<TApiEnvelope<null>>(`/projects/${projectId}/todos/${todoId}`);
+type TDeleteTodo = { todoId: number; closeIssue: boolean };
+
+async function deleteTodo(projectId: string, { todoId, closeIssue }: TDeleteTodo) {
+  const response = await api.delete<TApiEnvelope<null>>(`/projects/${projectId}/todos/${todoId}`, {
+    params: { closeIssue },
+    timeout: ISSUE_TIMEOUT_MS,
+  });
   return response.data.data;
 }
 
@@ -180,7 +189,7 @@ export function useDeleteTodo(projectId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (todoId: number) => deleteTodo(projectId, todoId),
+    mutationFn: (data: TDeleteTodo) => deleteTodo(projectId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: todoKeys.project(projectId) });
     },

@@ -50,7 +50,7 @@ describe("todo changes", () => {
     const invalidate = vi.spyOn(queryClient, "invalidateQueries");
 
     const { result } = renderHook(() => useDeleteTodo("4"), { wrapper });
-    await act(() => result.current.mutateAsync(2).catch(() => {}));
+    await act(() => result.current.mutateAsync({ todoId: 2, closeIssue: false }).catch(() => {}));
 
     expect(invalidate).not.toHaveBeenCalled();
   });

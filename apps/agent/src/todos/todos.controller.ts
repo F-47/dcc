@@ -1,8 +1,10 @@
 import {
   type TCreateTodoPayload,
+  type TRemoveTodoQuery,
   type TSetTodoCompletionPayload,
   type TUpdateTodoPayload,
   createTodoPayloadSchema,
+  removeTodoQuerySchema,
   setTodoCompletionSchema,
   updateTodoPayloadSchema,
 } from '@dcc/shared';
@@ -15,7 +17,10 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
+import {
+  ZodBody,
+  ZodQuery,
+} from '../common/decorators/zod-validation.decorator.js';
 import { IssueSyncService } from './issue-sync.service.js';
 import { TodoIssuesService } from './todo-issues.service.js';
 import { TodosService } from './todos.service.js';
@@ -67,7 +72,7 @@ export class TodosController {
     @ZodBody(updateTodoPayloadSchema)
     data: TUpdateTodoPayload,
   ) {
-    return this.todosService.update(projectId, todoId, data);
+    return this.issueSyncService.update(projectId, todoId, data);
   }
 
   @Post(':todoId/issue')
@@ -85,14 +90,15 @@ export class TodosController {
     @ZodBody(setTodoCompletionSchema)
     data: TSetTodoCompletionPayload,
   ) {
-    return this.todosService.setCompletion(projectId, todoId, data.isCompleted);
+    return this.issueSyncService.update(projectId, todoId, data);
   }
 
   @Delete(':todoId')
   remove(
     @Param('projectId', ParseIntPipe) projectId: number,
     @Param('todoId', ParseIntPipe) todoId: number,
+    @ZodQuery(removeTodoQuerySchema) { closeIssue }: TRemoveTodoQuery,
   ) {
-    return this.issueSyncService.remove(projectId, todoId);
+    return this.issueSyncService.remove(projectId, todoId, closeIssue);
   }
 }

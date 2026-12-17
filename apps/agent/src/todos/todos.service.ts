@@ -1,4 +1,4 @@
-import { type TCreateTodoPayload, type TUpdateTodoPayload } from '@dcc/shared';
+import type { TCreateTodoPayload } from '@dcc/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -48,31 +48,6 @@ export class TodosService {
     }
 
     return todo;
-  }
-
-  async update(projectId: number, todoId: number, data: TUpdateTodoPayload) {
-    return this.prisma.projectTodo.update({
-      where: { id: todoId, projectId },
-      data: {
-        ...(data.title !== undefined && { title: data.title }),
-        ...(data.description !== undefined && {
-          description: data.description,
-        }),
-        ...(data.dueDate !== undefined && {
-          dueDate: data.dueDate ? new Date(data.dueDate) : null,
-        }),
-      },
-    });
-  }
-
-  async setCompletion(projectId: number, todoId: number, isCompleted: boolean) {
-    return this.prisma.projectTodo.update({
-      where: { id: todoId, projectId },
-      data: {
-        isCompleted,
-        completedAt: isCompleted ? new Date() : null,
-      },
-    });
   }
 
   private async ensureProjectExists(projectId: number) {

@@ -31,6 +31,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import CreateIssueDialog from "@/features/todos/create-issue-dialog";
@@ -71,6 +72,7 @@ function TodosPage() {
   const [editingTodo, setEditingTodo] = useState<TGetTodo | null>(null);
   const [issueTodo, setIssueTodo] = useState<TGetTodo | null>(null);
   const [deletingTodo, setDeletingTodo] = useState<TGetTodo | null>(null);
+  const [closeIssue, setCloseIssue] = useState(true);
 
   const isFormOpen = isCreateOpen || Boolean(editingTodo);
 
@@ -118,6 +120,9 @@ function TodosPage() {
         isCompleted,
       },
       {
+        onSuccess: ({ issueWarning }) => {
+          if (issueWarning) toast.add({ title: "Issue not updated", description: issueWarning, type: "warning" });
+        },
         onError: (mutationError) => {
           toast.add({
             title: "Couldn't update todo",
@@ -136,32 +141,39 @@ function TodosPage() {
     toast.add({
       title: "Issues synced",
       description:
-        result.added > 0 ? `${pluralize(result.added, "todo")} added.` : "Everything was already up to date.",
+        result.added + result.updated > 0
+          ? `${pluralize(result.added, "todo")} added, ${result.updated} updated.`
+          : "Everything was already up to date.",
       type: "success",
     });
   };
 
+  const canCloseIssue = Boolean(deletingTodo?.issueUrl) && !deletingTodo?.isCompleted;
+
   const handleDelete = () => {
     if (!deletingTodo) return;
 
-    deleteMutation.mutate(deletingTodo.id, {
-      onSuccess: () => {
-        toast.add({
-          title: "Todo removed",
-          description: `"${deletingTodo.title}" has been removed from this project.`,
-          type: "success",
-        });
+    deleteMutation.mutate(
+      { todoId: deletingTodo.id, closeIssue: canCloseIssue && closeIssue },
+      {
+        onSuccess: () => {
+          toast.add({
+            title: "Todo removed",
+            description: `"${deletingTodo.title}" has been removed from this project.`,
+            type: "success",
+          });
 
-        setDeletingTodo(null);
+          setDeletingTodo(null);
+        },
+        onError: (mutationError) => {
+          toast.add({
+            title: "Error removing todo",
+            description: describeApiError(mutationError, "Couldn't remove this todo"),
+            type: "error",
+          });
+        },
       },
-      onError: (mutationError) => {
-        toast.add({
-          title: "Error removing todo",
-          description: describeApiError(mutationError, "Couldn't remove this todo"),
-          type: "error",
-        });
-      },
-    });
+    );
   };
 
   return (
@@ -340,7 +352,10 @@ function TodosPage() {
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      onClick={() => setDeletingTodo(todo)}
+                      onClick={() => {
+                        setCloseIssue(true);
+                        setDeletingTodo(todo);
+                      }}
                       aria-label="Delete todo"
                     >
                       <Trash2 />
@@ -365,6 +380,18 @@ function TodosPage() {
           <>
             This will permanently remove <span className="text-foreground font-medium">"{deletingTodo?.title}"</span>{" "}
             from this project.
+            {canCloseIssue && (
+              <label className="text-foreground mt-3 flex items-center gap-2">
+                <Input
+                  type="checkbox"
+                  className="size-4"
+                  checked={closeIssue}
+                  disabled={deleteMutation.isPending}
+                  onChange={(event) => setCloseIssue(event.target.checked)}
+                />
+                Also close its issue
+              </label>
+            )}
           </>
         }
         confirmLabel="Remove todo"
