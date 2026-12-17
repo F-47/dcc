@@ -1,6 +1,8 @@
 import {
+  type TAiChoice,
   type TStartDevServerRequest,
   type TStartTestRunPayload,
+  aiChoiceSchema,
   startDevServerRequestSchema,
   startTestRunSchema,
 } from '@dcc/shared';
@@ -14,10 +16,14 @@ import {
 } from '@nestjs/common';
 import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
 import { DevServersService } from './dev-servers.service.js';
+import { TestFixService } from './test-fix.service.js';
 
 @Controller()
 export class DevServersController {
-  constructor(private readonly devServersService: DevServersService) {}
+  constructor(
+    private readonly devServersService: DevServersService,
+    private readonly testFixService: TestFixService,
+  ) {}
 
   @Get('dev-servers')
   findAll() {
@@ -50,6 +56,15 @@ export class DevServersController {
     data: TStartTestRunPayload,
   ) {
     return this.devServersService.startTestRun(projectId, data);
+  }
+
+  @Post('projects/:projectId/test-runs/:runId/fix-with-ai')
+  fixWithAi(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Param('runId') runId: string,
+    @ZodBody(aiChoiceSchema) data: TAiChoice,
+  ) {
+    return this.testFixService.fixWithAi(projectId, runId, data);
   }
 
   @Post('dev-servers/:serverId/stop')

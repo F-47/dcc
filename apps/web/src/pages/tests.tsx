@@ -110,7 +110,7 @@ function TestsPage() {
         </ul>
       )}
 
-      {selectedRun && <TestRunOutput key={selectedRun.id} run={selectedRun} />}
+      {selectedRun && <TestRunOutput key={selectedRun.id} projectId={projectId} run={selectedRun} />}
     </div>
   );
 }

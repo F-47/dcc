@@ -3,15 +3,17 @@ import { devServerCommandLine, type TDevServer } from "@dcc/shared";
 import LogViewer from "@/features/dev-servers/log-viewer";
 import { useDevServerLogs } from "@/services/dev-servers/dev-server-logs";
 import { testOutcome } from "@/services/test-runs";
+import FixTestsButton from "./fix-tests-button";
 
 // Vitest and Jest end with a line like "Tests  11 failed | 300 passed (311)".
 const SUMMARY_LINE = /^\s*Tests:?\s+(\d.*)$/;
 
 type Props = {
+  projectId: string;
   run: TDevServer;
 };
 
-function TestRunOutput({ run }: Props) {
+function TestRunOutput({ projectId, run }: Props) {
   const { logs, connection, error } = useDevServerLogs(run.id);
   const outcome = testOutcome(run);
   const summary = outcome !== "running" && logs.findLast(({ text }) => SUMMARY_LINE.test(text))?.text;
@@ -65,6 +67,8 @@ function TestRunOutput({ run }: Props) {
                 <p className="text-muted-foreground ml-6 text-xs font-normal">{summary.match(SUMMARY_LINE)?.[1]}</p>
               )}
             </div>
+
+            {outcome === "failed" && <FixTestsButton projectId={projectId} runId={run.id} />}
           </div>
         }
       />
