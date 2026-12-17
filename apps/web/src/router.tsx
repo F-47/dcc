@@ -159,6 +159,13 @@ export const router = createBrowserRouter([
                 lazy: lazyPage(() => import("./pages/project")),
               },
               {
+                path: "summary",
+                lazy: lazyPage(() => import("./pages/summary")),
+                handle: {
+                  title: "Summary",
+                },
+              },
+              {
                 path: "git",
                 handle: {
                   title: "Git",

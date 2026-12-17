@@ -11,6 +11,7 @@ import {
   ListOrdered,
   ListTodo,
   Plug,
+  ScrollText,
   ServerIcon,
   ShieldCheck,
   Sparkles,
@@ -40,6 +41,11 @@ function ProjectLayout() {
       label: "Overview",
       href: `/projects/${projectId}`,
       icon: LayoutDashboard,
+    },
+    {
+      label: "Summary",
+      href: `/projects/${projectId}/summary`,
+      icon: ScrollText,
     },
     {
       label: "Git",
@@ -164,6 +170,7 @@ function ProjectLayout() {
   const subagentsCrumb = { label: "Subagents", href: `${basePath}/ai/subagents` };
   const sectionCrumbs: Record<string, TBreadcrumbItem[]> = {
     "": [{ label: "Overview" }],
+    "/summary": [{ label: "Summary" }],
     "/git": [{ label: "Git" }],
     "/git/changes": [gitCrumb, { label: "Changes" }],
     "/git/history": [gitCrumb, { label: "History" }],
