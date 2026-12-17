@@ -26,18 +26,17 @@ export async function writeSummary(
   projectPath: string,
   model: string | null,
 ): Promise<TProjectSummary> {
-  const summaryTool = SUMMARY_TOOLS[tool];
-  if (!summaryTool) {
-    throw new SummaryError(
-      `${AI_TOOL_NAMES[tool]} can't write summaries yet. Use Claude Code.`,
-    );
-  }
-
-  const { args, input } = summaryTool.prepare({ prompt: PROMPT, model });
+  const { prepare, read } = SUMMARY_TOOLS[tool];
+  const { args, input, env } = await prepare({
+    prompt: PROMPT,
+    projectPath,
+    model,
+  });
 
   const output = await runAiTool(toolPath, args, TIMEOUT_MINUTES * 60_000, {
     cwd: projectPath,
     input,
+    env,
     maxBuffer: MAX_OUTPUT_BYTES,
   }).catch((error: { killed?: boolean; stdout?: string; stderr?: string }) => {
     if (error.killed) {
@@ -52,7 +51,7 @@ export async function writeSummary(
     throw error;
   });
 
-  const reply = summaryTool.read(output);
+  const reply = read(output);
   if (reply.error) throw toStopped(tool, reply.error);
 
   return projectSummarySchema.parse(reply.summary);
