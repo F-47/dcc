@@ -65,6 +65,7 @@ export type TIssueFields = {
   title: string;
   description: string;
   dueDate: string | null;
+  isClosed: boolean;
 };
 
 export type TIssuePlace = { host: string; repository: string };
@@ -73,7 +74,12 @@ export type TIssueRef = TIssuePlace & { number: string };
 export type TIssueCli = {
   source: TGitLoginSource;
   listAssigned: (place: TIssuePlace) => Promise<TRemoteIssue[]>;
-  create: (place: TIssuePlace, issue: TIssueFields) => Promise<string>;
+  get: (ref: TIssueRef) => Promise<TRemoteIssue>;
+  create: (
+    place: TIssuePlace,
+    issue: Omit<TIssueFields, 'isClosed'>,
+  ) => Promise<string>;
+  update: (ref: TIssueRef, changes: Partial<TIssueFields>) => Promise<void>;
 };
 
 const githubCli: TIssueCli = {
@@ -93,6 +99,10 @@ const githubCli: TIssueCli = {
       .array(githubIssueSchema)
       .parse(items.filter((item) => !item.pull_request));
   },
+  get: async ({ host, repository, number }) =>
+    githubIssueSchema.parse(
+      await callGithub(host, `repos/${repository}/issues/${number}`),
+    ),
   create: async ({ host, repository }, { title, description }) => {
     const issue = await callGithub(host, `repos/${repository}/issues`, 'POST', {
       title,
@@ -101,6 +111,23 @@ const githubCli: TIssueCli = {
     });
 
     return githubIssueSchema.parse(issue).url;
+  },
+  update: async ({ host, repository, number }, changes) => {
+    const { title, description, isClosed } = changes;
+    const fields = {
+      ...(title !== undefined && { title }),
+      ...(description !== undefined && { body: description }),
+      ...(isClosed !== undefined && { state: isClosed ? 'closed' : 'open' }),
+    };
+
+    if (Object.keys(fields).length === 0) return;
+
+    await callGithub(
+      host,
+      `repos/${repository}/issues/${number}`,
+      'PATCH',
+      fields,
+    );
   },
 };
 
@@ -118,6 +145,10 @@ const gitlabCli: TIssueCli = {
       .array(gitlabIssueSchema)
       .parse(await callGitlab(place.host, `${gitlabIssues(place)}?${query}`));
   },
+  get: async (ref) =>
+    gitlabIssueSchema.parse(
+      await callGitlab(ref.host, `${gitlabIssues(ref)}/${ref.number}`),
+    ),
   create: async (place, { title, description, dueDate }) => {
     const user = await callGitlab(place.host, 'user');
     const { id } = z.object({ id: z.number() }).parse(user);
@@ -129,6 +160,16 @@ const gitlabCli: TIssueCli = {
     });
 
     return gitlabIssueSchema.parse(issue).url;
+  },
+  update: async (ref, { title, description, dueDate, isClosed }) => {
+    await callGitlab(ref.host, `${gitlabIssues(ref)}/${ref.number}`, 'PUT', {
+      ...(title !== undefined && { title }),
+      ...(description !== undefined && { description }),
+      ...(dueDate !== undefined && { due_date: dueDate ?? '' }),
+      ...(isClosed !== undefined && {
+        state_event: isClosed ? 'close' : 'reopen',
+      }),
+    });
   },
 };
 
@@ -183,7 +224,7 @@ function callGitlab(...args: TApiCall) {
 type TApiCall = [
   host: string,
   endpoint: string,
-  method?: 'GET' | 'POST',
+  method?: 'GET' | 'POST' | 'PATCH' | 'PUT',
   fields?: Record<string, string>,
 ];
 

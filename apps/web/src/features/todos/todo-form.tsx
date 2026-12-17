@@ -3,7 +3,7 @@ import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
-import { createTodoPayloadSchema, type TGetTodo } from "@dcc/shared";
+import { createTodoPayloadSchema, type TGetTodo, type TSavedTodo } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -44,11 +44,12 @@ function TodoForm({ todo, projectId, setIsOpen }: Props) {
 
   const onSubmit = ({ createIssue: withIssue, ...payload }: TTodoFormValues) => {
     const options = {
-      onSuccess: () => {
+      onSuccess: (saved?: Partial<TSavedTodo>) => {
         toast.add({
           title: isEditing ? "Todo updated" : "Todo added",
-          description: `"${payload.title}" has been ${isEditing ? "updated" : "added to this project"}.`,
-          type: "success",
+          description:
+            saved?.issueWarning ?? `"${payload.title}" has been ${isEditing ? "updated" : "added to this project"}.`,
+          type: saved?.issueWarning ? "warning" : "success",
         });
 
         setIsOpen(false);

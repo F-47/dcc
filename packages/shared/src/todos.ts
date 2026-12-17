@@ -25,6 +25,12 @@ export const setTodoCompletionSchema = z.object({
   isCompleted: z.boolean(),
 });
 
+export const removeTodoQuerySchema = z.strictObject({
+  closeIssue: z.stringbool().default(false),
+});
+
+export type TRemoveTodoQuery = z.infer<typeof removeTodoQuerySchema>;
+
 export type TSetTodoCompletionPayload = z.infer<typeof setTodoCompletionSchema>;
 
 export type TTodo = z.infer<typeof createTodoPayloadSchema>;
@@ -45,7 +51,10 @@ export type TIssueTarget = { repository: string; reason: null } | { repository: 
 
 export type TIssueSyncResult = {
   added: number;
+  updated: number;
 };
+
+export type TSavedTodo = TGetTodo & { issueWarning: string | null };
 
 export type TCreateTodoPayload = z.infer<typeof createTodoPayloadSchema>;
 export type TUpdateTodoPayload = z.infer<typeof updateTodoPayloadSchema>;
