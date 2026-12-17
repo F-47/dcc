@@ -76,6 +76,7 @@ export async function runAiTool(
     cwd?: string;
     maxBuffer?: number;
     input?: string;
+    env?: NodeJS.ProcessEnv;
   } = {},
 ): Promise<string> {
   // Windows only runs .cmd shims through a shell, which needs quotes. cmd.exe still expands %,
@@ -85,6 +86,12 @@ export async function runAiTool(
     needsShell ? `"${text.replaceAll('"', '\\"')}"` : text;
   const running = execFileAsync(quote(path), args.map(quote), {
     ...options,
+    // OpenCode trusts PWD over its real working folder.
+    env: {
+      ...process.env,
+      ...(options.cwd && { PWD: options.cwd }),
+      ...options.env,
+    },
     encoding: 'utf8',
     windowsHide: true,
     shell: needsShell,
