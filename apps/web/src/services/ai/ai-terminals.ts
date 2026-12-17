@@ -4,6 +4,7 @@ import {
   TERMINAL_EVENTS,
   type TAiToolId,
   type TAlertHooks,
+  type TGiveTodosToAi,
   type TTerminalAlert,
   type TTerminalAlertCleared,
   type TTerminalSession,
@@ -96,6 +97,21 @@ export function useStartTerminal() {
 
   return useMutation({
     mutationFn: startTerminal,
+    onMutate: askNotificationPermission,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: terminalKeys.sessions }),
+  });
+}
+
+async function giveTodosToAi(projectId: string, data: TGiveTodosToAi) {
+  const response = await api.post<TApiEnvelope<TTerminalSession>>(`/projects/${projectId}/todos/give-to-ai`, data);
+  return response.data.data;
+}
+
+export function useGiveTodosToAi(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: TGiveTodosToAi) => giveTodosToAi(projectId, data),
     onMutate: askNotificationPermission,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: terminalKeys.sessions }),
   });

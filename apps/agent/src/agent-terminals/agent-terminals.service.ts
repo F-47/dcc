@@ -2,6 +2,8 @@ import {
   isShell,
   TERMINAL_TOOL_NAMES,
   terminalStartSchema,
+  type TAiChoice,
+  type TAiToolId,
   type TTerminalExit,
   type TTerminalOutput,
   type TTerminalResize,
@@ -34,6 +36,7 @@ import {
   type TPtyHostRequest,
 } from './pty-host/protocol.js';
 import { TerminalAlertsService } from './alerts/terminal-alerts.service.js';
+import { writeTaskFile } from './task-file.js';
 
 type TPendingRequest = {
   resolve: (result: unknown) => void;
@@ -93,12 +96,27 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
   async start(
     projectId: number,
     data: TTerminalStart,
+    toolArgs: string[] = [],
   ): Promise<TTerminalSession> {
     const project = await this.projectsService.findOne(projectId);
-    return this.open(data, resolve(project.path), {
+    return this.open(
+      data,
+      resolve(project.path),
+      { projectId, projectName: project.name },
+      toolArgs,
+    );
+  }
+
+  async startWithTask(
+    projectId: number,
+    { tool, model }: TAiChoice,
+    task: string,
+  ): Promise<TTerminalSession> {
+    return this.start(
       projectId,
-      projectName: project.name,
-    });
+      terminalStartSchema.parse({ tool }),
+      findKnownTool(tool).promptArgs({ ...(await writeTaskFile(task)), model }),
+    );
   }
 
   startInHome(data: TTerminalStart): Promise<TTerminalSession> {
@@ -139,6 +157,7 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
     { tool, cols, rows }: TTerminalStart,
     cwd: string,
     project: Pick<TTerminalSession, 'projectId' | 'projectName'>,
+    toolArgs: string[] = [],
   ): Promise<TTerminalSession> {
     const command = await findCommand(commandFor(tool));
     if (!command) {
@@ -165,7 +184,15 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
       return await this.request<TTerminalSession>((requestId) => ({
         type: 'start',
         requestId,
-        start: { session, command, args, env, cwd, cols, rows },
+        start: {
+          session,
+          command,
+          args: [...args, ...toolArgs],
+          env,
+          cwd,
+          cols,
+          rows,
+        },
       }));
     } catch (error) {
       throw new BadRequestException((error as Error).message);
@@ -258,10 +285,12 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
 }
 
 function commandFor(tool: TTerminalTool): string {
-  if (isShell(tool)) return tool;
+  return isShell(tool) ? tool : findKnownTool(tool).command;
+}
 
+function findKnownTool(tool: TAiToolId) {
   const known = KNOWN_AI_TOOLS.find((candidate) => candidate.id === tool);
   if (!known) throw new BadRequestException(`Unknown tool ${tool}.`);
 
-  return known.command;
+  return known;
 }

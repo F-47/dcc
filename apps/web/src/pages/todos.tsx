@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  Bot,
   CalendarClock,
   CheckCircle2,
   Circle,
@@ -35,6 +36,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import CreateIssueDialog from "@/features/todos/create-issue-dialog";
+import GiveToAiDialog from "@/features/todos/give-to-ai-dialog";
 import TodoForm from "@/features/todos/todo-form";
 import { describeApiError } from "@/services/api/axios";
 import {
@@ -71,6 +73,7 @@ function TodosPage() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingTodo, setEditingTodo] = useState<TGetTodo | null>(null);
   const [issueTodo, setIssueTodo] = useState<TGetTodo | null>(null);
+  const [aiTodoIds, setAiTodoIds] = useState<number[] | null>(null);
   const [deletingTodo, setDeletingTodo] = useState<TGetTodo | null>(null);
   const [closeIssue, setCloseIssue] = useState(true);
 
@@ -195,6 +198,15 @@ function TodosPage() {
           >
             <RefreshCw className={`size-4 ${syncQuery.isFetching ? "animate-spin" : ""}`} />
             {syncQuery.isFetching ? "Syncing..." : "Sync issues"}
+          </Button>
+
+          <Button
+            variant="outline"
+            disabled={openTodos.length === 0}
+            onClick={() => setAiTodoIds(openTodos.map((todo) => todo.id))}
+          >
+            <Bot className="size-4" />
+            Finish with AI
           </Button>
 
           <Dialog open={isFormOpen} onOpenChange={(open) => !isCreatingIssue && handleFormChange(open)}>
@@ -345,6 +357,18 @@ function TodosPage() {
                       </Button>
                     )}
 
+                    {!todo.isCompleted && (
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => setAiTodoIds([todo.id])}
+                        aria-label={`Give "${todo.title}" to AI`}
+                        title="Finish with AI"
+                      >
+                        <Bot />
+                      </Button>
+                    )}
+
                     <Button variant="ghost" size="icon-sm" onClick={() => setEditingTodo(todo)} aria-label="Edit todo">
                       <Pencil />
                     </Button>
@@ -367,6 +391,13 @@ function TodosPage() {
           </TabsContent>
         </Tabs>
       )}
+
+      <GiveToAiDialog
+        projectId={projectId}
+        openTodos={openTodos}
+        selectedIds={aiTodoIds}
+        onClose={() => setAiTodoIds(null)}
+      />
 
       <CreateIssueDialog projectId={projectId} todo={issueTodo} onClose={() => setIssueTodo(null)} />
 
