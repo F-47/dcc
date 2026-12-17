@@ -1,14 +1,20 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { createTodoPayloadSchema, type TCreateTodoPayload, type TGetTodo } from "@dcc/shared";
+import { z } from "zod";
+import { createTodoPayloadSchema, type TGetTodo } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";
-import { useCreateTodo, useUpdateTodo } from "@/services/todos";
+import { useCreateTodo, useCreateTodoWithIssue, useGetIssueTarget, useUpdateTodo } from "@/services/todos";
+
+const todoFormSchema = createTodoPayloadSchema.extend({ createIssue: z.boolean() });
+
+type TTodoFormValues = z.infer<typeof todoFormSchema>;
 
 type Props = {
   todo?: TGetTodo;
@@ -19,20 +25,24 @@ type Props = {
 function TodoForm({ todo, projectId, setIsOpen }: Props) {
   const isEditing = Boolean(todo);
   const createTodoMutation = useCreateTodo(projectId);
+  const createWithIssueMutation = useCreateTodoWithIssue(projectId);
   const updateTodoMutation = useUpdateTodo(projectId);
+  const { data: issueTarget } = useGetIssueTarget(projectId);
+  const canCreateIssue = issueTarget?.repository !== null;
 
-  const form = useForm<TCreateTodoPayload>({
-    resolver: zodResolver(createTodoPayloadSchema),
+  const form = useForm<TTodoFormValues>({
+    resolver: zodResolver(todoFormSchema),
     defaultValues: {
       title: todo?.title ?? "",
       description: todo?.description ?? "",
       dueDate: todo?.dueDate ? todo.dueDate.slice(0, 10) : "",
+      createIssue: true,
     },
   });
 
-  const isPending = createTodoMutation.isPending || updateTodoMutation.isPending;
+  const isPending = createTodoMutation.isPending || createWithIssueMutation.isPending || updateTodoMutation.isPending;
 
-  const onSubmit = (payload: TCreateTodoPayload) => {
+  const onSubmit = ({ createIssue: withIssue, ...payload }: TTodoFormValues) => {
     const options = {
       onSuccess: () => {
         toast.add({
@@ -54,6 +64,20 @@ function TodoForm({ todo, projectId, setIsOpen }: Props) {
 
     if (todo) {
       updateTodoMutation.mutate({ todoId: todo.id, todo: payload }, options);
+    } else if (withIssue && canCreateIssue) {
+      createWithIssueMutation.mutate(payload, {
+        ...options,
+        onSuccess: ({ issueError }) => {
+          if (!issueError) return options.onSuccess();
+
+          toast.add({
+            title: "Todo added, but not its issue",
+            description: describeApiError(issueError, "Couldn't create the issue"),
+            type: "error",
+          });
+          setIsOpen(false);
+        },
+      });
     } else {
       createTodoMutation.mutate(payload, options);
     }
@@ -64,6 +88,7 @@ function TodoForm({ todo, projectId, setIsOpen }: Props) {
       title: todo?.title ?? "",
       description: todo?.description ?? "",
       dueDate: todo?.dueDate ? todo.dueDate.slice(0, 10) : "",
+      createIssue: true,
     });
   }, [todo, form]);
 
@@ -112,15 +137,51 @@ function TodoForm({ todo, projectId, setIsOpen }: Props) {
             </Field>
           )}
         />
+
+        {!isEditing && (
+          <Controller
+            name="createIssue"
+            control={form.control}
+            render={({ field: { value, ...field } }) => (
+              <Field>
+                <FieldLabel htmlFor="createIssue">
+                  <Input
+                    {...field}
+                    id="createIssue"
+                    type="checkbox"
+                    className="size-4"
+                    checked={value && canCreateIssue}
+                    disabled={!canCreateIssue}
+                    aria-describedby="createIssue-description"
+                  />
+                  Also create an issue
+                </FieldLabel>
+                <FieldDescription id="createIssue-description" className="text-xs">
+                  {issueTarget?.reason ??
+                    `Adds it to ${issueTarget?.repository ?? "the project's repository"}, where everyone with access can see it.`}
+                </FieldDescription>
+              </Field>
+            )}
+          />
+        )}
       </FieldGroup>
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>
+        <Button type="button" variant="ghost" disabled={isPending} onClick={() => setIsOpen(false)}>
           Cancel
         </Button>
 
         <Button type="submit" disabled={isPending}>
-          {isPending ? (isEditing ? "Saving..." : "Adding...") : isEditing ? "Save changes" : "Add todo"}
+          {isPending && <Loader2 className="size-4 animate-spin" />}
+          {isPending
+            ? isEditing
+              ? "Saving..."
+              : createWithIssueMutation.isPending
+                ? "Creating issue..."
+                : "Adding..."
+            : isEditing
+              ? "Save changes"
+              : "Add todo"}
         </Button>
       </div>
     </form>

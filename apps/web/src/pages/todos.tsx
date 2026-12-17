@@ -33,7 +33,7 @@ import { toast } from "@/components/ui/toast";
 import CreateIssueDialog from "@/features/todos/create-issue-dialog";
 import TodoForm from "@/features/todos/todo-form";
 import { describeApiError } from "@/services/api/axios";
-import { useDeleteTodo, useGetTodos, useSetTodoCompletion } from "@/services/todos";
+import { useDeleteTodo, useGetTodos, useIsCreatingTodoWithIssue, useSetTodoCompletion } from "@/services/todos";
 import { formatDate, todayLocalDay } from "@/utils/date";
 import { STATE_TONES, TONES } from "@/utils/tone";
 
@@ -51,6 +51,7 @@ function TodosPage() {
 
   const completionMutation = useSetTodoCompletion(projectId);
   const deleteMutation = useDeleteTodo(projectId);
+  const isCreatingIssue = useIsCreatingTodoWithIssue(projectId);
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingTodo, setEditingTodo] = useState<TGetTodo | null>(null);
@@ -146,7 +147,7 @@ function TodosPage() {
           description="Track what's left to do for this project and check it off as you go."
         />
 
-        <Dialog open={isFormOpen} onOpenChange={handleFormChange}>
+        <Dialog open={isFormOpen} onOpenChange={(open) => !isCreatingIssue && handleFormChange(open)}>
           <DialogTrigger
             render={
               <Button>

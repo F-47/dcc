@@ -26,6 +26,11 @@ export class TodosController {
     private readonly todoIssuesService: TodoIssuesService,
   ) {}
 
+  @Get('issue-target')
+  findIssueTarget(@Param('projectId', ParseIntPipe) projectId: number) {
+    return this.todoIssuesService.findTarget(projectId);
+  }
+
   @Post()
   create(
     @Param('projectId', ParseIntPipe) projectId: number,
