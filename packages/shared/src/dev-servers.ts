@@ -28,6 +28,8 @@ export const startDevServerCommandSchema = z.strictObject({
 
 export const startDevServerRequestSchema = z.union([startDevServerPayloadSchema, startDevServerCommandSchema]);
 
+export const startTestRunSchema = startDevServerPayloadSchema.omit({ port: true });
+
 export const startDevServerFormSchema = startDevServerPayloadSchema.extend({
   port: z
     .string()
@@ -39,9 +41,12 @@ export const startDevServerFormSchema = startDevServerPayloadSchema.extend({
 export type TStartDevServerPayload = z.infer<typeof startDevServerPayloadSchema>;
 export type TStartDevServerCommand = z.infer<typeof startDevServerCommandSchema>;
 export type TStartDevServerRequest = z.infer<typeof startDevServerRequestSchema>;
+export type TStartTestRunPayload = z.infer<typeof startTestRunSchema>;
 export type TStartDevServerFormValues = z.input<typeof startDevServerFormSchema>;
 
 export type TDevServerStatus = "STARTING" | "RUNNING" | "STOPPING" | "STOPPED" | "CRASHED";
+
+export type TDevServerKind = "SERVER" | "TEST";
 
 export const PACKAGE_MANAGERS = ["npm", "pnpm", "yarn", "bun"] as const;
 
@@ -89,6 +94,7 @@ export type TDevServerWorkflow = {
 
 export type TDevServer = {
   id: string;
+  kind: TDevServerKind;
   projectId: number | null;
   projectName: string | null;
   workflow: TDevServerWorkflow | null;
@@ -102,6 +108,7 @@ export type TDevServer = {
   status: TDevServerStatus;
   startedAt: string;
   stoppedAt: string | null;
+  exitCode: number | null;
   error: string | null;
 };
 

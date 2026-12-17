@@ -3,6 +3,7 @@ import {
   Bot,
   FileCode2,
   FileDiff,
+  FlaskConical,
   GitBranch,
   History,
   LayoutDashboard,
@@ -111,6 +112,11 @@ function ProjectLayout() {
       icon: ListTodo,
     },
     {
+      label: "Tests",
+      href: `/projects/${projectId}/tests`,
+      icon: FlaskConical,
+    },
+    {
       label: "Dev Servers",
       href: `/projects/${projectId}/dev-servers`,
       icon: ServerIcon,
@@ -171,6 +177,7 @@ function ProjectLayout() {
     "/ai/permissions": [aiCrumb, { label: "Permissions" }],
     "/ai/subagent": [aiCrumb, subagentsCrumb, { label: "Subagent" }],
     "/todos": [{ label: "Todos" }],
+    "/tests": [{ label: "Tests" }],
     "/dev-servers": [{ label: "Dev Servers" }],
     "/dev-servers/logs": [{ label: "Dev Servers", href: `${basePath}/dev-servers` }, { label: "Logs" }],
   };

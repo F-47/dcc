@@ -23,12 +23,14 @@ import {
   devServerLabel,
   parsePackageManager,
   type TDevServer,
+  type TDevServerKind,
   type TDevServerLog,
   type TDevServerLogsAppended,
   type TDevServerWorkflow,
   type TPackageManager,
   type TStartDevServerPayload,
   type TStartDevServerRequest,
+  type TStartTestRunPayload,
 } from '@dcc/shared';
 import { errorCodeOf } from '../common/file-checks.js';
 import { ProjectsService } from '../projects/projects.service.js';
@@ -73,6 +75,7 @@ type TRunPlan = {
 };
 
 type TLaunch = {
+  kind: TDevServerKind;
   projectId: number | null;
   projectName: string | null;
   workflow: TDevServerWorkflow | null;
@@ -125,12 +128,19 @@ export class DevServersService implements OnApplicationShutdown {
   }
 
   findAll(): TDevServer[] {
-    return this.allServers.map((server) => this.toResponse(server));
+    return this.allServers
+      .filter((server) => server.kind === 'SERVER')
+      .map((server) => this.toResponse(server));
   }
 
-  findAllByProject(projectId: number): TDevServer[] {
+  findAllByProject(
+    projectId: number,
+    kind: TDevServerKind = 'SERVER',
+  ): TDevServer[] {
     return this.allServers
-      .filter((server) => server.projectId === projectId)
+      .filter(
+        (server) => server.projectId === projectId && server.kind === kind,
+      )
       .map((server) => this.toResponse(server));
   }
 
@@ -143,10 +153,12 @@ export class DevServersService implements OnApplicationShutdown {
       TDevServer,
       'projectId' | 'workspacePath' | 'script' | 'command'
     >,
+    kind: TDevServerKind = 'SERVER',
   ): TDevServer | null {
     const server = this.allServers.find(
       (candidate) =>
         isActive(candidate) &&
+        candidate.kind === kind &&
         candidate.projectId === match.projectId &&
         candidate.workspacePath === match.workspacePath &&
         candidate.script === match.script &&
@@ -170,6 +182,24 @@ export class DevServersService implements OnApplicationShutdown {
     );
   }
 
+  async startTestRun(
+    projectId: number,
+    options: TStartTestRunPayload,
+  ): Promise<TDevServer> {
+    const launch = await this.planProjectLaunch(
+      projectId,
+      options,
+      null,
+      'TEST',
+    );
+
+    if (this.findActive({ ...options, projectId, command: null }, 'TEST')) {
+      throw new ConflictException(`"${options.script}" is already running`);
+    }
+
+    return this.spawnServer(launch);
+  }
+
   async startInFolder(
     cwd: string,
     command: string,
@@ -184,6 +214,7 @@ export class DevServersService implements OnApplicationShutdown {
     projectId: number,
     options: TStartDevServerRequest,
     workflow: TDevServerWorkflow | null,
+    kind: TDevServerKind = 'SERVER',
   ): Promise<TLaunch> {
     const project = await this.projectsService.findOne(projectId);
     const projectPath = resolve(project.path);
@@ -207,6 +238,7 @@ export class DevServersService implements OnApplicationShutdown {
         : await this.planScript(project, projectPath, workspacePath, options);
 
     return {
+      kind,
       projectId,
       projectName: project.name,
       workflow,
@@ -233,6 +265,7 @@ export class DevServersService implements OnApplicationShutdown {
     }
 
     return {
+      kind: 'SERVER',
       projectId: null,
       projectName: null,
       workflow,
@@ -265,7 +298,11 @@ export class DevServersService implements OnApplicationShutdown {
         ...process.env,
         // Set for the agent in main.ts. A project's own scripts keep Windows' normal lookup.
         NoDefaultCurrentDirectoryInExePath: undefined,
-        ...(launch.port !== undefined ? { PORT: String(launch.port) } : {}),
+        // Nest loads the agent's .env into process.env. Without this, a project would use DCC's own database.
+        DATABASE_URL: undefined,
+        CORS_ORIGINS: undefined,
+        PORT: launch.port?.toString(),
+        ...(launch.kind === 'TEST' ? { CI: 'true' } : {}),
       },
       detached: process.platform !== 'win32',
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -280,6 +317,7 @@ export class DevServersService implements OnApplicationShutdown {
 
     const server: TManagedDevServer = {
       id,
+      kind: launch.kind,
       projectId: launch.projectId,
       projectName: launch.projectName,
       workflow: launch.workflow,
@@ -293,6 +331,7 @@ export class DevServersService implements OnApplicationShutdown {
       status: 'STARTING',
       startedAt: new Date(),
       stoppedAt: null,
+      exitCode: null,
       error: null,
       ...createLogBuffer(previous),
       cwd: launch.cwd,
@@ -309,7 +348,7 @@ export class DevServersService implements OnApplicationShutdown {
 
       this.publishLogs(server, logs);
 
-      if (server.url) return;
+      if (server.url || server.kind === 'TEST') return;
 
       const url = findLocalUrl(logs.map((log) => log.text).join('\n'));
 
@@ -338,6 +377,7 @@ export class DevServersService implements OnApplicationShutdown {
 
     child.once('close', (code, signal) => {
       server.stoppedAt ??= new Date();
+      server.exitCode = code;
       this.publishLogs(server, flushPending(server));
 
       if (server.status === 'CRASHED') return;
@@ -429,6 +469,7 @@ export class DevServersService implements OnApplicationShutdown {
               port: port ?? undefined,
             },
             workflow,
+            previous.kind,
           );
 
     return this.spawnServer(launch, previous);
@@ -526,6 +567,7 @@ export class DevServersService implements OnApplicationShutdown {
   private removeFinishedRuns(next: TManagedDevServer): void {
     for (const [id, server] of this.servers) {
       const isSameScript =
+        server.kind === next.kind &&
         server.projectId === next.projectId &&
         server.workspacePath === next.workspacePath &&
         server.script === next.script &&
@@ -548,6 +590,7 @@ export class DevServersService implements OnApplicationShutdown {
   private toResponse(server: TManagedDevServer): TDevServer {
     return {
       id: server.id,
+      kind: server.kind,
       projectId: server.projectId,
       projectName: server.projectName,
       workflow: server.workflow,
@@ -561,6 +604,7 @@ export class DevServersService implements OnApplicationShutdown {
       status: server.status,
       startedAt: server.startedAt.toISOString(),
       stoppedAt: server.stoppedAt?.toISOString() ?? null,
+      exitCode: server.exitCode,
       error: server.error,
     };
   }
