@@ -16,7 +16,7 @@ const githubUserSchema = z.object({
 });
 
 const githubEmailsSchema = z.array(
-  z.object({ email: z.string(), verified: z.boolean() }),
+  z.object({ email: z.string(), verified: z.boolean(), primary: z.boolean() }),
 );
 
 const gitlabUserSchema = z.object({
@@ -80,6 +80,8 @@ async function readGithubIdentities({ host, username }: TGitAccount) {
 
   const found = emails
     .filter(({ verified }) => verified)
+    // The first one becomes the default.
+    .sort((a, b) => Number(b.primary) - Number(a.primary))
     .map(({ email }) => email);
 
   if (user.email) found.push(user.email);

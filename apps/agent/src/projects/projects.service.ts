@@ -96,6 +96,18 @@ export class ProjectsService {
     });
   }
 
+  // Nothing is saved when the folder can't be read, so the last result stays.
+  async scan(id: number) {
+    const { path } = await this.findOne(id);
+    const stack = await this.projectMetadataService.detect(path);
+
+    await this.prisma.$transaction((tx) =>
+      this.projectMetadataService.save(id, stack, tx),
+    );
+
+    return this.findOne(id);
+  }
+
   async create(data: TCreateProjectPayload) {
     const stack = await this.projectMetadataService.detect(data.path);
 

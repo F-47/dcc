@@ -1,35 +1,44 @@
-import { Loader2, ScrollText, Sparkles } from "lucide-react";
-import { useRef, useState } from "react";
-import { Link, useParams } from "react-router";
-import { AI_TOOL_NAMES } from "@dcc/shared";
-import CopyTextButton from "@/components/copy-text-button";
+import { BookOpen, Database, Loader2, Network, Route, ScrollText, ShieldCheck, Sparkles } from "lucide-react";
+import { Suspense, useState } from "react";
+import { useParams, useSearchParams } from "react-router";
+import { AI_TOOL_NAMES, type TWriteSummary } from "@dcc/shared";
 import PageIntro from "@/components/page-intro";
 import EmptyState from "@/components/states/empty-state";
+import PageLoading from "@/components/states/page-loading";
 import QueryFallback from "@/components/states/query-fallback";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
-import { toArchitectureDiagram, toDataModelDiagram, toFlowDiagram } from "@/features/projects/summary/diagram-source";
+import ArchitectureTab from "@/features/projects/summary/architecture-tab";
+import { toDataModelDiagram } from "@/features/projects/summary/diagram-source";
+import FlowsTab from "@/features/projects/summary/flows-tab";
 import MermaidDiagram from "@/features/projects/summary/mermaid-diagram";
+import OverviewTab from "@/features/projects/summary/overview-tab";
+import SecurityTab from "@/features/projects/summary/security-tab";
+import SummaryUsage from "@/features/projects/summary/summary-usage";
+import WriteSummaryDialog from "@/features/projects/summary/write-summary-dialog";
 import { useAiChoice } from "@/hooks/use-ai-choice";
 import { describeApiError } from "@/services/api/axios";
 import { useGenerateProjectSummary, useGetProjectSummary } from "@/services/projects/project-summary";
 import { formatDate } from "@/utils/date";
+import { pluralize } from "@/utils/pluralize";
+
+const SUMMARY_TABS = [
+  { value: "overview", label: "Overview", icon: BookOpen, section: "overview" },
+  { value: "architecture", label: "Architecture", icon: Network, section: "architecture" },
+  { value: "data", label: "Data model", icon: Database, section: "dataModel" },
+  { value: "flows", label: "Key flows", icon: Route, section: "flows" },
+  { value: "security", label: "Security", icon: ShieldCheck, section: "security" },
+] as const;
+
+type TSummaryTab = (typeof SUMMARY_TABS)[number]["value"];
 
 function SummaryPage() {
   const { projectId = "" } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const summaryQuery = useGetProjectSummary(projectId);
   const generateMutation = useGenerateProjectSummary(projectId);
   const { choice, isLoaded } = useAiChoice("summary");
-  const confirmRef = useRef<HTMLButtonElement>(null);
   const [isConfirming, setIsConfirming] = useState(false);
   const hasNoTool = isLoaded && !choice;
 
@@ -45,13 +54,13 @@ function SummaryPage() {
   }
 
   const { summary, generatedAt, isGenerating, error } = summaryQuery.data;
+  const tabs = SUMMARY_TABS.filter(({ section }) => summary?.[section]);
+  const tab = tabs.find(({ value }) => value === searchParams.get("tab"))?.value ?? "overview";
   const isBusy = isGenerating || generateMutation.isPending;
 
-  const handleGenerate = () => {
-    if (!choice) return;
-
-    setIsConfirming(false);
-    generateMutation.mutate(choice, {
+  const handleGenerate = (request: TWriteSummary) =>
+    generateMutation.mutate(request, {
+      onSuccess: () => setIsConfirming(false),
       onError: (mutationError) =>
         toast.add({
           title: "Couldn't start the summary",
@@ -59,7 +68,8 @@ function SummaryPage() {
           type: "error",
         }),
     });
-  };
+
+  const drawing = <PageLoading label="Drawing the diagram..." />;
 
   const generateButton = (
     <Button
@@ -89,6 +99,8 @@ function SummaryPage() {
         {summary && generateButton}
       </div>
 
+      {summary?.usage && <SummaryUsage usage={summary.usage} />}
+
       <div role="status" className="text-sm empty:hidden">
         {isGenerating && (
           <div className="flex items-center gap-4 rounded-xl border p-4">
@@ -111,157 +123,72 @@ function SummaryPage() {
           description={
             hasNoTool
               ? "No AI tool is installed. Add one on the AI page."
-              : "An AI tool reads the project and writes an overview, diagrams of the architecture, database and key flows, and notes on security."
+              : "An AI tool reads the project and writes an overview, where to start, what you need to run it, diagrams and notes on security. You pick the sections."
           }
           action={generateButton}
         />
       )}
 
       {summary && (
-        <Tabs defaultValue="overview" className="gap-4">
-          <TabsList>
-            <TabsTrigger value="overview" className="px-3">
-              Overview
-            </TabsTrigger>
-            <TabsTrigger value="architecture" className="px-3">
-              Architecture
-            </TabsTrigger>
-            <TabsTrigger value="data" className="px-3">
-              Data model
-            </TabsTrigger>
-            <TabsTrigger value="flows" className="px-3">
-              Key flows
-            </TabsTrigger>
-            <TabsTrigger value="security" className="px-3">
-              Security
-            </TabsTrigger>
+        <Tabs
+          value={tab}
+          onValueChange={(value: TSummaryTab) => setSearchParams({ tab: value }, { replace: true })}
+          className="gap-6"
+        >
+          <TabsList
+            variant="line"
+            className="h-10! w-full justify-start overflow-x-auto overflow-y-hidden border-b px-0"
+          >
+            {tabs.map(({ value, label, icon: Icon }) => (
+              <TabsTrigger key={value} value={value} className="after:bg-primary flex-none px-3 after:bottom-[-3px]!">
+                <Icon />
+                {label}
+              </TabsTrigger>
+            ))}
           </TabsList>
 
-          <TabsContent value="overview" className="space-y-6 rounded-xl border p-5">
-            <p className="max-w-[75ch] leading-relaxed whitespace-pre-wrap">{summary.overview}</p>
-
-            {summary.stack.length > 0 && (
-              <section className="space-y-2">
-                <h2 className="text-base font-semibold">Stack</h2>
-                <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
-                  {summary.stack.map(({ name, use }) => (
-                    <li key={name}>
-                      <span className="font-medium">{name}</span>
-                      <span className="text-muted-foreground"> · {use}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            {summary.run.length > 0 && (
-              <section className="space-y-2">
-                <h2 className="text-base font-semibold">How to run it</h2>
-                <ol className="space-y-2">
-                  {summary.run.map(({ command, description }, index) => (
-                    <li key={index} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <CopyTextButton text={command} copiedTitle="Command copied" />
-                      <span className="text-muted-foreground">{description}</span>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            )}
+          <TabsContent value="overview">
+            <OverviewTab projectId={projectId} summary={summary} />
           </TabsContent>
-
-          <TabsContent value="architecture" className="space-y-4">
-            <MermaidDiagram title="Architecture" source={toArchitectureDiagram(summary.architecture)} />
-            <ul className="divide-border divide-y rounded-xl border">
-              {summary.architecture.parts.map(({ name, path, role }) => (
-                <li key={name} className="space-y-1 p-3">
-                  <p className="flex flex-wrap items-center gap-2 font-medium">
-                    {name}
-                    {path && <code className="text-muted-foreground text-xs font-normal">{path}</code>}
-                  </p>
-                  <p className="text-muted-foreground">{role}</p>
-                </li>
-              ))}
-            </ul>
+          <TabsContent value="architecture">
+            <Suspense fallback={drawing}>
+              {summary.architecture && <ArchitectureTab architecture={summary.architecture} />}
+            </Suspense>
           </TabsContent>
-
           <TabsContent value="data">
-            {summary.dataModel.entities.length > 0 ? (
-              <MermaidDiagram title="Data model" source={toDataModelDiagram(summary.dataModel)} />
+            {summary.dataModel?.entities.length ? (
+              <Suspense fallback={drawing}>
+                <MermaidDiagram title="Data model" source={toDataModelDiagram(summary.dataModel)}>
+                  <p className="text-muted-foreground text-xs">
+                    {pluralize(summary.dataModel.entities.length, "table")}. PK is a primary key, FK a foreign key and
+                    UK a unique key.
+                  </p>
+                </MermaidDiagram>
+              </Suspense>
             ) : (
               <p className="text-muted-foreground rounded-xl border p-4">
                 No database tables were found in this project.
               </p>
             )}
           </TabsContent>
-
-          <TabsContent value="flows" className="space-y-6">
-            {summary.flows.length === 0 && (
-              <p className="text-muted-foreground rounded-xl border p-4">No key flows were found in this project.</p>
-            )}
-            {summary.flows.map((flow) => (
-              <section key={flow.name} className="space-y-2">
-                <h2 className="text-base font-semibold">{flow.name}</h2>
-                <p className="text-muted-foreground max-w-[75ch]">{flow.description}</p>
-                <MermaidDiagram title={flow.name} source={toFlowDiagram(flow)} />
-              </section>
-            ))}
+          <TabsContent value="flows">
+            <Suspense fallback={drawing}>{summary.flows && <FlowsTab flows={summary.flows} />}</Suspense>
           </TabsContent>
-
-          <TabsContent value="security" className="space-y-6 rounded-xl border p-5">
-            <p className="text-muted-foreground">
-              A description of what the AI tool found while reading the code, not a security review.
-            </p>
-            <section className="space-y-2">
-              <h2 className="text-base font-semibold">Sign-in and access</h2>
-              <p className="max-w-[75ch] leading-relaxed">{summary.security.access}</p>
-            </section>
-            {(
-              [
-                ["Protections", summary.security.mechanisms],
-                ["Trust boundaries", summary.security.trustBoundaries],
-                ["Known limitations", summary.security.limitations],
-              ] as const
-            ).map(([title, points]) => (
-              <section key={title} className="space-y-2">
-                <h2 className="text-base font-semibold">{title}</h2>
-                {points.length === 0 && <p className="text-muted-foreground">None found.</p>}
-                <ul className="space-y-2">
-                  {points.map(({ name, description }) => (
-                    <li key={name} className="max-w-[75ch]">
-                      <span className="font-medium">{name}</span>
-                      <p className="text-muted-foreground">{description}</p>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
+          <TabsContent value="security">
+            {summary.security && <SecurityTab projectId={projectId} security={summary.security} />}
           </TabsContent>
         </Tabs>
       )}
 
-      <Dialog open={isConfirming} onOpenChange={setIsConfirming}>
-        <DialogContent className="sm:max-w-md" initialFocus={confirmRef}>
-          <DialogHeader>
-            <DialogTitle>Write the summary?</DialogTitle>
-            <DialogDescription>
-              DCC will use{" "}
-              <span className="text-primary font-medium">
-                {choice && AI_TOOL_NAMES[choice.tool]}
-                {choice?.model && ` (${choice.model})`}
-              </span>
-              . To use another tool or model, change it on the <Link to="/ai?defaults=open">AI page</Link>.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setIsConfirming(false)}>
-              Cancel
-            </Button>
-            <Button ref={confirmRef} onClick={handleGenerate}>
-              Write summary
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {isConfirming && choice && (
+        <WriteSummaryDialog
+          choice={choice}
+          hasSummary={Boolean(summary)}
+          isPending={generateMutation.isPending}
+          onWrite={handleGenerate}
+          onClose={() => setIsConfirming(false)}
+        />
+      )}
     </div>
   );
 }

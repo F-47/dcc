@@ -1,5 +1,5 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TAiChoice, TProjectSummaryState, TSummaryInProgress } from "@dcc/shared";
+import type { TProjectSummaryState, TSummaryInProgress, TWriteSummary } from "@dcc/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
 
@@ -37,8 +37,8 @@ export function useGetSummariesInProgress() {
   });
 }
 
-async function generateProjectSummary(projectId: string, choice: TAiChoice) {
-  const response = await api.post<TApiEnvelope<TProjectSummaryState>>(`/projects/${projectId}/summary`, choice);
+async function generateProjectSummary(projectId: string, request: TWriteSummary) {
+  const response = await api.post<TApiEnvelope<TProjectSummaryState>>(`/projects/${projectId}/summary`, request);
   return response.data.data;
 }
 
@@ -46,7 +46,7 @@ export function useGenerateProjectSummary(projectId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (choice: TAiChoice) => generateProjectSummary(projectId, choice),
+    mutationFn: (request: TWriteSummary) => generateProjectSummary(projectId, request),
     onSuccess: (state) => {
       queryClient.setQueryData(summaryKey(projectId), state);
       return queryClient.invalidateQueries({ queryKey: inProgressKey });

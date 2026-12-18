@@ -1,4 +1,4 @@
-import { aiChoiceSchema, type TAiChoice } from '@dcc/shared';
+import { writeSummarySchema, type TWriteSummary } from '@dcc/shared';
 import { Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
 import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
 import { ProjectSummaryService } from './project-summary.service.js';
@@ -20,8 +20,8 @@ export class ProjectSummaryController {
   @Post('projects/:projectId/summary')
   generate(
     @Param('projectId', ParseIntPipe) projectId: number,
-    @ZodBody(aiChoiceSchema) choice: TAiChoice,
+    @ZodBody(writeSummarySchema) request: TWriteSummary,
   ) {
-    return this.summaryService.generate(projectId, choice);
+    return this.summaryService.generate(projectId, request);
   }
 }

@@ -68,6 +68,11 @@ export class ProjectsController {
     return this.projectsService.markAsOpened(id);
   }
 
+  @Post(':id/scan')
+  scan(@Param('id', ParseIntPipe) id: number) {
+    return this.projectsService.scan(id);
+  }
+
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,

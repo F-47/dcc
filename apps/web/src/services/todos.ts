@@ -44,9 +44,8 @@ export function useCreateTodo(projectId: string) {
 
   return useMutation({
     mutationFn: (todo: TCreateTodoPayload) => createTodo(projectId, todo),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: todoKeys.project(projectId) });
-    },
+    // Pending until the list has the new todo, so it can't be added twice.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: todoKeys.project(projectId) }),
   });
 }
 

@@ -1,6 +1,7 @@
 import {
   type TGitAccount,
   type TGitAccountKey,
+  type TGitCommitIdentity,
   type TGitGlobalDefault,
   type TGitGlobalIdentity,
   type TGitIdentityOption,
@@ -26,8 +27,18 @@ import { readProviderIdentities } from './git-identity-providers.js';
 import { toAccountId } from './logins/git-logins.parser.js';
 import { GitLoginsService } from './logins/git-logins.service.js';
 
+// A site that could not answer is not asked again on every request.
+const DEFAULT_IDENTITY_REUSE_MS = 5 * 60_000;
+
+type TDefaultIdentity = {
+  identity: Promise<TGitCommitIdentity | null>;
+  startedAt: number;
+};
+
 @Injectable()
 export class GitAccountsService {
+  private readonly defaultIdentities = new Map<string, TDefaultIdentity>();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly gitLoginsService: GitLoginsService,
@@ -55,16 +66,25 @@ export class GitAccountsService {
       });
     }
 
-    for (const login of logins) {
-      const known = accounts.get(toAccountId(login));
+    const signedIn = await Promise.all(
+      logins.map(async (login): Promise<TGitAccount> => {
+        const known = accounts.get(toAccountId(login));
+        const account = {
+          ...login,
+          username: known?.username ?? login.username,
+          name: known?.name ?? null,
+          email: known?.email ?? null,
+          hasSshKey: known?.hasSshKey ?? false,
+        };
 
-      accounts.set(toAccountId(login), {
-        ...login,
-        username: known?.username ?? login.username,
-        name: known?.name ?? null,
-        email: known?.email ?? null,
-        hasSshKey: known?.hasSshKey ?? false,
-      });
+        return account.email
+          ? account
+          : { ...account, ...(await this.findDefaultIdentity(account)) };
+      }),
+    );
+
+    for (const account of signedIn) {
+      accounts.set(toAccountId(account), account);
     }
 
     return [...accounts.values()].sort((a, b) =>
@@ -196,6 +216,45 @@ export class GitAccountsService {
     });
 
     return readGlobalIdentity();
+  }
+
+  // Requests at the same time share one answer, so a late one cannot replace what the user saved.
+  private findDefaultIdentity(
+    account: TGitAccount,
+  ): Promise<TGitCommitIdentity | null> {
+    const id = toAccountId(account);
+    const last = this.defaultIdentities.get(id);
+
+    if (last && Date.now() - last.startedAt < DEFAULT_IDENTITY_REUSE_MS) {
+      return last.identity;
+    }
+
+    const identity = this.saveDefaultIdentity(account);
+
+    this.defaultIdentities.set(id, { identity, startedAt: Date.now() });
+    identity.catch(() => this.defaultIdentities.delete(id));
+
+    return identity;
+  }
+
+  // A new account starts with the name and email its site reports for it.
+  private async saveDefaultIdentity(
+    account: TGitAccount,
+  ): Promise<TGitCommitIdentity | null> {
+    const [option] = await readProviderIdentities(account);
+
+    if (!option) return null;
+
+    const { host, username } = account;
+    const { name, email } = option;
+
+    await this.prisma.gitAccount.upsert({
+      where: toUniqueKey({ host, username }),
+      create: { host, username, name, email },
+      update: { name, email },
+    });
+
+    return { name, email };
   }
 
   private async findKnown(key: TGitAccountKey) {

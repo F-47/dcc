@@ -97,7 +97,7 @@ function GitIdentityForm({ account, onClose, onSaved }: Props) {
         />
       </FieldGroup>
 
-      <div className="h-38 space-y-2">
+      <div className="max-h-38 space-y-2">
         {isLoadingOptions && <IdentityOptionsSkeleton host={account.host} />}
 
         {!isLoadingOptions && !hasAccountOptions && (

@@ -37,18 +37,77 @@ describe('GitAccountsService', () => {
   const upsert = vi.fn();
   const findLogins = vi.fn();
 
-  const service = new GitAccountsService(
-    { gitAccount: { findMany, upsert } } as unknown as PrismaService,
-    { findAll: findLogins } as unknown as GitLoginsService,
-  );
+  let service: GitAccountsService;
 
   beforeEach(() => {
     vi.resetAllMocks();
+    service = new GitAccountsService(
+      { gitAccount: { findMany, upsert } } as unknown as PrismaService,
+      { findAll: findLogins } as unknown as GitLoginsService,
+    );
     findMany.mockResolvedValue([]);
     findLogins.mockResolvedValue([]);
+    vi.mocked(readProviderIdentities).mockResolvedValue([]);
   });
 
-  it('turns a detected login into an account without a commit identity', async () => {
+  describe('default identity', () => {
+    const key = { host: 'github.com', username: 'Octo-1' };
+    const identity = { name: 'F', email: 'f@x.dev' };
+
+    beforeEach(() => {
+      findLogins.mockResolvedValue([login(key.host, key.username)]);
+      vi.mocked(readProviderIdentities).mockResolvedValue([
+        { ...identity, source: 'GitHub' },
+        { name: 'F', email: 'other@x.dev', source: 'GitHub' },
+      ]);
+    });
+
+    it('saves the first identity the site reports, asking once', async () => {
+      const [first, second] = await Promise.all([
+        service.findAll(),
+        service.findAll(),
+      ]);
+
+      expect(first).toMatchObject([identity]);
+      expect(second).toMatchObject([identity]);
+      expect(readProviderIdentities).toHaveBeenCalledOnce();
+      expect(upsert).toHaveBeenCalledExactlyOnceWith({
+        where: { host_username: key },
+        create: { ...key, ...identity },
+        update: identity,
+      });
+    });
+
+    it('keeps an identity that is already saved', async () => {
+      findMany.mockResolvedValue([{ ...key, name: 'Me', email: 'me@x.dev' }]);
+
+      await expect(service.findAll()).resolves.toMatchObject([
+        { name: 'Me', email: 'me@x.dev' },
+      ]);
+      expect(readProviderIdentities).not.toHaveBeenCalled();
+      expect(upsert).not.toHaveBeenCalled();
+    });
+
+    it('asks again only after a while when the site reports nothing', async () => {
+      vi.useFakeTimers();
+
+      try {
+        vi.mocked(readProviderIdentities).mockResolvedValue([]);
+
+        await service.findAll();
+        await service.findAll();
+        expect(readProviderIdentities).toHaveBeenCalledOnce();
+
+        vi.advanceTimersByTime(5 * 60_000);
+        await service.findAll();
+        expect(readProviderIdentities).toHaveBeenCalledTimes(2);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
+  it('leaves the identity of a detected login empty when its site reports none', async () => {
     findLogins.mockResolvedValue([login('github.com', 'Octo-1')]);
 
     await expect(service.findAll()).resolves.toEqual([

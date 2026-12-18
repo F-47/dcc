@@ -35,7 +35,7 @@ export async function countLanguageFiles(
         const childRel = rel === '' ? entry.name : `${rel}/${entry.name}`;
         const isSkipped =
           depth >= MAX_LANGUAGE_SCAN_DEPTH ||
-          IGNORED_DIRS.has(entry.name) ||
+          isIgnoredDir(entry.name) ||
           skipDirPaths.has(childRel);
 
         if (!isSkipped) {
@@ -92,13 +92,18 @@ export async function findWorkspacePackages(
     if (depth >= MAX_PACKAGE_DEPTH) continue;
 
     for (const entry of entries) {
-      if (entry.isDirectory() && !IGNORED_DIRS.has(entry.name)) {
+      if (entry.isDirectory() && !isIgnoredDir(entry.name)) {
         queue.push({ dir: join(dir, entry.name), depth: depth + 1 });
       }
     }
   }
 
   return packages;
+}
+
+// Dot folders hold tool settings, caches and even whole copies of the project, such as .claude/worktrees.
+function isIgnoredDir(name: string) {
+  return name.startsWith('.') || IGNORED_DIRS.has(name);
 }
 
 function readEntries(dir: string): Promise<Dirent[]> {

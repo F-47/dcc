@@ -5,9 +5,11 @@ import PageIntro from "@/components/page-intro";
 import StackBadges from "@/components/stack-badges";
 import EmptyState from "@/components/states/empty-state";
 import QueryFallback from "@/components/states/query-fallback";
+import { toast } from "@/components/ui/toast";
 import ProjectBookmarksSection from "@/features/bookmarks/project-bookmarks-section";
 import DockerPanel from "@/features/docker/docker-panel";
-import { useGetProjectById } from "@/services/projects/projects";
+import { describeApiError } from "@/services/api/axios";
+import { useGetProjectById, useScanProject } from "@/services/projects/projects";
 import { formatDate } from "@/utils/date";
 import { TONES } from "@/utils/tone";
 
@@ -15,7 +17,8 @@ function ProjectPage() {
   const { projectId = "" } = useParams();
 
   const projectQuery = useGetProjectById(projectId);
-  const { data: project, refetch, isFetching } = projectQuery;
+  const project = projectQuery.data;
+  const scanMutation = useScanProject(projectId);
 
   if (!project) {
     return (
@@ -32,18 +35,28 @@ function ProjectPage() {
   const metadata = project.metadata;
   const packages = project.packages ?? [];
 
+  const handleScan = () =>
+    scanMutation.mutate(undefined, {
+      onError: (error) =>
+        toast.add({
+          title: "Couldn't scan the project",
+          description: describeApiError(error, "Something went wrong"),
+          type: "error",
+        }),
+    });
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <PageIntro icon={FolderGit2} category="Project" title={project.name} description={project.path} />
         <button
           type="button"
-          onClick={() => refetch()}
-          disabled={isFetching}
+          onClick={handleScan}
+          disabled={scanMutation.isPending}
           className="border-border text-muted-foreground hover:text-foreground inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-sm transition-colors disabled:opacity-50"
         >
-          <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-          Refresh
+          <RefreshCw className={`size-4 ${scanMutation.isPending ? "animate-spin" : ""}`} />
+          {scanMutation.isPending ? "Scanning..." : "Scan again"}
         </button>
       </div>
 
@@ -51,7 +64,7 @@ function ProjectPage() {
         <EmptyState
           icon={Layers}
           title="No stack detected yet"
-          description="We haven't scanned this project's files yet. Detection runs automatically when the project is added or its path changes."
+          description="We haven't scanned this project's files yet. Select Scan again to detect its stack."
         />
       ) : (
         <>

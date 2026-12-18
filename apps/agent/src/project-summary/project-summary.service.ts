@@ -1,10 +1,10 @@
 import {
   AI_TOOL_NAMES,
   savedSummarySchema,
-  type TAiChoice,
   type TProjectSummaryState,
   type TSavedSummary,
   type TSummaryInProgress,
+  type TWriteSummary,
 } from '@dcc/shared';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { resolve } from 'node:path';
@@ -49,22 +49,22 @@ export class ProjectSummaryService {
 
   async generate(
     projectId: number,
-    choice: TAiChoice,
+    request: TWriteSummary,
   ): Promise<TProjectSummaryState> {
     const project = await this.projectsService.findOne(projectId);
-    const known = KNOWN_AI_TOOLS.find(({ id }) => id === choice.tool);
+    const known = KNOWN_AI_TOOLS.find(({ id }) => id === request.tool);
     const toolPath = known && (await findCommand(known.command));
 
     if (!toolPath) {
       throw new BadRequestException(
-        `${AI_TOOL_NAMES[choice.tool]} isn't installed.`,
+        `${AI_TOOL_NAMES[request.tool]} isn't installed.`,
       );
     }
 
     if (!this.generating.has(projectId)) {
       this.generating.set(projectId, { projectId, projectName: project.name });
       this.errors.delete(projectId);
-      void this.run(projectId, toolPath, resolve(project.path), choice);
+      void this.run(projectId, toolPath, resolve(project.path), request);
     }
 
     return this.find(projectId);
@@ -74,12 +74,16 @@ export class ProjectSummaryService {
     projectId: number,
     toolPath: string,
     projectPath: string,
-    { tool, model }: TAiChoice,
+    request: TWriteSummary,
   ): Promise<void> {
+    const { tool, model } = request;
+
     try {
+      const written = await writeSummary(request, toolPath, projectPath);
       const content: TSavedSummary = {
-        ...(await writeSummary(tool, toolPath, projectPath, model)),
+        ...written.summary,
         writtenBy: { tool, model },
+        usage: written.usage,
       };
       const summary = {
         content: JSON.stringify(content),
