@@ -73,6 +73,37 @@ describe('SUMMARY_TOOLS', () => {
     expect(reply).toEqual({ error: 'Not supported' });
   });
 
+  it("fails when Codex's sandbox blocked every command", () => {
+    const blocked = {
+      type: 'item.completed',
+      item: {
+        type: 'command_execution',
+        aggregated_output: 'CreateProcessAsUserW failed: 5 (Access is denied.)',
+        exit_code: null,
+      },
+    };
+    const answer = {
+      type: 'item.completed',
+      item: { type: 'agent_message', text: '{"word":"hi"}' },
+    };
+
+    expect(SUMMARY_TOOLS.codex.read(lines(blocked, answer)).error).toMatch(
+      /Windows sandbox/,
+    );
+    expect(
+      SUMMARY_TOOLS.codex.read(
+        lines(
+          blocked,
+          {
+            type: 'item.completed',
+            item: { type: 'command_execution', exit_code: 0 },
+          },
+          answer,
+        ),
+      ).summary,
+    ).toEqual({ word: 'hi' });
+  });
+
   it('adds up the steps of an OpenCode run', () => {
     const step = {
       type: 'step_finish',

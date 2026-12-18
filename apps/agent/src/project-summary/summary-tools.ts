@@ -1,9 +1,16 @@
 import type { TAiToolId, TSummaryUsage } from '@dcc/shared';
 import { createHash } from 'node:crypto';
 import { glob, mkdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
+import { parse as parseToml } from 'smol-toml';
 import { z } from 'zod';
 import { DCC_FOLDER } from '../agent-terminals/alerts/hook-files.js';
+import {
+  isRecord,
+  readConfigFile,
+  textOf,
+} from '../ai-tools/config-files/config-file.js';
+import { codexHome } from '../ai-tools/history/codex/skill-uses.js';
 
 const CLAUDE_BUDGET_USD = 5;
 const SECRET_FILES = ['.env*', '*.pem', '*.key'];
@@ -12,6 +19,33 @@ const SECRET_FILES = ['.env*', '*.pem', '*.key'];
 function toJsonSchema(schema: z.ZodType): string {
   return JSON.stringify(z.toJSONSchema(schema, { target: 'draft-7' }));
 }
+
+// --ignore-user-config drops the user's sandbox, and without one Codex refuses every command.
+async function readWindowsSandbox(): Promise<string> {
+  const { data } = await readConfigFile(
+    join(codexHome(), 'config.toml'),
+    parseToml,
+  );
+  const windows = data?.windows;
+  return (isRecord(windows) && textOf(windows.sandbox)) || 'unelevated';
+}
+
+// The unelevated sandbox can't start Store app aliases, like the Store's pwsh.exe,
+// so Codex falls back to the built-in Windows PowerShell.
+function withoutStoreApps(): NodeJS.ProcessEnv {
+  const key =
+    Object.keys(process.env).find((name) => name.toUpperCase() === 'PATH') ??
+    'PATH';
+  const folders = (process.env[key] ?? '').split(delimiter);
+
+  return {
+    [key]: folders
+      .filter((folder) => !/[\\/]WindowsApps([\\/]|$)/i.test(folder))
+      .join(delimiter),
+  };
+}
+
+const SANDBOX_FAILURE = 'CreateProcessAsUserW failed';
 
 type TSummaryRequest = {
   prompt: string;
@@ -57,7 +91,14 @@ const claudeReplySchema = z.object({
 
 const codexEventSchema = z.object({
   type: z.string(),
-  item: z.object({ type: z.string(), text: z.string().optional() }).optional(),
+  item: z
+    .object({
+      type: z.string(),
+      text: z.string().optional(),
+      aggregated_output: z.string().optional(),
+      exit_code: z.number().nullish(),
+    })
+    .optional(),
   error: z.object({ message: z.string().optional() }).optional(),
   usage: z
     .object({
@@ -144,9 +185,8 @@ export const SUMMARY_TOOLS: Record<TAiToolId, TSummaryTool> = {
         'exec',
         '--sandbox=read-only',
         '--config=approval_policy=never',
-        // Without a Windows sandbox, Codex refuses every command, even reading a file.
         ...(process.platform === 'win32'
-          ? ['--config=windows.sandbox=unelevated']
+          ? [`--config=windows.sandbox=${await readWindowsSandbox()}`]
           : []),
         '--ephemeral',
         '--ignore-user-config',
@@ -158,11 +198,28 @@ export const SUMMARY_TOOLS: Record<TAiToolId, TSummaryTool> = {
         '-',
       ],
       input: `${prompt}\n\nOnly read files inside this folder, and never open ${SECRET_FILES.join(', ')} files.`,
+      ...(process.platform === 'win32' ? { env: withoutStoreApps() } : {}),
     }),
     read: (output) => {
       const events = readEvents(output, codexEventSchema);
       const failure = events.find(({ type }) => type === 'turn.failed');
       if (failure) return { error: failure.error?.message ?? 'unknown reason' };
+
+      const commands = events.flatMap(({ type, item }) =>
+        type === 'item.completed' && item?.type === 'command_execution'
+          ? item
+          : [],
+      );
+      const sandboxBlocked =
+        commands.some(({ aggregated_output }) =>
+          aggregated_output?.includes(SANDBOX_FAILURE),
+        ) && !commands.some(({ exit_code }) => exit_code === 0);
+      if (sandboxBlocked) {
+        return {
+          error:
+            "it couldn't run commands in its Windows sandbox, so it couldn't read the project",
+        };
+      }
 
       const answer = events.findLast(
         ({ item }) => item?.type === 'agent_message',
