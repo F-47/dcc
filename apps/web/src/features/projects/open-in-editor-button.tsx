@@ -104,7 +104,7 @@ function OpenInEditorButton({ projectId }: Props) {
         onClick={() => handleOpen(suggested)}
       >
         {isPending ? <Loader2 className="size-4 animate-spin" /> : <SquareCode className="size-4" />}
-        Open in {suggested.name}
+        <span className="sr-only @4xl:not-sr-only">Open in {suggested.name}</span>
       </Button>
 
       {hasMenu && (

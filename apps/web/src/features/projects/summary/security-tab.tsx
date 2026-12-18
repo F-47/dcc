@@ -20,7 +20,7 @@ function SecurityTab({ projectId, security: { access, mechanisms, limitations, t
         <p className="max-w-[90ch] p-4 text-base leading-7">{access}</p>
       </SummarySection>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
         <SummarySection title="Protections" icon={ShieldCheck} iconClassName="text-success" count={mechanisms.length}>
           <SecurityPoints points={mechanisms} className="divide-border divide-y" />
         </SummarySection>
@@ -40,7 +40,7 @@ function SecurityTab({ projectId, security: { access, mechanisms, limitations, t
       </div>
 
       <SummarySection title="Trust boundaries" icon={ArrowLeftRight} count={trustBoundaries.length}>
-        <SecurityPoints points={trustBoundaries} className="grid lg:grid-cols-2" />
+        <SecurityPoints points={trustBoundaries} className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2" />
       </SummarySection>
     </div>
   );

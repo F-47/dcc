@@ -60,7 +60,7 @@ function ProjectsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <PageIntro
           icon={FolderGit2}
           category="Workspace"
@@ -94,7 +94,7 @@ function ProjectsPage() {
       </div>
 
       <section className="space-y-5">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-foreground text-lg font-semibold">All projects</h2>
             <p className="text-muted-foreground text-sm">

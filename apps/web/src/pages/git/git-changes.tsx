@@ -56,7 +56,7 @@ function GitChangesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <PageIntro
           icon={FileDiff}
           category="Source control"

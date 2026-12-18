@@ -14,7 +14,7 @@ type Props = {
 
 function OverviewTab({ projectId, summary: { overview, stack, run, startHere = [], setup } }: Props) {
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="space-y-4">
         <SummarySection title="About" icon={BookOpen}>
           <p className="max-w-[75ch] p-4 text-base leading-7 whitespace-pre-wrap">{overview}</p>

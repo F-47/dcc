@@ -31,28 +31,30 @@ const AI_NAV = {
 };
 
 function DashboardLayout() {
+  const navigation = (
+    <nav className="min-h-0 flex-1 space-y-6 overflow-y-auto p-3">
+      <div className="space-y-1">
+        <p className="text-muted-foreground px-3 pb-2 text-xs font-medium tracking-widest uppercase">Workspace</p>
+        <SidebarNavLink label="Dashboard" href="/" icon={LayoutDashboard} />
+        <SidebarNavLink label="Projects" href="/projects" icon={FolderKanban} />
+        <SidebarNavLink label="Stats" href="/stats" icon={ChartColumn} />
+        <SidebarNavLink label="Dev Servers" href="/dev-servers" icon={ServerNasIcon} />
+        <SidebarNavLink label="Workflows" href="/workflows" icon={Workflow} />
+        <SidebarNavItem item={AI_NAV} />
+        <SidebarNavLink label="Git Accounts" href="/git-accounts" icon={CircleUser} />
+      </div>
+      <SidebarTerminals />
+    </nav>
+  );
+
   return (
     <div className="bg-background flex min-h-dvh">
-      <Sidebar>
-        <nav className="min-h-0 flex-1 space-y-6 overflow-y-auto p-3">
-          <div className="space-y-1">
-            <p className="text-muted-foreground px-3 pb-2 text-xs font-medium tracking-widest uppercase">Workspace</p>
-            <SidebarNavLink label="Dashboard" href="/" icon={LayoutDashboard} />
-            <SidebarNavLink label="Projects" href="/projects" icon={FolderKanban} />
-            <SidebarNavLink label="Stats" href="/stats" icon={ChartColumn} />
-            <SidebarNavLink label="Dev Servers" href="/dev-servers" icon={ServerNasIcon} />
-            <SidebarNavLink label="Workflows" href="/workflows" icon={Workflow} />
-            <SidebarNavItem item={AI_NAV} />
-            <SidebarNavLink label="Git Accounts" href="/git-accounts" icon={CircleUser} />
-          </div>
-          <SidebarTerminals />
-        </nav>
-      </Sidebar>
+      <Sidebar>{navigation}</Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header />
+        <Header sidebar={navigation} />
         <AgentOfflineBanner />
-        <main className="w-full min-w-0 flex-1 p-8">
+        <main className="w-full min-w-0 flex-1 p-4 sm:p-8">
           <Outlet />
         </main>
         <TerminalDrawerSpacer />

@@ -85,7 +85,7 @@ function SummaryPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <PageIntro
           icon={ScrollText}
           category="Project"

@@ -181,7 +181,7 @@ function TodosPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <PageIntro
           icon={ListChecks}
           category="Project"
@@ -189,7 +189,7 @@ function TodosPage() {
           description="Track what's left to do for this project and check it off as you go."
         />
 
-        <div className="flex shrink-0 gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             disabled={!issueTarget?.repository || syncQuery.isFetching}

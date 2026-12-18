@@ -19,7 +19,7 @@ function TerminalToggle() {
       onClick={drawer.toggle}
     >
       <SquareTerminal className="size-4" />
-      Terminal
+      <span className="sr-only @4xl:not-sr-only">Terminal</span>
       {runningCount > 0 && (
         <span className="bg-primary text-primary-foreground rounded-full px-1.5 text-xs tabular-nums">
           {runningCount}

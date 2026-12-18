@@ -31,7 +31,7 @@ function AgentStatus() {
           !isCheckingAgent && !agentConnected && "bg-muted-foreground",
         )}
       />
-      Agent {agentLabel}
+      <span className="sr-only @4xl:not-sr-only">Agent {agentLabel}</span>
       <RefreshCcw className={cn("size-4", isRefreshingHealth && "animate-spin")} />
     </Button>
   );
