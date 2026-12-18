@@ -10,6 +10,7 @@ vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
 vi.mock("@/services/projects/projects", () => ({
   useCreateProject: vi.fn(),
   useUpdateProject: vi.fn(),
+  useGetProjectGroups: () => ({ data: [] }),
   selectProjectFolder: vi.fn(),
 }));
 
@@ -31,7 +32,7 @@ describe("ProjectForm when creating", () => {
     await userEvent.type(screen.getByLabelText("Project path"), "C:\\code\\dcc");
     await userEvent.click(screen.getByRole("button", { name: "Create project" }));
 
-    expect(createProject).toHaveBeenCalledWith({ name: "dcc", path: "C:\\code\\dcc" }, expect.anything());
+    expect(createProject).toHaveBeenCalledWith({ name: "dcc", path: "C:\\code\\dcc", group: "" }, expect.anything());
   });
 
   it("shows what is missing", async () => {
@@ -69,7 +70,7 @@ describe("ProjectForm when editing", () => {
     await userEvent.click(screen.getByRole("button", { name: "Update project" }));
 
     expect(useUpdateProject).toHaveBeenCalledWith("3");
-    expect(updateProject).toHaveBeenCalledWith({ name: "dcc-web", path: "/code/dcc" }, expect.anything());
+    expect(updateProject).toHaveBeenCalledWith({ name: "dcc-web", path: "/code/dcc", group: "" }, expect.anything());
     expect(createProject).not.toHaveBeenCalled();
   });
 

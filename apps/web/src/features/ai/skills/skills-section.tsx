@@ -42,7 +42,7 @@ function SkillsSection({ skills, projectId }: Props) {
                 ? "No AI tool history found on this computer."
                 : "Counting usage from your AI tools' history…"}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <SkillInstallDialog installed={skills} projectId={projectId} />
           <SkillsSyncDialog projectId={projectId} />
           <Button variant="outline" size="sm" onClick={refresh} disabled={refreshMutation.isPending}>

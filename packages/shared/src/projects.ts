@@ -2,10 +2,14 @@ import { z } from "zod";
 import type { TPackageManager } from "./dev-servers.js";
 import { textField } from "./fields.js";
 import type { TGitAccountKey } from "./git/git-accounts.js";
+import { paginationQuerySchema } from "./pagination.js";
+
+const groupField = z.string().trim().max(40, "Group cannot exceed 40 characters");
 
 export const createProjectPayloadSchema = z.strictObject({
   name: textField("Project name", 100),
   path: textField("Path", 500, 1),
+  group: groupField.nullish(),
 });
 
 export const updateProjectPayloadSchema = z.strictObject(createProjectPayloadSchema.shape).partial();
@@ -38,8 +42,21 @@ export type TProjectPackage = {
   updatedAt: string;
 };
 
+export const projectsQuerySchema = paginationQuerySchema.extend({
+  group: groupField.min(1).optional(),
+});
+
+export type TProjectsQuery = z.input<typeof projectsQuerySchema>;
+export type TParsedProjectsQuery = z.output<typeof projectsQuerySchema>;
+
+export type TProjectGroup = {
+  name: string;
+  count: number;
+};
+
 export type TGetProject = TProject & {
   id: number;
+  group: string | null;
   lastOpenedAt: string | null;
   createdAt: string;
   updatedAt: string;

@@ -95,7 +95,9 @@ function LoadedGitAccountMenu({ projectId, repository, accounts, globalDefault }
               aria-label="Git account for this project"
             >
               <TriggerIcon isPending={isPending} needsAttention={needsAttention} />
-              <span className="truncate">{describeCurrentAccount(repository, accounts, globalDefault)}</span>
+              <span className="sr-only @2xl:not-sr-only @2xl:truncate">
+                {describeCurrentAccount(repository, accounts, globalDefault)}
+              </span>
               <ChevronDown className="text-muted-foreground size-4" />
             </Button>
           }

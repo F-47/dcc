@@ -202,39 +202,44 @@ function ProjectLayout() {
     ...(sectionCrumbs[section] ?? []),
   ];
 
-  return (
-    <div className="bg-background flex min-h-dvh">
-      <Sidebar>
-        <div className="border-border flex shrink-0 items-center gap-3 border-b p-4">
-          <div
-            className={cn(
-              "flex size-10 shrink-0 items-center justify-center rounded-lg border",
-              getProjectTone(project.id),
-            )}
-          >
-            <LayoutGridIcon className="size-5" />
-          </div>
-
-          <div className="min-w-0">
-            <p className="text-foreground truncate text-sm font-semibold">{project.name}</p>
-            <p className="text-muted-foreground truncate text-xs">Project workspace</p>
-          </div>
+  const sidebar = (
+    <>
+      <div className="border-border flex shrink-0 items-center gap-3 border-b p-4">
+        <div
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-lg border",
+            getProjectTone(project.id),
+          )}
+        >
+          <LayoutGridIcon className="size-5" />
         </div>
 
-        <nav className="min-h-0 flex-1 space-y-6 overflow-y-auto p-3">
-          <div className="space-y-1">
-            <p className="text-muted-foreground px-3 pb-2 text-xs font-medium tracking-widest uppercase">Workspace</p>
+        <div className="min-w-0">
+          <p className="text-foreground truncate text-sm font-semibold">{project.name}</p>
+          <p className="text-muted-foreground truncate text-xs">Project workspace</p>
+        </div>
+      </div>
 
-            {navigation.map((item) => (
-              <SidebarNavItem key={item.href} item={item} />
-            ))}
-          </div>
-          <SidebarTerminals />
-        </nav>
-      </Sidebar>
+      <nav className="min-h-0 flex-1 space-y-6 overflow-y-auto p-3">
+        <div className="space-y-1">
+          <p className="text-muted-foreground px-3 pb-2 text-xs font-medium tracking-widest uppercase">Workspace</p>
+
+          {navigation.map((item) => (
+            <SidebarNavItem key={item.href} item={item} />
+          ))}
+        </div>
+        <SidebarTerminals />
+      </nav>
+    </>
+  );
+
+  return (
+    <div className="bg-background flex min-h-dvh">
+      <Sidebar>{sidebar}</Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Header
+          sidebar={sidebar}
           actions={
             <>
               <OpenInEditorButton projectId={projectId} />
@@ -247,7 +252,7 @@ function ProjectLayout() {
 
         <AgentOfflineBanner />
 
-        <main className="mx-auto w-full min-w-0 flex-1 p-8">
+        <main className="mx-auto w-full min-w-0 flex-1 p-4 sm:p-8">
           <Outlet />
         </main>
         <TerminalDrawerSpacer />

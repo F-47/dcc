@@ -3,8 +3,9 @@ import type {
   TCreateProjectPayload,
   TGetProject,
   TPaginatedResponse,
-  TPaginationQuery,
+  TProjectGroup,
   TProjectScripts,
+  TProjectsQuery,
   TUpdateProjectPayload,
 } from "@dcc/shared";
 import { api } from "../api/axios";
@@ -12,13 +13,14 @@ import type { TApiEnvelope } from "../api/types";
 
 export const projectKeys = {
   all: ["projects"] as const,
-  list: (params: TPaginationQuery) => ["projects", params] as const,
+  list: (params: TProjectsQuery) => ["projects", params] as const,
   recent: ["projects", "recent"] as const,
+  groups: ["projects", "groups"] as const,
   detail: (id: string) => ["projects", id] as const,
   scripts: (id: string) => ["projects", id, "scripts"] as const,
 };
 
-async function getProjects(params: TPaginationQuery = {}) {
+async function getProjects(params: TProjectsQuery = {}) {
   const response = await api.get<TApiEnvelope<TPaginatedResponse<TGetProject>>>("/projects", {
     params,
   });
@@ -26,11 +28,23 @@ async function getProjects(params: TPaginationQuery = {}) {
   return response.data.data;
 }
 
-export function useGetProjects(params: TPaginationQuery = {}) {
+export function useGetProjects(params: TProjectsQuery = {}) {
   return useQuery({
     queryKey: projectKeys.list(params),
     queryFn: () => getProjects(params),
     placeholderData: keepPreviousData,
+  });
+}
+
+async function getProjectGroups() {
+  const response = await api.get<TApiEnvelope<TProjectGroup[]>>("/projects/groups");
+  return response.data.data;
+}
+
+export function useGetProjectGroups() {
+  return useQuery({
+    queryKey: projectKeys.groups,
+    queryFn: getProjectGroups,
   });
 }
 

@@ -1,7 +1,8 @@
 import {
   parsePackageManager,
   type TCreateProjectPayload,
-  type TParsedPaginationQuery,
+  type TParsedProjectsQuery,
+  type TProjectGroup,
   type TProjectScripts,
   type TUpdateProjectPayload,
 } from '@dcc/shared';
@@ -27,6 +28,14 @@ const projectInclude = {
   },
 } satisfies Prisma.ProjectInclude;
 
+function withBlankGroupCleared<T extends { group?: string | null }>(
+  data: T,
+): T {
+  return data.group === undefined
+    ? data
+    : { ...data, group: data.group || null };
+}
+
 @Injectable()
 export class ProjectsService {
   constructor(
@@ -35,10 +44,13 @@ export class ProjectsService {
     private readonly gitConfigRelease: GitConfigReleaseService,
   ) {}
 
-  async findAll({ limit, offset, search }: TParsedPaginationQuery) {
-    const where = search
-      ? { OR: [{ name: { contains: search } }, { path: { contains: search } }] }
-      : undefined;
+  async findAll({ limit, offset, search, group }: TParsedProjectsQuery) {
+    const where: Prisma.ProjectWhereInput = {
+      ...(search && {
+        OR: [{ name: { contains: search } }, { path: { contains: search } }],
+      }),
+      ...(group && { group }),
+    };
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.project.findMany({
@@ -60,6 +72,20 @@ export class ProjectsService {
         hasMore: offset + items.length < total,
       },
     };
+  }
+
+  async findGroups(): Promise<TProjectGroup[]> {
+    const groups = await this.prisma.project.groupBy({
+      by: ['group'],
+      where: { group: { not: null } },
+      _count: { _all: true },
+      orderBy: { group: 'asc' },
+    });
+
+    return groups.map(({ group, _count }) => ({
+      name: group ?? '',
+      count: _count._all,
+    }));
   }
 
   findRecent(limit = 6) {
@@ -114,7 +140,7 @@ export class ProjectsService {
     return this.prisma.$transaction(async (tx) => {
       const project = await tx.project.create({
         data: {
-          ...data,
+          ...withBlankGroupCleared(data),
           lastOpenedAt: new Date(),
         },
       });
@@ -128,7 +154,8 @@ export class ProjectsService {
     });
   }
 
-  async update(id: number, data: TUpdateProjectPayload) {
+  async update(id: number, changes: TUpdateProjectPayload) {
+    const data = withBlankGroupCleared(changes);
     const existingProject = await this.findOne(id);
 
     const isMoved = Boolean(data.path) && data.path !== existingProject.path;

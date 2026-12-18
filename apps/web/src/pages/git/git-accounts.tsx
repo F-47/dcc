@@ -34,7 +34,7 @@ function GitAccountsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <PageIntro
           icon={CircleUser}
           category="Version control"

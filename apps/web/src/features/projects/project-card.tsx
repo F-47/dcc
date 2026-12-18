@@ -6,6 +6,7 @@ import type { TGetProject } from "@dcc/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import ProjectGitAccountLabel from "@/components/project-git-account-label";
 import StackBadges from "@/components/stack-badges";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -96,7 +97,14 @@ function ProjectCard({ project }: Props) {
           </div>
 
           <div className="mt-5 space-y-2">
-            <h3 className="truncate font-semibold">{project.name}</h3>
+            <div className="flex items-center gap-2">
+              <h3 className="min-w-0 truncate font-semibold">{project.name}</h3>
+              {project.group && (
+                <Badge variant="outline" className="max-w-32 shrink-0 truncate">
+                  {project.group}
+                </Badge>
+              )}
+            </div>
 
             <p className="text-muted-foreground truncate text-xs" title={project.path}>
               {project.path}

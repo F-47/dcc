@@ -9,7 +9,7 @@ function DevServersPage() {
 
   return (
     <main className="space-y-4">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <PageIntro
           icon={Server}
           category="Development"
