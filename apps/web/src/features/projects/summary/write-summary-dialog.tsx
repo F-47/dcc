@@ -1,4 +1,4 @@
-import { Loader2 } from "lucide-react";
+import { Copy, Loader2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link } from "react-router";
 import {
@@ -19,6 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { copyText } from "@/utils/clipboard";
 
 const SECTION_LABELS: Record<TSummarySection, { label: string; description: string }> = {
   startHere: { label: "Start here", description: "The files to read first, and why." },
@@ -40,6 +41,7 @@ type Props = {
 function WriteSummaryDialog({ choice, hasSummary, isPending, onWrite, onClose }: Props) {
   const [sections, setSections] = useState<TSummarySection[]>(SUMMARY_SECTIONS);
   const submitRef = useRef<HTMLButtonElement>(null);
+  const prompt = toSummaryPrompt(sections);
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -91,16 +93,22 @@ function WriteSummaryDialog({ choice, hasSummary, isPending, onWrite, onClose }:
         <details className="min-w-0 rounded-lg border text-sm">
           <summary className="cursor-pointer px-3 py-2 font-medium">Show the prompt</summary>
           <div className="space-y-2 border-t p-3">
-            <p className="text-muted-foreground text-xs">
-              Read-only. It changes with the sections you pick. DCC also sends the format the answer must have and, for
-              some tools, extra limits on what they may read.
-            </p>
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-muted-foreground text-xs">
+                Read-only. It changes with the sections you pick. DCC also sends the format the answer must have and,
+                for some tools, extra limits on what they may read.
+              </p>
+              <Button variant="outline" size="sm" onClick={() => copyText(prompt, "Prompt copied")}>
+                <Copy />
+                Copy
+              </Button>
+            </div>
             <pre
               tabIndex={0}
               aria-label="Prompt"
               className="bg-muted/50 max-h-64 overflow-y-auto rounded-md p-3 text-xs leading-5 wrap-break-word whitespace-pre-wrap"
             >
-              {toSummaryPrompt(sections)}
+              {prompt}
             </pre>
           </div>
         </details>

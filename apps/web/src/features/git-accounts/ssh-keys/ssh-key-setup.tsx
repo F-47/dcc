@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";
 import { useForgetSshKey } from "@/services/git/git-ssh-keys";
+import { copyText } from "@/utils/clipboard";
 import DeleteSshKeyDialog from "./delete-ssh-key-dialog";
 import { findSshSettingsUrl, KEY_STATES } from "./ssh-key";
 import SshKeyCheck from "./ssh-key-check";
@@ -22,15 +23,6 @@ function SshKeySetup({ account, sshKey: { path, state, publicKey, isGenerated },
 
   const forgetMutation = useForgetSshKey();
   const isUsable = state === "ready" || state === "passphrase";
-
-  const handleCopy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.add({ title: "Public key copied", type: "success" });
-    } catch {
-      toast.add({ title: "Couldn't copy", description: "Select the key and copy it yourself.", type: "error" });
-    }
-  };
 
   const handleForget = () => {
     forgetMutation.mutate(account, {
@@ -65,7 +57,7 @@ function SshKeySetup({ account, sshKey: { path, state, publicKey, isGenerated },
           <p className="text-sm font-medium">1. Add the public key to {account.host}</p>
           <p className="bg-muted/50 rounded-md border p-2 font-mono text-xs break-all">{publicKey}</p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => handleCopy(publicKey)}>
+            <Button variant="outline" onClick={() => copyText(publicKey, "Public key copied")}>
               <Copy />
               Copy public key
             </Button>

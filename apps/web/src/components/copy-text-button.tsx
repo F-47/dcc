@@ -1,5 +1,5 @@
 import { Copy } from "lucide-react";
-import { toast } from "@/components/ui/toast";
+import { copyText } from "@/utils/clipboard";
 
 type Props = {
   text: string;
@@ -7,19 +7,10 @@ type Props = {
 };
 
 function CopyTextButton({ text, copiedTitle }: Props) {
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.add({ title: copiedTitle, type: "success" });
-    } catch {
-      toast.add({ title: "Couldn't copy", description: "Select the text and copy it yourself.", type: "error" });
-    }
-  };
-
   return (
     <button
       type="button"
-      onClick={handleCopy}
+      onClick={() => copyText(text, copiedTitle)}
       title="Copy"
       className="border-border bg-muted/50 hover:bg-muted text-foreground inline-flex max-w-full min-w-0 items-center gap-2 rounded-md border px-2 py-1 font-mono text-xs"
     >
