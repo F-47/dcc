@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";
 import { selectProjectFolder, useCreateProject, useUpdateProject } from "@/services/projects/projects";
+import ProjectGroupField from "./project-group-field";
 
 type Props = {
   project?: TGetProject;
@@ -29,6 +30,7 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
     defaultValues: {
       name: project?.name || "",
       path: project?.path || "",
+      group: project?.group ?? "",
     },
   });
 
@@ -94,6 +96,7 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
     form.reset({
       name: project?.name ?? "",
       path: project?.path ?? "",
+      group: project?.group ?? "",
     });
   }, [project, form]);
 
@@ -137,6 +140,14 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
 
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
+          )}
+        />
+
+        <Controller
+          name="group"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <ProjectGroupField value={field.value ?? ""} onChange={field.onChange} error={fieldState.error} />
           )}
         />
       </FieldGroup>

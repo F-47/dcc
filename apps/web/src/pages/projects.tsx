@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { Clock3, FolderGit2, FolderPlus, GitBranch, Plus, Search } from "lucide-react";
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import PageIntro from "@/components/page-intro";
 import EmptyState from "@/components/states/empty-state";
 import QueryFallback from "@/components/states/query-fallback";
@@ -18,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import ProjectCard from "@/features/projects/project-card";
 import ProjectForm from "@/features/projects/project-form";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { useGetProjects } from "@/services/projects/projects";
+import { useGetProjectGroups, useGetProjects } from "@/services/projects/projects";
 import { TONES } from "@/utils/tone";
 
 const PAGE_SIZE = 12;
@@ -28,14 +29,25 @@ function ProjectsPage() {
   const [searchInput, setSearchInput] = useState("");
   const [offset, setOffset] = useState(0);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const search = useDebouncedValue(searchInput.trim(), 300);
   const isSearching = search.length > 0;
+
+  const { data: groups = [], isSuccess: hasGroups } = useGetProjectGroups();
+  const groupParam = searchParams.get("group");
+  const group = groupParam && (!hasGroups || groups.some(({ name }) => name === groupParam)) ? groupParam : null;
+
+  const selectGroup = (name: string | null) => {
+    setSearchParams(name ? { group: name } : {});
+    setOffset(0);
+  };
 
   const projectsQuery = useGetProjects({
     limit: PAGE_SIZE,
     offset,
     ...(isSearching ? { search } : {}),
+    ...(group ? { group } : {}),
   });
   const response = projectsQuery.data;
 
@@ -96,11 +108,11 @@ function ProjectsPage() {
       <section className="space-y-5">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-foreground text-lg font-semibold">All projects</h2>
+            <h2 className="text-foreground text-lg font-semibold">{group ?? "All projects"}</h2>
             <p className="text-muted-foreground text-sm">
               {isSearching
                 ? `${totalProjects} ${totalProjects === 1 ? "project" : "projects"} match "${search}"`
-                : `${totalProjects} ${totalProjects === 1 ? "project" : "projects"} in your workspace`}
+                : `${totalProjects} ${totalProjects === 1 ? "project" : "projects"} ${group ? "in this group" : "in your workspace"}`}
             </p>
           </div>
 
@@ -118,12 +130,38 @@ function ProjectsPage() {
           </div>
         </div>
 
+        {groups.length > 0 && (
+          <div role="group" aria-label="Filter by group" className="flex flex-wrap gap-2">
+            <GroupChip label="All" isActive={!group} onClick={() => selectGroup(null)} />
+            {groups.map(({ name, count }) => (
+              <GroupChip
+                key={name}
+                label={name}
+                count={count}
+                isActive={group === name}
+                onClick={() => selectGroup(name)}
+              />
+            ))}
+          </div>
+        )}
+
         {projects.length === 0 ? (
           isSearching ? (
             <EmptyState
               icon={Search}
               title="No projects found"
               description={`No projects match "${search}". Try another search term.`}
+            />
+          ) : group ? (
+            <EmptyState
+              icon={FolderGit2}
+              title={`No projects in ${group}`}
+              description="Projects you put in this group will show up here."
+              action={
+                <Button variant="outline" onClick={() => selectGroup(null)}>
+                  Show all projects
+                </Button>
+              }
             />
           ) : (
             <EmptyState
@@ -176,6 +214,23 @@ function ProjectsPage() {
         )}
       </section>
     </div>
+  );
+}
+
+type TGroupChipProps = { label: string; count?: number; isActive: boolean; onClick: () => void };
+
+function GroupChip({ label, count, isActive, onClick }: TGroupChipProps) {
+  return (
+    <Button
+      variant={isActive ? "default" : "outline"}
+      size="sm"
+      aria-pressed={isActive}
+      className="max-w-48 rounded-full"
+      onClick={onClick}
+    >
+      <span className="truncate">{label}</span>
+      {count !== undefined && <span className="opacity-70">{count}</span>}
+    </Button>
   );
 }
 

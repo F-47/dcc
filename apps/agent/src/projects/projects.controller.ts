@@ -1,9 +1,9 @@
 import {
   type TCreateProjectPayload,
-  type TParsedPaginationQuery,
+  type TParsedProjectsQuery,
   type TUpdateProjectPayload,
   createProjectPayloadSchema,
-  paginationQuerySchema,
+  projectsQuerySchema,
   updateProjectPayloadSchema,
 } from '@dcc/shared';
 import {
@@ -44,8 +44,13 @@ export class ProjectsController {
   }
 
   @Get()
-  findAll(@ZodQuery(paginationQuerySchema) query: TParsedPaginationQuery) {
+  findAll(@ZodQuery(projectsQuerySchema) query: TParsedProjectsQuery) {
     return this.projectsService.findAll(query);
+  }
+
+  @Get('groups')
+  findGroups() {
+    return this.projectsService.findGroups();
   }
 
   @Get('recent')
