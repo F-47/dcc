@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { parseGitRemote } from './git-remote.parser.js';
 
 describe('parseGitRemote', () => {

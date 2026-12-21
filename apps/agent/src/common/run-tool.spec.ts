@@ -1,5 +1,4 @@
 import { execFileSync } from 'node:child_process';
-import { describe, expect, it } from 'vitest';
 import { shellQuote } from './run-tool.js';
 
 // Git runs a quoted command with its own shell, which on Windows is not on PATH.

@@ -4,7 +4,6 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { stat } from 'node:fs/promises';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GitCommands } from './git.commands.js';
 
 const mockedExecFile = vi.hoisted(() => vi.fn());

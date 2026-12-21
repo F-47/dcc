@@ -14,16 +14,6 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { promisify } from 'node:util';
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest';
 import type { GitAccountsService } from '../git-accounts/git-accounts.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { ProjectsService } from '../projects/projects.service.js';
