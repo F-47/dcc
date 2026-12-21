@@ -19,7 +19,8 @@
     "test:watch": "vitest --passWithNoTests",
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
-    "test:integration": "vitest run --config ./vitest.config.integration.ts"
+    "test:integration": "vitest run --config ./vitest.config.integration.ts",
+    "test:browser": "vitest run --config ./vitest.config.browser.ts"
   },
   "dependencies": {
     "@dcc/shared": "workspace:*",

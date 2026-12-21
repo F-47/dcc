@@ -28,6 +28,7 @@ check:
   script:
     - npm install --global "$(node -p 'require("./package.json").packageManager')"
     - pnpm install --frozen-lockfile --ignore-scripts --store-dir .pnpm-store
+    - pnpm rebuild better-sqlite3 node-pty
     - pnpm build:shared
     - pnpm -C apps/agent exec prisma generate
     - pnpm build:web
@@ -35,6 +36,9 @@ check:
     - pnpm -C apps/agent exec tsc --noEmit -p tsconfig.build.json
     - pnpm -C apps/agent exec eslint src --ignore-pattern "**/*.spec.ts"
     - pnpm -C apps/web test
+    - pnpm -C apps/agent test:integration
+    - pnpm -C apps/agent exec playwright install --with-deps chromium
+    - pnpm -C apps/agent test:browser
     # These specs fail for reasons listed in KNOWN-ISSUES.md.
     - pnpm -C apps/agent test --exclude "src/git/*.spec.ts" --exclude "src/git-ssh-keys/ssh-account.config.spec.ts"
 
