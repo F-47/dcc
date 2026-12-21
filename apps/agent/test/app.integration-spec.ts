@@ -1,32 +1,39 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
+import type { App } from 'supertest/types.js';
+import { TransformInterceptor } from '../src/common/interceptors/transform.interceptor.js';
+import { HealthModule } from '../src/health/health.module.js';
+import {
+  createIntegrationApp,
+  type TIntegrationApp,
+} from './helpers/integration-app.js';
 
-describe('Health (e2e)', () => {
+describe('Health (integration)', () => {
   let app: INestApplication<App>;
+  let testApp: TIntegrationApp | undefined;
 
   beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    app.setGlobalPrefix('api/v1');
-    await app.init();
+    testApp = await createIntegrationApp({
+      imports: [HealthModule],
+      configure: (application) =>
+        application.useGlobalInterceptors(new TransformInterceptor()),
+    });
+    app = testApp.app;
   });
 
-  it('/api/v1/health (GET)', () => {
+  it('/api/health (GET)', () => {
     return request(app.getHttpServer())
-      .get('/api/v1/health')
+      .get('/api/health')
       .expect(200)
       .expect((res) => {
-        expect((res.body as { status: string }).status).toBe('ok');
+        expect((res.body as { data: { status: string } }).data.status).toBe(
+          'ok',
+        );
       });
   });
 
   afterEach(async () => {
-    await app.close();
+    await testApp?.close();
+    testApp = undefined;
   });
 });
