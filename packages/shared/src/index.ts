@@ -27,3 +27,4 @@ export * from "./ai/workflows.js";
 export * from "./ai/mcp.js";
 export * from "./ai/permissions.js";
 export * from "./terminals.js";
+export * from "./env-files.js";
