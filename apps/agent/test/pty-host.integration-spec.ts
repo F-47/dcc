@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { spawn, type ChildProcess } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createConnection, type Socket } from 'node:net';
 import { isAbsolute, join, relative } from 'node:path';
@@ -12,7 +13,7 @@ import {
 } from '../src/agent-terminals/pty-host/protocol.js';
 
 describe('Terminal host reconnection (integration)', () => {
-  it('retains a real terminal and its output when the agent reconnects', async () => {
+  it('retains a real terminal and its output across authenticated reconnects', async () => {
     const testRoot = import.meta.dirname;
     const directory = await mkdtemp(join(testRoot, 'pty-host-fixture-'));
     const relativeDirectory = relative(testRoot, directory);
@@ -58,7 +59,6 @@ describe('Terminal host reconnection (integration)', () => {
         { timeout: 10000, interval: 100 },
       );
       onMessage<TPtyHostEvent>(connected!, (event) => events.push(event));
-      sendMessage(connected!, { type: 'hello', token });
       return connected!;
     };
 
@@ -93,6 +93,7 @@ describe('Terminal host reconnection (integration)', () => {
         windowsHide: true,
       });
       socket = await connect();
+      sendMessage(socket, { type: 'hello', token });
       const sessionId = randomUUID();
       const session = {
         id: sessionId,
@@ -118,6 +119,18 @@ describe('Terminal host reconnection (integration)', () => {
           rows: 30,
         },
       });
+
+      const untrusted = await connect();
+      try {
+        const disconnected = once(untrusted, 'close', {
+          signal: AbortSignal.timeout(5000),
+        });
+        sendMessage(untrusted, { type: 'hello', token: 'wrong-host-token' });
+        await disconnected;
+      } finally {
+        untrusted.destroy();
+      }
+
       sendMessage(socket, {
         type: 'write',
         sessionId,
@@ -137,6 +150,7 @@ describe('Terminal host reconnection (integration)', () => {
 
       socket.destroy();
       socket = await connect();
+      sendMessage(socket, { type: 'hello', token });
       const attached = await request({
         type: 'attach',
         requestId: 2,
