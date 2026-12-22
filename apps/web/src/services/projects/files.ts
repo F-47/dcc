@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type { TFileContent, TFileEntry, TFilePaths } from "@dcc/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
@@ -48,6 +48,14 @@ export function useGetFileContent(projectId: string, path: string | null) {
     queryFn: () => getFileContent(projectId, path!),
     enabled: Boolean(path),
   });
+}
+
+async function openFileFolder(projectId: string, path: string) {
+  await api.post(`/projects/${projectId}/files/open-folder`, { path });
+}
+
+export function useOpenFileFolder(projectId: string) {
+  return useMutation({ mutationFn: (path: string) => openFileFolder(projectId, path) });
 }
 
 function readAsDataUrl(blob: Blob): Promise<string> {

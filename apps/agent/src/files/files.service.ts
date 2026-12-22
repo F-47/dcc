@@ -12,7 +12,8 @@ import {
 } from '@nestjs/common';
 import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
-import { extname } from 'node:path';
+import { dirname, extname } from 'node:path';
+import { openInFileManager } from '../common/file-manager.js';
 import {
   resolveRepositoryDirectory,
   resolveRepositoryFile,
@@ -105,6 +106,13 @@ export class FilesService {
     }
 
     return { ...base, kind: 'text', text: bytes.toString('utf8') };
+  }
+
+  async openFolder(projectId: number, path: string): Promise<void> {
+    const root = await this.gitService.getProjectPath(projectId);
+    const file = await resolveRepositoryFile(root, path);
+
+    await openInFileManager(dirname(file.absolute));
   }
 
   async openImage(projectId: number, path: string): Promise<StreamableFile> {

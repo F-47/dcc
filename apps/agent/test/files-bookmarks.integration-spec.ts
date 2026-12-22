@@ -60,10 +60,18 @@ describe('Project files and bookmarks (integration)', () => {
         .post(`/api/projects/${projectId}/bookmarks`)
         .send({ path })
         .expect(400);
+      await request(app.getHttpServer())
+        .post(`/api/projects/${projectId}/files/open-folder`)
+        .send({ path })
+        .expect(400);
     }
     await request(app.getHttpServer())
       .get(filesUrl)
       .query({ path: 'missing.txt' })
+      .expect(404);
+    await request(app.getHttpServer())
+      .post(`/api/projects/${projectId}/files/open-folder`)
+      .send({ path: 'missing.txt' })
       .expect(404);
     const bookmarks = await request(app.getHttpServer())
       .get(`/api/projects/${projectId}/bookmarks`)
