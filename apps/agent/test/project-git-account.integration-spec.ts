@@ -1,29 +1,22 @@
 import type { TGitAccount, TGitAccountSource, TSshKeyCheck } from '@dcc/shared';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { execFile, spawn } from 'node:child_process';
-import {
-  chmod,
-  mkdir,
-  mkdtemp,
-  readFile,
-  rm,
-  writeFile,
-} from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { promisify } from 'node:util';
-import type { GitAccountsService } from '../git-accounts/git-accounts.service.js';
-import type { PrismaService } from '../prisma/prisma.service.js';
-import type { ProjectsService } from '../projects/projects.service.js';
-import { ProjectGitAccountService } from './project-git-account.service.js';
-import { GitConfigService } from '../git/git-config.service.js';
-import { GitConfigReleaseService } from '../git/git-config-release.service.js';
-import { GitRemotesService } from './git-remotes.service.js';
-import { GitCommands } from '../git/git.commands.js';
-import { GitService } from '../git/git.service.js';
-import type { GitSshKeysService } from '../git-ssh-keys/git-ssh-keys.service.js';
+import type { GitAccountsService } from '../src/git-accounts/git-accounts.service.js';
+import type { GitSshKeysService } from '../src/git-ssh-keys/git-ssh-keys.service.js';
+import { GitConfigReleaseService } from '../src/git/git-config-release.service.js';
+import { GitConfigService } from '../src/git/git-config.service.js';
+import { GitCommands } from '../src/git/git.commands.js';
+import { GitService } from '../src/git/git.service.js';
+import type { PrismaService } from '../src/prisma/prisma.service.js';
+import { GitRemotesService } from '../src/project-git-account/git-remotes.service.js';
+import { ProjectGitAccountService } from '../src/project-git-account/project-git-account.service.js';
+import type { ProjectsService } from '../src/projects/projects.service.js';
 
 const run = promisify(execFile);
 
@@ -43,7 +36,7 @@ case "$1 $2" in
 esac
 `;
 
-describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
+describe('ProjectGitAccountService (integration)', { timeout: 60_000 }, () => {
   const originalEnv = { ...process.env };
   const selections = new Map<
     number,
@@ -59,11 +52,13 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
   };
 
   let directory: string;
+  let template: string;
   let server: Server;
   let host: string;
   let authenticatedUsers: string[];
   let isPublic: boolean;
   let service: ProjectGitAccountService;
+  const gitCommands = new GitCommands();
 
   const pathOf = (projectId: number) => join(directory, `project-${projectId}`);
 
@@ -99,10 +94,15 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
   const setToken = (file: string, token: string) =>
     writeFile(join(directory, 'tokens', file), token);
 
+  const commit = (projectId: number) =>
+    git(projectId, 'commit', '--quiet', '--allow-empty', '-m', 'change');
+  const push = (projectId: number) =>
+    git(projectId, 'push', '--quiet', 'origin', 'HEAD:main');
+
   const commitAndPush = async (projectId: number) => {
     authenticatedUsers = [];
-    await git(projectId, 'commit', '--quiet', '--allow-empty', '-m', 'change');
-    await git(projectId, 'push', '--quiet', 'origin', 'HEAD:main');
+    await commit(projectId);
+    await push(projectId);
     await git(projectId, 'fetch', '--quiet', 'origin');
 
     return {
@@ -174,34 +174,22 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
       server.listen(0, '127.0.0.1', resolve);
     });
     host = `127.0.0.1:${(server.address() as AddressInfo).port}`;
-  });
-
-  afterAll(() => {
-    server.close();
-  });
-
-  beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dcc-git-account-'));
-    selections.clear();
-    accounts.clear();
-    authenticatedUsers = [];
-    isPublic = false;
-
-    for (const name of ['bin', 'tokens', 'server']) {
-      await mkdir(join(directory, name));
-    }
+    const seed = await mkdtemp(join(tmpdir(), 'dcc-git-account-template-'));
+    template = seed;
+    await Promise.all(
+      ['bin', 'tokens', 'server'].map((name) => mkdir(join(seed, name))),
+    );
 
     for (const [name, content] of [
       ['gh', FAKE_GH],
       ['glab', FAKE_GLAB],
     ]) {
-      await writeFile(join(directory, 'bin', name), content);
-      await chmod(join(directory, 'bin', name), 0o755);
+      await writeFile(join(seed, 'bin', name), content, { mode: 0o755 });
     }
 
     // A machine-wide helper that would authenticate every repository as the wrong user.
     await writeFile(
-      join(directory, 'gitconfig'),
+      join(seed, 'gitconfig'),
       [
         '[user]',
         '\tname = Global Name',
@@ -212,7 +200,56 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
       ].join('\n'),
     );
 
-    Object.assign(process.env, {
+    const env = {
+      ...originalEnv,
+      GIT_CONFIG_GLOBAL: join(seed, 'gitconfig'),
+      GIT_CONFIG_NOSYSTEM: '1',
+    };
+    await Promise.all([
+      ...['alice', 'bob'].map((user) =>
+        writeFile(join(seed, 'tokens', user), `token-${user}`),
+      ),
+      ...[PROJECT_A, PROJECT_B].map(async (projectId) => {
+        const bare = join(seed, 'server', `repo-${projectId}`);
+        const cwd = join(seed, `project-${projectId}`);
+        await run('git', ['init', '--quiet', '--bare', '--template=', bare], {
+          env,
+        });
+        await run('git', ['-C', bare, 'config', 'http.receivepack', 'true'], {
+          env,
+        });
+        await run('git', ['init', '--quiet', '--template=', cwd], { env });
+        await run(
+          'git',
+          ['remote', 'add', 'origin', `http://${host}/repo-${projectId}`],
+          { cwd, env },
+        );
+      }),
+    ]);
+  });
+
+  afterAll(async () => {
+    try {
+      if (server?.listening) {
+        await new Promise<void>((resolve, reject) => {
+          server.close((error) => (error ? reject(error) : resolve()));
+        });
+      }
+    } finally {
+      if (template) await rm(template, { recursive: true, force: true });
+    }
+  });
+
+  beforeEach(async () => {
+    directory = await mkdtemp(join(tmpdir(), 'dcc-git-account-'));
+    await cp(template, directory, { recursive: true });
+    selections.clear();
+    accounts.clear();
+    vi.resetAllMocks();
+    authenticatedUsers = [];
+    isPublic = false;
+
+    for (const [name, value] of Object.entries({
       PATH: `${join(directory, 'bin')}${delimiter}${originalEnv.PATH ?? ''}`,
       FAKE_TOKENS: join(directory, 'tokens').replaceAll('\\', '/'),
       GIT_CONFIG_GLOBAL: join(directory, 'gitconfig'),
@@ -220,29 +257,10 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
       GIT_TERMINAL_PROMPT: '0',
       GIT_ASKPASS: '',
       SSH_ASKPASS: '',
-    });
-
-    for (const user of ['alice', 'bob']) {
-      await setToken(user, `token-${user}`);
+    })) {
+      vi.stubEnv(name, value);
     }
 
-    for (const projectId of [PROJECT_A, PROJECT_B]) {
-      const bare = join(directory, 'server', `repo-${projectId}`);
-
-      await mkdir(pathOf(projectId));
-      await run('git', ['init', '--quiet', '--bare', bare]);
-      await run('git', ['-C', bare, 'config', 'http.receivepack', 'true']);
-      await git(projectId, 'init', '--quiet');
-      await git(
-        projectId,
-        'remote',
-        'add',
-        'origin',
-        `http://${host}/repo-${projectId}`,
-      );
-    }
-
-    const gitCommands = new GitCommands();
     const gitService = new GitService(
       {
         findOne: (id: number) => Promise.resolve({ id, path: pathOf(id) }),
@@ -294,7 +312,7 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
       },
     } as unknown as GitAccountsService;
 
-    sshKeys.findCommand.mockReset().mockResolvedValue(null);
+    sshKeys.findCommand.mockResolvedValue(null);
     const gitConfig = new GitConfigService(gitCommands);
 
     service = new ProjectGitAccountService(
@@ -310,7 +328,7 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
   });
 
   afterEach(async () => {
-    process.env = { ...originalEnv };
+    vi.unstubAllEnvs();
     await rm(directory, {
       recursive: true,
       force: true,
@@ -370,7 +388,9 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
 
     await setToken('glab-user', 'bob');
 
-    await expect(commitAndPush(PROJECT_A)).rejects.toThrow();
+    authenticatedUsers = [];
+    await commit(PROJECT_A);
+    await expect(push(PROJECT_A)).rejects.toThrow();
     expect(authenticatedUsers).toEqual([]);
   });
 
@@ -460,7 +480,8 @@ describe('ProjectGitAccountService', { timeout: 60_000 }, () => {
       await select(PROJECT_A, 'alice');
       await rm(join(directory, 'tokens', 'alice'));
 
-      await expect(commitAndPush(PROJECT_A)).rejects.toThrow();
+      await commit(PROJECT_A);
+      await expect(push(PROJECT_A)).rejects.toThrow();
       expect(authenticatedUsers).toEqual([]);
     });
 
