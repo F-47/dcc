@@ -6,7 +6,7 @@ import {
   isAccountConfigCurrent,
   writeAccountConfig,
 } from './ssh-account.config.js';
-import { findSshCommand, runSsh } from './ssh-client.js';
+import * as sshClient from './ssh-client.js';
 
 const ALICE = { host: 'git.test:8443', username: 'alice' };
 
@@ -25,13 +25,19 @@ Host *
 `;
 
 describe('SSH config of an account', { timeout: 60_000 }, () => {
-  const { HOME, USERPROFILE, GIT_CONFIG_GLOBAL } = process.env;
-
+  const runSsh = sshClient.runSsh;
   let home: string;
   let keyPath: string;
+  let userConfig: string;
 
-  const readOptions = async (host: string, args: string[] = []) => {
-    const { output } = await runSsh([...args, '-G', host]);
+  const readOptions = async (host: string, config: string) => {
+    const { isSuccess, output } = await runSsh([
+      '-F',
+      config.replaceAll('\\', '/'),
+      '-G',
+      host,
+    ]);
+    expect(isSuccess, output).toBe(true);
     const lines = output.split(/\r?\n/);
     const find = (name: string) =>
       lines
@@ -46,25 +52,46 @@ describe('SSH config of an account', { timeout: 60_000 }, () => {
     };
   };
 
-  const readOptionsOfAccount = (host: string) =>
-    readOptions(host, ['-F', accountConfigPath(ALICE).replaceAll('\\', '/')]);
+  const readOptionsOfAccount = async (host: string) => {
+    await writeAccountConfig(ALICE, keyPath);
+    const accountConfig = accountConfigPath(ALICE);
+    const generated = await readFile(accountConfig, 'utf8');
+    expect(generated.split('\n')).toContain('  Include ~/.ssh/config');
+    if (process.platform === 'win32') return readOptions(host, accountConfig);
+
+    const config = join(home, 'account.config');
+    // Default config discovery and Include can resolve different homes.
+    await writeFile(
+      config,
+      generated.replace(
+        '  Include ~/.ssh/config\n',
+        `  Include "${userConfig.replaceAll('\\', '/')}"\n`,
+      ),
+    );
+    return readOptions(host, config);
+  };
 
   beforeEach(async () => {
     home = await mkdtemp(join(tmpdir(), 'dcc ssh '));
-    process.env.HOME = home;
-    process.env.USERPROFILE = home;
-    process.env.GIT_CONFIG_GLOBAL = join(home, 'gitconfig');
+    const gitConfig = join(home, 'gitconfig');
+    vi.stubEnv('HOME', home);
+    vi.stubEnv('USERPROFILE', home);
+    vi.stubEnv('GIT_CONFIG_GLOBAL', gitConfig);
+    vi.stubEnv('GIT_SSH_COMMAND', undefined);
+    vi.stubEnv('GIT_SSH', undefined);
     keyPath = join(home, '.ssh', 'dcc', 'alice key');
+    userConfig = join(home, '.ssh', 'config');
     await mkdir(join(home, '.ssh'));
-    await writeFile(process.env.GIT_CONFIG_GLOBAL, '');
-    await writeFile(join(home, '.ssh', 'config'), USER_CONFIG);
-    await writeAccountConfig(ALICE, keyPath);
+    await writeFile(gitConfig, '');
+    await writeFile(userConfig, USER_CONFIG);
+    vi.spyOn(sshClient, 'runSsh').mockImplementation((args) =>
+      runSsh(['-F', userConfig.replaceAll('\\', '/'), ...args]),
+    );
   });
 
   afterEach(async () => {
-    restoreEnv('HOME', HOME);
-    restoreEnv('USERPROFILE', USERPROFILE);
-    restoreEnv('GIT_CONFIG_GLOBAL', GIT_CONFIG_GLOBAL);
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
     await rm(home, { recursive: true, force: true });
   });
 
@@ -80,24 +107,23 @@ describe('SSH config of an account', { timeout: 60_000 }, () => {
   it.each(['alias', 'other.test', 'unknown.test'])(
     'keeps the settings of the user for %s',
     async (host) => {
-      expect(await readOptionsOfAccount(host)).toEqual(await readOptions(host));
+      expect(await readOptionsOfAccount(host)).toEqual(
+        await readOptions(host, userConfig),
+      );
     },
   );
 
   it('leaves the config of the user as it is', async () => {
-    expect(await readFile(join(home, '.ssh', 'config'), 'utf8')).toBe(
-      USER_CONFIG,
-    );
+    await writeAccountConfig(ALICE, keyPath);
+    expect(await readFile(userConfig, 'utf8')).toBe(USER_CONFIG);
   });
 
   it('notices when the key or the way to the host changed', async () => {
+    await writeAccountConfig(ALICE, keyPath);
     expect(await isAccountConfigCurrent(ALICE, keyPath)).toBe(true);
     expect(await isAccountConfigCurrent(ALICE, `${keyPath}2`)).toBe(false);
 
-    await writeFile(
-      join(home, '.ssh', 'config'),
-      USER_CONFIG.replace('2222', '2223'),
-    );
+    await writeFile(userConfig, USER_CONFIG.replace('2222', '2223'));
     expect(await isAccountConfigCurrent(ALICE, keyPath)).toBe(false);
 
     await rm(accountConfigPath(ALICE));
@@ -119,7 +145,7 @@ describe('SSH config of an account', { timeout: 60_000 }, () => {
     ])('keeps using %s', async (command) => {
       await configure(command);
 
-      expect(await findSshCommand()).toBe(command);
+      expect(await sshClient.findSshCommand()).toBe(command);
     });
 
     it.each([
@@ -130,12 +156,9 @@ describe('SSH config of an account', { timeout: 60_000 }, () => {
     ])('does not take over %s', async (command) => {
       await configure(command);
 
-      await expect(findSshCommand()).rejects.toThrow('its own SSH command');
+      await expect(sshClient.findSshCommand()).rejects.toThrow(
+        'its own SSH command',
+      );
     });
   });
 });
-
-function restoreEnv(name: string, value: string | undefined) {
-  if (value === undefined) delete process.env[name];
-  else process.env[name] = value;
-}
