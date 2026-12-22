@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import { agentCoverage } from './vitest.coverage.js';
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -7,5 +8,6 @@ export default defineConfig({
     root: './',
     setupFiles: ['test/helpers/integration-setup.ts'],
     include: ['**/*.integration-spec.ts'],
+    coverage: { ...agentCoverage, reportsDirectory: 'coverage/integration' },
   },
 });
