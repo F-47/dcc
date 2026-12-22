@@ -7,7 +7,7 @@ import ArchitectureTab from "./architecture-tab";
 const draw = vi.hoisted(() => vi.fn());
 
 vi.mock("mermaid", () => ({ default: { initialize: vi.fn(), render: draw } }));
-vi.mock("@/providers/theme-provider", () => ({ useTheme: () => ({ theme: "dark" }) }));
+vi.mock("@/hooks/use-theme", () => ({ useTheme: () => ({ theme: "dark" }) }));
 
 const architecture = {
   parts: [{ name: "Web", kind: "app" as const, group: null, path: "apps/web", role: "Shows the shop." }],
