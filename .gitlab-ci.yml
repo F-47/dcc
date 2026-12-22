@@ -39,7 +39,7 @@ check:
     # Keep disposable SQLite databases off the runner's disk.
     - TMPDIR=/dev/shm pnpm -C apps/agent test:integration --maxWorkers=2
     - pnpm -C apps/agent exec playwright install --with-deps chromium
-    - pnpm -C apps/agent test:browser
+    - TMPDIR=/dev/shm pnpm -C apps/agent test:browser
     # These specs fail for reasons listed in KNOWN-ISSUES.md.
     - pnpm -C apps/agent test --exclude "src/git/*.spec.ts" --exclude "src/git-ssh-keys/ssh-account.config.spec.ts"
 
