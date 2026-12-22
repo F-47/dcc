@@ -1,8 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
-import { Test, TestingModule } from '@nestjs/testing';
-import { PrismaService } from '../prisma/prisma.service.js';
-import { GitConfigReleaseService } from '../git/git-config-release.service.js';
-import { ProjectMetadataService } from './project-metadata/project-metadata.service.js';
+import type { PrismaService } from '../prisma/prisma.service.js';
+import type { GitConfigReleaseService } from '../git/git-config-release.service.js';
+import type { ProjectMetadataService } from './project-metadata/project-metadata.service.js';
 import { ProjectsService } from './projects.service.js';
 
 describe('ProjectsService', () => {
@@ -12,28 +11,17 @@ describe('ProjectsService', () => {
   const save = vi.fn();
   const tx = {};
 
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.resetAllMocks();
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        ProjectsService,
-        {
-          provide: PrismaService,
-          useValue: {
-            project: { findUnique },
-            $transaction: (run: (client: object) => unknown) => run(tx),
-          },
-        },
-        { provide: ProjectMetadataService, useValue: { detect, save } },
-        { provide: GitConfigReleaseService, useValue: {} },
-      ],
-    }).compile();
-
-    service = module.get<ProjectsService>(ProjectsService);
-  });
-
-  it('should be defined', () => {
-    expect(service).toBeDefined();
+    const prisma = {
+      project: { findUnique },
+      $transaction: (run: (client: object) => unknown) => run(tx),
+    };
+    service = new ProjectsService(
+      prisma as unknown as PrismaService,
+      { detect, save } as unknown as ProjectMetadataService,
+      {} as GitConfigReleaseService,
+    );
   });
 
   describe('scan', () => {

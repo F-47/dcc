@@ -42,17 +42,19 @@ describe('resolveRepositoryFile', () => {
     ).rejects.toThrow('not inside the repository');
   });
 
-  it('refuses a link that points out of the repository', async (context) => {
-    try {
-      await symlink(join(base, 'secret.txt'), join(root, 'link.txt'));
-    } catch {
-      // Windows needs developer mode to create links.
-      context.skip();
-    }
-
-    await expect(resolveRepositoryFile(root, 'link.txt')).rejects.toThrow(
-      'not inside the repository',
+  it('refuses a link that points out of the repository', async () => {
+    const outside = join(base, 'outside');
+    await mkdir(outside);
+    await writeFile(join(outside, 'secret.txt'), '');
+    await symlink(
+      outside,
+      join(root, 'linked'),
+      process.platform === 'win32' ? 'junction' : 'dir',
     );
+
+    await expect(
+      resolveRepositoryFile(root, 'linked/secret.txt'),
+    ).rejects.toThrow('not inside the repository');
   });
 
   it.each(['missing.ts', 'src'])(

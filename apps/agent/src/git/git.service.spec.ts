@@ -3,7 +3,6 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { stat } from 'node:fs/promises';
 import { ProjectsService } from '../projects/projects.service.js';
 import { GitCommands } from './git.commands.js';
 import { GitService } from './git.service.js';
@@ -32,8 +31,6 @@ describe('GitService', () => {
     getStderr: vi.fn<(error: unknown) => string>(),
     ensureProjectDirectory: vi.fn<(path: string) => Promise<void>>(),
   };
-
-  const mockedStat = vi.mocked(stat);
 
   const projectPath = '/projects/test-project';
 
