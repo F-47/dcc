@@ -12,10 +12,14 @@ Run these from the repository root:
 | Build            | `pnpm build:agent`                                         |
 | Lint             | `pnpm -C apps/agent lint`                                  |
 | Test             | `pnpm -C apps/agent test`                                  |
+| Integration tests | `pnpm -C apps/agent test:integration`                     |
+| Browser tests     | `pnpm -C apps/agent test:browser`                         |
 | Apply migrations | `pnpm -C apps/agent exec prisma migrate deploy`            |
 | Create migration | `pnpm -C apps/agent exec prisma migrate dev --name <name>` |
 
 Some specs currently fail; see [KNOWN-ISSUES.md](../../KNOWN-ISSUES.md).
+
+Before running browser tests for the first time, install Chromium with `pnpm -C apps/agent exec playwright install chromium`. On Linux, install its system dependencies with `pnpm -C apps/agent exec playwright install-deps chromium` if needed.
 
 ## How a request is handled
 
