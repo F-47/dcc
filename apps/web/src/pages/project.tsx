@@ -8,6 +8,7 @@ import QueryFallback from "@/components/states/query-fallback";
 import { toast } from "@/components/ui/toast";
 import ProjectBookmarksSection from "@/features/bookmarks/project-bookmarks-section";
 import DockerPanel from "@/features/docker/docker-panel";
+import MissingFolderAlert from "@/features/projects/missing-folder-alert";
 import { describeApiError } from "@/services/api/axios";
 import { useGetProjectById, useScanProject } from "@/services/projects/projects";
 import { formatDate } from "@/utils/date";
@@ -59,6 +60,8 @@ function ProjectPage() {
           {scanMutation.isPending ? "Scanning..." : "Scan again"}
         </button>
       </div>
+
+      {project.folderMissing && <MissingFolderAlert project={project} />}
 
       {!metadata ? (
         <EmptyState

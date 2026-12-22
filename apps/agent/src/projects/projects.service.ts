@@ -14,6 +14,8 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { GitConfigReleaseService } from '../git/git-config-release.service.js';
 import { ProjectMetadataService } from './project-metadata/project-metadata.service.js';
 import { toFolderPickerException } from './folder-picker.errors.js';
+import { withFolderState } from './project-path.js';
+import { openInFileManager } from '../common/file-manager.js';
 import { readPackageJson } from '../common/package-json.js';
 
 const projectInclude = {
@@ -64,7 +66,7 @@ export class ProjectsService {
     ]);
 
     return {
-      items,
+      items: await Promise.all(items.map(withFolderState)),
       pagination: {
         limit,
         offset,
@@ -88,8 +90,8 @@ export class ProjectsService {
     }));
   }
 
-  findRecent(limit = 6) {
-    return this.prisma.project.findMany({
+  async findRecent(limit = 6) {
+    const projects = await this.prisma.project.findMany({
       where: {
         lastOpenedAt: { not: null },
       },
@@ -97,6 +99,8 @@ export class ProjectsService {
       take: limit,
       include: projectInclude,
     });
+
+    return Promise.all(projects.map(withFolderState));
   }
 
   async findOne(id: number) {
@@ -112,14 +116,24 @@ export class ProjectsService {
     return project;
   }
 
+  async openFolder(id: number): Promise<void> {
+    const project = await withFolderState(await this.findOne(id));
+    if (project.folderMissing) {
+      throw new NotFoundException(`The folder ${project.path} was not found`);
+    }
+    await openInFileManager(project.path);
+  }
+
   async markAsOpened(id: number) {
-    return this.prisma.project.update({
+    const project = await this.prisma.project.update({
       where: { id },
       data: {
         lastOpenedAt: new Date(),
       },
       include: projectInclude,
     });
+
+    return withFolderState(project);
   }
 
   // Nothing is saved when the folder can't be read, so the last result stays.
@@ -131,13 +145,13 @@ export class ProjectsService {
       this.projectMetadataService.save(id, stack, tx),
     );
 
-    return this.findOne(id);
+    return withFolderState(await this.findOne(id));
   }
 
   async create(data: TCreateProjectPayload) {
     const stack = await this.projectMetadataService.detect(data.path);
 
-    return this.prisma.$transaction(async (tx) => {
+    const created = await this.prisma.$transaction(async (tx) => {
       const project = await tx.project.create({
         data: {
           ...withBlankGroupCleared(data),
@@ -152,6 +166,8 @@ export class ProjectsService {
         include: projectInclude,
       });
     });
+
+    return withFolderState(created);
   }
 
   async update(id: number, changes: TUpdateProjectPayload) {
@@ -181,9 +197,11 @@ export class ProjectsService {
       });
     };
 
-    return isMoved
+    const updated = await (isMoved
       ? this.gitConfigRelease.release(existingProject, save)
-      : this.prisma.$transaction(save);
+      : this.prisma.$transaction(save));
+
+    return withFolderState(updated);
   }
 
   async remove(id: number) {

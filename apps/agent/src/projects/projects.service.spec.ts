@@ -33,7 +33,10 @@ describe('ProjectsService', () => {
         .mockResolvedValueOnce(scanned);
       detect.mockResolvedValue(stack);
 
-      await expect(service.scan(1)).resolves.toBe(scanned);
+      await expect(service.scan(1)).resolves.toEqual({
+        ...scanned,
+        folderMissing: true,
+      });
       expect(detect).toHaveBeenCalledWith('C:/app');
       expect(save).toHaveBeenCalledWith(1, stack, tx);
     });

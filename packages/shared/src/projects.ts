@@ -63,6 +63,7 @@ export type TGetProject = TProject & {
   metadata: TProjectMetadata | null;
   packages: TProjectPackage[];
   gitAccount: TGitAccountKey | null;
+  folderMissing: boolean;
 };
 
 export type TCreateProjectPayload = TProject;
