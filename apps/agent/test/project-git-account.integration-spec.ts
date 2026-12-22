@@ -4,7 +4,6 @@ import { execFile, spawn } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { promisify } from 'node:util';
 import type { GitAccountsService } from '../src/git-accounts/git-accounts.service.js';
@@ -20,6 +19,8 @@ import type { ProjectsService } from '../src/projects/projects.service.js';
 
 const run = promisify(execFile);
 
+// CI points TMPDIR at /dev/shm, which is mounted noexec, and the fake gh and glab must run.
+const SCRATCH_ROOT = join(process.cwd(), 'node_modules', '.cache');
 const PROJECT_A = 1;
 const PROJECT_B = 2;
 
@@ -174,7 +175,8 @@ describe('ProjectGitAccountService (integration)', { timeout: 60_000 }, () => {
       server.listen(0, '127.0.0.1', resolve);
     });
     host = `127.0.0.1:${(server.address() as AddressInfo).port}`;
-    const seed = await mkdtemp(join(tmpdir(), 'dcc-git-account-template-'));
+    await mkdir(SCRATCH_ROOT, { recursive: true });
+    const seed = await mkdtemp(join(SCRATCH_ROOT, 'dcc-git-account-template-'));
     template = seed;
     await Promise.all(
       ['bin', 'tokens', 'server'].map((name) => mkdir(join(seed, name))),
@@ -241,7 +243,7 @@ describe('ProjectGitAccountService (integration)', { timeout: 60_000 }, () => {
   });
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dcc-git-account-'));
+    directory = await mkdtemp(join(SCRATCH_ROOT, 'dcc-git-account-'));
     await cp(template, directory, { recursive: true });
     selections.clear();
     accounts.clear();
