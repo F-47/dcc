@@ -36,7 +36,7 @@ check:
     - pnpm -C apps/agent exec tsc --noEmit -p tsconfig.build.json
     - pnpm -C apps/agent exec eslint src --ignore-pattern "**/*.spec.ts"
     - pnpm -C apps/web test
-    - pnpm -C apps/agent test:integration
+    - pnpm -C apps/agent test:integration --maxWorkers=2
     - pnpm -C apps/agent exec playwright install --with-deps chromium
     - pnpm -C apps/agent test:browser
     # These specs fail for reasons listed in KNOWN-ISSUES.md.
