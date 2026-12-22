@@ -1,11 +1,23 @@
 import {
   envFileQuerySchema,
   envValueQuerySchema,
+  setEnvValuePayloadSchema,
   type TEnvFileQuery,
   type TEnvValueQuery,
+  type TSetEnvValuePayload,
 } from '@dcc/shared';
-import { Controller, Get, Header, Param, ParseIntPipe } from '@nestjs/common';
-import { ZodQuery } from '../common/decorators/zod-validation.decorator.js';
+import {
+  Controller,
+  Get,
+  Header,
+  Param,
+  ParseIntPipe,
+  Put,
+} from '@nestjs/common';
+import {
+  ZodBody,
+  ZodQuery,
+} from '../common/decorators/zod-validation.decorator.js';
 import { EnvFilesService } from './env-files.service.js';
 
 @Controller('projects/:projectId/env-files')
@@ -33,5 +45,14 @@ export class EnvFilesController {
     @ZodQuery(envValueQuerySchema) { path, key }: TEnvValueQuery,
   ) {
     return this.envFilesService.readValue(projectId, path, key);
+  }
+
+  @Put('value')
+  setValue(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @ZodBody(setEnvValuePayloadSchema)
+    { path, key, value }: TSetEnvValuePayload,
+  ) {
+    return this.envFilesService.setValue(projectId, path, key, value);
   }
 }

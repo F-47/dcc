@@ -1,11 +1,12 @@
 import { cn } from "cn";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { describeApiError } from "@/services/api/axios";
 import { useGetEnvValue } from "@/services/projects/env-files";
 import { STATE_TONES } from "@/utils/tone";
+import EnvValueForm from "./env-value-form";
 
 export type TEnvKeyStatus = "set" | "empty" | "missing";
 
@@ -18,7 +19,9 @@ type Props = {
 
 function EnvKeyRow({ projectId, path, name, status }: Props) {
   const [isRevealed, setIsRevealed] = useState(false);
-  const valueQuery = useGetEnvValue(projectId, path, name, status === "set" && isRevealed);
+  const [isEditing, setIsEditing] = useState(false);
+  const valueQuery = useGetEnvValue(projectId, path, name, status === "set" && (isRevealed || isEditing));
+  const isValueReady = status !== "set" || valueQuery.isSuccess;
 
   return (
     <tr className="hover:bg-accent/40 transition-colors">
@@ -41,20 +44,55 @@ function EnvKeyRow({ projectId, path, name, status }: Props) {
       </td>
 
       <td className="py-2.5 pr-4 align-middle">
-        <ValueText status={status} isShown={isRevealed} valueQuery={valueQuery} />
+        {isEditing && isValueReady ? (
+          <EnvValueForm
+            projectId={projectId}
+            path={path}
+            envKey={name}
+            value={valueQuery.data ?? ""}
+            onDone={() => setIsEditing(false)}
+          />
+        ) : (
+          <ValueText status={status} isShown={isRevealed || isEditing} valueQuery={valueQuery} />
+        )}
       </td>
 
       <td className="py-2.5 pr-5 text-right align-middle">
-        {status === "set" && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="text-muted-foreground hover:text-primary"
-            aria-label={isRevealed ? `Hide ${name}` : `Show ${name}`}
-            onClick={() => setIsRevealed((revealed) => !revealed)}
-          >
-            {isRevealed ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-          </Button>
+        {!isEditing && (
+          <div className="flex justify-end gap-1">
+            {status === "set" && (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="text-muted-foreground hover:text-primary"
+                aria-label={isRevealed ? `Hide ${name}` : `Show ${name}`}
+                onClick={() => setIsRevealed((revealed) => !revealed)}
+              >
+                {isRevealed ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </Button>
+            )}
+            {status === "missing" ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsEditing(true)}
+                aria-label={`Add value for ${name}`}
+              >
+                <Plus />
+                Add value
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="text-muted-foreground hover:text-primary"
+                aria-label={`Edit ${name}`}
+                onClick={() => setIsEditing(true)}
+              >
+                <Pencil className="size-4" />
+              </Button>
+            )}
+          </div>
         )}
       </td>
     </tr>
