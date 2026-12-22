@@ -75,7 +75,11 @@ function CodeLines({ text, path, selected, onSelectLine, markedLines, onToggleMa
             </button>
             <code className="pr-6">
               {tokens.map((token, tokenIndex) => (
-                <span key={tokenIndex} className="text-(--shiki-light) dark:text-(--shiki-dark)" style={token.style}>
+                <span
+                  key={tokenIndex}
+                  className="[font-weight:var(--shiki-light-font-weight)] text-(--shiki-light) [font-style:var(--shiki-light-font-style)] [text-decoration:var(--shiki-light-text-decoration)] dark:[font-weight:var(--shiki-dark-font-weight)] dark:text-(--shiki-dark) dark:[font-style:var(--shiki-dark-font-style)] dark:[text-decoration:var(--shiki-dark-text-decoration)]"
+                  style={token.style}
+                >
                   {token.content}
                 </span>
               ))}
