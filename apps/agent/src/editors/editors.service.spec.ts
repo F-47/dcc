@@ -3,7 +3,6 @@ import { NotFoundException } from '@nestjs/common';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GitCommands } from '../git/git.commands.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { launchDetached, launchEditor } from './editor-launch.js';

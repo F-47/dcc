@@ -4,7 +4,6 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { stat } from 'node:fs/promises';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProjectsService } from '../projects/projects.service.js';
 import { GitCommands } from './git.commands.js';
 import { GitService } from './git.service.js';

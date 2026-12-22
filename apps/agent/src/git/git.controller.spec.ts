@@ -1,4 +1,3 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Test, type TestingModule } from '@nestjs/testing';
 import type { TGitCommitsQuery } from '@dcc/shared';
 import { GitController } from './git.controller.js';

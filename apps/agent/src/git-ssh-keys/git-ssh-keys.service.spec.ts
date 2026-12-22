@@ -14,7 +14,6 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { GitAccountsService } from '../git-accounts/git-accounts.service.js';
 import { GitCommands } from '../git/git.commands.js';
 import { GitConfigService } from '../git/git-config.service.js';

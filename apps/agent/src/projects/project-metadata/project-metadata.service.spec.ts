@@ -2,7 +2,6 @@ import { BadRequestException } from '@nestjs/common';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
 import { ProjectMetadataService } from './project-metadata.service.js';
 
 type TFixture = Record<string, string>;
