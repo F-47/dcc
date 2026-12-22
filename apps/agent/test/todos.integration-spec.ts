@@ -6,6 +6,7 @@ import type { App } from 'supertest/types.js';
 import { AgentTerminalsService } from '../src/agent-terminals/agent-terminals.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { ProjectsModule } from '../src/projects/projects.module.js';
+import * as issueClis from '../src/todos/issue-clis.js';
 import type { TIssueCli, TRemoteIssue } from '../src/todos/issue-clis.js';
 import { TodoIssuesService } from '../src/todos/todo-issues.service.js';
 import { TodosModule } from '../src/todos/todos.module.js';
@@ -29,6 +30,7 @@ describe('Project todos (integration)', () => {
   });
 
   afterEach(async () => {
+    vi.restoreAllMocks();
     await testApp?.close();
     testApp = undefined;
     app = undefined;
@@ -42,6 +44,44 @@ describe('Project todos (integration)', () => {
       .send({ name, path })
       .expect(201);
     return (response.body as { id: number }).id;
+  }
+
+  async function linkIssue() {
+    const projectId = await createProject('Project');
+    const http = request(app!.getHttpServer());
+    const prisma = app!.get(PrismaService);
+    const issue: TRemoteIssue = {
+      title: 'Original title',
+      description: '',
+      url: 'https://github.com/example/repo/issues/1',
+      isClosed: false,
+      updatedAt: new Date(0),
+      closedAt: null,
+      dueDate: undefined,
+    };
+    const todo = await prisma.projectTodo.create({
+      data: {
+        projectId,
+        title: issue.title,
+        issueUrl: issue.url,
+      },
+    });
+    const update = vi.fn<TIssueCli['update']>().mockResolvedValue(undefined);
+    const cli: TIssueCli = {
+      source: 'GitHub CLI',
+      update,
+      get: () => Promise.resolve(issue),
+      listAssigned: () => Promise.resolve([issue]),
+      create: vi.fn(),
+    };
+    vi.spyOn(issueClis, 'findSignedInCli').mockResolvedValue(cli);
+    vi.spyOn(app!.get(TodoIssuesService), 'findRepository').mockResolvedValue({
+      cli,
+      host: 'github.com',
+      repository: 'example/repo',
+    });
+    const url = `/api/projects/${projectId}/todos`;
+    return { http, prisma, todo, url, update };
   }
 
   it('creates, completes, reopens, and deletes a todo', async () => {
@@ -204,7 +244,10 @@ describe('Project todos (integration)', () => {
     const cli: TIssueCli = {
       source: 'GitHub CLI',
       create: vi.fn().mockResolvedValue(issueUrl),
-      listAssigned: vi.fn().mockResolvedValue([remote]),
+      listAssigned: vi
+        .fn<TIssueCli['listAssigned']>()
+        .mockRejectedValueOnce(new Error('CLI unavailable'))
+        .mockResolvedValue([remote]),
       get: vi.fn(),
       update: vi.fn(),
     };
@@ -226,6 +269,11 @@ describe('Project todos (integration)', () => {
       { host: 'github.com', repository: 'example/repo' },
       { title: 'Local todo', description: 'Details', dueDate: null },
     );
+    await request(app!.getHttpServer()).post(`${url}/sync-issues`).expect(502);
+    expect(
+      await app!.get(PrismaService).projectTodo.count({ where: { projectId } }),
+    ).toBe(1);
+
     const synced = await request(app!.getHttpServer())
       .post(`${url}/sync-issues`)
       .expect(201);
@@ -238,8 +286,64 @@ describe('Project todos (integration)', () => {
     );
   });
 
+  it('preserves a local edit when the issue update fails and retries it during sync', async () => {
+    const { http, todo, url, update } = await linkIssue();
+    update.mockRejectedValueOnce(new Error('Issue service is unavailable'));
+
+    const edited = await http
+      .patch(`${url}/${todo.id}`)
+      .send({ title: 'Local edit' })
+      .expect(200);
+    expect(edited.body).toMatchObject({
+      title: 'Local edit',
+      issueSyncPending: true,
+      issueWarning: expect.stringContaining('DCC will try again') as string,
+    });
+
+    await http.post(`${url}/sync-issues`).expect(201, { added: 0, updated: 1 });
+    expect(update).toHaveBeenCalledTimes(2);
+    expect(update).toHaveBeenLastCalledWith(
+      { host: 'github.com', repository: 'example/repo', number: '1' },
+      { title: 'Local edit' },
+    );
+    const saved = await http.get(`${url}/${todo.id}`).expect(200);
+    expect(saved.body).toMatchObject({
+      title: 'Local edit',
+      issueSyncPending: false,
+    });
+  });
+
+  it('retains a todo when closing its issue fails and never reimports it after a successful dismissal', async () => {
+    const { http, prisma, todo, url, update } = await linkIssue();
+    update.mockRejectedValueOnce(new Error('Issue service is unavailable'));
+
+    await http
+      .delete(`${url}/${todo.id}`)
+      .query({ closeIssue: 'true' })
+      .expect(502);
+    await http.get(`${url}/${todo.id}`).expect(200);
+    expect(await prisma.dismissedIssue.count()).toBe(0);
+
+    await http
+      .delete(`${url}/${todo.id}`)
+      .query({ closeIssue: 'true' })
+      .expect(200);
+    expect(update).toHaveBeenLastCalledWith(
+      { host: 'github.com', repository: 'example/repo', number: '1' },
+      { isClosed: true },
+    );
+    await http.post(`${url}/sync-issues`).expect(201, { added: 0, updated: 0 });
+    await http.get(url).expect(200, []);
+    expect(
+      await prisma.dismissedIssue.count({
+        where: { projectId: todo.projectId, url: todo.issueUrl! },
+      }),
+    ).toBe(1);
+  });
+
   it('sends only selected open todos from the project to an AI terminal', async () => {
     const projectId = await createProject('Project');
+    const otherProjectId = await createProject('Other project');
     const url = `/api/projects/${projectId}/todos`;
     const open = await request(app!.getHttpServer())
       .post(url)
@@ -251,6 +355,11 @@ describe('Project todos (integration)', () => {
       .expect(201);
     const openId = (open.body as { id: number }).id;
     const doneId = (done.body as { id: number }).id;
+    const other = await request(app!.getHttpServer())
+      .post(`/api/projects/${otherProjectId}/todos`)
+      .send({ title: 'Other project task' })
+      .expect(201);
+    const otherId = (other.body as { id: number }).id;
     await request(app!.getHttpServer())
       .patch(`${url}/${doneId}/completion`)
       .send({ isCompleted: true })
@@ -271,7 +380,11 @@ describe('Project todos (integration)', () => {
 
     await request(app!.getHttpServer())
       .post(`${url}/give-to-ai`)
-      .send({ tool: 'claude-code', model: null, todoIds: [openId, doneId] })
+      .send({
+        tool: 'claude-code',
+        model: null,
+        todoIds: [openId, doneId, otherId],
+      })
       .expect(201);
     expect(start).toHaveBeenCalledOnce();
     const [sentProject, choice, task] = start.mock.calls[0];
@@ -280,10 +393,19 @@ describe('Project todos (integration)', () => {
     expect(task).toContain('Open task');
     expect(task).toContain('Add details');
     expect(task).not.toContain('Finished task');
+    expect(task).not.toContain('Other project task');
     await request(app!.getHttpServer())
       .post(`${url}/give-to-ai`)
-      .send({ tool: 'claude-code', model: null, todoIds: [doneId] })
+      .send({ tool: 'claude-code', model: null, todoIds: [doneId, otherId] })
       .expect(404);
+    await request(app!.getHttpServer())
+      .post(`${url}/give-to-ai`)
+      .send({
+        tool: 'claude-code',
+        model: null,
+        todoIds: Array<number>(101).fill(openId),
+      })
+      .expect(400);
     expect(start).toHaveBeenCalledOnce();
   });
 });

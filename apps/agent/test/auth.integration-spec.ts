@@ -1,5 +1,6 @@
 import { Logger, type INestApplication } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { createHash } from 'node:crypto';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AuthGuard } from '../src/auth/auth.guard.js';
@@ -52,14 +53,38 @@ describe('Authentication (integration)', () => {
       .expect(201);
     const { token } = paired.body as { token: string };
     expect(token).toEqual(expect.any(String));
+    const saved = await app!.get(PrismaService).agentSession.findMany();
+    expect(saved.map(({ tokenHash }) => tokenHash)).toEqual([
+      createHash('sha256').update(token).digest('hex'),
+    ]);
+
+    await request(app!.getHttpServer())
+      .get('/api/auth/me')
+      .set('Authorization', `Basic ${token}`)
+      .expect(401);
 
     const authenticated = await request(app!.getHttpServer())
       .get('/api/auth/me')
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
-    expect(authenticated.body).toMatchObject({
-      id: expect.any(String) as string,
+    expect(authenticated.body).toEqual({
+      id: saved[0].id,
+      createdAt: saved[0].createdAt.toISOString(),
+      expiresAt: saved[0].expiresAt.toISOString(),
     });
+  });
+
+  it('rejects malformed pairing requests without consuming a valid code', async () => {
+    const http = request(app!.getHttpServer());
+
+    await http.post('/api/auth/pair').send({ code: '12345' }).expect(400);
+    await http
+      .post('/api/auth/pair')
+      .send({ code: pairingCode, extra: true })
+      .expect(400);
+    expect(await app!.get(PrismaService).agentSession.count()).toBe(0);
+
+    await http.post('/api/auth/pair').send({ code: pairingCode }).expect(201);
   });
 
   it('rejects an incorrect pairing code and prevents a valid code from being reused', async () => {
@@ -82,7 +107,15 @@ describe('Authentication (integration)', () => {
     expect(await app!.get(PrismaService).agentSession.count()).toBe(1);
   });
 
-  it('invalidates a session after logout', async () => {
+  it('logs out only the requesting session', async () => {
+    const prisma = app!.get(PrismaService);
+    const otherToken = 'another-client-session-token';
+    const otherSession = await prisma.agentSession.create({
+      data: {
+        tokenHash: createHash('sha256').update(otherToken).digest('hex'),
+        expiresAt: new Date(Date.now() + 60_000),
+      },
+    });
     const paired = await request(app!.getHttpServer())
       .post('/api/auth/pair')
       .send({ code: pairingCode })
@@ -101,7 +134,12 @@ describe('Authentication (integration)', () => {
       .get('/api/auth/me')
       .set('Authorization', authorization)
       .expect(401);
-    expect(await app!.get(PrismaService).agentSession.count()).toBe(0);
+    const remaining = await request(app!.getHttpServer())
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${otherToken}`)
+      .expect(200);
+    expect(remaining.body).toMatchObject({ id: otherSession.id });
+    expect(await prisma.agentSession.count()).toBe(1);
   });
 
   it('rejects and removes an expired session', async () => {
