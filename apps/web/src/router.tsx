@@ -267,6 +267,13 @@ export const router = createBrowserRouter([
                 },
               },
               {
+                path: "environment",
+                lazy: lazyPage(() => import("./pages/environment")),
+                handle: {
+                  title: "Environment",
+                },
+              },
+              {
                 path: "tests",
                 lazy: lazyPage(() => import("./pages/tests")),
                 handle: {
