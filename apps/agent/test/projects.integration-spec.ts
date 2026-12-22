@@ -168,6 +168,41 @@ describe('Projects (integration)', () => {
     expect(saved.body).toMatchObject({ metadata: { packageManager: 'pnpm' } });
   });
 
+  it('flags a project whose folder is gone until it is moved to a new one', async () => {
+    const original = join(directory, 'moved-away');
+    const destination = join(directory, 'new-home');
+    await mkdir(original);
+    const created = await request(app!.getHttpServer())
+      .post('/api/projects')
+      .send({ name: 'Project', path: original })
+      .expect(201);
+    const { id } = created.body as { id: number };
+    expect(created.body).toMatchObject({ folderMissing: false });
+
+    await rm(original, { recursive: true });
+    const detail = await request(app!.getHttpServer())
+      .get(`/api/projects/${id}`)
+      .expect(200);
+    expect(detail.body).toMatchObject({ folderMissing: true });
+    await request(app!.getHttpServer())
+      .post(`/api/projects/${id}/open-folder`)
+      .expect(404);
+    const list = await request(app!.getHttpServer())
+      .get('/api/projects')
+      .expect(200);
+    expect(list.body).toMatchObject({ items: [{ id, folderMissing: true }] });
+
+    await mkdir(destination);
+    const moved = await request(app!.getHttpServer())
+      .patch(`/api/projects/${id}`)
+      .send({ path: destination })
+      .expect(200);
+    expect(moved.body).toMatchObject({
+      path: destination,
+      folderMissing: false,
+    });
+  });
+
   it('moves a project to a valid folder and scans its new metadata', async () => {
     const original = join(directory, 'original');
     const destination = join(directory, 'destination');
@@ -271,5 +306,28 @@ describe('Projects (integration)', () => {
       items: [{ name: 'Gamma' }],
       pagination: { total: 1 },
     });
+  });
+
+  it('accepts the maximum page size and reports invalid paging fields', async () => {
+    const http = request(app!.getHttpServer());
+
+    const maximum = await http
+      .get('/api/projects')
+      .query({ limit: 100 })
+      .expect(200);
+    expect(maximum.body).toMatchObject({
+      pagination: { limit: 100, offset: 0 },
+    });
+
+    const invalid = await http
+      .get('/api/projects')
+      .query({ limit: 101, offset: -1 })
+      .expect(400);
+    expect(invalid.body).toMatchObject({ data: null });
+    const { message } = invalid.body as { message: string[] };
+    expect(message).toEqual([
+      expect.stringMatching(/^limit: /),
+      expect.stringMatching(/^offset: /),
+    ]);
   });
 });

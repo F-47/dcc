@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { FolderGit2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { FolderGit2, FolderOpen, FolderSearch, MoreHorizontal, Pencil, Trash2, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import type { TGetProject } from "@dcc/shared";
@@ -18,10 +18,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";
-import { useDeleteProject } from "@/services/projects/projects";
+import { useDeleteProject, useOpenProjectFolder } from "@/services/projects/projects";
 import { formatRelativeTime } from "@/utils/date";
 import { getProjectTone } from "@/utils/tone";
 import ProjectForm from "./project-form";
+import { useProjectRelocation } from "./use-project-relocation";
 
 type Props = {
   project: TGetProject;
@@ -32,6 +33,18 @@ function ProjectCard({ project }: Props) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const deleteProjectMutation = useDeleteProject();
+  const { relocate, isRelocating } = useProjectRelocation(project);
+  const openFolderMutation = useOpenProjectFolder();
+
+  const handleOpenFolder = () =>
+    openFolderMutation.mutate(project.id, {
+      onError: (error) =>
+        toast.add({
+          title: "Couldn't open the folder",
+          description: describeApiError(error, "Something went wrong"),
+          type: "error",
+        }),
+    });
 
   const handleDeleteProject = () => {
     deleteProjectMutation.mutate(String(project.id), {
@@ -82,7 +95,19 @@ function ProjectCard({ project }: Props) {
                 }
               />
 
-              <DropdownMenuContent align="end" className="w-40">
+              <DropdownMenuContent align="end" className="w-48">
+                {project.folderMissing ? (
+                  <DropdownMenuItem onClick={relocate} disabled={isRelocating}>
+                    <FolderSearch className="size-4" />
+                    Choose new location
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem onClick={handleOpenFolder}>
+                    <FolderOpen className="size-4" />
+                    Go to folder
+                  </DropdownMenuItem>
+                )}
+
                 <DropdownMenuItem onClick={() => setIsEditOpen(true)}>
                   <Pencil className="size-4" />
                   Edit project
@@ -109,6 +134,16 @@ function ProjectCard({ project }: Props) {
             <p className="text-muted-foreground truncate text-xs" title={project.path}>
               {project.path}
             </p>
+
+            {project.folderMissing && (
+              <Badge
+                variant="outline"
+                className="border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+              >
+                <TriangleAlert className="size-3" />
+                Folder missing
+              </Badge>
+            )}
 
             <StackBadges stack={project.metadata} maxItems={3} />
           </div>

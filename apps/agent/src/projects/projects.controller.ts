@@ -21,6 +21,7 @@ import {
   ZodBody,
   ZodQuery,
 } from '../common/decorators/zod-validation.decorator.js';
+import { withFolderState } from './project-path.js';
 import { ProjectsService } from './projects.service.js';
 
 @Controller('projects')
@@ -64,13 +65,18 @@ export class ProjectsController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.projectsService.findOne(id);
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    return withFolderState(await this.projectsService.findOne(id));
   }
 
   @Post(':id/open')
   markAsOpened(@Param('id', ParseIntPipe) id: number) {
     return this.projectsService.markAsOpened(id);
+  }
+
+  @Post(':id/open-folder')
+  openFolder(@Param('id', ParseIntPipe) id: number) {
+    return this.projectsService.openFolder(id);
   }
 
   @Post(':id/scan')

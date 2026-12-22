@@ -175,7 +175,15 @@ export function useDeleteProject() {
   });
 }
 
-export async function selectProjectFolder(signal: AbortSignal) {
+async function openProjectFolder(id: number) {
+  await api.post(`/projects/${id}/open-folder`);
+}
+
+export function useOpenProjectFolder() {
+  return useMutation({ mutationFn: openProjectFolder });
+}
+
+export async function selectProjectFolder(signal?: AbortSignal) {
   const response = await api.post<TApiEnvelope<string | null>>("/projects/select-folder", {}, { timeout: 0, signal });
   return response.data.data;
 }
