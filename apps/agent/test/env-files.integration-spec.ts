@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import request from 'supertest';
 import { EnvFilesModule } from '../src/env-files/env-files.module.js';
@@ -107,6 +107,27 @@ describe('Project .env files (integration)', () => {
     await request(testApp!.app.getHttpServer())
       .get(valueUrl)
       .query({ path: '../.env', key: 'OUTSIDE' })
+      .expect(400);
+  });
+
+  it('edits a value and adds a missing key while keeping the rest of the file', async () => {
+    const valueUrl = `/api/projects/${projectId}/env-files/value`;
+    await request(testApp!.app.getHttpServer())
+      .put(valueUrl)
+      .send({ path: '.env', key: 'DB_URL', value: 'postgres://new' })
+      .expect(200);
+    const added = await request(testApp!.app.getHttpServer())
+      .put(valueUrl)
+      .send({ path: '.env', key: 'API_KEY', value: 'has spaces' })
+      .expect(200);
+
+    expect(added.body).toMatchObject({ path: '.env', missingKeys: [] });
+    expect(await readFile(join(projectPath, '.env'), 'utf8')).toBe(
+      "# Local settings\nDB_URL=postgres://new\nEMPTY=\nAPI_KEY='has spaces'\n",
+    );
+    await request(testApp!.app.getHttpServer())
+      .put(valueUrl)
+      .send({ path: '.env', key: '1BAD', value: 'x' })
       .expect(400);
   });
 });

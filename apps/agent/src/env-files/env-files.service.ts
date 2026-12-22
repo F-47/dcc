@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { parse } from 'dotenv';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { isMissingPath, nullIfMissing } from '../common/file-checks.js';
 import {
@@ -13,7 +13,11 @@ import {
   type TRepositoryFile,
 } from '../common/repository-file.js';
 import { ProjectsService } from '../projects/projects.service.js';
-import { ENV_EXAMPLE_NAMES, isEnvFileName } from './env-file-text.js';
+import {
+  ENV_EXAMPLE_NAMES,
+  isEnvFileName,
+  setEnvValue,
+} from './env-file-text.js';
 
 @Injectable()
 export class EnvFilesService {
@@ -52,6 +56,23 @@ export class EnvFilesService {
     }
 
     return { value: values[key] };
+  }
+
+  async setValue(
+    projectId: number,
+    path: string,
+    key: string,
+    value: string,
+  ): Promise<TEnvFile> {
+    const { path: root } = await this.projectsService.findOne(projectId);
+    const file = await resolveEnvFile(root, path);
+    const text = await readFile(file.absolute, 'utf8');
+    await writeFile(file.absolute, setEnvValue(text, key, value));
+
+    const folder = posix.dirname(file.relative);
+    const files = await this.readFolder(root, folder);
+
+    return files.find((entry) => entry.path === file.relative)!;
   }
 
   private async readFolder(root: string, folder: string): Promise<TEnvFile[]> {

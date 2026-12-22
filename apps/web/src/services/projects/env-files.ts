@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import type { TEnvFile, TEnvFileText, TEnvValue } from "@dcc/shared";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { TEnvFile, TEnvFileText, TEnvValue, TSetEnvValuePayload } from "@dcc/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
 
@@ -44,5 +44,19 @@ export function useGetEnvValue(projectId: string, path: string, key: string, ena
     gcTime: 0,
     staleTime: 0,
     retry: false,
+  });
+}
+
+async function setEnvValue(projectId: string, payload: TSetEnvValuePayload) {
+  const response = await api.put<TApiEnvelope<TEnvFile>>(`/projects/${projectId}/env-files/value`, payload);
+  return response.data.data;
+}
+
+export function useSetEnvValue(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: TSetEnvValuePayload) => setEnvValue(projectId, payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: envFileKeys.project(projectId) }),
   });
 }
