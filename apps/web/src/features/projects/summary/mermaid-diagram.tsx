@@ -4,7 +4,7 @@ import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { useTheme } from "@/providers/theme-provider";
+import { useTheme } from "@/hooks/use-theme";
 
 type Props = {
   title: string;
