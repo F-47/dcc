@@ -5,6 +5,7 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
+    setupFiles: ['test/helpers/integration-setup.ts'],
     include: ['**/*.integration-spec.ts'],
   },
 });
