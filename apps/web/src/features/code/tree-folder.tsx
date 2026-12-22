@@ -1,10 +1,11 @@
 import { cn } from "cn";
-import { ChevronRight, File, Folder, FolderOpen } from "lucide-react";
+import { ChevronRight, Folder, FolderOpen } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetFolder } from "@/services/projects/files";
 import { toCodeUrl } from "@/utils/code-url";
+import FileIcon from "./file-icon";
 
 type Props = {
   projectId: string;
@@ -47,8 +48,10 @@ function TreeFolder({ projectId, dir, depth, expanded, activePath, fileAction, o
                 aria-current={entry.path === activePath ? "page" : undefined}
               >
                 <span className="size-4 shrink-0" />
-                <File className="text-muted-foreground size-4 shrink-0" />
-                {entry.name}
+                <FileIcon name={entry.name} />
+                <span className="min-w-0 truncate" title={entry.name}>
+                  {entry.name}
+                </span>
               </Link>
               <span className="absolute inset-y-0 right-1 flex items-center">{fileAction(entry.path)}</span>
             </li>
@@ -69,7 +72,9 @@ function TreeFolder({ projectId, dir, depth, expanded, activePath, fileAction, o
             >
               <ChevronRight className={cn("size-4 shrink-0 transition-transform", isOpen && "rotate-90")} />
               <FolderIcon className="text-primary/70 size-4 shrink-0" />
-              {entry.name}
+              <span className="min-w-0 truncate" title={entry.name}>
+                {entry.name}
+              </span>
             </button>
             {isOpen && (
               <TreeFolder
