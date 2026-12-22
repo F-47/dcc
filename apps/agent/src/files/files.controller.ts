@@ -4,8 +4,18 @@ import {
   type TFileQuery,
   type TFolderQuery,
 } from '@dcc/shared';
-import { Controller, Get, Header, Param, ParseIntPipe } from '@nestjs/common';
-import { ZodQuery } from '../common/decorators/zod-validation.decorator.js';
+import {
+  Controller,
+  Get,
+  Header,
+  Param,
+  ParseIntPipe,
+  Post,
+} from '@nestjs/common';
+import {
+  ZodBody,
+  ZodQuery,
+} from '../common/decorators/zod-validation.decorator.js';
 import { FilesService } from './files.service.js';
 
 @Controller('projects/:projectId/files')
@@ -31,6 +41,14 @@ export class FilesController {
     @ZodQuery(fileQuerySchema) query: TFileQuery,
   ) {
     return this.filesService.readContent(projectId, query.path);
+  }
+
+  @Post('open-folder')
+  openFolder(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @ZodBody(fileQuerySchema) body: TFileQuery,
+  ) {
+    return this.filesService.openFolder(projectId, body.path);
   }
 
   // An SVG from a repository may hold scripts, so it must never run as a page.

@@ -1,15 +1,19 @@
-import { FileCode2, Search } from "lucide-react";
+import { FileCode2, FolderOpen, Search } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useDefaultLayout } from "react-resizable-panels";
 import { useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
+import { toast } from "@/components/ui/toast";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import BookmarkStar from "@/features/bookmarks/bookmark-star";
 import { useBookmarkToggle } from "@/features/bookmarks/use-bookmark-toggle";
 import CodeHome from "@/features/code/code-home";
 import FileView from "@/features/code/file-view";
 import QuickOpen from "@/features/code/quick-open";
 import TreeFolder from "@/features/code/tree-folder";
+import { describeApiError } from "@/services/api/axios";
+import { useOpenFileFolder } from "@/services/projects/files";
 
 function foldersOf(path: string | null): string[] {
   if (!path) return [];
@@ -31,6 +35,39 @@ function useQuickOpenShortcut(setOpen: (open: boolean) => void) {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [setOpen]);
+}
+
+function OpenFolderButton({ projectId, path }: { projectId: string; path: string }) {
+  const openFolderMutation = useOpenFileFolder(projectId);
+
+  const openFolder = () =>
+    openFolderMutation.mutate(path, {
+      onError: (error) =>
+        toast.add({
+          title: "Couldn't open the folder",
+          description: describeApiError(error, "Something went wrong"),
+          type: "error",
+        }),
+    });
+
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Open containing folder"
+            onClick={openFolder}
+            disabled={openFolderMutation.isPending}
+          >
+            <FolderOpen />
+          </Button>
+        }
+      />
+      <TooltipContent>Open containing folder</TooltipContent>
+    </Tooltip>
+  );
 }
 
 function FilePath({ path, actions }: { path: string; actions: ReactNode }) {
@@ -116,7 +153,17 @@ function CodePage() {
           <ResizableHandle withHandle />
           <ResizablePanel id="file">
             <div className="flex h-full flex-col">
-              {path && <FilePath path={path} actions={<BookmarkStar projectId={projectId} path={path} />} />}
+              {path && (
+                <FilePath
+                  path={path}
+                  actions={
+                    <>
+                      <OpenFolderButton projectId={projectId} path={path} />
+                      <BookmarkStar projectId={projectId} path={path} />
+                    </>
+                  }
+                />
+              )}
               <div className="min-h-0 flex-1 overflow-auto">
                 {path ? (
                   <FileView
