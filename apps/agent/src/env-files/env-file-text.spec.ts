@@ -1,4 +1,3 @@
-import { BadRequestException } from '@nestjs/common';
 import { parse } from 'dotenv';
 import { isEnvFileName, setEnvValue } from './env-file-text.js';
 
@@ -45,9 +44,19 @@ describe('setEnvValue', () => {
     expect(parse(setEnvValue('', 'KEY', value)).KEY).toBe(value);
   });
 
-  it('refuses to edit a value that spans several lines', () => {
-    expect(() => setEnvValue('KEY="first\nsecond"\n', 'KEY', 'x')).toThrow(
-      BadRequestException,
-    );
+  it('replaces a value that spans several lines', () => {
+    expect(
+      setEnvValue('KEY="first\nsecond" # note\nPORT=1\n', 'KEY', 'x'),
+    ).toBe('KEY=x # note\nPORT=1\n');
+  });
+
+  it.each([
+    ['KEY=1 # note', 'KEY=new # note'],
+    ["KEY='a # b' # note", 'KEY=new # note'],
+    ["KEY='a # b'", 'KEY=new'],
+    ['KEY= # note', 'KEY= new # note'],
+    ['KEY=pass#word', 'KEY=new'],
+  ])('keeps only a real comment when it edits %s', (text, expected) => {
+    expect(setEnvValue(text, 'KEY', 'new')).toBe(expected);
   });
 });

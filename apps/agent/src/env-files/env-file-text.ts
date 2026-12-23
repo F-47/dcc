@@ -10,7 +10,9 @@ export const ENV_EXAMPLE_NAMES = [
 const ASSIGNMENT =
   /^(\s*(?:export\s+)?)([A-Za-z_][A-Za-z0-9_.-]*)(\s*=\s*)(.*)$/;
 const PLAIN_VALUE = /^[^\s#'"`\\]*$/;
-const QUOTES = `"'\``;
+const QUOTED = /'(?:\\'|[^'])*'|"(?:\\"|[^"])*"|`(?:\\`|[^`])*`/.source;
+const QUOTED_VALUE = new RegExp(`^(?:${QUOTED})`);
+const TRAILING_COMMENT = new RegExp(`^(?:${QUOTED}|.*?)((?:^|\\s+)#.*)?$`);
 
 export function isEnvFileName(name: string) {
   return /^\.env(\.[\w.-]+)?$/.test(name) && !ENV_EXAMPLE_NAMES.includes(name);
@@ -30,13 +32,17 @@ export function setEnvValue(text: string, key: string, value: string) {
     return lines.join(eol);
   }
 
-  const [, prefix, , separator, current] = ASSIGNMENT.exec(lines[index])!;
-  if (isMultilineStart(current)) {
-    throw new BadRequestException(
-      `${key} spans several lines, so edit it in the file itself.`,
-    );
-  }
-  lines[index] = `${prefix}${key}${separator}${formatEnvValue(value)}`;
+  const [, prefix, , separator, firstLine] = ASSIGNMENT.exec(lines[index])!;
+  const rest = [firstLine, ...lines.slice(index + 1)].join('\n');
+  const lineCount = QUOTED_VALUE.exec(rest)?.[0].split('\n').length ?? 1;
+  const current = rest.split('\n').slice(0, lineCount).join('\n');
+  const comment = TRAILING_COMMENT.exec(current)?.[1]?.trim();
+  const assignment = `${prefix}${key}${separator}${formatEnvValue(value)}`;
+  lines.splice(
+    index,
+    lineCount,
+    comment ? `${assignment} ${comment}` : assignment,
+  );
 
   return lines.join(eol);
 }
@@ -52,9 +58,4 @@ function formatEnvValue(value: string) {
   throw new BadRequestException(
     'This value mixes quotes and line breaks in a way a .env file cannot hold.',
   );
-}
-
-function isMultilineStart(value: string) {
-  const quote = value[0];
-  return Boolean(quote) && QUOTES.includes(quote) && !value.includes(quote, 1);
 }

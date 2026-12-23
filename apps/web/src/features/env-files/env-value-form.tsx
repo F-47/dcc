@@ -5,7 +5,7 @@ import { z } from "zod";
 import { setEnvValuePayloadSchema } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";
 import { useSetEnvValue } from "@/services/projects/env-files";
@@ -58,16 +58,23 @@ function EnvValueForm({ projectId, path, envKey, value, onDone }: Props) {
               Value of {envKey}
             </FieldLabel>
             <div className="flex items-center gap-1.5">
-              <Input
+              <Textarea
                 {...field}
                 id={inputId}
                 autoFocus
                 spellCheck={false}
                 autoComplete="off"
                 placeholder="Value"
-                className="h-8 font-mono text-sm"
+                rows={1}
+                className="max-h-60 min-h-8 py-1 font-mono text-sm break-all"
                 aria-invalid={fieldState.invalid}
-                onKeyDown={(event) => event.key === "Escape" && onDone()}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") onDone();
+                  if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault();
+                    form.handleSubmit(onSubmit)();
+                  }
+                }}
               />
               <Button
                 type="submit"

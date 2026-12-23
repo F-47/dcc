@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { parse } from 'dotenv';
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { glob, readdir, readFile, writeFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { isMissingPath, nullIfMissing } from '../common/file-checks.js';
 import {
@@ -19,6 +19,8 @@ import {
   setEnvValue,
 } from './env-file-text.js';
 
+const ENV_FILE_PATTERNS = ['.env*', '*/.env*', '*/*/.env*', '*/*/*/.env*'];
+
 @Injectable()
 export class EnvFilesService {
   constructor(private readonly projectsService: ProjectsService) {}
@@ -26,9 +28,10 @@ export class EnvFilesService {
   async list(projectId: number): Promise<TEnvFile[]> {
     const { path: root, packages } =
       await this.projectsService.findOne(projectId);
-    const folders = [...new Set(['.', ...packages.map(({ path }) => path)])];
+    const folders = new Set(['.', ...packages.map(({ path }) => path)]);
+    for (const folder of await findEnvFolders(root)) folders.add(folder);
     const files = await Promise.all(
-      folders.map((folder) => this.readFolder(root, folder)),
+      [...folders].map((folder) => this.readFolder(root, folder)),
     );
 
     return files.flat();
@@ -98,6 +101,19 @@ export class EnvFilesService {
 
     return files.filter((file) => file !== null);
   }
+}
+
+async function findEnvFolders(root: string): Promise<string[]> {
+  const files = glob(ENV_FILE_PATTERNS, {
+    cwd: root,
+    exclude: (name) => /(^|[\\/])(node_modules|\.git)$/.test(name),
+  });
+  const folders: string[] = [];
+  for await (const file of files) {
+    folders.push(posix.dirname(file.replaceAll('\\', '/')));
+  }
+
+  return folders.sort();
 }
 
 async function describeEnvFile(
