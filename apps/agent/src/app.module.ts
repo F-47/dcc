@@ -12,7 +12,6 @@ import { ApiExceptionsFilter } from './common/filters/api-exceptions.filter.js';
 import { LocalHostMiddleware } from './common/local-host/local-host.middleware.js';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor.js';
 import configuration from './config/configuration.js';
-import validateEnv from './config/validate-env.js';
 import { GitAccountsModule } from './git-accounts/git-accounts.module.js';
 import { GitModule } from './git/git.module.js';
 import { GitSshKeysModule } from './git-ssh-keys/git-ssh-keys.module.js';
@@ -37,7 +36,6 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     ConfigModule.forRoot({
       isGlobal: true,
       load: [configuration],
-      validate: validateEnv,
     }),
     PrismaModule,
     HealthModule,

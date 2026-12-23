@@ -15,7 +15,7 @@ coverage/
 
 # Prisma
 **/generated/
-**/dev.db
+**/dev.db*
 **/dev.db-journal
 
 # AI agent files
