@@ -1,32 +1,12 @@
-# React + TypeScript + Vite
+# DCC web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The React app of [Developer Command Center](../../README.md), which has the setup steps and commands.
 
-Currently, two official plugins are available:
+- `src/pages/`: one file per page; routes are in `src/router.tsx`
+- `src/features/`: components and helpers, one folder per feature
+- `src/services/`: API calls and their TanStack Query hooks
+- `src/components/`: app-wide pieces only: layouts, loading and error states, shadcn/ui
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+In development, Vite forwards `/api` to the agent (see `vite.config.ts`). `pnpm build` writes to `dist`, which the agent serves.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The folder rules are in [AGENTS.md](../../AGENTS.md), the design in [DESIGN.md](DESIGN.md) and the product goals in [PRODUCT.md](PRODUCT.md).

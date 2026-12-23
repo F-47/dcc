@@ -12,28 +12,30 @@ Individual developers working on their own machine. dcc is aimed at a single dev
 
 ## Product Purpose
 
-Developer Command Center (dcc) is a local-first dashboard that centralizes common development operations for registered local projects: inspecting projects, checking Git status and history, managing todos, and (next) controlling development processes with live streamed logs. Success means the developer stays in one interface instead of context-switching between tools.
+Developer Command Center (dcc) is a local-first dashboard that centralizes common development operations for registered local projects: inspecting projects, checking Git status and history, managing todos, running dev servers, workflows and terminals with live output, and managing AI coding tools. Success means the developer stays in one interface instead of context-switching between tools.
 
 ## Positioning
 
-A single local dashboard for the developer's own machine: the web UI pairs with a dcc Agent (NestJS backend) running locally via a 6-digit pairing code, and all machine access (Git, processes, filesystem) goes through a controlled, validated backend — no arbitrary shell execution from the frontend. A neighboring tool could not truthfully copy the pairing + local-agent security model combined with per-project Git/process/todo views in one place.
+A single local dashboard for the developer's own machine: the web UI pairs with a dcc Agent (NestJS backend) running locally via a 6-digit pairing code, and all machine access (Git, processes, filesystem) goes through a controlled, validated backend. A neighboring tool could not truthfully copy the pairing + local-agent security model combined with per-project Git/process/todo views in one place.
 
 ## Operating Context
 
-- The web app runs in a desktop browser; the dcc Agent runs locally on the same machine (Vite dev server proxies API/WebSocket to the agent; production-style builds may be served by the agent on one loopback port).
-- Pairing flow: user starts the agent, reads a 6-digit pairing code from its terminal output (expires after 5 minutes), and pairs the browser at `/pair`.
+- The web app runs in a desktop browser; the dcc Agent runs locally on the same machine (in development Vite proxies API/WebSocket to the agent; the built app is served by the agent on one loopback port).
+- Sign-in: the built app opens the browser already signed in through a one-time link. In development, or if that fails, the user reads a 6-digit pairing code from its terminal output (expires after 5 minutes), and pairs the browser at `/pair`.
 - Source code lives in GitLab; GitLab is also the work tracker (no external tool). Repository platform for MVP: GitLab only.
-- Key surfaces: Dashboard (`/`), Projects (`/projects`), per-project Project view, Git status (`/projects/:id/git`), Git history (`/projects/:id/git/history`), Todos (`/projects/:id/todos`), Pair page (`/pair`, public), Agent connection state page.
+- Key surfaces: Dashboard (`/`), Projects (`/projects`), Stats, Dev servers, Workflows, AI (`/ai`) and Git accounts; per project: Overview, Summary, Git, Code, AI, Todos, Environment, Tests and Dev servers; plus the Pair page (`/pair`, public).
 
 ## Capabilities and Constraints
 
 - Register local project directories (without copying files), list/update/remove them, and see repository status.
 - Git: detect repo, show branch, working-tree status, changed-file counts, recent commits, and friendly error reporting.
 - Todos per project.
-- Process management — start/stop approved dev processes, lifecycle states (starting, running, stopped, failed), exit codes, live stdout/stderr via WebSockets, unexpected-exit detection, duplicate-start prevention — is the next feature in scope for the UI (not yet implemented in routes). Until it ships, the dashboard deliberately shows no process/terminal placeholders: the former "New terminal" and "Workspace settings" quick-action cards and the em-dash Overview stat cards were removed because they promised data the agent cannot provide. They return as working UI when the underlying capability exists.
-- Backend health/readiness endpoint including database connectivity.
-- MVP non-goals: remote servers, cloud deployment, Docker, CI pipelines, team collaboration, hosted accounts, arbitrary command execution.
-- Stack (existing): React 19 + Vite + TypeScript, Tailwind CSS 4, shadcn/Base UI, TanStack Query, react-hook-form; NestJS agent with Prisma (SQLite adapter currently, PostgreSQL planned); shared `@dcc/shared` types package.
+- Dev servers, workflows and terminals: start and stop package scripts or the user's own commands, with lifecycle states, exit codes, live output over WebSockets and alerts from AI tools. Dev servers live in the agent's memory; terminals run in a separate process and survive an agent restart.
+- AI tools: skills, subagents, workflows, memory, MCP servers, permissions, token usage and project summaries.
+- Docker: Compose services, their status and port conflicts, read-only.
+- Backend health endpoint reporting uptime.
+- Non-goals: remote servers, cloud deployment, starting or stopping Docker containers, CI pipelines, team collaboration, hosted accounts.
+- Stack (existing): React 19 + Vite + TypeScript, Tailwind CSS 4, shadcn/Base UI, TanStack Query, react-hook-form; NestJS agent with Prisma on SQLite; shared `@dcc/shared` types package.
 
 ## Brand Commitments
 
@@ -43,7 +45,7 @@ A single local dashboard for the developer's own machine: the web UI pairs with 
 ## Evidence on Hand
 
 - README.md and plan.md (architecture draft v0.4) at the repo root describe the product, MVP scope, and non-goals.
-- Working UI exists for dashboard, projects, git, git-history, todos, and the pairing flow (apps/web/src/pages and apps/web/src/features). No testimonials, case studies, press, or marketing assets exist; none may be fabricated.
+- Working UI exists for every surface listed above (apps/web/src/pages and apps/web/src/features). No testimonials, case studies, press, or marketing assets exist; none may be fabricated.
 
 ## Product Principles
 

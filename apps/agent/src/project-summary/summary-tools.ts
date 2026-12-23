@@ -11,6 +11,7 @@ import {
   textOf,
 } from '../ai-tools/config-files/config-file.js';
 import { codexHome } from '../ai-tools/history/codex/skill-uses.js';
+import { runAiTool } from '../ai-tools/installed/installed-ai-tools.js';
 
 const CLAUDE_BUDGET_USD = 5;
 const SECRET_FILES = ['.env*', '*.pem', '*.key'];
@@ -51,6 +52,7 @@ type TSummaryRequest = {
   prompt: string;
   schema: z.ZodType;
   projectPath: string;
+  toolPath: string;
   model: string | null;
 };
 
@@ -247,11 +249,12 @@ export const SUMMARY_TOOLS: Record<TAiToolId, TSummaryTool> = {
     },
   },
   opencode: {
-    prepare: ({ prompt, schema, model }) => ({
+    prepare: async ({ prompt, schema, model, toolPath }) => ({
       args: [
         'run',
         '--standalone',
         '--format=json',
+        ...((await canArchive(toolPath)) ? ['--archived'] : []),
         ...(model ? [`--model=${model}`] : []),
       ],
       input: `${prompt}\n\nReply with only a JSON object that matches this JSON Schema, without a code block:\n${toJsonSchema(schema)}`,
@@ -359,6 +362,15 @@ function toUsage(
     },
     costUsd: costUsd || null,
   };
+}
+
+// Some OpenCode versions stop at this flag, and without it the summary shows up in the user's session list.
+async function canArchive(toolPath: string): Promise<boolean> {
+  const help = await runAiTool(toolPath, ['run', '--help'], 10_000).catch(
+    () => '',
+  );
+
+  return help.includes('--archived');
 }
 
 // Antigravity only blocks exact paths, not patterns.
