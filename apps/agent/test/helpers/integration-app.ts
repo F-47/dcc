@@ -24,7 +24,7 @@ export async function createIntegrationApp({
   let app: INestApplication<App> | undefined;
 
   try {
-    const databaseUrl = await createTestDatabase(directory);
+    const databaseUrl = createTestDatabase(directory);
     const module = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({

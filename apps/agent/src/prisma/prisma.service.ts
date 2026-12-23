@@ -6,6 +6,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
 import { PrismaClient } from '../../generated/prisma/client.js';
+import { migrateDatabase } from './migrate-database.js';
 
 @Injectable()
 export class PrismaService
@@ -13,9 +14,9 @@ export class PrismaService
   implements OnModuleInit, OnModuleDestroy
 {
   constructor(configService: ConfigService) {
-    const adapter = new PrismaBetterSqlite3({
-      url: configService.getOrThrow<string>('databaseUrl'),
-    });
+    const url = configService.getOrThrow<string>('databaseUrl');
+    migrateDatabase(url);
+    const adapter = new PrismaBetterSqlite3({ url });
 
     super({ adapter });
   }

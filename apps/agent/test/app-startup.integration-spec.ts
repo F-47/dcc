@@ -16,7 +16,7 @@ describe('Agent application startup (integration)', () => {
 
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), 'dcc-startup-test-'));
-    const databaseUrl = await createTestDatabase(directory);
+    const databaseUrl = createTestDatabase(directory);
     vi.stubEnv('DATABASE_URL', databaseUrl);
     const log = vi
       .spyOn(Logger.prototype, 'log')

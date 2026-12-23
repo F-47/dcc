@@ -34,18 +34,17 @@ You need Git, Node.js 26 (the version CI uses) and pnpm. The exact pnpm version 
    pnpm install
    ```
 
-2. Create `apps/agent/.env`:
+2. Create `apps/agent/.env`, so development doesn't use your real DCC database:
 
    ```dotenv
    DATABASE_URL="file:./dev.db"
    ```
 
-3. Build the shared package and set up the database:
+3. Build the shared package and the database client:
 
    ```bash
    pnpm build:shared
    pnpm -C apps/agent exec prisma generate
-   pnpm -C apps/agent exec prisma migrate deploy
    ```
 
 4. Start the agent and the web app in two terminals:
@@ -61,9 +60,11 @@ You need Git, Node.js 26 (the version CI uses) and pnpm. The exact pnpm version 
 
 | Variable       | Default                                       | Purpose                           |
 | -------------- | --------------------------------------------- | --------------------------------- |
-| `DATABASE_URL` | none, required                                | Path of the SQLite database       |
+| `DATABASE_URL` | `file:~/.dcc/dcc.db`                          | Path of the SQLite database       |
 | `PORT`         | `4777`                                        | Agent port                        |
 | `CORS_ORIGINS` | `http://localhost:4173,http://127.0.0.1:4173` | Web origins that may call the API |
+
+The agent creates and updates the database when it starts. Before updating an existing one, it saves a copy next to it, named `<database>.before-<migration>`.
 
 If you change `PORT`, update the proxy in `apps/web/vite.config.ts` too.
 
