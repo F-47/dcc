@@ -5,6 +5,7 @@ import type { TGetProject } from "@dcc/shared";
 import ProjectGitAccountLabel from "@/components/project-git-account-label";
 import StackBadges from "@/components/stack-badges";
 import { Button } from "@/components/ui/button";
+import MissingFolderBadge from "@/features/projects/missing-folder-badge";
 import { formatRelativeTime } from "@/utils/date";
 import { getProjectTone } from "@/utils/tone";
 
@@ -34,7 +35,11 @@ function RecentProjectRow({ project }: Props) {
         </p>
       </div>
 
-      <StackBadges stack={project.metadata} maxItems={2} className="hidden lg:flex" />
+      {project.folderMissing ? (
+        <MissingFolderBadge />
+      ) : (
+        <StackBadges stack={project.metadata} maxItems={2} className="hidden lg:flex" />
+      )}
 
       <ProjectGitAccountLabel project={project} className="hidden w-36 shrink-0 md:flex" />
 

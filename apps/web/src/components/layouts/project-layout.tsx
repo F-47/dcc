@@ -22,6 +22,7 @@ import { Outlet, useLocation, useParams } from "react-router";
 import SidebarTerminals from "@/features/ai/terminal/sidebar-terminals";
 import TerminalDrawerSpacer from "@/features/ai/terminal/terminal-drawer-spacer";
 import GitAccountMenu from "@/features/project-git-account/git-account-menu";
+import MissingFolderAlert from "@/features/projects/missing-folder-alert";
 import OpenInEditorButton from "@/features/projects/open-in-editor-button";
 import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects/projects";
 import { getProjectTone } from "@/utils/tone";
@@ -31,6 +32,8 @@ import AgentOfflineBanner from "./agent-offline-banner";
 import AppBreadcrumb, { type TBreadcrumbItem } from "./breadcrumb";
 import Header from "./header";
 import Sidebar, { SidebarNavItem, type TNavItem } from "./sidebar";
+
+const READS_FOLDER = /^\/(git|code|ai|environment|tests|dev-servers$)/;
 
 function ProjectLayout() {
   const { projectId = "" } = useParams();
@@ -260,7 +263,12 @@ function ProjectLayout() {
         <AgentOfflineBanner />
 
         <main className="mx-auto w-full min-w-0 flex-1 p-4 sm:p-8">
-          <Outlet />
+          {project.folderMissing && (
+            <div className="mb-6">
+              <MissingFolderAlert project={project} />
+            </div>
+          )}
+          {!(project.folderMissing && READS_FOLDER.test(section)) && <Outlet />}
         </main>
         <TerminalDrawerSpacer />
       </div>

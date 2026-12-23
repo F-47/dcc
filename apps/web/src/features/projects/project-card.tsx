@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { FolderGit2, FolderOpen, FolderSearch, MoreHorizontal, Pencil, Trash2, TriangleAlert } from "lucide-react";
+import { FolderGit2, FolderOpen, FolderSearch, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import type { TGetProject } from "@dcc/shared";
@@ -21,6 +21,7 @@ import { describeApiError } from "@/services/api/axios";
 import { useDeleteProject, useOpenProjectFolder } from "@/services/projects/projects";
 import { formatRelativeTime } from "@/utils/date";
 import { getProjectTone } from "@/utils/tone";
+import MissingFolderBadge from "./missing-folder-badge";
 import ProjectForm from "./project-form";
 import { useProjectRelocation } from "./use-project-relocation";
 
@@ -135,15 +136,7 @@ function ProjectCard({ project }: Props) {
               {project.path}
             </p>
 
-            {project.folderMissing && (
-              <Badge
-                variant="outline"
-                className="border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
-              >
-                <TriangleAlert className="size-3" />
-                Folder missing
-              </Badge>
-            )}
+            {project.folderMissing && <MissingFolderBadge />}
 
             <StackBadges stack={project.metadata} maxItems={3} />
           </div>
