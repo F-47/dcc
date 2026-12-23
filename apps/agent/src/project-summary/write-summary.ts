@@ -29,6 +29,7 @@ export async function writeSummary(
     prompt: toSummaryPrompt(sections),
     schema,
     projectPath,
+    toolPath,
     model,
   });
 
