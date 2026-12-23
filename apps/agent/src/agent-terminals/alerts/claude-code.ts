@@ -24,7 +24,6 @@ export const claudeCodeAlerts: TAlertTool = {
     await writeSettings();
     return ['--settings', SETTINGS];
   },
-  matchesByFolder: false,
   setupNote: null,
   limitation: null,
 };
@@ -33,7 +32,7 @@ async function writeSettings(): Promise<void> {
   const hook = (event: string) => [
     {
       type: 'command',
-      command: posixHookCommand(event, 'claude-code'),
+      command: posixHookCommand(event),
       async: true,
       timeout: 5,
     },

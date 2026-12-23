@@ -15,7 +15,6 @@ export type TAlertTool = {
   install(): Promise<void>;
   remove(): Promise<void>;
   launchArgs(): Promise<string[]>;
-  matchesByFolder: boolean;
   setupNote: string | null;
   limitation: string | null;
 };
@@ -62,10 +61,6 @@ export async function refreshAlertHooks(): Promise<void> {
 
 export function alertLaunchArgs(tool: TTerminalTool): Promise<string[]> {
   return isAiTool(tool) ? ALERT_TOOLS[tool].launchArgs() : Promise.resolve([]);
-}
-
-export function canAlertByFolder(tool: string): boolean {
-  return isAiTool(tool) && ALERT_TOOLS[tool].matchesByFolder;
 }
 
 function isAiTool(tool: string): tool is TAiToolId {

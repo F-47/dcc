@@ -1,14 +1,14 @@
 import { spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash, randomBytes } from 'node:crypto';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { createConnection, type Socket } from 'node:net';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { sendMessage } from './protocol.js';
 
-type TPtyHostAddress = { address: string; token: string };
+type TPtyHostAddress = { address: string; token: string; version?: string };
 
 const STATE_FOLDER = join(homedir(), '.dcc');
 const STATE_FILE = join(STATE_FOLDER, 'pty-host.json');
@@ -19,21 +19,49 @@ const RETRY_MS = 100;
 // A launcher that exits at once leaves the host parentless, so `taskkill /T` on the agent (nest --watch) can't reach it.
 const LAUNCHER = `require('node:child_process').spawn(process.execPath, [process.argv[1]], { detached: true, stdio: 'ignore', windowsHide: true }).unref()`;
 
-type TPtyHostConnection = { socket: Socket; token: string };
+type TPtyHostConnection = {
+  socket: Socket;
+  token: string;
+  isOutdated: boolean;
+};
 
-export async function connectPtyHost(): Promise<TPtyHostConnection> {
-  const saved = await readSavedHost();
+export async function connectPtyHost({
+  startNew = false,
+} = {}): Promise<TPtyHostConnection> {
+  const version = await readHostVersion();
+  const saved = startNew ? null : await readSavedHost();
   const running = saved && (await tryConnect(saved));
-  if (running) return { socket: running, token: saved.token };
+  if (running) {
+    return {
+      socket: running,
+      token: saved.token,
+      isOutdated: saved.version !== version,
+    };
+  }
 
   const host = {
     address: newAddress(),
     token: randomBytes(32).toString('hex'),
+    version,
   };
   await saveHost(host);
   launchHost(host);
 
-  return { socket: await waitForHost(host), token: host.token };
+  return {
+    socket: await waitForHost(host),
+    token: host.token,
+    isOutdated: false,
+  };
+}
+
+async function readHostVersion(): Promise<string> {
+  const folder = dirname(HOST_SCRIPT);
+  const files = (await readdir(folder)).filter((file) => file.endsWith('.js'));
+  const hash = createHash('sha256');
+  for (const file of files.sort())
+    hash.update(await readFile(join(folder, file)));
+
+  return hash.digest('hex');
 }
 
 function newAddress(): string {
@@ -47,10 +75,11 @@ function newAddress(): string {
 async function readSavedHost(): Promise<TPtyHostAddress | null> {
   try {
     const saved = JSON.parse(await readFile(STATE_FILE, 'utf8')) as unknown;
-    const { address, token } = (saved ?? {}) as Partial<TPtyHostAddress>;
+    const { address, token, version } = (saved ??
+      {}) as Partial<TPtyHostAddress>;
 
     return typeof address === 'string' && typeof token === 'string'
-      ? { address, token }
+      ? { address, token, version }
       : null;
   } catch {
     return null;

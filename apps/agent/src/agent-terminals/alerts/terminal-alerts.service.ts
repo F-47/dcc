@@ -12,27 +12,13 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Subject } from 'rxjs';
-import { isSameFolder } from '../../ai-tools/history/session-folder.js';
-import {
-  alertEnv,
-  folderAlertEndpoint,
-  isAlertToken,
-  isFolderAlertToken,
-} from './alert-tokens.js';
-import {
-  alertLaunchArgs,
-  canAlertByFolder,
-  refreshAlertHooks,
-} from './alert-tools.js';
+import { alertEnv, isAlertToken } from './alert-tokens.js';
+import { alertLaunchArgs, refreshAlertHooks } from './alert-tools.js';
 import { toAlert, type THookEvent } from './hook-events.js';
-import { writeAlertEndpoint } from './hook-files.js';
-
-type TAlertSession = Pick<TTerminalSession, 'id' | 'tool' | 'cwd'>;
 
 type TAlertCredentials = {
   sessionId?: string;
   token?: string;
-  folderToken?: string;
 };
 
 // Replies xterm sends without a keypress: focus in/out, cursor position, device attributes, status, OSC colors.
@@ -44,7 +30,7 @@ const TERMINAL_REPLIES =
 export class TerminalAlertsService implements OnModuleDestroy {
   private readonly logger = new Logger(TerminalAlertsService.name);
   private readonly alerts = new Map<string, TTerminalAlert>();
-  private running: TAlertSession[] = [];
+  private running = new Set<string>();
   private hostKey: string | null = null;
   readonly alerts$ = new Subject<TTerminalAlert>();
   readonly cleared$ = new Subject<TTerminalAlertCleared>();
@@ -64,12 +50,7 @@ export class TerminalAlertsService implements OnModuleDestroy {
     if (this.alerts.delete(sessionId)) this.cleared$.next({ sessionId });
   }
 
-  receive(
-    { sessionId, token, folderToken }: TAlertCredentials,
-    hook: THookEvent,
-  ): void {
-    if (folderToken) return this.receiveByFolder(folderToken, hook);
-
+  receive({ sessionId, token }: TAlertCredentials, hook: THookEvent): void {
     if (
       !sessionId ||
       !token ||
@@ -85,10 +66,6 @@ export class TerminalAlertsService implements OnModuleDestroy {
 
   hostConnected(key: string): void {
     this.hostKey = key;
-    void writeAlertEndpoint(folderAlertEndpoint(key, this.port())).catch(
-      (error: Error) =>
-        this.logger.warn(`Couldn't write the alert endpoint: ${error.message}`),
-    );
     void refreshAlertHooks().catch((error: Error) =>
       this.logger.warn(`Couldn't refresh the alert hooks: ${error.message}`),
     );
@@ -100,9 +77,9 @@ export class TerminalAlertsService implements OnModuleDestroy {
   }
 
   sessionsChanged(sessions: TTerminalSession[]): void {
-    this.running = sessions
-      .filter((session) => session.isRunning)
-      .map(({ id, tool, cwd }) => ({ id, tool, cwd }));
+    this.running = new Set(
+      sessions.filter(({ isRunning }) => isRunning).map(({ id }) => id),
+    );
 
     for (const sessionId of this.alerts.keys()) {
       if (!this.isRunning(sessionId)) this.clear(sessionId);
@@ -123,25 +100,6 @@ export class TerminalAlertsService implements OnModuleDestroy {
     return { args, env: alertEnv(this.hostKey, sessionId, this.port()) };
   }
 
-  private receiveByFolder(token: string, hook: THookEvent): void {
-    if (!this.hostKey || !isFolderAlertToken(this.hostKey, token)) {
-      throw new UnauthorizedException();
-    }
-
-    const { cwd, tool } = hook;
-    if (!cwd || !tool || !canAlertByFolder(tool)) return;
-
-    for (const session of this.running) {
-      if (
-        session.tool === tool &&
-        session.cwd &&
-        isSameFolder(session.cwd, cwd)
-      ) {
-        this.publish(session.id, hook);
-      }
-    }
-  }
-
   private publish(sessionId: string, hook: THookEvent): void {
     const alert = toAlert(sessionId, hook);
     if (!alert || this.alerts.get(sessionId)?.kind === alert.kind) return;
@@ -151,7 +109,7 @@ export class TerminalAlertsService implements OnModuleDestroy {
   }
 
   private isRunning(sessionId: string): boolean {
-    return this.running.some((session) => session.id === sessionId);
+    return this.running.has(sessionId);
   }
 
   private port(): number {

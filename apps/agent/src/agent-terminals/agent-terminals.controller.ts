@@ -73,17 +73,16 @@ export class AgentTerminalsController {
     return this.terminalsService.startInHome(data);
   }
 
-  // AI tool hooks can't log in: a per-terminal token, or the folder token in ~/.dcc, authenticates them.
+  // AI tool hooks can't log in: a per-terminal token authenticates them.
   @Public()
   @Post('ai/terminals/alerts')
   @HttpCode(204)
   alert(
     @Headers('x-dcc-terminal') sessionId: string | undefined,
     @Headers('x-dcc-terminal-token') token: string | undefined,
-    @Headers('x-dcc-alert-token') folderToken: string | undefined,
     @ZodBody(hookEventSchema) hook: THookEvent,
   ) {
-    this.alertsService.receive({ sessionId, token, folderToken }, hook);
+    this.alertsService.receive({ sessionId, token }, hook);
   }
 
   @Post('projects/:projectId/ai/terminals')

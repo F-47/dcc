@@ -2,12 +2,7 @@ import { rm } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { TAlertTool } from './alert-tools.js';
-import {
-  ENDPOINT_FILE_SOURCE,
-  POST_FOLDER_ALERT_SOURCE,
-  readText,
-  writeText,
-} from './hook-files.js';
+import { POST_ALERT_SOURCE, readText, writeText } from './hook-files.js';
 
 const PLUGIN_FILE = join(
   homedir(),
@@ -17,20 +12,16 @@ const PLUGIN_FILE = join(
   'dcc-alerts.js',
 );
 
-const PLUGIN_SOURCE = `import { readFileSync } from "node:fs";
-
-// Plugins run in OpenCode's shared background service, without the terminal's environment.
-${ENDPOINT_FILE_SOURCE}
-const ALERTS = {
+const PLUGIN_SOURCE = `const ALERTS = {
   "session.execution.succeeded": ["Stop"],
   "permission.asked": ["PermissionRequest", "OpenCode needs your permission"],
   "form.created": ["PermissionRequest", "OpenCode has a question for you"],
 };
 
-${POST_FOLDER_ALERT_SOURCE}
+${POST_ALERT_SOURCE}
 
-// The service loads this plugin once per folder and every copy sees every event, so copies share this state.
-const state = (globalThis.__dccAlerts ??= { folders: new Map(), sentAt: new Map() });
+// OpenCode loads this plugin once per folder and every copy sees every event, so copies share this state.
+const state = (globalThis.__dccAlerts ??= { isMain: new Map(), sentAt: new Map() });
 const MAX_REMEMBERED = 500;
 
 function isFirstCopy(key) {
@@ -40,26 +31,26 @@ function isFirstCopy(key) {
   return true;
 }
 
-function rememberFolder(sessionID, folder) {
-  if (state.folders.size > MAX_REMEMBERED) state.folders.clear();
-  state.folders.set(sessionID, folder);
+function rememberSession(sessionID, isMain) {
+  if (state.isMain.size > MAX_REMEMBERED) state.isMain.clear();
+  state.isMain.set(sessionID, isMain);
 }
 
-async function folderOf(ctx, sessionID) {
-  if (state.folders.has(sessionID)) return state.folders.get(sessionID);
+// A subagent has its own session, and its end is not the end of the user's task.
+async function isMainSession(ctx, sessionID) {
+  if (state.isMain.has(sessionID)) return state.isMain.get(sessionID);
   try {
     const session = await ctx.session.get({ sessionID });
-    const folder = session?.parentID ? null : (session?.location?.directory ?? null);
-    rememberFolder(sessionID, folder);
-    return folder;
+    rememberSession(sessionID, Boolean(session) && !session.parentID);
+    return state.isMain.get(sessionID);
   } catch {
-    return null;
+    return false;
   }
 }
 
 async function onEvent(ctx, type, data = {}) {
   if (type === "session.created") {
-    rememberFolder(data.sessionID, data.parentID ? null : data.location?.directory);
+    rememberSession(data.sessionID, !data.parentID);
     return;
   }
 
@@ -67,14 +58,13 @@ async function onEvent(ctx, type, data = {}) {
   const sessionID = data.sessionID ?? data.form?.sessionID;
   if (!alert || !sessionID || !isFirstCopy(sessionID + type)) return;
 
-  const folder = await folderOf(ctx, sessionID);
-  if (folder) await postFolderAlert({ hook_event_name: alert[0], tool: "opencode", cwd: folder, message: alert[1] });
+  if (await isMainSession(ctx, sessionID)) await postAlert({ hook_event_name: alert[0], message: alert[1] });
 }
 
 export default {
   id: "dcc-alerts",
   setup: async (ctx) => {
-    if (typeof ctx?.event?.subscribe !== "function") return async () => {};
+    if (!process.env.DCC_TERMINAL_ID || typeof ctx?.event?.subscribe !== "function") return async () => {};
     const controller = new AbortController();
     void (async () => {
       for await (const event of ctx.event.subscribe({ signal: controller.signal })) await onEvent(ctx, event.type, event.data);
@@ -88,8 +78,9 @@ export const opencodeAlerts: TAlertTool = {
   isOn: async () => (await readText(PLUGIN_FILE)) !== null,
   install: () => writeText(PLUGIN_FILE, PLUGIN_SOURCE),
   remove: () => rm(PLUGIN_FILE, { force: true }),
-  launchArgs: () => Promise.resolve([]),
-  matchesByFolder: true,
+  // Plugins otherwise run in a shared background service without this terminal's environment.
+  launchArgs: async () =>
+    (await opencodeAlerts.isOn()) ? ['--standalone'] : [],
   setupNote: null,
   limitation: null,
 };

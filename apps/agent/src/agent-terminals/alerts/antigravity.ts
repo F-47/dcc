@@ -19,7 +19,6 @@ export const antigravityAlerts: TAlertTool = {
   install,
   remove,
   launchArgs: () => Promise.resolve([]),
-  matchesByFolder: true,
   setupNote: null,
   limitation: 'Antigravity can only say when it finishes.',
 };
@@ -32,8 +31,8 @@ async function install(): Promise<void> {
   );
   const command =
     process.platform === 'win32'
-      ? windowsHookCommand('Stop', 'antigravity')
-      : posixHookCommand('Stop', 'antigravity');
+      ? windowsHookCommand('Stop')
+      : posixHookCommand('Stop');
 
   await writeJson(HOOKS_FILE, {
     ...config,
