@@ -5,6 +5,7 @@ import { promisify } from 'node:util';
 import { pathExists } from './file-checks.js';
 
 const execFileAsync = promisify(execFile);
+const MAX_OUTPUT_BYTES = 20_000_000;
 
 // Keeps Git and its helpers from opening a prompt or window the user did not ask for.
 const NON_INTERACTIVE_ENV = {
@@ -22,12 +23,10 @@ export async function runTool(
     cwd = homedir(),
     timeout = 5_000,
     env = {},
-    maxBuffer,
   }: {
     cwd?: string;
     timeout?: number;
     env?: NodeJS.ProcessEnv;
-    maxBuffer?: number;
   } = {},
 ) {
   const { stdout } = await execFileAsync(command, args, {
@@ -35,7 +34,7 @@ export async function runTool(
     encoding: 'utf8',
     windowsHide: true,
     timeout,
-    maxBuffer,
+    maxBuffer: MAX_OUTPUT_BYTES,
     env: { ...process.env, ...NON_INTERACTIVE_ENV, ...env },
   });
 
