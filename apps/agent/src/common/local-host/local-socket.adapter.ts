@@ -16,7 +16,10 @@ export class LocalSocketAdapter extends IoAdapter {
     const config = app.get(ConfigService);
 
     this.allowedHosts = getLocalHosts(config.getOrThrow<number>('port'));
-    this.allowedOrigins = new Set(config.getOrThrow<string[]>('corsOrigins'));
+    this.allowedOrigins = new Set([
+      ...config.getOrThrow<string[]>('corsOrigins'),
+      ...[...this.allowedHosts].map((host) => `http://${host}`),
+    ]);
   }
 
   override createIOServer(port: number, options?: ServerOptions) {

@@ -1,6 +1,5 @@
 import { io } from "socket.io-client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { apiBaseURL } from "./axios";
 import { createAgentSocket } from "./socket";
 import { setToken } from "./token-storage";
 
@@ -23,7 +22,7 @@ describe("createAgentSocket", () => {
   it("connects to the agent's host over WebSocket on its own path", () => {
     const { url, options } = socketOptions();
 
-    expect(url).toBe(new URL(apiBaseURL, window.location.origin).origin);
+    expect(url).toBe(window.location.origin);
     expect(options).toMatchObject({ path: "/api/socket.io", transports: ["websocket"], forceNew: true });
   });
 
