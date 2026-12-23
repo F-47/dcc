@@ -7,7 +7,7 @@ import type { AddressInfo } from 'node:net';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { chromium, type Browser, type Page } from 'playwright';
-import { createServer, type ViteDevServer } from 'vite';
+import { preview, type PreviewServer } from 'vite';
 import { AuthGuard } from '../../src/auth/auth.guard.js';
 import { AuthModule } from '../../src/auth/auth.module.js';
 import { TransformInterceptor } from '../../src/common/interceptors/transform.interceptor.js';
@@ -21,7 +21,7 @@ const git = promisify(execFile);
 
 describe('Project browser journey', () => {
   let testApp: TIntegrationApp | undefined;
-  let web: ViteDevServer | undefined;
+  let web: PreviewServer | undefined;
   let browser: Browser | undefined;
   let page: Page;
   let projectPath: string;
@@ -54,13 +54,10 @@ describe('Project browser journey', () => {
     await git('git', ['init', '--initial-branch=main'], { cwd: projectPath });
     await writeFile(join(projectPath, 'untracked.txt'), 'Browser test\n');
 
-    web = await createServer({
-      envDir: false,
-      // In CI the fixture folder is in memory; bundling dependencies on the runner's disk outlasts the page load.
-      cacheDir: join(testApp.directory, 'vite-cache'),
+    web = await preview({
       configFile: resolve(import.meta.dirname, '../../../web/vite.config.ts'),
       root: resolve(import.meta.dirname, '../../../web'),
-      server: {
+      preview: {
         host: '127.0.0.1',
         port: 0,
         strictPort: false,
@@ -69,8 +66,7 @@ describe('Project browser journey', () => {
         },
       },
     });
-    await web.listen();
-    const webPort = (web.httpServer!.address() as AddressInfo).port;
+    const webPort = (web.httpServer.address() as AddressInfo).port;
     browser = await chromium.launch({
       headless: true,
       ...(process.env.DCC_BROWSER_CHANNEL
@@ -78,7 +74,6 @@ describe('Project browser journey', () => {
         : {}),
     });
     page = await browser.newPage({ baseURL: `http://127.0.0.1:${webPort}` });
-    page.setDefaultNavigationTimeout(90_000);
   });
 
   afterEach(async () => {
