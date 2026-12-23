@@ -5,7 +5,6 @@ import { GIT_LOGIN_STORES } from '../git-accounts/logins/git-logins.stores.js';
 
 const ISSUE_LIMIT = 100;
 const TIMEOUT_MS = 12_000;
-const MAX_OUTPUT_BYTES = 20_000_000;
 const ISSUE_URL =
   /^https?:\/\/([^/]+)\/(.+?)(?:\/-)?\/(?:issues|work_items)\/(\d+)$/;
 
@@ -243,7 +242,7 @@ async function callApi(
         ([name, value]) => `--raw-field=${name}=${value}`,
       ),
     ],
-    { timeout: TIMEOUT_MS, maxBuffer: MAX_OUTPUT_BYTES },
+    { timeout: TIMEOUT_MS },
   );
 
   return JSON.parse(output);

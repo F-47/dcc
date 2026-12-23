@@ -9,7 +9,6 @@ Planned features, worked on one at a time in the order below. When one merges, a
 | 2   | Skill health and cleanup | Idea        |
 | 4   | AI agent runs            | Planned     |
 | 6   | AI session browser       | Idea        |
-| 8   | Daily report             | Idea        |
 | 9   | AI usage alerts          | Idea        |
 
 ## 2. Skill health and cleanup
@@ -58,10 +57,6 @@ Past AI sessions per project, read from the history files the usage scan already
 - Search across all past prompts and answers.
 - Resume: open the session in the embedded agent terminal: `claude --resume <id>`, `codex resume <id>`, `opencode --session <id>`.
 
-## 8. Daily report
-
-Today's work across all projects: commits from `git log --all --since=<today> --author=<me>` in each project plus todos finished today, as a flat list with a Copy button. Later, "Summarize with AI" runs a headless agent (#4) to turn it into a short past-tense bullet list.
-
 ## 9. AI usage alerts
 
 Limits like "Claude Code over 2M tokens a day" or "one session over 500k", stored in SQLite. The agent re-checks usage every few minutes (the history cache only re-reads changed files), sends a Socket.IO event when a limit is crossed, and the web shows a toast, plus a browser notification when the tab isn't focused. Alerts count tokens used, not the plan's real rate limit, which isn't stored locally.
@@ -105,3 +100,4 @@ Ideas left open by features that are done, for when one becomes worth doing.
 ## Dropped
 
 - Dev server preview (an iframe of the running dev server beside its logs): dropped 2026-12-08.
+- Daily report (today's commits and finished todos across projects): dropped 2026-12-23.

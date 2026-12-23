@@ -298,9 +298,6 @@ export class DevServersService implements OnApplicationShutdown {
         ...process.env,
         // Set for the agent in main.ts. A project's own scripts keep Windows' normal lookup.
         NoDefaultCurrentDirectoryInExePath: undefined,
-        // Nest loads the agent's .env into process.env. Without this, a project would use DCC's own database.
-        DATABASE_URL: undefined,
-        CORS_ORIGINS: undefined,
         PORT: launch.port?.toString(),
         ...(launch.kind === 'TEST' ? { CI: 'true' } : {}),
       },

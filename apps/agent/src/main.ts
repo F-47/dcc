@@ -9,6 +9,12 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     routeConflictPolicy: { duplicate: 'error', shadow: 'warn' },
   });
+
+  // ConfigService keeps its own copy. Left here, projects opened from DCC would inherit DCC's database.
+  delete process.env.DATABASE_URL;
+  delete process.env.CORS_ORIGINS;
+  delete process.env.PORT;
+
   app.enableCsrfProtection({
     trustedOrigins: app.get(ConfigService).getOrThrow<string[]>('corsOrigins'),
   });

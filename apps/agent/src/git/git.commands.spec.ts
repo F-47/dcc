@@ -68,6 +68,7 @@ describe('GitCommands', () => {
           encoding: 'utf8',
           windowsHide: true,
           timeout: 30_000,
+          maxBuffer: 20_000_000,
           env: expect.objectContaining({ GIT_TERMINAL_PROMPT: '0' }) as unknown,
         },
       );
