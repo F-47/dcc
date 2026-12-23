@@ -1,9 +1,15 @@
-import type { TPairPayload } from '@dcc/shared';
+import type { TPairPayload, TSignInPayload } from '@dcc/shared';
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { addDays } from 'date-fns';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import type { AgentSession } from '../../generated/prisma/client.js';
+import { IS_APP } from '../config/app-mode.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+
+export const SIGN_IN_LINK_TTL_MS = 60_000;
+
+const hashOf = (secret: string) =>
+  createHash('sha256').update(secret).digest('hex');
 
 @Injectable()
 export class AuthService {
@@ -14,6 +20,10 @@ export class AuthService {
   private pairingCode: string | null = null;
   private pairingCodeExpiresAt = 0;
   private pairingAttempts = 0;
+  private signInLink: { hash: string; expiresAt: number } | null = null;
+
+  // The installed app signs in again on every start, so a stolen token dies with the agent.
+  private readonly sessionsValidFrom = IS_APP ? new Date() : new Date(0);
 
   private generatePairingCode() {
     this.pairingCode = randomInt(100000, 1000000).toString();
@@ -50,8 +60,36 @@ export class AuthService {
 
     this.pairingCode = null;
 
+    return this.createSession();
+  }
+
+  createSignInSecret(): string {
+    const secret = randomBytes(32).toString('hex');
+    this.signInLink = {
+      hash: hashOf(secret),
+      expiresAt: Date.now() + SIGN_IN_LINK_TTL_MS,
+    };
+
+    return secret;
+  }
+
+  async signIn({ secret }: TSignInPayload) {
+    const link = this.signInLink;
+
+    if (!link || Date.now() > link.expiresAt || hashOf(secret) !== link.hash) {
+      throw new UnauthorizedException(
+        'This sign-in link expired or was already used.',
+      );
+    }
+
+    this.signInLink = null;
+
+    return this.createSession();
+  }
+
+  private async createSession() {
     const token = randomBytes(32).toString('hex');
-    const tokenHash = createHash('sha256').update(token).digest('hex');
+    const tokenHash = hashOf(token);
     const expiresAt = addDays(new Date(), 30);
 
     await this.prisma.agentSession.create({
@@ -69,7 +107,7 @@ export class AuthService {
       throw new UnauthorizedException('Authentication required.');
     }
 
-    const tokenHash = createHash('sha256').update(token).digest('hex');
+    const tokenHash = hashOf(token);
 
     const session = await this.prisma.agentSession.findUnique({
       where: { tokenHash },
@@ -79,7 +117,10 @@ export class AuthService {
       throw new UnauthorizedException('Invalid session.');
     }
 
-    if (session.expiresAt <= new Date()) {
+    if (
+      session.expiresAt <= new Date() ||
+      session.createdAt < this.sessionsValidFrom
+    ) {
       await this.prisma.agentSession.deleteMany({
         where: { id: session.id },
       });

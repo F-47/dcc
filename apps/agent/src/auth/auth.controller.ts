@@ -3,7 +3,12 @@ import { AuthService } from './auth.service.js';
 import { Public } from '../common/decorators/public.decorator.js';
 import { CurrentSession } from '../common/decorators/current-session.decorator.js';
 import type { AgentSession } from '../../generated/prisma/client.js';
-import { pairPayloadSchema, type TPairPayload } from '@dcc/shared';
+import {
+  pairPayloadSchema,
+  signInPayloadSchema,
+  type TPairPayload,
+  type TSignInPayload,
+} from '@dcc/shared';
 import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
 
 @Controller('auth')
@@ -17,6 +22,15 @@ export class AuthController {
     data: TPairPayload,
   ) {
     return this.authService.pair(data);
+  }
+
+  @Public()
+  @Post('link')
+  signIn(
+    @ZodBody(signInPayloadSchema)
+    data: TSignInPayload,
+  ) {
+    return this.authService.signIn(data);
   }
 
   @Get('me')

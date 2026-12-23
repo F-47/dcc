@@ -6,6 +6,7 @@ import RootLayout from "./components/layouts/root-layout";
 import AuthGuard from "./pages/auth-guard";
 import RouteError from "./pages/error";
 import NotFound from "./pages/not-found";
+import { signInFromLink } from "./services/auth";
 
 function lazyPage(load: () => Promise<{ default: ComponentType }>) {
   return async () => ({ Component: (await load()).default });
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
     children: [
       {
         path: "/pair",
+        loader: signInFromLink,
         lazy: lazyPage(() => import("./pages/pair")),
         handle: {
           title: "Pair",

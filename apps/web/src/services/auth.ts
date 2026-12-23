@@ -1,5 +1,6 @@
-import type { TAuthSession, TPairPayload, TPairResponse } from "@dcc/shared";
-import { api } from "./api/axios";
+import { redirect } from "react-router";
+import type { TAuthSession, TPairPayload, TPairResponse, TSignInPayload } from "@dcc/shared";
+import { api, describeApiError } from "./api/axios";
 import { setToken } from "./api/token-storage";
 import type { TApiEnvelope } from "./api/types";
 
@@ -10,6 +11,23 @@ export async function pair(code: string) {
   setToken(result.token);
 
   return result;
+}
+
+export async function signInFromLink() {
+  const secret = window.location.hash.match(/^#link=(.+)$/)?.[1];
+  if (!secret) return null;
+
+  window.history.replaceState(window.history.state, "", window.location.pathname);
+
+  try {
+    const payload: TSignInPayload = { secret };
+    const response = await api.post<TApiEnvelope<TPairResponse>>("/auth/link", payload);
+    setToken((response.data.data as TPairResponse).token);
+  } catch (error) {
+    return describeApiError(error, "Couldn't sign in with this link.");
+  }
+
+  return redirect("/");
 }
 
 export async function me() {
