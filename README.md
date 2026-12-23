@@ -40,13 +40,7 @@ You need Git, Node.js 26 (the version CI uses) and pnpm. The exact pnpm version 
    DATABASE_URL="file:./dev.db"
    ```
 
-3. Create `apps/web/.env`:
-
-   ```dotenv
-   VITE_API_URL=http://127.0.0.1:3000/api
-   ```
-
-4. Build the shared package and set up the database:
+3. Build the shared package and set up the database:
 
    ```bash
    pnpm build:shared
@@ -54,24 +48,36 @@ You need Git, Node.js 26 (the version CI uses) and pnpm. The exact pnpm version 
    pnpm -C apps/agent exec prisma migrate deploy
    ```
 
-5. Start the agent and the web app in two terminals:
+4. Start the agent and the web app in two terminals:
 
    ```bash
    pnpm dev:agent
    pnpm dev:web
    ```
 
-6. Open <http://localhost:4173> and enter the 6-digit pairing code printed by the agent. The code expires after 5 minutes; restart the agent to get a new one.
+5. Open <http://localhost:4173> and enter the 6-digit pairing code printed by the agent. The code expires after 5 minutes; restart the agent to get a new one.
 
 ### Agent settings
 
 | Variable       | Default                                       | Purpose                           |
 | -------------- | --------------------------------------------- | --------------------------------- |
 | `DATABASE_URL` | none, required                                | Path of the SQLite database       |
-| `PORT`         | `3000`                                        | Agent port                        |
+| `PORT`         | `4777`                                        | Agent port                        |
 | `CORS_ORIGINS` | `http://localhost:4173,http://127.0.0.1:4173` | Web origins that may call the API |
 
-If you change `PORT`, update `VITE_API_URL` too.
+If you change `PORT`, update the proxy in `apps/web/vite.config.ts` too.
+
+### Without the Vite server
+
+The agent also serves the built web app, so one process is enough:
+
+```bash
+pnpm build:web
+pnpm build:agent
+pnpm -C apps/agent start:prod
+```
+
+Open <http://127.0.0.1:4777> and enter the pairing code from the terminal.
 
 ### Platform support
 

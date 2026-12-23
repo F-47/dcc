@@ -1,10 +1,8 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { getToken } from "./token-storage";
 
-export const apiBaseURL = import.meta.env.VITE_API_URL ?? "/api";
-
 export const api = axios.create({
-  baseURL: apiBaseURL,
+  baseURL: "/api",
   timeout: 15_000,
 });
 
