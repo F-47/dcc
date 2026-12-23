@@ -18,6 +18,7 @@ import {
 import { readFile, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { openPath } from '../../common/open-path.js';
+import { ensureInsideRepository } from '../../common/repository-file.js';
 import { ProjectsService } from '../../projects/projects.service.js';
 import { SkillUsageService } from './skill-usage.service.js';
 import {
@@ -85,6 +86,12 @@ export class SkillsService {
     const chosen = skillId ? [findById(skills, skillId)] : skills;
     const plan = await planSkillSync(chosen, folders);
 
+    if (projectId !== undefined) {
+      const projectPath = await this.projectPath(projectId);
+      for (const link of plan.links) {
+        await ensureInsideRepository(projectPath, link.path);
+      }
+    }
     await applySkillSync(plan, chosen);
 
     return plan;

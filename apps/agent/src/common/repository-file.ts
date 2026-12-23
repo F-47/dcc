@@ -1,7 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { realpath, stat } from 'node:fs/promises';
-import { isAbsolute, relative, resolve, sep } from 'node:path';
-import { nullIfMissing } from './file-checks.js';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { nullIfMissing, pathExists } from './file-checks.js';
 
 export type TRepositoryFile = {
   absolute: string;
@@ -32,6 +32,21 @@ export async function resolveRepositoryDirectory(
   }
 
   return directory;
+}
+
+// The file may not exist yet, so this checks the closest folder that does.
+export async function ensureInsideRepository(
+  root: string,
+  path: string,
+): Promise<void> {
+  if (!(await pathExists(root))) {
+    throw new NotFoundException('The project folder does not exist.');
+  }
+
+  let existing = path;
+  while (!(await resolveInsideRepository(root, existing))) {
+    existing = dirname(existing);
+  }
 }
 
 export function parseFirstChangedLine(diff: string): number | null {
