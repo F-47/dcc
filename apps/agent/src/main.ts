@@ -1,8 +1,12 @@
+import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
+import { AuthService } from './auth/auth.service.js';
+import { openSignedIn } from './auth/sign-in-page.js';
 import { LocalSocketAdapter } from './common/local-host/local-socket.adapter.js';
+import { IS_APP } from './config/app-mode.js';
 import { serveWebApp } from './web-app.js';
 
 process.env.NoDefaultCurrentDirectoryInExePath = '1';
@@ -39,6 +43,16 @@ async function bootstrap() {
 
   const port = app.get(ConfigService).getOrThrow<number>('port');
   await app.listen(port, '127.0.0.1');
+
+  if (IS_APP) {
+    // Not "localhost", which another program could answer on IPv6.
+    const url = `http://127.0.0.1:${port}`;
+    const secret = app.get(AuthService).createSignInSecret();
+
+    await openSignedIn(url, secret).catch(() => {
+      Logger.warn(`Couldn't open the browser. Open ${url} yourself.`);
+    });
+  }
 }
 
 void bootstrap();

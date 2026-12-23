@@ -58,11 +58,11 @@ You need Git, Node.js 26 (the version CI uses) and pnpm. The exact pnpm version 
 
 ### Agent settings
 
-| Variable       | Default                                       | Purpose                           |
-| -------------- | --------------------------------------------- | --------------------------------- |
-| `DATABASE_URL` | `file:~/.dcc/dcc.db`                          | Path of the SQLite database       |
-| `PORT`         | `4777`                                        | Agent port                        |
-| `CORS_ORIGINS` | `http://localhost:4173,http://127.0.0.1:4173` | Web origins that may call the API |
+| Variable       | Default                                       | Purpose                                                        |
+| -------------- | --------------------------------------------- | -------------------------------------------------------------- |
+| `DATABASE_URL` | `file:~/.dcc/dcc.db`                          | Path of the SQLite database                                    |
+| `PORT`         | `4777`                                        | Agent port                                                     |
+| `CORS_ORIGINS` | `http://localhost:4173,http://127.0.0.1:4173` | Other web origins that may call the API. None in the built app |
 
 The agent creates and updates the database when it starts. Before updating an existing one, it saves a copy next to it, named `<database>.before-<migration>`.
 
@@ -78,7 +78,7 @@ pnpm build:agent
 pnpm -C apps/agent start:prod
 ```
 
-Open <http://127.0.0.1:4777> and enter the pairing code from the terminal.
+This opens <http://127.0.0.1:4777> in your browser, already signed in through a link that works once and expires after a minute. If the browser doesn't open, open that address and enter the pairing code from the terminal.
 
 ### Platform support
 
@@ -100,8 +100,9 @@ The agent can run commands with the user's own permissions, so access to it is r
 
 - It listens on `127.0.0.1` only and rejects requests whose `Host` is not `localhost` or `127.0.0.1` with the agent's port.
 - Browser requests and sockets are limited to the origins in `CORS_ORIGINS`.
-- Every route needs a session token from pairing, except pairing itself, the health check and terminal alerts, which use their own tokens.
-- Session tokens last 30 days, and the database stores only their hash.
+- Every route needs a session token from pairing, except pairing and the sign-in link, the health check and terminal alerts, which use their own tokens.
+- Session tokens last 30 days in development and until the agent stops in the built app. The database stores only their hash.
+- The sign-in link's secret is passed through a private file in `~/.dcc`, never on a command line or in a request's address.
 
 ## Documentation
 

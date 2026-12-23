@@ -6,6 +6,12 @@ export const pairPayloadSchema = z.strictObject({
 
 export type TPairPayload = z.infer<typeof pairPayloadSchema>;
 
+export const signInPayloadSchema = z.strictObject({
+  secret: z.string().regex(/^[0-9a-f]{64}$/),
+});
+
+export type TSignInPayload = z.infer<typeof signInPayloadSchema>;
+
 export type TPairResponse = {
   token: string;
   expiresAt: string;

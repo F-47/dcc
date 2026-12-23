@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
-import { useNavigate } from "react-router";
+import { useLoaderData, useNavigate } from "react-router";
 import { pairPayloadSchema, type TPairPayload } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -12,6 +12,7 @@ import { pair } from "@/services/auth";
 
 function PairPage() {
   const navigate = useNavigate();
+  const linkError = useLoaderData<string | null>();
   const form = useForm<TPairPayload>({
     resolver: zodResolver(pairPayloadSchema),
     defaultValues: { code: "" },
@@ -45,6 +46,12 @@ function PairPage() {
             Pair this browser with the agent running on your machine.
           </p>
         </div>
+
+        {linkError && (
+          <p role="alert" className="text-destructive mb-6 text-center text-sm">
+            {linkError} Use the pairing code instead.
+          </p>
+        )}
 
         <div className="bg-muted mb-6 rounded-lg p-4">
           <p className="text-foreground text-sm font-medium">Where can I find my pairing code?</p>
