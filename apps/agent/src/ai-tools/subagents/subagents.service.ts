@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { ensureInsideRepository } from '../../common/repository-file.js';
 import { ProjectsService } from '../../projects/projects.service.js';
 import {
   globalSubagentFolders,
@@ -61,6 +62,10 @@ export class SubagentsService {
     );
     if (!folder) throw new NotFoundException('No agents folder for this tool');
 
+    if (projectId) {
+      const project = await this.projectsService.findOne(projectId);
+      await ensureInsideRepository(resolve(project.path), folder.path);
+    }
     await writeSubagentFile(agent, folder);
     return this.findByName(agent.name, projectId);
   }

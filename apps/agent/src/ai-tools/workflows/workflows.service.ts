@@ -16,7 +16,10 @@ import {
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { nullIfMissing } from '../../common/file-checks.js';
-import { resolveRepositoryFile } from '../../common/repository-file.js';
+import {
+  ensureInsideRepository,
+  resolveRepositoryFile,
+} from '../../common/repository-file.js';
 import { ProjectsService } from '../../projects/projects.service.js';
 import {
   parseWorkflow,
@@ -48,6 +51,10 @@ export class WorkflowsService {
     const folder = this.folderOf(await this.folders(projectId), workflow.tool);
     const path = workflowFilePath(folder, workflow.name);
 
+    if (projectId !== undefined) {
+      const project = await this.projectsService.findOne(projectId);
+      await ensureInsideRepository(resolve(project.path), path);
+    }
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, writeWorkflowContent(workflow), { flag: 'wx' }).catch(
       (error: NodeJS.ErrnoException) => {
