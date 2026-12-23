@@ -8,7 +8,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { nullIfMissing, pathExists } from '../../common/file-checks.js';
-import { openInFileManager } from '../../common/file-manager.js';
+import { openPath } from '../../common/open-path.js';
 import { openInFirstEditor } from '../../editors/editor-launch.js';
 import { ProjectsService } from '../../projects/projects.service.js';
 import {
@@ -74,7 +74,7 @@ export class MemoryService {
         'Claude Code has no memory folder for this project yet',
       );
     }
-    await openInFileManager(folder);
+    await openPath(folder);
   }
 
   private async projectPath(projectId: number): Promise<string> {

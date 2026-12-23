@@ -13,7 +13,7 @@ import {
 import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname } from 'node:path';
-import { openInFileManager } from '../common/file-manager.js';
+import { openPath } from '../common/open-path.js';
 import {
   resolveRepositoryDirectory,
   resolveRepositoryFile,
@@ -112,7 +112,7 @@ export class FilesService {
     const root = await this.gitService.getProjectPath(projectId);
     const file = await resolveRepositoryFile(root, path);
 
-    await openInFileManager(dirname(file.absolute));
+    await openPath(dirname(file.absolute));
   }
 
   async openImage(projectId: number, path: string): Promise<StreamableFile> {
