@@ -7,32 +7,21 @@ export const MARKER = 'dcc-alert-hook';
 export const DCC_FOLDER = join(homedir(), '.dcc');
 const HOOK_SCRIPT = join(DCC_FOLDER, `${MARKER}.mjs`);
 const WINDOWS_HOOK = join(DCC_FOLDER, `${MARKER}.cmd`);
-const WINDOWS_SHELL = join(
-  process.env.SystemRoot ?? 'C:\\Windows',
-  'System32',
-  'cmd.exe',
+const WINDOWS_POWERSHELL_HOOK = join(DCC_FOLDER, `${MARKER}.ps1`);
+const SYSTEM_FOLDER = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32');
+const WINDOWS_SHELL = join(SYSTEM_FOLDER, 'cmd.exe');
+const WINDOWS_POWERSHELL = join(
+  SYSTEM_FOLDER,
+  'WindowsPowerShell',
+  'v1.0',
+  'powershell.exe',
 );
-const ALERT_ENDPOINT = join(DCC_FOLDER, 'alert-endpoint.json');
+// cmd drops the quotes around a path that holds one of these, so the hook then runs through PowerShell, which starts slower.
+const NEEDS_POWERSHELL = /[&()@^]/.test(DCC_FOLDER);
 
 export class AlertHookConfigError extends Error {}
 
-export const ENDPOINT_FILE_SOURCE = `const ENDPOINT_FILE = ${JSON.stringify(ALERT_ENDPOINT)};`;
-
-export const POST_FOLDER_ALERT_SOURCE = `function postFolderAlert(hook) {
-  try {
-    const { url, token } = JSON.parse(readFileSync(ENDPOINT_FILE, "utf8"));
-    return fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Dcc-Alert-Token": token },
-      body: JSON.stringify(hook),
-      signal: AbortSignal.timeout(800),
-    }).catch(() => {});
-  } catch {
-    return Promise.resolve();
-  }
-}`;
-
-const POST_ALERT_SOURCE = `function postAlert(hook) {
+export const POST_ALERT_SOURCE = `function postAlert(hook) {
   const { DCC_ALERT_URL: url, DCC_TERMINAL_ID: id, DCC_TERMINAL_TOKEN: token } = process.env;
   if (!url || !id || !token) return Promise.resolve();
   return fetch(url, {
@@ -43,14 +32,7 @@ const POST_ALERT_SOURCE = `function postAlert(hook) {
   }).catch(() => {});
 }`;
 
-const HOOK_SCRIPT_SOURCE = `import { readFileSync } from "node:fs";
-
-// Antigravity may run hooks without the terminal's environment, so the hook names its folder instead.
-${ENDPOINT_FILE_SOURCE}
-
-${POST_ALERT_SOURCE}
-
-${POST_FOLDER_ALERT_SOURCE}
+const HOOK_SCRIPT_SOURCE = `${POST_ALERT_SOURCE}
 
 const text = (value, max) => (typeof value === "string" ? value.slice(0, max) : undefined);
 
@@ -66,7 +48,7 @@ function readInput() {
 // Agents read a hook's stdout as its JSON reply, and an empty reply can deny a permission request.
 process.stdout.write("{}");
 
-const [event, tool = "codex"] = process.argv.slice(2);
+const event = process.argv[2];
 let input = {};
 try {
   input = JSON.parse(await readInput());
@@ -82,26 +64,28 @@ const hook = {
   message: text(message, 500),
 };
 
-if (process.env.DCC_TERMINAL_ID) await postAlert(hook);
-else if (tool === "antigravity") await postFolderAlert({ ...hook, tool, cwd: input.cwd ?? process.cwd() });
+await postAlert(hook);
 process.exit(0);
 `;
 
 export async function writeHookScripts(): Promise<void> {
   await writeText(HOOK_SCRIPT, HOOK_SCRIPT_SOURCE);
-  if (process.platform === 'win32') {
-    await writeText(
-      WINDOWS_HOOK,
-      `@"${process.execPath.replaceAll('%', '%%')}" "%~dp0${MARKER}.mjs" %*\r\n`,
-    );
-  }
-}
+  if (process.platform !== 'win32') return;
 
-export function writeAlertEndpoint(endpoint: {
-  url: string;
-  token: string;
-}): Promise<void> {
-  return writeText(ALERT_ENDPOINT, JSON.stringify(endpoint), 0o600);
+  if (NEEDS_POWERSHELL) {
+    const node = process.execPath.replaceAll("'", "''");
+    // Windows PowerShell reads a file without a byte order mark as ANSI.
+    await writeText(
+      WINDOWS_POWERSHELL_HOOK,
+      `\ufeff& '${node}' "$PSScriptRoot\\${MARKER}.mjs" @args\r\n`,
+    );
+    return;
+  }
+
+  await writeText(
+    WINDOWS_HOOK,
+    `@"${process.execPath.replaceAll('%', '%%')}" "%~dp0${MARKER}.mjs" %*\r\n`,
+  );
 }
 
 // Absolute paths only: Windows looks for a bare program name in the current folder first, and these hooks fire in any repo.
@@ -113,7 +97,11 @@ export function posixHookCommand(...args: string[]): string {
 }
 
 export function windowsHookCommand(...args: string[]): string {
-  return [`${WINDOWS_SHELL} /c "${WINDOWS_HOOK}"`, ...args].join(' ');
+  const launcher = NEEDS_POWERSHELL
+    ? `${WINDOWS_POWERSHELL} -NoProfile -ExecutionPolicy Bypass -File "${WINDOWS_POWERSHELL_HOOK}"`
+    : `${WINDOWS_SHELL} /c "${WINDOWS_HOOK}"`;
+
+  return [launcher, ...args].join(' ');
 }
 
 export function readText(file: string): Promise<string | null> {

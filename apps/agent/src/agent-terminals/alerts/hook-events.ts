@@ -12,8 +12,6 @@ export const hookEventSchema = z.strictObject({
   notification_type: z.string().max(100).optional(),
   tool_name: z.string().max(100).optional(),
   is_interrupt: z.boolean().optional(),
-  tool: z.string().max(100).optional(),
-  cwd: z.string().max(4096).optional(),
   message: z.string().max(500).optional(),
 });
 

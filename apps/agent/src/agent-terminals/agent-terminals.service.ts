@@ -20,10 +20,11 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
 import type { Socket } from 'node:net';
 import { homedir } from 'node:os';
 import { resolve } from 'node:path';
-import { Subject } from 'rxjs';
+import { firstValueFrom, Subject } from 'rxjs';
 import { findCommand } from '../ai-tools/installed/installed-ai-tools.js';
 import { KNOWN_AI_TOOLS } from '../ai-tools/installed/known-ai-tools.js';
 import { ProjectsService } from '../projects/projects.service.js';
@@ -51,6 +52,8 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
   private sessions: TTerminalSession[] = [];
   private nextRequestId = 1;
   private isClosing = false;
+  private isHostOutdated = false;
+  private hostUpdate: Promise<void> | null = null;
   readonly output$ = new Subject<TTerminalOutput>();
   readonly exit$ = new Subject<TTerminalExit>();
   readonly sessions$ = new Subject<TTerminalSession[]>();
@@ -179,6 +182,9 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
 
     try {
       await this.connect();
+      await (this.hostUpdate ??= this.replaceOutdatedHost().finally(() => {
+        this.hostUpdate = null;
+      }));
       const { args, env } = await this.alerts.launchOptions(session.id, tool);
 
       return await this.request<TTerminalSession>((requestId) => ({
@@ -199,11 +205,24 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  private connect(): Promise<Socket> {
-    this.host ??= connectPtyHost().then(
-      ({ socket, token }) => {
+  // The host outlives the agent to keep terminals open, so after an update it may still run the old code.
+  private async replaceOutdatedHost(): Promise<void> {
+    if (!this.isHostOutdated) return;
+    if (this.sessions.some(({ isRunning }) => isRunning)) return;
+
+    const socket = await this.connect();
+    socket.end();
+    if (!socket.closed) await once(socket, 'close');
+    await this.connect({ startNew: true });
+  }
+
+  private connect(options?: { startNew: boolean }): Promise<Socket> {
+    this.host ??= connectPtyHost(options).then(
+      async ({ socket, token, isOutdated }) => {
         this.alerts.hostConnected(token);
         this.listen(socket);
+        this.isHostOutdated = isOutdated;
+        if (isOutdated) await firstValueFrom(this.sessions$);
         return socket;
       },
       (error: Error) => {

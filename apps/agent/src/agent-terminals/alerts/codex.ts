@@ -38,7 +38,6 @@ export const codexAlerts: TAlertTool = {
   remove,
   // Codex otherwise runs hooks in a shared background server without this terminal's environment.
   launchArgs: async () => ((await codexAlerts.isOn()) ? ['--no-daemon'] : []),
-  matchesByFolder: false,
   setupNote: 'Codex asks you to trust the new hook the next time it starts.',
   limitation: null,
 };
