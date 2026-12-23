@@ -56,6 +56,8 @@ describe('Project browser journey', () => {
 
     web = await createServer({
       envDir: false,
+      // In CI the fixture folder is in memory; bundling dependencies on the runner's disk outlasts the page load.
+      cacheDir: join(testApp.directory, 'vite-cache'),
       configFile: resolve(import.meta.dirname, '../../../web/vite.config.ts'),
       root: resolve(import.meta.dirname, '../../../web'),
       server: {
@@ -76,6 +78,7 @@ describe('Project browser journey', () => {
         : {}),
     });
     page = await browser.newPage({ baseURL: `http://127.0.0.1:${webPort}` });
+    page.setDefaultNavigationTimeout(90_000);
   });
 
   afterEach(async () => {
