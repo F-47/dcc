@@ -43,6 +43,7 @@ import {
   type TLogBuffer,
   type TLogStream,
 } from './dev-server.logs.js';
+import { guardServer } from './orphan-guard.js';
 import { isPortInUse } from './port.js';
 
 const execFileAsync = promisify(execFile);
@@ -305,12 +306,14 @@ export class DevServersService implements OnApplicationShutdown {
       stdio: ['ignore', 'pipe', 'pipe'],
     };
 
+    const startedAt = new Date();
     const child = plan.useShell
       ? spawn([plan.file, ...plan.args].join(' '), {
           ...spawnOptions,
           shell: true,
         })
       : spawn(plan.file, plan.args, spawnOptions);
+    guardServer(child, startedAt);
 
     const server: TManagedDevServer = {
       id,
@@ -326,7 +329,7 @@ export class DevServersService implements OnApplicationShutdown {
       url: null,
       pid: child.pid ?? null,
       status: 'STARTING',
-      startedAt: new Date(),
+      startedAt,
       stoppedAt: null,
       exitCode: null,
       error: null,

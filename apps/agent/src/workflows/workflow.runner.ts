@@ -69,7 +69,36 @@ export class WorkflowRunner implements OnApplicationShutdown {
   getRun(workflowId: number): TWorkflowRun | null {
     const active = this.runs.get(workflowId);
 
-    return active ? structuredClone(active.run) : null;
+    return active ? this.withServerStatus(active.run) : null;
+  }
+
+  private withServerStatus(run: TWorkflowRun): TWorkflowRun {
+    const steps = run.steps.map((step) => this.currentStep(step));
+    const hasNewFailure = steps.some(
+      ({ status }, index) =>
+        status === 'FAILED' && run.steps[index].status !== 'FAILED',
+    );
+
+    return {
+      ...run,
+      status: run.status === 'DONE' && hasNewFailure ? 'FAILED' : run.status,
+      steps,
+    };
+  }
+
+  private currentStep(step: TWorkflowStepRun): TWorkflowStepRun {
+    const isUp = step.status === 'READY' || step.status === 'REUSED';
+    const server = isUp && step.serverId && this.findServer(step.serverId);
+    if (!server) return { ...step };
+
+    if (server.status === 'CRASHED') {
+      return { ...step, status: 'FAILED', error: server.error };
+    }
+
+    // Exit code 0 is a command that finished, not a server someone stopped.
+    return server.status === 'STOPPED' && server.exitCode !== 0
+      ? { ...step, status: 'STOPPED' }
+      : { ...step };
   }
 
   isRunning(workflowId: number): boolean {
@@ -148,11 +177,16 @@ export class WorkflowRunner implements OnApplicationShutdown {
   }
 
   private isServerActive(serverId: string): boolean {
+    const status = this.findServer(serverId)?.status;
+
+    return status === 'STARTING' || status === 'RUNNING';
+  }
+
+  private findServer(serverId: string): TDevServer | null {
     try {
-      const { status } = this.devServers.findOne(serverId);
-      return status === 'STARTING' || status === 'RUNNING';
+      return this.devServers.findOne(serverId);
     } catch {
-      return false;
+      return null;
     }
   }
 

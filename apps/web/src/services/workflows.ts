@@ -13,8 +13,14 @@ function isRunning(workflow: TWorkflow) {
   return workflow.run?.status === "RUNNING";
 }
 
+function hasStartedServers({ run }: TWorkflow) {
+  return run !== null && run.status !== "STOPPED" && run.steps.some((step) => step.serverId !== null);
+}
+
 function pollList(query: Query<TWorkflow[]>) {
-  return query.state.data?.some(isRunning) ? 1_000 : false;
+  if (query.state.data?.some(isRunning)) return 1_000;
+
+  return query.state.data?.some(hasStartedServers) ? 5_000 : false;
 }
 
 async function getWorkflows() {
