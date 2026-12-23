@@ -17,7 +17,7 @@ import {
 } from '@nestjs/common';
 import { readFile, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { openInFileManager } from '../../common/file-manager.js';
+import { openPath } from '../../common/open-path.js';
 import { ProjectsService } from '../../projects/projects.service.js';
 import { SkillUsageService } from './skill-usage.service.js';
 import {
@@ -64,7 +64,7 @@ export class SkillsService {
 
   async openFolder(skillId: string, projectId?: number): Promise<void> {
     const { skill } = await this.locate(skillId, projectId);
-    await openInFileManager(skill.path);
+    await openPath(skill.path);
   }
 
   async remove(

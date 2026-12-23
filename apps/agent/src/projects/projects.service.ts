@@ -15,7 +15,7 @@ import { GitConfigReleaseService } from '../git/git-config-release.service.js';
 import { ProjectMetadataService } from './project-metadata/project-metadata.service.js';
 import { toFolderPickerException } from './folder-picker.errors.js';
 import { withFolderState } from './project-path.js';
-import { openInFileManager } from '../common/file-manager.js';
+import { openPath } from '../common/open-path.js';
 import { readPackageJson } from '../common/package-json.js';
 
 const projectInclude = {
@@ -121,7 +121,7 @@ export class ProjectsService {
     if (project.folderMissing) {
       throw new NotFoundException(`The folder ${project.path} was not found`);
     }
-    await openInFileManager(project.path);
+    await openPath(project.path);
   }
 
   async markAsOpened(id: number) {
