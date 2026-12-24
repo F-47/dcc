@@ -1,0 +1,11 @@
+.git
+**/node_modules
+**/dist
+**/coverage
+**/target
+**/generated
+**/.env*
+**/*.db*
+**/*.tsbuildinfo
+.pnpm-store
+apps/desktop/build

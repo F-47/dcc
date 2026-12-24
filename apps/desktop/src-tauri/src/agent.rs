@@ -72,6 +72,9 @@ impl Agent {
             }
         }
 
+        #[cfg(target_os = "linux")]
+        leave_app_image(&mut command);
+
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
@@ -117,6 +120,38 @@ impl Agent {
             thread::sleep(Duration::from_millis(50));
         }
         let _ = child.kill();
+    }
+}
+
+/// An `AppImage` points libraries, Python and more at its own files, which would break the user's programs.
+#[cfg(target_os = "linux")]
+fn leave_app_image(command: &mut Command) {
+    let Ok(app_folder) = std::env::var("APPDIR") else {
+        return;
+    };
+
+    for name in [
+        "APPIMAGE",
+        "GDK_BACKEND",
+        "GTK_THEME",
+        "PYTHONDONTWRITEBYTECODE",
+    ] {
+        command.env_remove(name);
+    }
+    for (name, value) in std::env::vars_os() {
+        let Some(value) = value.to_str().filter(|value| value.contains(&app_folder)) else {
+            continue;
+        };
+        let kept: Vec<_> = value
+            .split(':')
+            .filter(|path| !path.is_empty() && !path.starts_with(&app_folder))
+            .collect();
+
+        if kept.is_empty() {
+            command.env_remove(name);
+        } else {
+            command.env(name, kept.join(":"));
+        }
     }
 }
 

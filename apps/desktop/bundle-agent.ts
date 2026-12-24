@@ -97,9 +97,14 @@ async function copyNativePackages(): Promise<void> {
   const nodePty = findPackage("node-pty", AGENT);
   const sqlite = findPackage("better-sqlite3", findPackage("@prisma/adapter-better-sqlite3", AGENT));
   const bindings = findPackage("bindings", sqlite);
+  // node-pty has no ready-made Linux version, so installing it compiles one.
+  const ptyBinary =
+    process.platform === "linux"
+      ? join("build", "Release", "pty.node")
+      : join("prebuilds", `${process.platform}-${process.arch}`);
 
   await Promise.all([
-    copyPackage("node-pty", nodePty, ["lib", join("prebuilds", `${process.platform}-${process.arch}`)]),
+    copyPackage("node-pty", nodePty, ["lib", ptyBinary]),
     copyPackage("better-sqlite3", sqlite, ["lib", join("build", "Release", "better_sqlite3.node")]),
     copyPackage("bindings", bindings, ["bindings.js"]),
     copyPackage("file-uri-to-path", findPackage("file-uri-to-path", bindings), ["index.js"]),
