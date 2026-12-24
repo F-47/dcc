@@ -72,14 +72,12 @@ Plan:
 - Check on start and from a "Check for updates" item in the tray menu, then ask with a native dialog. Rust does all of it, so the web app still can't call Tauri.
 - Warn about running terminals first, like **Quit DCC** does.
 - Stop the agent and its terminals in the plugin's `on_before_exit`. On Windows the plugin ends the app without the normal exit event, and the installer can't replace `node.exe` while the agent or the terminal host still runs it.
-- Give the app a real version. The updater compares versions, and `Cargo.toml` stays at `0.1.0` today.
 - Test a real update from one installed version to the next, with terminals and dev servers running.
 
 Open questions:
 
 - Where to host updates: the GitLab project is private, so installed apps can't download from it, and an access token must not ship inside the app. Options: a public releases-only project on NIX's GitLab, a public GitHub repo, or an internal HTTPS server.
 - Where to keep the private signing key and its backup. Without it, installed apps can't accept any new update. This key is separate from a Windows code-signing certificate, so SmartScreen warnings stay.
-- Build releases by hand at first, or in CI on a Windows runner.
 
 ## Leftovers
 

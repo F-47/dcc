@@ -100,6 +100,13 @@ To build the installers:
 
 The Linux files need x64 and at least Ubuntu 22.04 or a distribution of similar age.
 
+These builds have version `0.0.0`. To publish a real version:
+
+1. Push a tag from `main`: `git tag v0.1.0`, then `git push origin v0.1.0`. CI builds the Linux installers and creates the GitLab release.
+2. When that job is done, run `git checkout v0.1.0` and `pnpm -C apps/desktop release:windows` on Windows. It builds the Windows installer and adds it to the release. It needs [glab](https://gitlab.com/gitlab-org/cli), signed in.
+
+The installers aren't signed, so Windows may warn about an unknown publisher. Choose **More info**, then **Run anyway**.
+
 Closing the window keeps dcc running in the tray. **Quit DCC** in the tray menu stops the agent, its dev servers and all terminals, and asks first if terminals are still running. On a Linux desktop without a tray, such as plain GNOME, closing the window quits instead.
 
 In development, the app uses `PORT` and `DATABASE_URL` from the terminal, so it can run next to `pnpm dev:agent`. The agent's log is `agent.log` in the app's log folder, which is `%LOCALAPPDATA%\dev.dcc.desktop\logs` on Windows and `~/.local/share/dev.dcc.desktop/logs` on Linux.
