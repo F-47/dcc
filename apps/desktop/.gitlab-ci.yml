@@ -25,3 +25,41 @@ desktop:
     - cd apps/desktop/src-tauri
     - cargo fmt --check
     - cargo clippy --locked -- -D warnings
+
+linux-installers:
+  stage: test
+  tags: [r1]
+  timeout: 90 minutes
+  interruptible: false
+  image: docker:29-cli
+  services:
+    - docker:29-dind
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - apps/desktop/linux.Dockerfile
+        - apps/desktop/.gitlab-ci.yml
+      when: manual
+      allow_failure: true
+  variables:
+    DOCKER_TLS_CERTDIR: /certs
+    API: $CI_API_V4_URL/projects/$CI_PROJECT_ID
+  script:
+    - VERSION="${CI_COMMIT_TAG#v}"
+    - docker build -f apps/desktop/linux.Dockerfile --build-arg VERSION="${VERSION:-0.0.0}" -o installers .
+    - ls -lh installers
+    - if [ -z "$CI_COMMIT_TAG" ]; then exit 0; fi
+    - apk add --no-cache curl
+    # The registry takes these directly: together they are over GitLab's usual artifact limit.
+    - |
+      set -e
+      links=""
+      for file in installers/*; do
+        name="$(basename "$file")"
+        url="$API/packages/generic/dcc/$VERSION/$name"
+        curl --fail-with-body --silent --show-error --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "$file" "$url"
+        links="$links,{\"name\":\"$name\",\"url\":\"$url\",\"link_type\":\"package\"}"
+      done
+      curl --fail-with-body --silent --show-error --header "JOB-TOKEN: $CI_JOB_TOKEN" --json \
+        "{\"tag_name\":\"$CI_COMMIT_TAG\",\"name\":\"DCC $VERSION\",\"assets\":{\"links\":[${links#,}]}}" "$API/releases"

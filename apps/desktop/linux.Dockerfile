@@ -19,10 +19,11 @@ COPY . .
 RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
 RUN --mount=type=cache,target=/pnpm-store pnpm install --frozen-lockfile --store-dir /pnpm-store
 RUN pnpm -C apps/agent exec prisma generate
+ARG VERSION=0.0.0
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
   --mount=type=cache,target=/dcc/apps/desktop/src-tauri/target \
   rm -rf apps/desktop/src-tauri/target/release/bundle \
-  && pnpm -C apps/desktop build \
+  && pnpm -C apps/desktop build --config "{\"version\":\"$VERSION\"}" \
   && mkdir /installers \
   && cp apps/desktop/src-tauri/target/release/bundle/*/*.deb apps/desktop/src-tauri/target/release/bundle/*/*.rpm apps/desktop/src-tauri/target/release/bundle/*/*.AppImage /installers
 
