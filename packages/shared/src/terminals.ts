@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { AI_TOOL_IDS, AI_TOOL_NAMES, aiToolIdSchema, type TAiToolId } from "./ai/tools.js";
 
-export const SHELL_IDS = ["powershell", "cmd"] as const;
+export const SHELL_IDS = ["powershell", "cmd", "bash", "zsh", "fish"] as const;
 
 export type TShellId = (typeof SHELL_IDS)[number];
 
@@ -13,6 +13,9 @@ export const TERMINAL_TOOL_NAMES: Record<TTerminalTool, string> = {
   ...AI_TOOL_NAMES,
   powershell: "PowerShell",
   cmd: "Command Prompt",
+  bash: "Bash",
+  zsh: "Zsh",
+  fish: "Fish",
 };
 
 export function isShell(tool: TTerminalTool): tool is TShellId {

@@ -37,6 +37,7 @@ import {
   type TPtyHostRequest,
 } from './pty-host/protocol.js';
 import { TerminalAlertsService } from './alerts/terminal-alerts.service.js';
+import { COMMAND_SHELL } from './shells.js';
 import { writeTaskFile } from './task-file.js';
 
 type TPendingRequest = {
@@ -132,7 +133,7 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
     project: Pick<TTerminalSession, 'projectId' | 'projectName'>,
   ): Promise<TTerminalSession> {
     const session = await this.open(
-      terminalStartSchema.parse({ tool: 'cmd' }),
+      terminalStartSchema.parse({ tool: COMMAND_SHELL }),
       cwd,
       project,
     );

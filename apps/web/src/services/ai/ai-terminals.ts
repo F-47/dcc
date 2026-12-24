@@ -6,6 +6,7 @@ import {
   type TAiToolId,
   type TAlertHooks,
   type TGiveTodosToAi,
+  type TShellId,
   type TTerminalAlert,
   type TTerminalAlertCleared,
   type TTerminalSession,
@@ -17,6 +18,7 @@ import { createAgentSocket } from "../api/socket";
 import type { TApiEnvelope } from "../api/types";
 
 const terminalKeys = {
+  shells: ["ai", "terminal-shells"] as const,
   sessions: ["ai", "terminals"] as const,
   alerts: ["ai", "terminal-alerts"] as const,
   alertHooks: ["ai", "alert-hooks"] as const,
@@ -31,6 +33,19 @@ export function useGetTerminals() {
   return useQuery({
     queryKey: terminalKeys.sessions,
     queryFn: getTerminals,
+  });
+}
+
+async function getShells() {
+  const response = await api.get<TApiEnvelope<TShellId[]>>("/ai/terminals/shells");
+  return response.data.data;
+}
+
+export function useGetShells() {
+  return useQuery({
+    queryKey: terminalKeys.shells,
+    queryFn: getShells,
+    staleTime: Infinity,
   });
 }
 
