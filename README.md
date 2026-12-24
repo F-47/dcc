@@ -80,9 +80,24 @@ pnpm -C apps/agent start:prod
 
 This opens <http://127.0.0.1:4777> in your browser, already signed in through a link that works once and expires after a minute. If the browser doesn't open, open that address and enter the pairing code from the terminal.
 
+### Desktop app
+
+`apps/desktop` is a Tauri app that runs the agent in the background and shows the web app in its own window. Users need neither this repository nor Node.js, because the app ships its own copy. Building it needs [Rust and the Tauri prerequisites](https://tauri.app/start/prerequisites/).
+
+```bash
+pnpm -C apps/desktop build:agent
+pnpm -C apps/desktop dev
+```
+
+`build:agent` puts the agent, the web app and Node.js in `apps/desktop/build/agent`, for the operating system and processor type it runs on. Run it again after changing the agent or the web app.
+
+To build the installer on Windows, run `pnpm -C apps/desktop build`. It creates a `-setup.exe` in `apps/desktop/src-tauri/target/release/bundle/nsis`.
+
+In development, the app uses `PORT` and `DATABASE_URL` from the terminal, so it can run next to `pnpm dev:agent`. The agent's log is `agent.log` in the app's log folder, which is `%LOCALAPPDATA%\dev.dcc.desktop\logs`.
+
 ### Platform support
 
-dcc is developed mainly on Windows. Opening a workflow step in a separate terminal window works only there.
+dcc is developed mainly on Windows. The desktop app runs only there for now. Opening a workflow step in a separate terminal window works only there.
 
 ## Architecture
 
@@ -90,6 +105,7 @@ dcc is developed mainly on Windows. Opening a workflow step in a separate termin
 | ----------------- | ----------------------------------------------------------------------- |
 | `apps/web`        | React, Vite, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query, axios |
 | `apps/agent`      | NestJS REST API and Socket.IO, Prisma on SQLite                         |
+| `apps/desktop`    | Tauri window that ships and runs the agent                              |
 | `packages/shared` | zod schemas and types used by both apps                                 |
 
 REST handles actions and data. Socket.IO carries dev server logs, terminal input and output, and terminal alerts.
@@ -103,6 +119,7 @@ The agent can run commands with the user's own permissions, so access to it is r
 - Every route needs a session token from pairing, except pairing and the sign-in link, the health check and terminal alerts, which use their own tokens.
 - Session tokens last 30 days in development and until the agent stops in the built app. The database stores only their hash.
 - The sign-in link's secret is passed through a private file in `~/.dcc`, or a pipe in the desktop app, never on a command line or in a request's address. The desktop app creates no pairing code, because its log is a file.
+- The desktop window loads only dcc's own pages, and they can't call Tauri. Other links open in the browser.
 
 ## Documentation
 

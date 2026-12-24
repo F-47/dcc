@@ -9,6 +9,8 @@ node_modules/
 # Build
 dist/
 build/
+target/
+**/src-tauri/gen/
 coverage/
 .perf*/
 *.tsbuildinfo

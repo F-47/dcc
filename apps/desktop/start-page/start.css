@@ -1,0 +1,82 @@
+/* The loading screen matches the one in apps/web/index.html, so moving to the web app isn't visible. */
+body {
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  margin: 0;
+  background: oklch(0.165 0.012 280);
+  color: oklch(0.96 0.006 280);
+  font: 15px/1.5 system-ui;
+  user-select: none;
+}
+
+#loading:not([hidden]),
+#error:not([hidden]) {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  text-align: center;
+}
+
+.bar {
+  width: 120px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: oklch(1 0 0 / 8%);
+}
+
+.bar::before {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: oklch(0.62 0.21 293);
+  content: "";
+  animation: slide 1.2s ease-in-out infinite;
+}
+
+.slow {
+  position: absolute;
+  top: 100%;
+  width: max-content;
+  color: oklch(0.7 0.022 280);
+  opacity: 0;
+  animation: appear 0.4s 4s forwards;
+}
+
+h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+#error p {
+  max-width: 26rem;
+  margin: -16px 0 0;
+  color: oklch(0.7 0.022 280);
+  text-wrap: balance;
+  user-select: text;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar::before {
+    width: 100%;
+    animation: none;
+  }
+}
