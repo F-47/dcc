@@ -93,6 +93,8 @@ pnpm -C apps/desktop dev
 
 To build the installer on Windows, run `pnpm -C apps/desktop build`. It creates a `-setup.exe` in `apps/desktop/src-tauri/target/release/bundle/nsis`.
 
+Closing the window keeps dcc running in the tray. **Quit DCC** in the tray menu stops the agent, its dev servers and all terminals, and asks first if terminals are still running.
+
 In development, the app uses `PORT` and `DATABASE_URL` from the terminal, so it can run next to `pnpm dev:agent`. The agent's log is `agent.log` in the app's log folder, which is `%LOCALAPPDATA%\dev.dcc.desktop\logs`.
 
 ### Platform support

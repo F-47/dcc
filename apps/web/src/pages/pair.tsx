@@ -62,7 +62,10 @@ function PairPage() {
             <li>Find the six-digit pairing code.</li>
           </ol>
 
-          <p className="text-muted-foreground mt-3 text-xs">The code expires after 5 minutes.</p>
+          <p className="text-muted-foreground mt-3 text-xs">
+            The code expires after 5 minutes. The desktop app has no code: choose Quit DCC in its tray menu, then start
+            it again.
+          </p>
         </div>
 
         <form noValidate onSubmit={form.handleSubmit(({ code }) => mutation.mutate(code))} className="grid gap-5">

@@ -1,11 +1,12 @@
 #![windows_subsystem = "windows"]
 
 mod agent;
+mod tray;
 mod window;
 
 use agent::Agent;
 use std::thread;
-use tauri::{Manager, RunEvent};
+use tauri::{Manager, RunEvent, WindowEvent};
 
 fn main() {
     tauri::Builder::default()
@@ -18,8 +19,19 @@ fn main() {
                 .open_js_links_on_click(false)
                 .build(),
         )
+        .plugin(tauri_plugin_dialog::init())
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                // Without a running agent there is nothing to keep in the tray.
+                if agent::is_running() {
+                    api.prevent_close();
+                    window::hide(window.app_handle());
+                }
+            }
+        })
         .setup(|app| {
             window::open(app.handle())?;
+            tray::add(app.handle())?;
 
             // Windows scans Node before its first start, which would freeze the loading screen.
             let app = app.handle().clone();

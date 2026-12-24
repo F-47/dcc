@@ -8,11 +8,14 @@ import {
 } from '@dcc/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { pickFolder } from 'native-folder-picker';
-import { resolve } from 'node:path';
+import { homedir } from 'node:os';
+import { dirname, resolve } from 'node:path';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { GitConfigReleaseService } from '../git/git-config-release.service.js';
 import { ProjectMetadataService } from './project-metadata/project-metadata.service.js';
+import { IS_DESKTOP } from '../config/app-mode.js';
+import { pickFolderInDesktop } from '../desktop/desktop-folder-picker.js';
 import { toFolderPickerException } from './folder-picker.errors.js';
 import { withFolderState } from './project-path.js';
 import { openPath } from '../common/open-path.js';
@@ -213,6 +216,15 @@ export class ProjectsService {
   }
 
   async selectFolder(signal: AbortSignal): Promise<string | null> {
+    if (IS_DESKTOP) {
+      const latest = await this.prisma.project.findFirst({
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        select: { path: true },
+      });
+
+      return pickFolderInDesktop(latest ? dirname(latest.path) : homedir());
+    }
+
     try {
       return await pickFolder({ title: 'Select a project folder', signal });
     } catch (error) {

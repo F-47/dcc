@@ -1,12 +1,25 @@
 import type { INestApplication } from '@nestjs/common';
+import { distinctUntilChanged, map } from 'rxjs';
 import { AgentTerminalsService } from '../agent-terminals/agent-terminals.service.js';
-import { listenToDesktop } from './desktop-messages.js';
+import { folderPicked } from './desktop-folder-picker.js';
+import { listenToDesktop, tellDesktop } from './desktop-messages.js';
 
 export function followDesktop(app: INestApplication): void {
   const terminals = app.get(AgentTerminalsService);
+  const countRunning = () =>
+    terminals.findAll().filter(({ isRunning }) => isRunning).length;
+
+  tellDesktop({ terminals: countRunning() });
+  terminals.sessions$
+    .pipe(map(countRunning), distinctUntilChanged())
+    .subscribe((count) => tellDesktop({ terminals: count }));
+
   // The desktop app holds this pipe open, so it also closes when that app crashes. Only "quit" closes the terminals.
   listenToDesktop(
-    () => terminals.removeAll(),
+    (reply) => {
+      if (reply === 'quit') terminals.removeAll();
+      else folderPicked(reply.folder);
+    },
     () => void app.close().finally(() => process.exit()),
   );
 }
