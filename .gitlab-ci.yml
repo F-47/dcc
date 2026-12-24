@@ -23,6 +23,12 @@ default:
 stages:
   - test
 
+# In a chain of merge requests, only the first (into main) and the last (labelled) run the slow jobs.
+.full-run:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_LABELS =~ /full-checks/
+
 .checks:
   stage: test
   # Vite crashes on the r2 runner, whose CPU has no AVX2.
@@ -44,8 +50,8 @@ web:
   extends: .checks
   image: node:26
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - !reference [.full-run, rules]
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH
       changes:
         - apps/web/**/*
         - packages/shared/**/*
@@ -66,8 +72,8 @@ agent:
   cache:
     policy: $PNPM_CACHE_POLICY
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - !reference [.full-run, rules]
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH
       changes:
         - apps/agent/**/*
         - packages/shared/**/*
@@ -90,8 +96,8 @@ browser:
   # Ships Chromium and its system libraries: installing them with apt outlasts the job timeout on this runner.
   image: mcr.microsoft.com/playwright:v1.66.1-noble
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - !reference [.full-run, rules]
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH
       changes:
         - apps/web/**/*
         - apps/agent/**/*
