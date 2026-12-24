@@ -26,7 +26,11 @@ fn main() {
                 // Without a running agent there is nothing to keep in the tray.
                 if agent::is_running() {
                     api.prevent_close();
-                    window::hide(window.app_handle());
+                    if tray::is_visible() {
+                        window::hide(window.app_handle());
+                    } else {
+                        tray::ask_to_quit(window.app_handle());
+                    }
                 }
             }
         })

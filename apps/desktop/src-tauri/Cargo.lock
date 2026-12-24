@@ -633,6 +633,7 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tauri-winrt-notification",
  "windows-registry",
+ "zbus 5.19.0",
 ]
 
 [[package]]

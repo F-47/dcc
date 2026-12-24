@@ -91,15 +91,22 @@ pnpm -C apps/desktop dev
 
 `build:agent` puts the agent, the web app and Node.js in `apps/desktop/build/agent`, for the operating system and processor type it runs on. Run it again after changing the agent or the web app.
 
-To build the installer on Windows, run `pnpm -C apps/desktop build`. It creates a `-setup.exe` in `apps/desktop/src-tauri/target/release/bundle/nsis`.
+To build the installers:
 
-Closing the window keeps dcc running in the tray. **Quit DCC** in the tray menu stops the agent, its dev servers and all terminals, and asks first if terminals are still running.
+| Command                            | Needs   | Result                                                                      |
+| ---------------------------------- | ------- | --------------------------------------------------------------------------- |
+| `pnpm -C apps/desktop build`       | Windows | `-setup.exe` in `apps/desktop/src-tauri/target/release/bundle/nsis`         |
+| `pnpm -C apps/desktop build:linux` | Docker  | `.deb`, `.rpm` and `.AppImage` in `apps/desktop/build/linux`, on any system |
 
-In development, the app uses `PORT` and `DATABASE_URL` from the terminal, so it can run next to `pnpm dev:agent`. The agent's log is `agent.log` in the app's log folder, which is `%LOCALAPPDATA%\dev.dcc.desktop\logs`.
+The Linux files need x64 and at least Ubuntu 22.04 or a distribution of similar age.
+
+Closing the window keeps dcc running in the tray. **Quit DCC** in the tray menu stops the agent, its dev servers and all terminals, and asks first if terminals are still running. On a Linux desktop without a tray, such as plain GNOME, closing the window quits instead.
+
+In development, the app uses `PORT` and `DATABASE_URL` from the terminal, so it can run next to `pnpm dev:agent`. The agent's log is `agent.log` in the app's log folder, which is `%LOCALAPPDATA%\dev.dcc.desktop\logs` on Windows and `~/.local/share/dev.dcc.desktop/logs` on Linux.
 
 ### Platform support
 
-dcc is developed mainly on Windows. The desktop app runs only there for now. Opening a workflow step in a separate terminal window works only there.
+dcc is developed mainly on Windows. The desktop app also runs on Linux; there is no macOS version. Opening a workflow step in a separate terminal window works only there.
 
 ## Architecture
 

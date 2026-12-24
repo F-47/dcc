@@ -14,7 +14,9 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": ["nsis", "deb", "rpm", "appimage"],
+    "category": "DeveloperTool",
+    "shortDescription": "Developer Command Center",
     "icon": ["icons/icon.ico", "icons/icon.png"],
     "resources": { "../build/agent/": "agent/" }
   }

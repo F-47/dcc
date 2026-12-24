@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import fixPath from 'fix-path';
 import { AppModule } from './app.module.js';
 import { AuthService } from './auth/auth.service.js';
 import { openSignedIn, signInUrl } from './auth/sign-in-page.js';
@@ -12,6 +13,9 @@ import { describeStartError, followDesktop } from './desktop/follow-desktop.js';
 import { serveWebApp } from './web-app.js';
 
 process.env.NoDefaultCurrentDirectoryInExePath = '1';
+
+// Started from the Linux app menu, DCC would miss tools that ~/.bashrc adds to PATH, like nvm's Node.
+if (IS_DESKTOP) fixPath();
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {

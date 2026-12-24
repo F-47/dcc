@@ -38,7 +38,25 @@ pub fn add(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-fn ask_to_quit(app: &AppHandle) {
+/// GNOME shows no tray without an extension, so a hidden window would leave no way to quit.
+#[cfg(target_os = "linux")]
+pub fn is_visible() -> bool {
+    let has_tray = || {
+        let bus = zbus::blocking::Connection::session()?;
+        let name = "org.kde.StatusNotifierWatcher".try_into()?;
+        zbus::blocking::fdo::DBusProxy::new(&bus)?
+            .name_has_owner(name)
+            .map_err(zbus::Error::from)
+    };
+    has_tray().unwrap_or(false)
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn is_visible() -> bool {
+    true
+}
+
+pub fn ask_to_quit(app: &AppHandle) {
     let terminals = agent::running_terminals();
     if terminals == 0 {
         return quit(app);
