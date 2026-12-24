@@ -8,6 +8,7 @@ pnpm monorepo:
 
 - `apps/web`: React 19, Vite, TypeScript, Tailwind 4, shadcn/ui (Base UI), TanStack Query, axios, react-hook-form, react-router.
 - `apps/agent`: NestJS REST + Socket.IO, Prisma on SQLite (better-sqlite3), zod.
+- `apps/desktop`: Tauri app that runs the agent and shows the web app. `bundle-agent.ts` bundles each agent process into one file, so it starts fast, and adds Node and the native modules. A new process or worker file must be added to its `ENTRY_FILES`.
 - `packages/shared` (`@dcc/shared`): zod schemas and types used by both apps. The agent imports its built `dist`, so run `pnpm build:shared` after changing it.
 
 ## Commands

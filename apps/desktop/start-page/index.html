@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="dark" />
+    <title>DCC</title>
+    <link rel="stylesheet" href="start.css" />
+  </head>
+  <body>
+    <div id="loading" role="status" aria-label="Starting DCC">
+      <img src="logo.svg" alt="" width="63" height="63" />
+      <div class="bar"></div>
+      <p class="slow">The first start can take a few seconds.</p>
+    </div>
+    <div id="error" role="alert" hidden>
+      <img src="logo.svg" alt="" width="63" height="63" />
+      <h1>DCC can't run right now</h1>
+      <p></p>
+    </div>
+    <script src="start.js"></script>
+  </body>
+</html>
