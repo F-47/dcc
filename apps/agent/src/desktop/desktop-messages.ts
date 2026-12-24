@@ -1,8 +1,12 @@
 import { createInterface } from 'node:readline';
 
-type TDesktopMessage = { url: string } | { error: string };
+type TDesktopMessage =
+  | { url: string }
+  | { error: string }
+  | { terminals: number }
+  | { pickFolder: string };
 
-type TDesktopReply = 'quit';
+type TDesktopReply = 'quit' | { folder: string | null };
 
 // The desktop app reads these lines from the agent's output and keeps them out of its log.
 export function tellDesktop(message: TDesktopMessage): void {

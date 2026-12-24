@@ -1,6 +1,8 @@
+use std::path::Path;
 use std::sync::{Once, OnceLock};
 use tauri::webview::{Color, NewWindowResponse, PageLoadEvent};
 use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
 const LABEL: &str = "main";
@@ -61,6 +63,18 @@ pub fn show_error(app: &AppHandle, message: &str) {
         url.query_pairs_mut().append_pair("error", message);
         navigate(app, url);
     }
+    // The window may be hidden in the tray.
+    if FIRST_PAGE.is_completed() {
+        show(app);
+    }
+}
+
+pub fn hide(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window(LABEL) {
+        // Otherwise the page still counts as visible and shows no alerts.
+        let _ = window.as_ref().hide();
+        let _ = window.hide();
+    }
 }
 
 pub fn show(app: &AppHandle) {
@@ -70,6 +84,25 @@ pub fn show(app: &AppHandle) {
         let _ = window.unminimize();
         let _ = window.set_focus();
     }
+}
+
+pub fn pick_folder(
+    app: &AppHandle,
+    start: &Path,
+    on_done: impl FnOnce(Option<String>) + Send + 'static,
+) {
+    let mut dialog = app.dialog().file().set_title("Choose a folder");
+    if start.is_dir() {
+        dialog = dialog.set_directory(start);
+    }
+    if let Some(window) = app.get_webview_window(LABEL) {
+        dialog = dialog.set_parent(&window);
+    }
+
+    dialog.pick_folder(|folder| {
+        let path = folder.and_then(|folder| folder.into_path().ok());
+        on_done(path.map(|path| path.to_string_lossy().into_owned()));
+    });
 }
 
 fn navigate(app: &AppHandle, url: Url) {
