@@ -76,7 +76,8 @@ export type TWorkflowStep = {
 
 export type TWorkflowRunStatus = "RUNNING" | "DONE" | "FAILED" | "STOPPED";
 
-export type TWorkflowStepRunStatus = "PENDING" | "STARTING" | "READY" | "REUSED" | "OPENED" | "FAILED" | "SKIPPED" | "STOPPED";
+export type TWorkflowStepRunStatus =
+  "PENDING" | "STARTING" | "READY" | "REUSED" | "OPENED" | "FAILED" | "SKIPPED" | "STOPPED";
 
 export type TWorkflowStepRun = {
   stepId: number;

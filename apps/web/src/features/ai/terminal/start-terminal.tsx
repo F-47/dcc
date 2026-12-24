@@ -1,5 +1,5 @@
 import { FolderOpen, House, Plus } from "lucide-react";
-import { isShell, SHELL_IDS, TERMINAL_TOOL_NAMES, type TTerminalTool } from "@dcc/shared";
+import { isShell, TERMINAL_TOOL_NAMES, type TTerminalTool } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
 import { useGetAiTools } from "@/services/ai/ai";
-import { useStartTerminal } from "@/services/ai/ai-terminals";
+import { useGetShells, useStartTerminal } from "@/services/ai/ai-terminals";
 import { describeApiError } from "@/services/api/axios";
 import { useGetRecentProjects } from "@/services/projects/projects";
 import TerminalToolIcon from "./terminal-tool-icon";
@@ -30,6 +30,7 @@ function StartTerminal({ projectId, onStarted }: Props) {
     useGetAiTools()
       .data?.filter((tool) => tool.installed)
       .map(({ id }) => id) ?? [];
+  const shells = useGetShells().data ?? [];
   const recentProjects = useGetRecentProjects().data ?? [];
   const startMutation = useStartTerminal();
 
@@ -114,7 +115,7 @@ function StartTerminal({ projectId, onStarted }: Props) {
         )}
         <DropdownMenuGroup>
           <DropdownMenuLabel>Shells</DropdownMenuLabel>
-          {SHELL_IDS.map(renderTool)}
+          {shells.map(renderTool)}
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

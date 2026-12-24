@@ -30,6 +30,7 @@ import {
 import { hookEventSchema, type THookEvent } from './alerts/hook-events.js';
 import { AlertHookConfigError } from './alerts/hook-files.js';
 import { TerminalAlertsService } from './alerts/terminal-alerts.service.js';
+import { findShells } from './shells.js';
 
 @Controller()
 export class AgentTerminalsController {
@@ -41,6 +42,11 @@ export class AgentTerminalsController {
   @Get('ai/terminals')
   findAll() {
     return this.terminalsService.findAll();
+  }
+
+  @Get('ai/terminals/shells')
+  findShells() {
+    return findShells();
   }
 
   @Get('ai/terminals/alerts')
