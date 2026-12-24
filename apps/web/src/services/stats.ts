@@ -12,8 +12,9 @@ async function getStats(fresh = false) {
   return response.data.data;
 }
 
-export function useGetStats() {
+export function useGetStats({ enabled }: { enabled: boolean }) {
   return useQuery({
+    enabled,
     queryKey: statsKeys.all,
     queryFn: () => getStats(),
   });
