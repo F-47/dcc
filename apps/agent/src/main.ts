@@ -4,9 +4,11 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { AuthService } from './auth/auth.service.js';
-import { openSignedIn } from './auth/sign-in-page.js';
+import { openSignedIn, signInUrl } from './auth/sign-in-page.js';
 import { LocalSocketAdapter } from './common/local-host/local-socket.adapter.js';
-import { IS_APP } from './config/app-mode.js';
+import { IS_APP, IS_DESKTOP } from './config/app-mode.js';
+import { tellDesktop } from './desktop/desktop-messages.js';
+import { describeStartError, followDesktop } from './desktop/follow-desktop.js';
 import { serveWebApp } from './web-app.js';
 
 process.env.NoDefaultCurrentDirectoryInExePath = '1';
@@ -42,12 +44,23 @@ async function bootstrap() {
   serveWebApp(app);
 
   const port = app.get(ConfigService).getOrThrow<number>('port');
-  await app.listen(port, '127.0.0.1');
+  try {
+    await app.listen(port, '127.0.0.1');
+  } catch (error) {
+    if (IS_DESKTOP) tellDesktop({ error: describeStartError(error, port) });
+    throw error;
+  }
 
   if (IS_APP) {
     // Not "localhost", which another program could answer on IPv6.
     const url = `http://127.0.0.1:${port}`;
     const secret = app.get(AuthService).createSignInSecret();
+
+    if (IS_DESKTOP) {
+      followDesktop(app);
+      tellDesktop({ url: signInUrl(url, secret) });
+      return;
+    }
 
     await openSignedIn(url, secret).catch(() => {
       Logger.warn(`Couldn't open the browser. Open ${url} yourself.`);

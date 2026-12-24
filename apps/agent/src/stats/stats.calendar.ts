@@ -4,7 +4,10 @@ import {
   type THeatmapLevel,
   type TStats,
 } from '@dcc/shared';
-import { eachDayOfInterval, format, startOfWeek, subWeeks } from 'date-fns';
+import { eachDayOfInterval } from 'date-fns/eachDayOfInterval';
+import { format } from 'date-fns/format';
+import { startOfWeek } from 'date-fns/startOfWeek';
+import { subWeeks } from 'date-fns/subWeeks';
 
 const DAY_KEY = 'yyyy-MM-dd';
 const QUARTILES = [0.25, 0.5, 0.75];

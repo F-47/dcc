@@ -102,7 +102,7 @@ The agent can run commands with the user's own permissions, so access to it is r
 - Browser requests and sockets are limited to the origins in `CORS_ORIGINS`.
 - Every route needs a session token from pairing, except pairing and the sign-in link, the health check and terminal alerts, which use their own tokens.
 - Session tokens last 30 days in development and until the agent stops in the built app. The database stores only their hash.
-- The sign-in link's secret is passed through a private file in `~/.dcc`, never on a command line or in a request's address.
+- The sign-in link's secret is passed through a private file in `~/.dcc`, or a pipe in the desktop app, never on a command line or in a request's address. The desktop app creates no pairing code, because its log is a file.
 
 ## Documentation
 
