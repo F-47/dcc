@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 
 mod agent;
+mod alert;
 mod tray;
 mod window;
 
@@ -32,6 +33,8 @@ fn main() {
         .setup(|app| {
             window::open(app.handle())?;
             tray::add(app.handle())?;
+            #[cfg(windows)]
+            alert::register(app.handle())?;
 
             // Windows scans Node before its first start, which would freeze the loading screen.
             let app = app.handle().clone();

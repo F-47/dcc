@@ -10,7 +10,7 @@ import { TERMINAL_SNAP_POINTS, useTerminalDrawer, type TTerminalSnapPoint } from
 import { useCloseTerminal, useGetTerminals, useLiveTerminals, useRefreshTerminals } from "@/services/ai/ai-terminals";
 import { describeApiError } from "@/services/api/axios";
 import { playAlertSound } from "@/utils/alerts/alert-sound";
-import { showBrowserNotification } from "@/utils/alerts/browser-notifications";
+import { notifyTerminal, OPEN_TERMINAL_EVENT } from "@/utils/alerts/terminal-notifications";
 import { isUserAway } from "@/utils/alerts/user-presence";
 import StartTerminal from "./start-terminal";
 import { terminalPlace } from "./terminal-place";
@@ -68,8 +68,16 @@ function TerminalDrawer() {
 
     toast.add({ title, description, actionProps: { children: "Open", onClick: open } });
     if (alert.kind !== "done") playAlertSound();
-    if (isHidden || isAway) showBrowserNotification(title, description, open);
+    if (isHidden || isAway) void notifyTerminal({ title, body: description, sessionId: session.id });
   });
+
+  const openFromAlert = useEffectEvent((event: Event) => drawer.show((event as CustomEvent<string>).detail));
+
+  useEffect(() => {
+    const listener = (event: Event) => openFromAlert(event);
+    window.addEventListener(OPEN_TERMINAL_EVENT, listener);
+    return () => window.removeEventListener(OPEN_TERMINAL_EVENT, listener);
+  }, []);
 
   if (!hasSessions && isMeasured) setIsMeasured(false);
 

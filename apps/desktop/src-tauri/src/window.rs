@@ -71,7 +71,7 @@ pub fn show_error(app: &AppHandle, message: &str) {
 
 pub fn hide(app: &AppHandle) {
     if let Some(window) = app.get_webview_window(LABEL) {
-        // Otherwise the page still counts as visible and shows no alerts.
+        // Otherwise the page still counts as visible and sends no alerts.
         let _ = window.as_ref().hide();
         let _ = window.hide();
     }
@@ -83,6 +83,16 @@ pub fn show(app: &AppHandle) {
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();
+    }
+}
+
+pub fn open_terminal(app: &AppHandle, session_id: &str) {
+    show(app);
+    if let Some(window) = app.get_webview_window(LABEL) {
+        let detail = serde_json::json!({ "detail": session_id });
+        let _ = window.eval(format!(
+            "dispatchEvent(new CustomEvent('dcc:open-terminal', {detail}))"
+        ));
     }
 }
 

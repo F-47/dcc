@@ -5,6 +5,7 @@ export * from "./git/git-accounts.js";
 export * from "./git/git-ssh-keys.js";
 export * from "./pagination.js";
 export * from "./todos.js";
+export * from "./desktop.js";
 export * from "./dev-servers.js";
 export * from "./health.js";
 export * from "./editors.js";
