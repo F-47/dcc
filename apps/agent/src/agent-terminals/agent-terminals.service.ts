@@ -157,6 +157,10 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
     this.notify({ type: 'remove', sessionId });
   }
 
+  removeAll(): void {
+    for (const { id } of this.sessions) this.remove(id);
+  }
+
   private async open(
     { tool, cols, rows }: TTerminalStart,
     cwd: string,

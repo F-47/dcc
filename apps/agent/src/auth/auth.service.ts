@@ -1,9 +1,9 @@
 import type { TPairPayload, TSignInPayload } from '@dcc/shared';
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
-import { addDays } from 'date-fns';
+import { addDays } from 'date-fns/addDays';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import type { AgentSession } from '../../generated/prisma/client.js';
-import { IS_APP } from '../config/app-mode.js';
+import { IS_APP, IS_DESKTOP } from '../config/app-mode.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 export const SIGN_IN_LINK_TTL_MS = 60_000;
@@ -35,7 +35,8 @@ export class AuthService {
   }
 
   onModuleInit() {
-    this.generatePairingCode();
+    // The desktop app signs in by itself, and other programs may be able to read its log file.
+    if (!IS_DESKTOP) this.generatePairingCode();
   }
 
   async pair(payload: TPairPayload) {
