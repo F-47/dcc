@@ -14,7 +14,8 @@ function AuthGuard() {
   }
 
   if (status === "connecting") {
-    return <div className="flex min-h-screen items-center justify-center">Connecting to dcc Agent...</div>;
+    // Keeps the loading screen from index.html.
+    return null;
   }
 
   if (status === "offline" || status === "error") {

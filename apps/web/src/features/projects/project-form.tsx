@@ -125,12 +125,7 @@ function ProjectForm({ project, isPending = false, setIsOpen }: Props) {
               <FieldLabel htmlFor="path">Project path</FieldLabel>
 
               <div className="flex gap-2">
-                <Input
-                  {...field}
-                  id="path"
-                  placeholder="C:\Users\F47\Desktop\Code\office-manager"
-                  aria-invalid={fieldState.invalid}
-                />
+                <Input {...field} id="path" placeholder="Paste a path or browse" aria-invalid={fieldState.invalid} />
 
                 <Button type="button" variant="outline" onClick={handleBrowse} disabled={isBrowsing || isSubmitting}>
                   {isBrowsing ? <Loader2 className="size-4 animate-spin" /> : <FolderOpen className="size-4" />}

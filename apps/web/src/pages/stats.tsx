@@ -1,7 +1,9 @@
 import { cn } from "cn";
-import { ChartColumn, RefreshCw } from "lucide-react";
+import { ChartColumn, FolderPlus, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import PageIntro from "@/components/page-intro";
+import EmptyState from "@/components/states/empty-state";
 import SectionError from "@/components/states/section-error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,7 +22,15 @@ import { pluralize } from "@/utils/pluralize";
 
 function StatsPage() {
   const projectsQuery = useGetProjects({ limit: 1 });
-  const { data: stats, isPending, isError, error, refetch } = useGetStats();
+  const hasNoProjects = projectsQuery.data?.pagination.total === 0;
+  // The agent caches stats, so loading them now would show zeros after the first project is added.
+  const {
+    data: stats,
+    isPending,
+    isError,
+    error,
+    refetch,
+  } = useGetStats({ enabled: !projectsQuery.isPending && !hasNoProjects });
   const refreshMutation = useRefreshStats();
   const [, setTick] = useState(0);
 
@@ -38,7 +48,19 @@ function StatsPage() {
         description="Commits, streaks, languages and unfinished work across all your projects."
       />
 
-      {projectsQuery.data?.pagination.total !== 0 && (
+      {hasNoProjects ? (
+        <EmptyState
+          icon={ChartColumn}
+          title="No stats yet"
+          description="Add a project to see your commits, streaks, languages and unfinished work here."
+          action={
+            <Button nativeButton={false} render={<Link to="/projects" />}>
+              <FolderPlus className="size-4" />
+              Add a project
+            </Button>
+          }
+        />
+      ) : (
         <section className="space-y-4">
           <div className="flex items-center justify-end gap-2">
             {stats && (
