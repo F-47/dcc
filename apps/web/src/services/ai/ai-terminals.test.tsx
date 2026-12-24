@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TERMINAL_EVENTS, type TTerminalAlert, type TTerminalSession } from "@dcc/shared";
 import { createQueryWrapper } from "@/query-test-wrapper";
-import { askNotificationPermission } from "@/utils/alerts/browser-notifications";
+import { askNotificationPermission } from "@/utils/alerts/terminal-notifications";
 import { asAgentSocket, createFakeSocket, type TFakeSocket } from "../api/agent-socket.test-data";
 import { api } from "../api/axios";
 import { createAgentSocket } from "../api/socket";
@@ -15,7 +15,7 @@ import {
 } from "./ai-terminals";
 
 vi.mock("../api/socket", () => ({ createAgentSocket: vi.fn() }));
-vi.mock("@/utils/alerts/browser-notifications", () => ({ askNotificationPermission: vi.fn() }));
+vi.mock("@/utils/alerts/terminal-notifications", () => ({ askNotificationPermission: vi.fn() }));
 
 const ALERTS_KEY = ["ai", "terminal-alerts"];
 const TERMINALS_KEY = ["ai", "terminals"];

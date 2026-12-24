@@ -1,3 +1,4 @@
+use crate::alert::{self, Alert};
 use crate::window;
 use anyhow::Context;
 use serde::Deserialize;
@@ -25,6 +26,7 @@ enum Message {
     Error(String),
     Terminals(usize),
     PickFolder(PathBuf),
+    Alert(Alert),
 }
 
 pub fn is_running() -> bool {
@@ -139,6 +141,7 @@ fn follow_output(app: &AppHandle, stdout: ChildStdout, mut log: File) {
                     }
                 });
             }
+            Some(Ok(Message::Alert(alert))) => alert::show(app, alert),
             Some(Err(error)) => {
                 // The error text would include the sign-in link.
                 let _ = writeln!(log, "Unreadable agent message: {:?}", error.classify());

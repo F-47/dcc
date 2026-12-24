@@ -17,6 +17,7 @@ import { GitModule } from './git/git.module.js';
 import { GitSshKeysModule } from './git-ssh-keys/git-ssh-keys.module.js';
 import { EditorsModule } from './editors/editors.module.js';
 import { EnvFilesModule } from './env-files/env-files.module.js';
+import { DesktopModule } from './desktop/desktop.module.js';
 import { DevServersModule } from './dev-servers/dev-servers.module.js';
 import { DockerModule } from './docker/docker.module.js';
 import { AuthGuard } from './auth/auth.guard.js';
@@ -52,6 +53,7 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     WorkflowsModule,
     AiToolsModule,
     AgentTerminalsModule,
+    DesktopModule,
     DevServersModule,
     DockerModule,
     StatsModule,

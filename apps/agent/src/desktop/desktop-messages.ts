@@ -1,10 +1,12 @@
+import type { TDesktopAlert } from '@dcc/shared';
 import { createInterface } from 'node:readline';
 
 type TDesktopMessage =
   | { url: string }
   | { error: string }
   | { terminals: number }
-  | { pickFolder: string };
+  | { pickFolder: string }
+  | { alert: TDesktopAlert };
 
 type TDesktopReply = 'quit' | { folder: string | null };
 

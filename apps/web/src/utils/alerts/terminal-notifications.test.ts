@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { askNotificationPermission, showBrowserNotification } from "./browser-notifications";
+import { api } from "@/services/api/axios";
+import { askNotificationPermission, notifyTerminal, OPEN_TERMINAL_EVENT } from "./terminal-notifications";
+
+const alert = { title: "Claude is done", body: "dcc", sessionId: "terminal-1" };
+
+function stubDesktop(isShown: boolean) {
+  return vi.spyOn(api, "post").mockResolvedValue({ data: { data: { isShown } } });
+}
 
 function stubNotification(permission: NotificationPermission) {
   const created: Array<{
@@ -31,6 +38,7 @@ function stubNotification(permission: NotificationPermission) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("askNotificationPermission", () => {
@@ -55,28 +63,41 @@ describe("askNotificationPermission", () => {
   });
 });
 
-describe("showBrowserNotification", () => {
-  it("shows the notification, and a click focuses the app and closes it", () => {
+describe("notifyTerminal", () => {
+  it("leaves the alert to the desktop app when it shows it", async () => {
     const { created } = stubNotification("granted");
+    const post = stubDesktop(true);
+
+    await notifyTerminal(alert);
+
+    expect(post).toHaveBeenCalledWith("/desktop/alerts", alert);
+    expect(created).toEqual([]);
+  });
+
+  it("shows a browser notification that opens the terminal when clicked", async () => {
+    const { created } = stubNotification("granted");
+    stubDesktop(false);
     const focus = vi.spyOn(window, "focus").mockImplementation(() => {});
-    const onClick = vi.fn();
+    const opened = vi.fn();
+    window.addEventListener(OPEN_TERMINAL_EVENT, (event) => opened((event as CustomEvent<string>).detail), {
+      once: true,
+    });
 
-    showBrowserNotification("Claude is done", "dcc", onClick);
-
+    await notifyTerminal(alert);
     const [notification] = created;
     expect(notification).toMatchObject({ title: "Claude is done", options: { body: "dcc" } });
-
     notification.onclick?.();
 
     expect(focus).toHaveBeenCalled();
-    expect(onClick).toHaveBeenCalledOnce();
+    expect(opened).toHaveBeenCalledWith("terminal-1");
     expect(notification.close).toHaveBeenCalled();
   });
 
-  it("shows nothing without permission", () => {
+  it("shows nothing without permission", async () => {
     const { created } = stubNotification("default");
+    stubDesktop(false);
 
-    showBrowserNotification("Claude is done", "dcc", vi.fn());
+    await notifyTerminal(alert);
 
     expect(created).toEqual([]);
   });
