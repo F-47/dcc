@@ -60,7 +60,7 @@ function WorkflowForm({ workflow }: Props) {
   };
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
       <FieldGroup className="grid gap-4 sm:grid-cols-2">
         <Controller
           name="name"

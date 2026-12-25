@@ -32,22 +32,16 @@ function McpServersPage() {
 
   return (
     <Root className="space-y-4">
-      {projectId ? (
-        <div>
-          <h2 className="font-semibold">MCP servers</h2>
-          <p className="text-muted-foreground text-sm">
-            Servers that give your AI tools extra abilities in this project only. Env vars and headers show by name
-            only.
-          </p>
-        </div>
-      ) : (
-        <PageIntro
-          icon={Plug}
-          category="AI"
-          title="MCP servers"
-          description="Servers that give your AI tools extra abilities in every project, and which tools have each one. Env vars and headers show by name only."
-        />
-      )}
+      <PageIntro
+        icon={Plug}
+        category="AI"
+        title="MCP servers"
+        description={
+          projectId
+            ? "Servers that give your AI tools extra abilities in this project only. Env vars and headers show by name only."
+            : "Servers that give your AI tools extra abilities in every project, and which tools have each one. Env vars and headers show by name only."
+        }
+      />
 
       {serversQuery.isPending ? (
         <Skeleton className="h-24 rounded-xl" />

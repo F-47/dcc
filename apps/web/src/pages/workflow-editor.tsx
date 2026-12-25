@@ -12,7 +12,7 @@ function WorkflowEditorPage() {
   const isNew = workflowId === "";
 
   return (
-    <main className="max-w-5xl space-y-6">
+    <main className="max-w-5xl space-y-4">
       <PageIntro
         icon={Workflow}
         category="Automation"

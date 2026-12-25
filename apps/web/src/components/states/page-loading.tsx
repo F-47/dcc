@@ -6,7 +6,7 @@ type Props = {
 
 function PageLoading({ label }: Props) {
   return (
-    <div role="status" aria-label={label} className="space-y-8">
+    <div role="status" aria-label={label} className="space-y-4">
       <div className="space-y-1.5">
         <Skeleton className="h-5 w-32" />
         <Skeleton className="h-8 w-64" />

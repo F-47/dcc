@@ -46,18 +46,23 @@ function ProjectPage() {
     });
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="space-y-4 [&>section~section]:pt-4">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <PageIntro icon={FolderGit2} category="Project" title={project.name} description={project.path} />
-        <button
-          type="button"
-          onClick={handleScan}
-          disabled={scanMutation.isPending}
-          className="border-border text-muted-foreground hover:text-foreground inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-sm transition-colors disabled:opacity-50"
-        >
-          <RefreshCw className={`size-4 ${scanMutation.isPending ? "animate-spin" : ""}`} />
-          {scanMutation.isPending ? "Scanning..." : "Scan again"}
-        </button>
+        <div className="flex shrink-0 items-center gap-3">
+          {metadata?.lastScannedAt && (
+            <span className="text-muted-foreground text-xs">Scanned {formatDate(metadata.lastScannedAt)}</span>
+          )}
+          <button
+            type="button"
+            onClick={handleScan}
+            disabled={scanMutation.isPending}
+            className="border-border text-muted-foreground hover:text-foreground inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-sm transition-colors disabled:opacity-50"
+          >
+            <RefreshCw className={`size-4 ${scanMutation.isPending ? "animate-spin" : ""}`} />
+            {scanMutation.isPending ? "Scanning..." : "Scan again"}
+          </button>
+        </div>
       </div>
 
       {!metadata ? (
@@ -69,17 +74,6 @@ function ProjectPage() {
       ) : (
         <>
           <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-foreground text-lg font-semibold">Stack</h2>
-                <p className="text-muted-foreground text-sm">Detected from the project's files and dependencies.</p>
-              </div>
-
-              {metadata.lastScannedAt && (
-                <span className="text-muted-foreground text-xs">Scanned {formatDate(metadata.lastScannedAt)}</span>
-              )}
-            </div>
-
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <OverviewCard label="Language" value={metadata.language ?? "Unknown"} icon={Languages} tone={TONES[0]} />
               <OverviewCard

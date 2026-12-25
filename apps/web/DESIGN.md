@@ -114,9 +114,9 @@ One saturated voice on a charcoal ground; everything else is neutral lightness s
 All tile classes live in `src/utils/tone.ts`; never write them inline.
 
 - **Identity Tones** (`TONES`, from `--chart-1`…`--chart-5`: violet 293, indigo 275, blue 255, magenta 320, slate-blue 260): rendered only as small icon tiles (`bg-chart-n/15 text-chart-n border-chart-n/25`). Never on text, buttons, or backgrounds. No page-level gradients or glows.
-  - **Projects:** `getProjectTone(project.id)` gives each project a stable tone. It is used on the dashboard row, the project card and the project sidebar header, so a project keeps its colour everywhere.
+  - **Projects:** `getProjectTone(project.id)` gives each project a stable tone. It is used on the dashboard row, the project card and the project sidebar, so a project keeps its colour everywhere.
   - **Stat tiles** (`OverviewCard`, Projects `StatCard`): neutral facts step through `TONES[0..3]` in order.
-- **State Tones** (`STATE_TONES`: success / warning / destructive / neutral): a stat tile or chip uses these instead when its value *is* state, for example a clean or dirty working tree, completed or overdue todos, or staged, not staged and conflict file groups. Overdue falls back to neutral at 0.
+- **State Tones** (`STATE_TONES`: success / warning / destructive / neutral): a stat tile or chip uses these instead when its value _is_ state, for example a clean or dirty working tree, completed or overdue todos, or staged, not staged and conflict file groups. Overdue falls back to neutral at 0.
 - **Violet accents:** page-intro icons are `text-primary`, and the empty-state icon is `text-primary/60`. Commit hashes sit on `bg-accent text-accent-foreground` chips.
 - **Violet hover:** row hovers use `bg-accent/40–50`, and icon buttons hover to `text-primary` on `bg-primary/10`. The rest state stays neutral.
 
@@ -150,7 +150,7 @@ All tile classes live in `src/utils/tone.ts`; never write them inline.
 
 ## Layout
 
-Fixed-height app shell (`h-dvh`, `overflow-hidden`): a 256px sidebar (`hidden lg:flex` — navigation vanishes below `lg`, a known gap), a 56px header, and a scrollable main region. Main content uses an 8px-based vertical rhythm with `space-y-8` page sections and `space-y-4` inside sections; section padding is `p-4`/`p-5`. The dashboard main region has no max-width; project pages center with `mx-auto` (drift to reconcile).
+Fixed-height app shell (`h-dvh`, `overflow-hidden`): a 256px sidebar (`hidden lg:flex` — navigation vanishes below `lg`, a known gap), a 56px header, and a scrollable main region. Main content uses an 8px-based vertical rhythm with `space-y-4` page sections and `space-y-4` inside sections; section padding is `p-4`/`p-5`. A section with its own heading has 32px above it (`pt-4` on top of the page's `space-y-4`) and 16px between the heading and its content; cards stay 16px apart, with no lines between sections. Buttons beside a page title line up with the bottom of the header row (`sm:items-end`), on every page. The dashboard main region has no max-width; project pages center with `mx-auto` (drift to reconcile).
 
 ## Elevation & Depth
 

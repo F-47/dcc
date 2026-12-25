@@ -26,22 +26,16 @@ function AiWorkflowsPage() {
   return (
     <Root className="space-y-4">
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-        {projectId ? (
-          <div>
-            <h2 className="font-semibold">AI workflows</h2>
-            <p className="text-muted-foreground text-sm">
-              Steps handed to subagents in order, for Claude Code, OpenCode or Codex. These live in this project's
-              folder.
-            </p>
-          </div>
-        ) : (
-          <PageIntro
-            icon={Workflow}
-            category="AI"
-            title="AI workflows"
-            description="Steps handed to subagents in order and run with one command, for Claude Code, OpenCode or Codex. These work in every project."
-          />
-        )}
+        <PageIntro
+          icon={Workflow}
+          category="AI"
+          title="AI workflows"
+          description={
+            projectId
+              ? "Steps handed to subagents in order, for Claude Code, OpenCode or Codex. These live in this project's folder."
+              : "Steps handed to subagents in order and run with one command, for Claude Code, OpenCode or Codex. These work in every project."
+          }
+        />
         <Button onClick={() => setCreating(true)}>
           <Plus className="size-4" />
           New workflow

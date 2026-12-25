@@ -20,7 +20,7 @@ function FlowsTab({ flows }: Props) {
     <Tabs.Root
       value={selected}
       onValueChange={(value: number) => startTransition(() => setSelected(value))}
-      className="space-y-6"
+      className="space-y-4"
     >
       <Tabs.List aria-label="Key flows" className="flex flex-wrap gap-2">
         {flows.map(({ name, steps }, index) => (

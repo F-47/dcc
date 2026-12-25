@@ -71,8 +71,8 @@ function ProjectsPage() {
   const openedCount = workspace?.items.filter((project) => project.lastOpenedAt).length ?? 0;
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="space-y-4">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <PageIntro
           icon={FolderGit2}
           category="Workspace"
@@ -105,8 +105,8 @@ function ProjectsPage() {
         <StatCard label="Workspace" value="Local" icon={GitBranch} tone={TONES[2]} />
       </div>
 
-      <section className="space-y-5">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+      <section className="space-y-4 pt-4">
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h2 className="text-foreground text-lg font-semibold">{group ?? "All projects"}</h2>
             <p className="text-muted-foreground text-sm">
