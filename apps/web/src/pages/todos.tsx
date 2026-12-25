@@ -181,7 +181,7 @@ function TodosPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <PageIntro
           icon={ListChecks}
           category="Project"
@@ -284,52 +284,56 @@ function TodosPage() {
 
               return (
                 <div key={todo.id} className="border-border flex items-start gap-3 p-4">
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="-m-1 disabled:cursor-wait"
                     disabled={completionMutation.isPending}
                     onClick={() => handleCompletionChange(todo, !todo.isCompleted)}
                     aria-label={`${todo.isCompleted ? "Reopen" : "Complete"} "${todo.title}"`}
-                    aria-pressed={todo.isCompleted}
-                    aria-busy={completionMutation.isPending}
-                    className="flex min-w-0 flex-1 items-start gap-3 text-left disabled:cursor-wait disabled:opacity-60"
+                    title={todo.isCompleted ? "Reopen" : "Mark as completed"}
                   >
-                    <span className="mt-0.5 shrink-0">
-                      {todo.isCompleted ? (
-                        <CheckCircle2 className="text-primary size-5" />
-                      ) : (
-                        <Circle className="text-muted-foreground size-5" />
-                      )}
-                    </span>
+                    {todo.isCompleted ? (
+                      <CheckCircle2 className="text-primary size-5" />
+                    ) : (
+                      <Circle className="text-muted-foreground size-5" />
+                    )}
+                  </Button>
 
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p
-                          className={
-                            todo.isCompleted
-                              ? "text-muted-foreground text-sm line-through"
-                              : "text-foreground text-sm font-medium"
-                          }
-                        >
-                          {todo.title}
-                        </p>
-
-                        {todo.dueDate && (
-                          <Badge variant={overdue ? "destructive" : "outline"} className="gap-1">
-                            <CalendarClock className="size-3" />
-                            {overdue ? "Overdue" : "Due"} {formatDate(todo.dueDate, "calendarDay")}
-                          </Badge>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p
+                        className={
+                          todo.isCompleted
+                            ? "text-muted-foreground text-sm line-through"
+                            : "text-foreground text-sm font-medium"
+                        }
+                      >
+                        {todo.issueUrl ? (
+                          <a href={todo.issueUrl} target="_blank" rel="noreferrer" className="hover:underline">
+                            {todo.title}
+                          </a>
+                        ) : (
+                          todo.title
                         )}
-                      </div>
+                      </p>
 
-                      {todo.description && (
-                        <p className="text-muted-foreground text-xs whitespace-pre-wrap">{todo.description}</p>
-                      )}
-
-                      {todo.isCompleted && todo.completedAt && (
-                        <p className="text-muted-foreground text-xs">Completed {formatDate(todo.completedAt)}</p>
+                      {todo.dueDate && (
+                        <Badge variant={overdue ? "destructive" : "outline"} className="gap-1">
+                          <CalendarClock className="size-3" />
+                          {overdue ? "Overdue" : "Due"} {formatDate(todo.dueDate, "calendarDay")}
+                        </Badge>
                       )}
                     </div>
-                  </button>
+
+                    {todo.description && (
+                      <p className="text-muted-foreground text-xs whitespace-pre-wrap">{todo.description}</p>
+                    )}
+
+                    {todo.isCompleted && todo.completedAt && (
+                      <p className="text-muted-foreground text-xs">Completed {formatDate(todo.completedAt)}</p>
+                    )}
+                  </div>
 
                   <div className="flex shrink-0 gap-1">
                     {todo.issueUrl && (
