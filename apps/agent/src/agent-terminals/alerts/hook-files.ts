@@ -1,7 +1,7 @@
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import type { z } from 'zod';
+import { writeText } from '../../common/text-file.js';
 
 export const MARKER = 'dcc-alert-hook';
 export const DCC_FOLDER = join(homedir(), '.dcc');
@@ -104,10 +104,6 @@ export function windowsHookCommand(...args: string[]): string {
   return [launcher, ...args].join(' ');
 }
 
-export function readText(file: string): Promise<string | null> {
-  return readFile(file, 'utf8').catch(() => null);
-}
-
 export function parseJson<T>(
   file: string,
   text: string,
@@ -129,38 +125,4 @@ export function parseJson<T>(
 
 export function writeJson(file: string, config: unknown): Promise<void> {
   return writeText(file, `${JSON.stringify(config, null, 2)}\n`);
-}
-
-// Windows fails two renames onto one file at once, so writes to a file wait for the one before.
-const pendingWrites = new Map<string, Promise<void>>();
-
-export function writeText(
-  file: string,
-  text: string,
-  mode?: number,
-): Promise<void> {
-  const write = (pendingWrites.get(file) ?? Promise.resolve())
-    .catch(() => {})
-    .then(() => replaceFile(file, text, mode));
-  pendingWrites.set(file, write);
-  return write;
-}
-
-// Codex asks to re-trust a changed hook, and other tools read these files: skip unchanged ones, swap the rest in whole.
-async function replaceFile(
-  file: string,
-  text: string,
-  mode?: number,
-): Promise<void> {
-  if ((await readText(file)) === text) return;
-
-  await mkdir(dirname(file), { recursive: true, mode: 0o700 });
-  const temporary = `${file}.tmp`;
-  try {
-    await writeFile(temporary, text, { mode });
-    await rename(temporary, file);
-  } catch (error) {
-    await rm(temporary, { force: true });
-    throw error;
-  }
 }

@@ -2,7 +2,8 @@ import { rm } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { TAlertTool } from './alert-tools.js';
-import { POST_ALERT_SOURCE, readText, writeText } from './hook-files.js';
+import { readText, writeText } from '../../common/text-file.js';
+import { POST_ALERT_SOURCE } from './hook-files.js';
 
 const PLUGIN_FILE = join(
   homedir(),
