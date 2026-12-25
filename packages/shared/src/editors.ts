@@ -32,6 +32,16 @@ export type TProjectEditors = {
   terminal: boolean;
 };
 
+// Null leaves the choice to DCC, which goes by the settings folder a project has.
+export type TEditorSettings = {
+  editors: TEditor[];
+  default: TEditorId | null;
+};
+
+export const setDefaultEditorSchema = z.strictObject({ editor: editorIdSchema.nullable() });
+
+export type TSetDefaultEditorPayload = z.infer<typeof setDefaultEditorSchema>;
+
 export const openInEditorSchema = z.strictObject({
   editor: editorIdSchema,
 });

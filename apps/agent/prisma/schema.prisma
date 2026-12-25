@@ -61,6 +61,11 @@ model AiDefault {
   model String?
 }
 
+model Setting {
+  key   String @id
+  value String
+}
+
 model ProjectPackage {
   id             Int      @id @default(autoincrement())
   projectId      Int
