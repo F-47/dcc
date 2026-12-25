@@ -13,7 +13,7 @@ import SubagentCopyDialog from "@/features/ai/subagents/subagent-copy-dialog";
 import SubagentEffortField from "@/features/ai/subagents/subagent-effort-field";
 import { missingToolsOf } from "@/features/ai/subagents/subagent-missing-tools";
 import AiToolIcon from "@/features/ai/tools/ai-tool-icon";
-import { useGetSubagent, useGetSubagentModels, useRemoveSubagent, useSetSubagentEffort } from "@/services/ai/ai";
+import { useGetSubagent, useRemoveSubagent, useSetSubagentEffort } from "@/services/ai/ai";
 import { describeApiError } from "@/services/api/axios";
 
 function SubagentPage() {
@@ -22,7 +22,6 @@ function SubagentPage() {
   const [confirming, setConfirming] = useState(false);
   const [copying, setCopying] = useState(false);
   const subagentQuery = useGetSubagent(subagentId, projectId);
-  const modelsQuery = useGetSubagentModels();
   const effortMutation = useSetSubagentEffort(subagentId, projectId);
   const removeMutation = useRemoveSubagent(projectId);
   const backUrl = projectId ? `/projects/${projectId}/ai/subagents` : "/ai/subagents";
@@ -125,7 +124,6 @@ function SubagentPage() {
                 <SubagentEffortField
                   id={`effort-${file.path}`}
                   tool={file.tool}
-                  models={modelsQuery.data?.[file.tool]}
                   model={file.model}
                   value={file.effort}
                   onChange={(effort) => saveEffort({ tool: file.tool, effort })}

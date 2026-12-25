@@ -1,7 +1,7 @@
 import {
   FIXED_SUBAGENT_MODELS,
+  type TAiToolId,
   type TSubagentModelOption,
-  type TSubagentModels,
 } from '@dcc/shared';
 import { Logger } from '@nestjs/common';
 import { readFile } from 'node:fs/promises';
@@ -27,56 +27,39 @@ type TOpenCodeModel = {
 };
 
 const logger = new Logger('SubagentModels');
-let openCodeCache: { at: number; models: TSubagentModelOption[] } | null = null;
+let openCodeModels: {
+  at: number;
+  list: Promise<TSubagentModelOption[]>;
+} | null = null;
 
-export async function listSubagentModels(): Promise<TSubagentModels> {
-  const [opencode, codex] = await Promise.all([
-    listOpenCodeModels(),
-    listCodexModels(),
-  ]);
-
-  return {
-    'claude-code': FIXED_SUBAGENT_MODELS['claude-code'] ?? [],
-    opencode,
-    codex,
-    antigravity: FIXED_SUBAGENT_MODELS.antigravity ?? [],
-  };
+export async function listSubagentModels(
+  tool: TAiToolId,
+): Promise<TSubagentModelOption[]> {
+  if (tool === 'opencode') return listOpenCodeModels();
+  if (tool === 'codex') return listCodexModels();
+  return FIXED_SUBAGENT_MODELS[tool] ?? [];
 }
 
 export async function listOpenCodeModels(): Promise<TSubagentModelOption[]> {
-  if (openCodeCache && Date.now() - openCodeCache.at < OPENCODE_MODELS_TTL_MS) {
-    return openCodeCache.models;
+  if (
+    openCodeModels &&
+    Date.now() - openCodeModels.at < OPENCODE_MODELS_TTL_MS
+  ) {
+    return openCodeModels.list;
   }
 
   const path = await findCommand('opencode');
   if (!path) return [];
 
-  try {
-    const [stdout, efforts] = await Promise.all([
-      runAiTool(path, ['models'], OPENCODE_MODELS_TIMEOUT_MS),
-      listOpenCodeEfforts(path),
-    ]);
-    const models = stdout
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => OPENCODE_MODEL_LINE.test(line))
-      .map((model) => ({
-        value: model,
-        label: model,
-        efforts: efforts.get(model),
-      }));
-
-    openCodeCache = { at: Date.now(), models };
-    return models;
-  } catch (error) {
-    logger.warn(`Couldn't list OpenCode models: ${String(error)}`);
-    return [];
-  }
+  openCodeModels = { at: Date.now(), list: readOpenCodeModels(path) };
+  const models = await openCodeModels.list;
+  if (models.length === 0) openCodeModels = null;
+  return models;
 }
 
-async function listOpenCodeEfforts(
+async function readOpenCodeModels(
   path: string,
-): Promise<Map<string, string[]>> {
+): Promise<TSubagentModelOption[]> {
   try {
     const stdout = await runAiTool(
       path,
@@ -85,16 +68,37 @@ async function listOpenCodeEfforts(
     );
     const { data } = JSON.parse(stdout) as { data: TOpenCodeModel[] };
 
-    return new Map(
-      data.map(({ providerID, id, variants = [] }) => [
-        `${providerID}/${id}`,
-        variants.map((variant) => variant.id),
-      ]),
+    return data
+      .map(({ providerID, id, variants = [] }) => ({
+        value: `${providerID}/${id}`,
+        label: `${providerID}/${id}`,
+        efforts: variants.map((variant) => variant.id),
+      }))
+      .sort((a, b) => a.value.localeCompare(b.value));
+  } catch {
+    // OpenCode 1 has no `api` command, and lists its models without efforts.
+    return readOpenCodeModelNames(path);
+  }
+}
+
+async function readOpenCodeModelNames(
+  path: string,
+): Promise<TSubagentModelOption[]> {
+  try {
+    const stdout = await runAiTool(
+      path,
+      ['models'],
+      OPENCODE_MODELS_TIMEOUT_MS,
     );
+
+    return stdout
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => OPENCODE_MODEL_LINE.test(line))
+      .map((model) => ({ value: model, label: model }));
   } catch (error) {
-    // OpenCode 1 has no `api` command; its models still work without efforts.
-    logger.warn(`Couldn't list OpenCode efforts: ${String(error)}`);
-    return new Map();
+    logger.warn(`Couldn't list OpenCode models: ${String(error)}`);
+    return [];
   }
 }
 

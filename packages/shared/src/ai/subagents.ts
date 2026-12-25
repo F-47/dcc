@@ -8,11 +8,9 @@ export type TSubagentModelOption = {
   efforts?: string[];
 };
 
-export type TSubagentModels = Record<TAiToolId, TSubagentModelOption[]>;
-
 export const CLAUDE_EFFORTS = ["low", "medium", "high", "xhigh", "max"];
 
-export const FIXED_SUBAGENT_MODELS: Partial<TSubagentModels> = {
+export const FIXED_SUBAGENT_MODELS: Partial<Record<TAiToolId, TSubagentModelOption[]>> = {
   "claude-code": [
     { value: "fable", label: "Fable", efforts: CLAUDE_EFFORTS },
     { value: "opus", label: "Opus", efforts: CLAUDE_EFFORTS },

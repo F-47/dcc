@@ -1,9 +1,11 @@
 import {
+  aiToolIdSchema,
   subagentCopySchema,
   subagentCreateSchema,
   subagentEffortChangeSchema,
   subagentLimitSchema,
   subagentLimitToolSchema,
+  type TAiToolId,
   type TSubagentCopy,
   type TSubagentCreate,
   type TSubagentEffortChange,
@@ -29,9 +31,11 @@ import { SubagentsService } from './subagents.service.js';
 export class SubagentsController {
   constructor(private readonly subagentsService: SubagentsService) {}
 
-  @Get('ai/subagent-models')
-  listModels() {
-    return listSubagentModels();
+  @Get('ai/subagent-models/:tool')
+  listModels(
+    @Param('tool', new ZodValidationPipe(aiToolIdSchema)) tool: TAiToolId,
+  ) {
+    return listSubagentModels(tool);
   }
 
   @Get('ai/subagent-limits')
