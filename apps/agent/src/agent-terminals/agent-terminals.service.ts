@@ -48,6 +48,7 @@ type TPendingRequest = {
 type TTerminalLaunch = Omit<TTerminalStart, 'tool'> & {
   tool: TTerminalTool;
   toolArgs?: string[];
+  toolEnv?: Record<string, string>;
 };
 type TTerminalPlace = Pick<
   TTerminalSession,
@@ -137,9 +138,10 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
   startSsh(
     server: { id: number; name: string },
     toolArgs: string[],
+    toolEnv: Record<string, string>,
   ): Promise<TTerminalSession> {
     return this.open(
-      { tool: 'ssh', cols: 120, rows: 30, toolArgs },
+      { tool: 'ssh', cols: 120, rows: 30, toolArgs, toolEnv },
       homedir(),
       {
         projectId: null,
@@ -185,7 +187,7 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async open(
-    { tool, cols, rows, toolArgs = [] }: TTerminalLaunch,
+    { tool, cols, rows, toolArgs = [], toolEnv = {} }: TTerminalLaunch,
     cwd: string,
     place: TTerminalPlace,
   ): Promise<TTerminalSession> {
@@ -221,7 +223,7 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
           session,
           command,
           args: [...args, ...toolArgs],
-          env,
+          env: { ...env, ...toolEnv },
           cwd,
           cols,
           rows,
