@@ -1,11 +1,11 @@
 import { access, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { TAlertTool } from './alert-tools.js';
+import { writeText } from '../../common/text-file.js';
 import {
   DCC_FOLDER,
   posixHookCommand,
   writeHookScripts,
-  writeText,
 } from './hook-files.js';
 
 const ALERTS_OFF = join(DCC_FOLDER, 'claude-alerts-off');

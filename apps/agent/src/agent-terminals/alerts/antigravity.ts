@@ -2,11 +2,11 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { TAlertTool } from './alert-tools.js';
+import { readText } from '../../common/text-file.js';
 import {
   MARKER,
   parseJson,
   posixHookCommand,
-  readText,
   windowsHookCommand,
   writeJson,
 } from './hook-files.js';
