@@ -133,7 +133,7 @@ function MermaidDiagram({ title, source, children }: Props) {
         />
       </div>
 
-      <DialogContent className="h-[92vh] grid-rows-[auto_minmax(0,1fr)] sm:max-w-[96vw]">
+      <DialogContent className="h-[92vh] max-h-none grid-rows-[auto_minmax(0,1fr)] sm:max-w-[96vw]">
         <DialogHeader className="flex-row items-center gap-3">
           <DialogTitle>{title}</DialogTitle>
           <Button variant="outline" size="sm" onClick={() => setIsZoomed(!isZoomed)}>

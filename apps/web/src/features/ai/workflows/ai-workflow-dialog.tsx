@@ -40,7 +40,7 @@ function AiWorkflowDialog({ workflow, projectId, isOpen, onClose }: Props) {
         if (!open) onClose();
       }}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
             {workflow ? `Edit ${workflowCommand(workflow.tool, workflow.name)}` : "New AI workflow"}
