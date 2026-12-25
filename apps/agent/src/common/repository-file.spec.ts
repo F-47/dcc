@@ -57,14 +57,12 @@ describe('resolveRepositoryFile', () => {
     ).rejects.toThrow('not inside the repository');
   });
 
-  it.each(['missing.ts', 'src'])(
-    'refuses %s, which is not a file',
-    async (path) => {
-      await expect(resolveRepositoryFile(root, path)).rejects.toThrow(
-        'file was not found',
-      );
-    },
-  );
+  it.each([
+    ['missing.ts', 'file was not found'],
+    ['src', 'folder, not a file'],
+  ])('refuses %s, which is not a file', async (path, message) => {
+    await expect(resolveRepositoryFile(root, path)).rejects.toThrow(message);
+  });
 });
 
 describe('parseFirstChangedLine', () => {

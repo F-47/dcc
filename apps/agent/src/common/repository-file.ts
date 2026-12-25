@@ -2,6 +2,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { realpath, stat } from 'node:fs/promises';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { nullIfMissing, pathExists } from './file-checks.js';
+import { leadsToNetwork } from './network-links.js';
 
 export type TRepositoryFile = {
   absolute: string;
@@ -14,9 +15,15 @@ export async function resolveRepositoryFile(
 ): Promise<TRepositoryFile> {
   const file = await resolveInsideRepository(root, path);
 
-  if (!file || file.relative === '' || !(await stat(file.absolute)).isFile()) {
-    throw new NotFoundException('The file was not found.');
+  if (!file) throw new NotFoundException('The file was not found.');
+
+  const target = await stat(file.absolute);
+
+  if (target.isDirectory()) {
+    throw new NotFoundException('This is a folder, not a file.');
   }
+
+  if (!target.isFile()) throw new NotFoundException('The file was not found.');
 
   return file;
 }
@@ -61,7 +68,13 @@ async function resolveInsideRepository(
   path: string,
 ): Promise<TRepositoryFile | null> {
   const realRoot = await realpath(root);
-  const absolute = await realpath(resolve(realRoot, path)).catch(nullIfMissing);
+  const requested = resolve(realRoot, path);
+
+  if (await leadsToNetwork(requested, realRoot)) {
+    throw new BadRequestException('The path is not inside the repository.');
+  }
+
+  const absolute = await realpath(requested).catch(nullIfMissing);
 
   if (!absolute) return null;
 

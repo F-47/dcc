@@ -1,6 +1,7 @@
 import type { TFileEntry, TFilePaths } from '@dcc/shared';
-import { readdir } from 'node:fs/promises';
+import { lstat, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { leadsToNetwork } from '../common/network-links.js';
 import type { GitCommands } from '../git/git.commands.js';
 
 const MAX_PATHS = 50_000;
@@ -59,6 +60,36 @@ export async function readFolder(
         type: entry.isDirectory() ? 'directory' : 'file',
       })),
   );
+}
+
+// Git lists a link to a folder, or a submodule, as if it were a file.
+export async function withLinkedFolders(
+  root: string,
+  entries: TFileEntry[],
+): Promise<TFileEntry[]> {
+  const checked = await Promise.all(
+    entries.map(async (entry) =>
+      entry.type === 'file' && (await isFolder(root, entry.path))
+        ? { ...entry, type: 'directory' as const }
+        : entry,
+    ),
+  );
+
+  return sortEntries(checked);
+}
+
+async function isFolder(root: string, path: string): Promise<boolean> {
+  const absolute = join(root, path);
+
+  try {
+    const entry = await lstat(absolute);
+    if (!entry.isSymbolicLink()) return entry.isDirectory();
+    if (await leadsToNetwork(absolute, root)) return false;
+
+    return (await stat(absolute)).isDirectory();
+  } catch {
+    return false;
+  }
 }
 
 export function entriesUnder(paths: string[], folder: string): TFileEntry[] {
