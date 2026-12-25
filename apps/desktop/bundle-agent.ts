@@ -17,6 +17,7 @@ const ENTRY_FILES = [
   "src/agent-terminals/pty-host/host.js",
   "src/ai-tools/history/opencode/database.worker.js",
   "src/dev-servers/orphan-guard.process.js",
+  "src/ssh-servers/ssh-askpass.process.js",
 ];
 
 // Nest looks for these itself and works without them.
