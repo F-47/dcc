@@ -5,10 +5,11 @@ import {
   FileDiff,
   FileKey2,
   FlaskConical,
+  FolderGit2,
   GitBranch,
   History,
+  House,
   LayoutDashboard,
-  LayoutGridIcon,
   ListOrdered,
   ListTodo,
   Plug,
@@ -31,7 +32,7 @@ import QueryFallback from "../states/query-fallback";
 import AgentOfflineBanner from "./agent-offline-banner";
 import AppBreadcrumb, { type TBreadcrumbItem } from "./breadcrumb";
 import Header from "./header";
-import Sidebar, { SidebarNavItem, type TNavItem } from "./sidebar";
+import Sidebar, { SidebarNavItem, SidebarNavLink, type TNavItem } from "./sidebar";
 
 const READS_FOLDER = /^\/(git|code|ai|environment|tests|dev-servers$)/;
 
@@ -50,6 +51,12 @@ function ProjectLayout() {
       label: "Summary",
       href: `/projects/${projectId}/summary`,
       icon: ScrollText,
+    },
+    {
+      label: "Code",
+      href: `/projects/${projectId}/code`,
+      icon: FileCode2,
+      end: false,
     },
     {
       label: "Git",
@@ -74,10 +81,9 @@ function ProjectLayout() {
       ],
     },
     {
-      label: "Code",
-      href: `/projects/${projectId}/code`,
-      icon: FileCode2,
-      end: false,
+      label: "Todos",
+      href: `/projects/${projectId}/todos`,
+      icon: ListTodo,
     },
     {
       label: "AI",
@@ -117,14 +123,10 @@ function ProjectLayout() {
       ],
     },
     {
-      label: "Todos",
-      href: `/projects/${projectId}/todos`,
-      icon: ListTodo,
-    },
-    {
-      label: "Environment",
-      href: `/projects/${projectId}/environment`,
-      icon: FileKey2,
+      label: "Dev Servers",
+      href: `/projects/${projectId}/dev-servers`,
+      icon: ServerIcon,
+      end: false,
     },
     {
       label: "Tests",
@@ -132,10 +134,9 @@ function ProjectLayout() {
       icon: FlaskConical,
     },
     {
-      label: "Dev Servers",
-      href: `/projects/${projectId}/dev-servers`,
-      icon: ServerIcon,
-      end: false,
+      label: "Environment",
+      href: `/projects/${projectId}/environment`,
+      icon: FileKey2,
     },
   ];
 
@@ -214,32 +215,32 @@ function ProjectLayout() {
 
   const sidebar = (
     <>
-      <div className="border-border flex shrink-0 items-center gap-3 border-b p-4">
-        <div
-          className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-lg border",
-            getProjectTone(project.id),
-          )}
-        >
-          <LayoutGridIcon className="size-5" />
-        </div>
-
-        <div className="min-w-0">
-          <p className="text-foreground truncate text-sm font-semibold">{project.name}</p>
-          <p className="text-muted-foreground truncate text-xs">Project workspace</p>
-        </div>
+      <div className="border-border shrink-0 border-b p-3">
+        <SidebarNavLink label="Home" href="/" icon={House} />
       </div>
 
-      <nav className="min-h-0 flex-1 space-y-6 overflow-y-auto p-3">
+      <nav className="min-h-0 flex-1 overflow-y-auto p-3">
         <div className="space-y-1">
-          <p className="text-muted-foreground px-3 pb-2 text-xs font-medium tracking-widest uppercase">Workspace</p>
+          <div className="flex h-9 items-center gap-3 px-3">
+            <div
+              className={cn(
+                "-mx-1 flex size-6 shrink-0 items-center justify-center rounded-md border",
+                getProjectTone(project.id),
+              )}
+            >
+              <FolderGit2 className="size-3.5" />
+            </div>
+            <p className="text-foreground truncate text-sm font-semibold" title={project.name}>
+              {project.name}
+            </p>
+          </div>
 
           {navigation.map((item) => (
             <SidebarNavItem key={item.href} item={item} />
           ))}
         </div>
-        <SidebarTerminals />
       </nav>
+      <SidebarTerminals />
     </>
   );
 

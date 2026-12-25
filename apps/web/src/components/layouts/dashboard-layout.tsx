@@ -32,19 +32,20 @@ const AI_NAV = {
 
 function DashboardLayout() {
   const navigation = (
-    <nav className="min-h-0 flex-1 space-y-6 overflow-y-auto p-3">
-      <div className="space-y-1">
-        <p className="text-muted-foreground px-3 pb-2 text-xs font-medium tracking-widest uppercase">Workspace</p>
-        <SidebarNavLink label="Dashboard" href="/" icon={LayoutDashboard} />
-        <SidebarNavLink label="Projects" href="/projects" icon={FolderKanban} />
-        <SidebarNavLink label="Stats" href="/stats" icon={ChartColumn} />
-        <SidebarNavLink label="Dev Servers" href="/dev-servers" icon={ServerNasIcon} />
-        <SidebarNavLink label="Workflows" href="/workflows" icon={Workflow} />
-        <SidebarNavItem item={AI_NAV} />
-        <SidebarNavLink label="Git Accounts" href="/git-accounts" icon={CircleUser} />
-      </div>
+    <>
+      <nav className="min-h-0 flex-1 overflow-y-auto p-3">
+        <div className="space-y-1">
+          <SidebarNavLink label="Dashboard" href="/" icon={LayoutDashboard} />
+          <SidebarNavLink label="Projects" href="/projects" icon={FolderKanban} />
+          <SidebarNavLink label="Stats" href="/stats" icon={ChartColumn} />
+          <SidebarNavLink label="Dev Servers" href="/dev-servers" icon={ServerNasIcon} />
+          <SidebarNavLink label="Workflows" href="/workflows" icon={Workflow} />
+          <SidebarNavItem item={AI_NAV} />
+          <SidebarNavLink label="Git Accounts" href="/git-accounts" icon={CircleUser} />
+        </div>
+      </nav>
       <SidebarTerminals />
-    </nav>
+    </>
   );
 
   return (
