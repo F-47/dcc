@@ -13,6 +13,7 @@ function SidebarLogo({ children }: { children?: ReactNode }) {
   return (
     <div className="border-border flex h-14 shrink-0 items-center justify-between gap-2 border-b px-5">
       <Link to="/" className="text-foreground flex items-center gap-2 font-semibold">
+        <img src="/favicon.svg" alt="" className="size-6" />
         DCC
       </Link>
       {children}

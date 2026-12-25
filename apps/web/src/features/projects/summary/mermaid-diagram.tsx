@@ -79,7 +79,16 @@ async function renderDiagram(id: string, source: string, isDark: boolean) {
     sequence: { useMaxWidth: false, mirrorActors: false },
   });
 
-  return (await mermaid.render(id, source)).svg;
+  // Mermaid measures the diagram in the page, which would add scrollbars unless it's taken out of the layout.
+  const container = document.createElement("div");
+  container.className = "invisible fixed top-0 left-0";
+  document.body.append(container);
+
+  try {
+    return (await mermaid.render(id, source, container)).svg;
+  } finally {
+    container.remove();
+  }
 }
 
 // Mermaid always writes a viewBox: "x y width height".
