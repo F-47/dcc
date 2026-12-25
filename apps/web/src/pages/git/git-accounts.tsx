@@ -7,6 +7,7 @@ import QueryFallback from "@/components/states/query-fallback";
 import { Button } from "@/components/ui/button";
 import { isAddedManually } from "@/features/git-accounts/account-status";
 import GitAccountRow from "@/features/git-accounts/git-account-row";
+import GitGlobalNotice from "@/features/git-accounts/git-global-notice";
 import GitIdentityDialog from "@/features/git-accounts/git-identity-dialog";
 import ManualAccountDialog from "@/features/git-accounts/manual-account-dialog";
 import { useGetGitAccounts, useGetGlobalGitDefault } from "@/services/git/git-accounts";
@@ -47,6 +48,10 @@ function GitAccountsPage() {
           Add account
         </Button>
       </div>
+
+      {accounts.length > 0 && globalQuery.data && (
+        <GitGlobalNotice accounts={accounts} globalIdentity={globalQuery.data} />
+      )}
 
       {accounts.length === 0 ? (
         <EmptyState
