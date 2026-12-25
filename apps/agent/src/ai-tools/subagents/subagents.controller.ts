@@ -1,8 +1,10 @@
 import {
   subagentCopySchema,
   subagentCreateSchema,
+  subagentEffortChangeSchema,
   type TSubagentCopy,
   type TSubagentCreate,
+  type TSubagentEffortChange,
 } from '@dcc/shared';
 import {
   Controller,
@@ -11,6 +13,7 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  Put,
 } from '@nestjs/common';
 import { ZodBody } from '../../common/decorators/zod-validation.decorator.js';
 import { listSubagentModels } from './subagent-models.js';
@@ -48,6 +51,14 @@ export class SubagentsController {
     return this.subagentsService.copy(subagentId, body);
   }
 
+  @Put('ai/subagents/:subagentId/effort')
+  setGlobalEffort(
+    @Param('subagentId') subagentId: string,
+    @ZodBody(subagentEffortChangeSchema) body: TSubagentEffortChange,
+  ) {
+    return this.subagentsService.setEffort(subagentId, body);
+  }
+
   @Delete('ai/subagents/:subagentId')
   removeGlobal(@Param('subagentId') subagentId: string) {
     return this.subagentsService.remove(subagentId);
@@ -81,6 +92,15 @@ export class SubagentsController {
     @ZodBody(subagentCopySchema) body: TSubagentCopy,
   ) {
     return this.subagentsService.copy(subagentId, body, projectId);
+  }
+
+  @Put('projects/:projectId/ai/subagents/:subagentId/effort')
+  setProjectEffort(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Param('subagentId') subagentId: string,
+    @ZodBody(subagentEffortChangeSchema) body: TSubagentEffortChange,
+  ) {
+    return this.subagentsService.setEffort(subagentId, body, projectId);
   }
 
   @Delete('projects/:projectId/ai/subagents/:subagentId')

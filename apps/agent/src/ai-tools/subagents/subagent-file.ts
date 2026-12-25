@@ -1,7 +1,13 @@
 import type { TAiToolId, TSubagentCreate } from '@dcc/shared';
+import { BadRequestException } from '@nestjs/common';
 import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
 import { stringify as stringifyYaml } from 'yaml';
-import { splitFrontMatter, textOrNull } from '../config-files/front-matter.js';
+import {
+  setFrontMatterValue,
+  splitFrontMatter,
+  textOrNull,
+} from '../config-files/front-matter.js';
+import { setTomlValue } from '../config-files/toml-edit.js';
 
 export type TSubagentContent = {
   name: string | null;
@@ -59,6 +65,25 @@ export function writeSubagentContent(agent: TSubagentCreate): string {
         };
 
   return `---\n${stringifyYaml(frontMatter)}---\n\n${agent.instructions}\n`;
+}
+
+export function setSubagentEffort(
+  text: string,
+  tool: TAiToolId,
+  effort: string | null,
+): string {
+  if (tool === 'codex') {
+    return setTomlValue(text, { key: 'model_reasoning_effort', value: effort });
+  }
+  if (tool !== 'opencode') return setFrontMatterValue(text, 'effort', effort);
+
+  const { model } = readSubagentContent(text, tool);
+  if (!model) {
+    throw new BadRequestException(
+      'OpenCode keeps the effort with the model, and this subagent has no model of its own.',
+    );
+  }
+  return setFrontMatterValue(text, 'model', openCodeModelName(model, effort));
 }
 
 function openCodeModelName(model: string, effort: string | null): string {

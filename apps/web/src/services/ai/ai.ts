@@ -18,6 +18,7 @@ import type {
   TSubagentCopy,
   TSubagentCreate,
   TSubagentDetail,
+  TSubagentEffortChange,
   TSubagentModels,
   TSubagentRemoveResult,
 } from "@dcc/shared";
@@ -362,6 +363,23 @@ export function useCopySubagent(subagentId: string, projectId?: string) {
 
   return useMutation({
     mutationFn: (target: TSubagentCopy) => copySubagent(subagentId, target, projectId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.subagents(projectId) }),
+  });
+}
+
+async function setSubagentEffort(subagentId: string, change: TSubagentEffortChange, projectId?: string) {
+  const response = await api.put<TApiEnvelope<TSubagentDetail>>(
+    `${subagentsUrl(projectId)}/${subagentId}/effort`,
+    change,
+  );
+  return response.data.data;
+}
+
+export function useSetSubagentEffort(subagentId: string, projectId?: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (change: TSubagentEffortChange) => setSubagentEffort(subagentId, change, projectId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.subagents(projectId) }),
   });
 }

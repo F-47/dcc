@@ -1,7 +1,7 @@
 import { ArrowLeft, Bot, CopyPlus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { AI_TOOL_NAMES } from "@dcc/shared";
+import { AI_TOOL_NAMES, type TSubagentEffortChange } from "@dcc/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import PageIntro from "@/components/page-intro";
 import SectionError from "@/components/states/section-error";
@@ -10,9 +10,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import SkillText from "@/features/ai/skills/skill-text";
 import SubagentCopyDialog from "@/features/ai/subagents/subagent-copy-dialog";
+import SubagentEffortField from "@/features/ai/subagents/subagent-effort-field";
 import { missingToolsOf } from "@/features/ai/subagents/subagent-missing-tools";
 import AiToolIcon from "@/features/ai/tools/ai-tool-icon";
-import { useGetSubagent, useRemoveSubagent } from "@/services/ai/ai";
+import { useGetSubagent, useGetSubagentModels, useRemoveSubagent, useSetSubagentEffort } from "@/services/ai/ai";
 import { describeApiError } from "@/services/api/axios";
 
 function SubagentPage() {
@@ -21,6 +22,8 @@ function SubagentPage() {
   const [confirming, setConfirming] = useState(false);
   const [copying, setCopying] = useState(false);
   const subagentQuery = useGetSubagent(subagentId, projectId);
+  const modelsQuery = useGetSubagentModels();
+  const effortMutation = useSetSubagentEffort(subagentId, projectId);
   const removeMutation = useRemoveSubagent(projectId);
   const backUrl = projectId ? `/projects/${projectId}/ai/subagents` : "/ai/subagents";
 
@@ -45,6 +48,16 @@ function SubagentPage() {
 
   const agent = subagentQuery.data;
   const missingTools = missingToolsOf(agent);
+
+  const saveEffort = (change: TSubagentEffortChange) =>
+    effortMutation.mutate(change, {
+      onError: (error) =>
+        toast.add({
+          title: "Couldn't change the effort",
+          description: describeApiError(error, "Something went wrong"),
+          type: "error",
+        }),
+    });
 
   const remove = () =>
     removeMutation.mutate(agent.id, {
@@ -102,13 +115,22 @@ function SubagentPage() {
           <h2 className="text-sm font-medium">Files</h2>
           <ul className="space-y-3">
             {agent.files.map((file) => (
-              <li key={file.path} className="space-y-1">
+              <li key={file.path} className="space-y-2">
                 <div className="flex items-center gap-2 text-sm">
                   <AiToolIcon tool={file.tool} />
                   {AI_TOOL_NAMES[file.tool]}
                 </div>
                 <p className="text-muted-foreground text-xs">Model: {file.model ?? "same as the main agent"}</p>
                 <p className="text-muted-foreground font-mono text-xs break-all">{file.path}</p>
+                <SubagentEffortField
+                  id={`effort-${file.path}`}
+                  tool={file.tool}
+                  models={modelsQuery.data?.[file.tool]}
+                  model={file.model}
+                  value={file.effort}
+                  onChange={(effort) => saveEffort({ tool: file.tool, effort })}
+                  disabled={effortMutation.isPending}
+                />
               </li>
             ))}
           </ul>

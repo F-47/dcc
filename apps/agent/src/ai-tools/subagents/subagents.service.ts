@@ -5,6 +5,7 @@ import {
   type TSubagentCopy,
   type TSubagentCreate,
   type TSubagentDetail,
+  type TSubagentEffortChange,
   type TSubagentRemoveResult,
 } from '@dcc/shared';
 import {
@@ -13,16 +14,17 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { ensureInsideRepository } from '../../common/repository-file.js';
+import { writeText } from '../../common/text-file.js';
 import { ProjectsService } from '../../projects/projects.service.js';
 import {
   globalSubagentFolders,
   projectSubagentFolders,
   type TSubagentFolder,
 } from './subagent-folders.js';
-import { writeSubagentContent } from './subagent-file.js';
+import { setSubagentEffort, writeSubagentContent } from './subagent-file.js';
 import { readSubagentDetail, scanSubagents } from './subagents.scan.js';
 import { trashSubagentFile } from './subagents.remove.js';
 import { builtInSubagents } from './built-in-subagents.js';
@@ -90,6 +92,30 @@ export class SubagentsService {
     }
 
     return this.create(parsed.data, projectId);
+  }
+
+  async setEffort(
+    subagentId: string,
+    { tool, effort }: TSubagentEffortChange,
+    projectId?: number,
+  ): Promise<TSubagentDetail> {
+    const agent = await this.locate(subagentId, projectId);
+    const files = agent.files.filter((file) => file.tool === tool);
+    if (files.length === 0) {
+      throw new NotFoundException(
+        `${AI_TOOL_NAMES[tool]} doesn't have this subagent`,
+      );
+    }
+
+    const project =
+      projectId && (await this.projectsService.findOne(projectId));
+    for (const { path } of files) {
+      if (project) await ensureInsideRepository(resolve(project.path), path);
+      const text = await readFile(path, 'utf8');
+      await writeText(path, setSubagentEffort(text, tool, effort));
+    }
+
+    return this.findOne(subagentId, projectId);
   }
 
   async remove(
