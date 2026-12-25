@@ -6,9 +6,11 @@ import { TERMINAL_TOOL_NAMES, type TTerminalAlert, type TTerminalAlertKind, type
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
+import SshPromptDialog from "@/features/ssh-servers/ssh-prompt-dialog";
 import { TERMINAL_SNAP_POINTS, useTerminalDrawer, type TTerminalSnapPoint } from "@/hooks/use-terminal-drawer";
 import { useCloseTerminal, useGetTerminals, useLiveTerminals, useRefreshTerminals } from "@/services/ai/ai-terminals";
 import { describeApiError } from "@/services/api/axios";
+import { useLiveSshPrompts } from "@/services/ssh-prompts";
 import { playAlertSound } from "@/utils/alerts/alert-sound";
 import { notifyTerminal, OPEN_TERMINAL_EVENT } from "@/utils/alerts/terminal-notifications";
 import { isUserAway } from "@/utils/alerts/user-presence";
@@ -32,6 +34,7 @@ function TerminalDrawer() {
   const terminalsQuery = useGetTerminals();
   const closeMutation = useCloseTerminal();
   const refreshTerminals = useRefreshTerminals();
+  const sshPrompt = useLiveSshPrompts().at(0);
   const [hasOpened, setHasOpened] = useState(drawer.isOpen);
   const [isMeasured, setIsMeasured] = useState(false);
 
@@ -140,51 +143,54 @@ function TerminalDrawer() {
   );
 
   return (
-    <Drawer
-      open
-      modal={false}
-      disablePointerDismissal
-      showSwipeHandle
-      snapPoints={SNAP_POINTS}
-      snapPoint={drawer.snapPoint}
-      onSnapPointChange={(snapPoint) => snapPoint !== null && drawer.setSnapPoint(snapPoint as TTerminalSnapPoint)}
-      onOpenChange={(open, details) => {
-        // Escape and focus-out must reach the CLI instead of lowering the drawer.
-        if (!open && details.reason === "swipe") drawer.close();
-      }}
-    >
-      <DrawerContent
-        aria-label="AI terminals"
-        handle={header}
-        initialFocus={false}
-        finalFocus={false}
-        className={cn("shadow-2xl lg:data-[swipe-axis=y]:left-64", !isMeasured && "invisible duration-0")}
+    <>
+      <Drawer
+        open
+        modal={false}
+        disablePointerDismissal
+        showSwipeHandle
+        snapPoints={SNAP_POINTS}
+        snapPoint={drawer.snapPoint}
+        onSnapPointChange={(snapPoint) => snapPoint !== null && drawer.setSnapPoint(snapPoint as TTerminalSnapPoint)}
+        onOpenChange={(open, details) => {
+          // Escape and focus-out must reach the CLI instead of lowering the drawer.
+          if (!open && details.reason === "swipe") drawer.close();
+        }}
       >
-        <div className="flex h-[calc(100%-var(--drawer-snap-point-offset))] min-h-0 flex-col">
-          <div inert={!drawer.isOpen} className="flex min-h-0 flex-1 flex-col border-t">
-            <div className="flex items-center gap-1 border-b px-4 py-2">
-              <div className="min-w-0 overflow-x-auto">
-                <TerminalTabs sessions={sessions} selectedId={selected?.id} onSelect={drawer.show} onClose={close} />
+        <DrawerContent
+          aria-label="AI terminals"
+          handle={header}
+          initialFocus={false}
+          finalFocus={false}
+          className={cn("shadow-2xl lg:data-[swipe-axis=y]:left-64", !isMeasured && "invisible duration-0")}
+        >
+          <div className="flex h-[calc(100%-var(--drawer-snap-point-offset))] min-h-0 flex-col">
+            <div inert={!drawer.isOpen} className="flex min-h-0 flex-1 flex-col border-t">
+              <div className="flex items-center gap-1 border-b px-4 py-2">
+                <div className="min-w-0 overflow-x-auto">
+                  <TerminalTabs sessions={sessions} selectedId={selected?.id} onSelect={drawer.show} onClose={close} />
+                </div>
+                <StartTerminal projectId={projectId} onStarted={drawer.show} />
               </div>
-              <StartTerminal projectId={projectId} onStarted={drawer.show} />
-            </div>
 
-            <div className="flex min-h-0 flex-1 flex-col p-2">
-              {hasOpened && selected && (
-                <Suspense>
-                  <TerminalView
-                    key={selected.id}
-                    sessionId={selected.id}
-                    isFocused={drawer.isOpen}
-                    onExit={() => void refreshTerminals()}
-                  />
-                </Suspense>
-              )}
+              <div className="flex min-h-0 flex-1 flex-col p-2">
+                {hasOpened && selected && (
+                  <Suspense>
+                    <TerminalView
+                      key={selected.id}
+                      sessionId={selected.id}
+                      isFocused={drawer.isOpen && !sshPrompt}
+                      onExit={() => void refreshTerminals()}
+                    />
+                  </Suspense>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </DrawerContent>
-    </Drawer>
+        </DrawerContent>
+      </Drawer>
+      {sshPrompt && <SshPromptDialog key={sshPrompt.id} prompt={sshPrompt} />}
+    </>
   );
 }
 

@@ -19,6 +19,7 @@ import {
   findSshConfigHosts,
   findSshConfigUsername,
 } from './ssh-config-hosts.js';
+import { SshPromptsService } from './ssh-prompts.service.js';
 
 const serverFields = {
   id: true,
@@ -34,6 +35,7 @@ export class SshServersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly terminalsService: AgentTerminalsService,
+    private readonly promptsService: SshPromptsService,
   ) {}
 
   findAll(): Promise<TSshServer[]> {
@@ -72,23 +74,31 @@ export class SshServersService {
   async update(id: number, data: TSshServerPayload): Promise<TSshServer> {
     await this.findOne(id);
 
-    return this.prisma.sshServer.update({
+    const server = await this.prisma.sshServer.update({
       where: { id },
       data: await withFullKeyPath(data),
       select: serverFields,
     });
+    this.promptsService.forget(id);
+
+    return server;
   }
 
   async remove(id: number): Promise<void> {
     await this.findOne(id);
     await this.prisma.sshServer.delete({ where: { id } });
+    this.promptsService.forget(id);
   }
 
   async connect(id: number): Promise<TTerminalSession> {
     const server = await this.findOne(id);
     if (server.keyPath) await requireKeyFile(server.keyPath);
 
-    return this.terminalsService.startSsh(server, sshArgs(server));
+    return this.terminalsService.startSsh(
+      server,
+      sshArgs(server),
+      await this.promptsService.launchEnv(),
+    );
   }
 
   private async findOne(id: number): Promise<TSshServer> {

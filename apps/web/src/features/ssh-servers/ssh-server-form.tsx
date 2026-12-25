@@ -175,8 +175,8 @@ function SshServerForm({ server, onClose }: Props) {
                 ))}
               </datalist>
               <FieldDescription id="ssh-key-description" className="text-xs">
-                DCC saves only the path, never the key. Without one, SSH tries your usual keys, then asks for a password
-                in the terminal.
+                DCC saves only the path, never the key. Without one, SSH tries your usual keys, then DCC asks for a
+                password.
               </FieldDescription>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
