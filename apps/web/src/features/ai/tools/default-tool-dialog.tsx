@@ -33,9 +33,9 @@ function DefaultToolDialog() {
         onSuccess: () =>
           toast.add({
             title: `${AI_TOOL_NAMES[choice.tool]} is your default AI tool`,
-            description: "You can change it any time on the AI page.",
+            description: "You can change it any time in Settings.",
             type: "success",
-            actionProps: { children: "Change", onClick: () => void navigate("/ai?defaults=open") },
+            actionProps: { children: "Change", onClick: () => void navigate("/settings") },
           }),
         onError: (error) =>
           toast.add({
@@ -52,7 +52,7 @@ function DefaultToolDialog() {
         <DialogHeader>
           <DialogTitle>Select your default AI tool</DialogTitle>
           <DialogDescription>
-            DCC uses it for summaries, todos and failing tests. You can change it later at the top of the AI page.
+            DCC uses it for summaries, todos and failing tests. You can change it later in Settings.
           </DialogDescription>
         </DialogHeader>
         <AiChoicePicker

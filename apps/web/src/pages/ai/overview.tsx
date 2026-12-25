@@ -1,7 +1,8 @@
-import { Bot } from "lucide-react";
+import { Bot, Settings } from "lucide-react";
+import { Link } from "react-router";
 import PageIntro from "@/components/page-intro";
+import { Button } from "@/components/ui/button";
 import GlobalInstructionsSection from "@/features/ai/memory/global-instructions-section";
-import AiDefaultsDialog from "@/features/ai/tools/ai-defaults-dialog";
 import AiToolsSection from "@/features/ai/tools/ai-tools-section";
 
 function AiPage() {
@@ -14,7 +15,10 @@ function AiPage() {
           title="AI tools"
           description="The AI coding tools on this computer, and how much you use them."
         />
-        <AiDefaultsDialog />
+        <Button variant="outline" nativeButton={false} render={<Link to="/settings" />}>
+          <Settings />
+          Default AI tool
+        </Button>
       </div>
 
       <AiToolsSection />

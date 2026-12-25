@@ -147,6 +147,13 @@ export const router = createBrowserRouter([
                   title: "Git Accounts",
                 },
               },
+              {
+                path: "/settings",
+                lazy: lazyPage(() => import("./pages/settings")),
+                handle: {
+                  title: "Settings",
+                },
+              },
             ],
           },
           {

@@ -7,6 +7,7 @@ import {
   ListOrdered,
   Plug,
   ServerNasIcon,
+  Settings,
   Sparkles,
   Workflow,
 } from "lucide-react";
@@ -42,6 +43,7 @@ function DashboardLayout() {
           <SidebarNavLink label="Workflows" href="/workflows" icon={Workflow} />
           <SidebarNavItem item={AI_NAV} />
           <SidebarNavLink label="Git Accounts" href="/git-accounts" icon={CircleUser} />
+          <SidebarNavLink label="Settings" href="/settings" icon={Settings} />
         </div>
       </nav>
       <SidebarTerminals />

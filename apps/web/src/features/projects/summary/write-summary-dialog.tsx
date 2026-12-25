@@ -54,7 +54,7 @@ function WriteSummaryDialog({ choice, hasSummary, isPending, onWrite, onClose }:
               {AI_TOOL_NAMES[choice.tool]}
               {choice.model && ` (${choice.model})`}
             </span>
-            . To use another tool or model, change it on the <Link to="/ai?defaults=open">AI page</Link>.
+            . To use another tool or model, change it in <Link to="/settings">Settings</Link>.
           </DialogDescription>
         </DialogHeader>
 
