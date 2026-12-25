@@ -51,26 +51,27 @@ function SkillPage() {
     });
 
   return (
-    <main className="space-y-6">
+    <main className="space-y-4">
       <Button variant="outline" nativeButton={false} render={<Link to={backUrl} />}>
         <ArrowLeft className="size-4" />
         {projectId ? "Project skills" : "Skills"}
       </Button>
-      <PageIntro
-        icon={Sparkles}
-        category={projectId ? "Project skill" : "Global skill"}
-        title={skill.name}
-        description={skill.description ?? "No description in its SKILL.md."}
-      />
-
-      <div className="flex flex-wrap items-center gap-2">
-        {missing.length > 0 && (
-          <Button size="sm" onClick={sync} disabled={syncMutation.isPending}>
-            <ArrowLeftRight className="size-4" />
-            Make available to {toolNames(missing)}
-          </Button>
-        )}
-        <SkillRemoveButton skill={skill} projectId={projectId} onRemoved={() => navigate(backUrl)} />
+      <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-end">
+        <PageIntro
+          icon={Sparkles}
+          category={projectId ? "Project skill" : "Global skill"}
+          title={skill.name}
+          description={skill.description ?? "No description in its SKILL.md."}
+        />
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {missing.length > 0 && (
+            <Button size="sm" onClick={sync} disabled={syncMutation.isPending}>
+              <ArrowLeftRight className="size-4" />
+              Make available to {toolNames(missing)}
+            </Button>
+          )}
+          <SkillRemoveButton skill={skill} projectId={projectId} onRemoved={() => navigate(backUrl)} />
+        </div>
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">

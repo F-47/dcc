@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { AI_TOOL_IDS, AI_TOOL_NAMES } from "@dcc/shared";
 import SectionError from "@/components/states/section-error";
 import { Card } from "@/components/ui/card";
@@ -6,26 +5,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useGetAiUsage } from "@/services/ai/ai";
 import AiToolIcon from "./ai-tool-icon";
 import AiToolUsage from "./ai-tool-usage";
-import UsageDaysSwitch from "./usage-days-switch";
 
 type Props = {
   projectId: string;
+  days: number;
 };
 
-function ProjectUsageSection({ projectId }: Props) {
-  const [days, setDays] = useState<number>(30);
+function ProjectUsageSection({ projectId, days }: Props) {
   const usageQuery = useGetAiUsage(days, projectId);
 
   return (
-    <section className="space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 className="font-semibold">Usage</h2>
-          <p className="text-muted-foreground text-sm">Only sessions started inside this project's folder.</p>
-        </div>
-        <UsageDaysSwitch days={days} onChange={setDays} />
-      </div>
-
+    <section aria-label="Usage">
       {usageQuery.isPending ? (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {AI_TOOL_IDS.map((id) => (
