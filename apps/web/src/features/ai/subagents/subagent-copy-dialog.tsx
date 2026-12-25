@@ -8,6 +8,7 @@ import { toast } from "@/components/ui/toast";
 import { useCopySubagent, useGetSubagentModels } from "@/services/ai/ai";
 import { describeApiError } from "@/services/api/axios";
 import AiToolSelect from "../tools/ai-tool-select";
+import SubagentEffortField from "./subagent-effort-field";
 import { missingToolsOf } from "./subagent-missing-tools";
 import SubagentModelField from "./subagent-model-field";
 
@@ -30,7 +31,7 @@ function SubagentCopyDialog({ agent, projectId, isOpen, onClose }: Props) {
         <DialogHeader>
           <DialogTitle>Add {agent.name} to another tool</DialogTitle>
           <DialogDescription>
-            dcc copies its description and instructions into the other tool's format. Only the model is new.
+            dcc copies its description and instructions into the other tool's format. Only the model and effort are new.
           </DialogDescription>
         </DialogHeader>
 
@@ -46,9 +47,9 @@ function SubagentCopyForm({ agent, projectId, onClose }: Omit<Props, "isOpen">) 
   const copyMutation = useCopySubagent(agent.id, projectId);
   const form = useForm<TSubagentCopy>({
     resolver: zodResolver(subagentCopySchema),
-    defaultValues: { tool: missingTools.length === 1 ? missingTools[0] : undefined, model: null },
+    defaultValues: { tool: missingTools.length === 1 ? missingTools[0] : undefined, model: null, effort: null },
   });
-  const tool = useWatch({ control: form.control, name: "tool" });
+  const [tool, model] = useWatch({ control: form.control, name: ["tool", "model"] });
 
   const onSubmit = (target: TSubagentCopy) =>
     copyMutation.mutate(target, {
@@ -80,6 +81,7 @@ function SubagentCopyForm({ agent, projectId, onClose }: Omit<Props, "isOpen">) 
                 onChange={(next) => {
                   field.onChange(next);
                   form.setValue("model", null);
+                  form.setValue("effort", null);
                 }}
                 invalid={fieldState.invalid}
               />
@@ -89,19 +91,40 @@ function SubagentCopyForm({ agent, projectId, onClose }: Omit<Props, "isOpen">) 
         />
 
         {tool && (
-          <Controller
-            name="model"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <SubagentModelField
-                options={modelsQuery.data?.[tool]}
-                isError={modelsQuery.isError}
-                value={field.value}
-                onChange={field.onChange}
-                error={fieldState.error}
-              />
-            )}
-          />
+          <>
+            <Controller
+              name="model"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <SubagentModelField
+                  options={modelsQuery.data?.[tool]}
+                  isError={modelsQuery.isError}
+                  value={field.value}
+                  onChange={(next) => {
+                    field.onChange(next);
+                    form.setValue("effort", null);
+                  }}
+                  error={fieldState.error}
+                />
+              )}
+            />
+
+            <Controller
+              name="effort"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <SubagentEffortField
+                  id="copy-subagent-effort"
+                  tool={tool}
+                  models={modelsQuery.data?.[tool]}
+                  model={model}
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={fieldState.error}
+                />
+              )}
+            />
+          </>
         )}
       </FieldGroup>
 

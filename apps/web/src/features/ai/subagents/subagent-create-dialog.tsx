@@ -10,6 +10,7 @@ import { toast } from "@/components/ui/toast";
 import { useCreateSubagent, useGetSubagentModels } from "@/services/ai/ai";
 import { describeApiError } from "@/services/api/axios";
 import AiToolSelect from "../tools/ai-tool-select";
+import SubagentEffortField from "./subagent-effort-field";
 import SubagentModelField from "./subagent-model-field";
 
 type Props = {
@@ -45,10 +46,10 @@ function SubagentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "o
   const createMutation = useCreateSubagent(projectId);
   const form = useForm<TSubagentCreate>({
     resolver: zodResolver(subagentCreateSchema),
-    defaultValues: { tool: undefined, model: null, name: "", description: "", instructions: "" },
+    defaultValues: { tool: undefined, model: null, effort: null, name: "", description: "", instructions: "" },
   });
   const modelsQuery = useGetSubagentModels();
-  const tool = useWatch({ control: form.control, name: "tool" });
+  const [tool, model] = useWatch({ control: form.control, name: ["tool", "model"] });
 
   const onSubmit = (agent: TSubagentCreate) =>
     createMutation.mutate(agent, {
@@ -84,6 +85,7 @@ function SubagentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "o
                 onChange={(next) => {
                   field.onChange(next);
                   form.setValue("model", null);
+                  form.setValue("effort", null);
                 }}
                 invalid={fieldState.invalid}
               />
@@ -101,6 +103,25 @@ function SubagentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "o
                 <SubagentModelField
                   options={modelsQuery.data?.[tool]}
                   isError={modelsQuery.isError}
+                  value={field.value}
+                  onChange={(next) => {
+                    field.onChange(next);
+                    form.setValue("effort", null);
+                  }}
+                  error={fieldState.error}
+                />
+              )}
+            />
+
+            <Controller
+              name="effort"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <SubagentEffortField
+                  id="subagent-effort"
+                  tool={tool}
+                  models={modelsQuery.data?.[tool]}
+                  model={model}
                   value={field.value}
                   onChange={field.onChange}
                   error={fieldState.error}

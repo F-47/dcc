@@ -5,16 +5,19 @@ import { aiToolIdSchema, type TAiToolId } from "./tools.js";
 export type TSubagentModelOption = {
   value: string;
   label: string;
+  efforts?: string[];
 };
 
 export type TSubagentModels = Record<TAiToolId, TSubagentModelOption[]>;
 
+export const CLAUDE_EFFORTS = ["low", "medium", "high", "xhigh", "max"];
+
 export const FIXED_SUBAGENT_MODELS: Partial<TSubagentModels> = {
   "claude-code": [
-    { value: "fable", label: "Fable" },
-    { value: "opus", label: "Opus" },
-    { value: "sonnet", label: "Sonnet" },
-    { value: "haiku", label: "Haiku" },
+    { value: "fable", label: "Fable", efforts: CLAUDE_EFFORTS },
+    { value: "opus", label: "Opus", efforts: CLAUDE_EFFORTS },
+    { value: "sonnet", label: "Sonnet", efforts: CLAUDE_EFFORTS },
+    { value: "haiku", label: "Haiku", efforts: CLAUDE_EFFORTS },
   ],
   antigravity: [
     { value: "pro", label: "Pro" },
@@ -25,12 +28,33 @@ export const FIXED_SUBAGENT_MODELS: Partial<TSubagentModels> = {
 
 export const subagentModelSchema = z.string().regex(/^[A-Za-z0-9][\w.:/#@-]{0,127}$/, "Invalid model name");
 
-const subagentToolAndModel = {
+const subagentEffortSchema = z.string().regex(/^[a-z]{1,20}$/, "Invalid effort level");
+
+const subagentToolOptions = {
   tool: aiToolIdSchema,
   model: subagentModelSchema.nullable(),
+  effort: subagentEffortSchema.nullable(),
 };
 
-function refineFixedModel(agent: { tool: TAiToolId; model: string | null }, ctx: z.RefinementCtx) {
+function refineEffort({ tool, effort }: { tool: TAiToolId; effort: string | null }, ctx: z.RefinementCtx) {
+  if (!effort) return;
+  if (tool === "antigravity") {
+    ctx.addIssue({ code: "custom", path: ["effort"], message: "Antigravity has no effort setting for subagents" });
+  }
+  if (tool === "claude-code" && !CLAUDE_EFFORTS.includes(effort)) {
+    ctx.addIssue({ code: "custom", path: ["effort"], message: "Pick one of the listed levels" });
+  }
+}
+
+function refineToolOptions(
+  agent: { tool: TAiToolId; model: string | null; effort: string | null },
+  ctx: z.RefinementCtx,
+) {
+  refineEffort(agent, ctx);
+  if (agent.tool === "opencode" && agent.effort && !agent.model) {
+    ctx.addIssue({ code: "custom", path: ["effort"], message: "OpenCode needs a model to set the effort" });
+  }
+
   const fixed = FIXED_SUBAGENT_MODELS[agent.tool];
   if (agent.model && fixed && !fixed.some((option) => option.value === agent.model)) {
     ctx.addIssue({ code: "custom", path: ["model"], message: "Pick one of the listed models" });
@@ -39,14 +63,14 @@ function refineFixedModel(agent: { tool: TAiToolId; model: string | null }, ctx:
 
 export const subagentCreateSchema = z
   .object({
-    ...subagentToolAndModel,
+    ...subagentToolOptions,
     name: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/, "Use lowercase letters, digits and dashes"),
     description: z.string().trim().min(1, "Describe when to use it").max(1024),
     instructions: z.string().trim().min(1, "Write its instructions").max(100_000),
   })
-  .superRefine(refineFixedModel);
+  .superRefine(refineToolOptions);
 
-export const subagentCopySchema = z.object(subagentToolAndModel).superRefine(refineFixedModel);
+export const subagentCopySchema = z.object(subagentToolOptions).superRefine(refineToolOptions);
 
 export type TSubagentCopy = z.infer<typeof subagentCopySchema>;
 
@@ -56,6 +80,7 @@ export type TSubagentFile = {
   tool: TAiToolId;
   path: string;
   model: string | null;
+  effort: string | null;
 };
 
 export type TSubagent = {

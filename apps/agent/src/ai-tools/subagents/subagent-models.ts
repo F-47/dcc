@@ -17,6 +17,13 @@ type TCodexModel = {
   slug?: unknown;
   display_name?: unknown;
   visibility?: unknown;
+  supported_reasoning_levels?: { effort: string }[];
+};
+
+type TOpenCodeModel = {
+  id: string;
+  providerID: string;
+  variants?: { id: string }[];
 };
 
 const logger = new Logger('SubagentModels');
@@ -45,22 +52,49 @@ export async function listOpenCodeModels(): Promise<TSubagentModelOption[]> {
   if (!path) return [];
 
   try {
-    const stdout = await runAiTool(
-      path,
-      ['models'],
-      OPENCODE_MODELS_TIMEOUT_MS,
-    );
+    const [stdout, efforts] = await Promise.all([
+      runAiTool(path, ['models'], OPENCODE_MODELS_TIMEOUT_MS),
+      listOpenCodeEfforts(path),
+    ]);
     const models = stdout
       .split(/\r?\n/)
       .map((line) => line.trim())
       .filter((line) => OPENCODE_MODEL_LINE.test(line))
-      .map((model) => ({ value: model, label: model }));
+      .map((model) => ({
+        value: model,
+        label: model,
+        efforts: efforts.get(model),
+      }));
 
     openCodeCache = { at: Date.now(), models };
     return models;
   } catch (error) {
     logger.warn(`Couldn't list OpenCode models: ${String(error)}`);
     return [];
+  }
+}
+
+async function listOpenCodeEfforts(
+  path: string,
+): Promise<Map<string, string[]>> {
+  try {
+    const stdout = await runAiTool(
+      path,
+      ['api', 'GET', '/api/model'],
+      OPENCODE_MODELS_TIMEOUT_MS,
+    );
+    const { data } = JSON.parse(stdout) as { data: TOpenCodeModel[] };
+
+    return new Map(
+      data.map(({ providerID, id, variants = [] }) => [
+        `${providerID}/${id}`,
+        variants.map((variant) => variant.id),
+      ]),
+    );
+  } catch (error) {
+    // OpenCode 1 has no `api` command; its models still work without efforts.
+    logger.warn(`Couldn't list OpenCode efforts: ${String(error)}`);
+    return new Map();
   }
 }
 
@@ -86,6 +120,7 @@ export async function listCodexModels(): Promise<TSubagentModelOption[]> {
           typeof model.display_name === 'string'
             ? model.display_name
             : (model.slug as string),
+        efforts: model.supported_reasoning_levels?.map(({ effort }) => effort),
       }));
   } catch (error) {
     logger.warn(`Couldn't read Codex models: ${String(error)}`);
