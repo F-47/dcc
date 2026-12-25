@@ -1,5 +1,6 @@
 import {
   Bot,
+  Cable,
   ChartColumn,
   CircleUser,
   FolderKanban,
@@ -40,6 +41,7 @@ function DashboardLayout() {
           <SidebarNavLink label="Projects" href="/projects" icon={FolderKanban} />
           <SidebarNavLink label="Stats" href="/stats" icon={ChartColumn} />
           <SidebarNavLink label="Dev Servers" href="/dev-servers" icon={ServerNasIcon} />
+          <SidebarNavLink label="SSH" href="/ssh" icon={Cable} />
           <SidebarNavLink label="Workflows" href="/workflows" icon={Workflow} />
           <SidebarNavItem item={AI_NAV} />
           <SidebarNavLink label="Git Accounts" href="/git-accounts" icon={CircleUser} />
