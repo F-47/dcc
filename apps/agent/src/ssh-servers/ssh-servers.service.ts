@@ -1,5 +1,9 @@
 import type { TSshServer, TSshServerPayload } from '@dcc/shared';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -30,6 +34,31 @@ export class SshServersService {
       data: await withFullKeyPath(data),
       select: serverFields,
     });
+  }
+
+  async update(id: number, data: TSshServerPayload): Promise<TSshServer> {
+    await this.findOne(id);
+
+    return this.prisma.sshServer.update({
+      where: { id },
+      data: await withFullKeyPath(data),
+      select: serverFields,
+    });
+  }
+
+  async remove(id: number): Promise<void> {
+    await this.findOne(id);
+    await this.prisma.sshServer.delete({ where: { id } });
+  }
+
+  private async findOne(id: number): Promise<TSshServer> {
+    const server = await this.prisma.sshServer.findUnique({
+      where: { id },
+      select: serverFields,
+    });
+    if (!server) throw new NotFoundException('This server was not found.');
+
+    return server;
   }
 }
 

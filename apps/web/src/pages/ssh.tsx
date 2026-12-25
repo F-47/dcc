@@ -1,16 +1,22 @@
-import { Cable, KeyRound, Plus } from "lucide-react";
+import { Cable, KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import type { TSshServer } from "@dcc/shared";
+import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import PageIntro from "@/components/page-intro";
 import EmptyState from "@/components/states/empty-state";
 import QueryFallback from "@/components/states/query-fallback";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { toast } from "@/components/ui/toast";
 import SshServerForm from "@/features/ssh-servers/ssh-server-form";
-import { useGetSshServers } from "@/services/ssh-servers";
+import { describeApiError } from "@/services/api/axios";
+import { useDeleteSshServer, useGetSshServers } from "@/services/ssh-servers";
 
 function SshPage() {
   const serversQuery = useGetSshServers();
-  const [isAdding, setIsAdding] = useState(false);
+  const deleteMutation = useDeleteSshServer();
+  const [formFor, setFormFor] = useState<TSshServer | "new" | null>(null);
+  const [serverToRemove, setServerToRemove] = useState<TSshServer | null>(null);
   const servers = serversQuery.data;
 
   if (!servers) {
@@ -24,6 +30,15 @@ function SshPage() {
     );
   }
 
+  const showError = (title: string) => (error: Error) =>
+    toast.add({ title, description: describeApiError(error, "Something went wrong"), type: "error" });
+
+  const remove = (server: TSshServer) =>
+    deleteMutation.mutate(server.id, {
+      onSuccess: () => setServerToRemove(null),
+      onError: showError(`Couldn't remove ${server.name}`),
+    });
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
@@ -33,7 +48,7 @@ function SshPage() {
           title="SSH servers"
           description="Keep the details of your servers in one place."
         />
-        <Button onClick={() => setIsAdding(true)}>
+        <Button onClick={() => setFormFor("new")}>
           <Plus className="size-4" />
           Add server
         </Button>
@@ -58,20 +73,56 @@ function SshPage() {
                   </p>
                 )}
               </div>
+
+              <div className="flex shrink-0 items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Edit ${server.name}`}
+                  title="Edit"
+                  onClick={() => setFormFor(server)}
+                >
+                  <Pencil />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Remove ${server.name}`}
+                  title="Remove"
+                  onClick={() => setServerToRemove(server)}
+                >
+                  <Trash2 />
+                </Button>
+              </div>
             </li>
           ))}
         </ul>
       )}
 
-      <Dialog open={isAdding} onOpenChange={setIsAdding}>
+      <Dialog open={formFor !== null} onOpenChange={(open) => !open && setFormFor(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add server</DialogTitle>
+            <DialogTitle>{formFor === "new" ? "Add server" : "Edit server"}</DialogTitle>
             <DialogDescription>The details you would give the ssh command.</DialogDescription>
           </DialogHeader>
-          <SshServerForm onClose={() => setIsAdding(false)} />
+          <SshServerForm server={formFor === "new" ? null : formFor} onClose={() => setFormFor(null)} />
         </DialogContent>
       </Dialog>
+
+      <ConfirmRemoveDialog
+        open={serverToRemove !== null}
+        onOpenChange={(open) => !open && setServerToRemove(null)}
+        title="Remove server?"
+        body={
+          <>
+            This removes <span className="text-foreground font-medium">{serverToRemove?.name}</span> from DCC. The
+            server and your key file aren't touched.
+          </>
+        }
+        confirmLabel="Remove server"
+        pending={deleteMutation.isPending}
+        onConfirm={() => serverToRemove && remove(serverToRemove)}
+      />
     </div>
   );
 }

@@ -1,5 +1,13 @@
 import { sshServerPayloadSchema, type TSshServerPayload } from '@dcc/shared';
-import { Controller, Get, Post } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
 import { SshServersService } from './ssh-servers.service.js';
 
@@ -15,5 +23,18 @@ export class SshServersController {
   @Post()
   create(@ZodBody(sshServerPayloadSchema) data: TSshServerPayload) {
     return this.sshServersService.create(data);
+  }
+
+  @Put(':serverId')
+  update(
+    @Param('serverId', ParseIntPipe) serverId: number,
+    @ZodBody(sshServerPayloadSchema) data: TSshServerPayload,
+  ) {
+    return this.sshServersService.update(serverId, data);
+  }
+
+  @Delete(':serverId')
+  remove(@Param('serverId', ParseIntPipe) serverId: number) {
+    return this.sshServersService.remove(serverId);
   }
 }
