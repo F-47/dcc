@@ -1,6 +1,7 @@
-import type { TAiToolId, TSubagentModelOption } from "@dcc/shared";
+import type { TAiToolId } from "@dcc/shared";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useGetSubagentModels } from "@/services/ai/ai";
 import { effortsFor } from "./subagent-efforts";
 
 const AUTOMATIC = "automatic";
@@ -8,7 +9,6 @@ const AUTOMATIC = "automatic";
 type Props = {
   id: string;
   tool: TAiToolId;
-  models: TSubagentModelOption[] | undefined;
   model: string | null;
   value: string | null;
   onChange: (effort: string | null) => void;
@@ -16,7 +16,9 @@ type Props = {
   error?: { message?: string };
 };
 
-function SubagentEffortField({ id, tool, models, model, value, onChange, disabled, error }: Props) {
+function SubagentEffortField({ id, tool, model, value, onChange, disabled, error }: Props) {
+  const { data: models } = useGetSubagentModels(tool);
+
   if (tool === "antigravity") return null;
 
   const available = effortsFor(tool, models, model);

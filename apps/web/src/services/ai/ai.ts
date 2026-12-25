@@ -1,28 +1,36 @@
-import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import type {
-  TAiTool,
-  TAiToolId,
-  TAiUsageReport,
-  TProjectAi,
-  TRegistryRepo,
-  TRegistrySkill,
-  TRegistrySource,
-  TSkill,
-  TSkillDetail,
-  TSkillInstall,
-  TSkillInstallResult,
-  TSkillRemoveResult,
-  TSkillSyncPlan,
-  TSkillUsageReport,
-  TSubagent,
-  TSubagentCopy,
-  TSubagentCreate,
-  TSubagentDetail,
-  TSubagentEffortChange,
-  TSubagentLimit,
-  TSubagentLimitTool,
-  TSubagentModels,
-  TSubagentRemoveResult,
+import {
+  queryOptions,
+  useMutation,
+  usePrefetchQuery,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import {
+  FIXED_SUBAGENT_MODELS,
+  type TAiTool,
+  type TAiToolId,
+  type TAiUsageReport,
+  type TProjectAi,
+  type TRegistryRepo,
+  type TRegistrySkill,
+  type TRegistrySource,
+  type TSkill,
+  type TSkillDetail,
+  type TSkillInstall,
+  type TSkillInstallResult,
+  type TSkillRemoveResult,
+  type TSkillSyncPlan,
+  type TSkillUsageReport,
+  type TSubagent,
+  type TSubagentCopy,
+  type TSubagentCreate,
+  type TSubagentDetail,
+  type TSubagentEffortChange,
+  type TSubagentLimit,
+  type TSubagentLimitTool,
+  type TSubagentModelOption,
+  type TSubagentRemoveResult,
 } from "@dcc/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
@@ -45,7 +53,6 @@ const aiKeys = {
   registryRepo: (repo: string) => ["ai", "registry", "repo", repo] as const,
   registryLive: (sourceIds: string[]) => ["ai", "registry", "live", ...sourceIds] as const,
   subagents: (projectId?: string) => ["ai", "subagents", projectId ?? "global"] as const,
-  subagentModels: ["ai", "subagent-models"] as const,
   subagentLimits: ["ai", "subagent-limits"] as const,
   subagent: (subagentId: string, projectId?: string) => ["ai", "subagents", projectId ?? "global", subagentId] as const,
 };
@@ -303,17 +310,26 @@ function subagentsUrl(projectId?: string) {
   return projectId ? `/projects/${projectId}/ai/subagents` : "/ai/subagents";
 }
 
-async function getSubagentModels() {
-  const response = await api.get<TApiEnvelope<TSubagentModels>>("/ai/subagent-models");
+async function getSubagentModels(tool: TAiToolId) {
+  const response = await api.get<TApiEnvelope<TSubagentModelOption[]>>(`/ai/subagent-models/${tool}`);
   return response.data.data;
 }
 
-export function useGetSubagentModels() {
-  return useQuery({
-    queryKey: aiKeys.subagentModels,
-    queryFn: getSubagentModels,
+function subagentModelsOptions(tool: TAiToolId) {
+  return queryOptions({
+    queryKey: ["ai", "subagent-models", tool],
+    queryFn: () => getSubagentModels(tool),
+    initialData: FIXED_SUBAGENT_MODELS[tool],
     staleTime: 10 * 60_000,
   });
+}
+
+export function useGetSubagentModels(tool: TAiToolId) {
+  return useQuery(subagentModelsOptions(tool));
+}
+
+export function usePrefetchSubagentModels(tool: TAiToolId) {
+  usePrefetchQuery(subagentModelsOptions(tool));
 }
 
 async function getSubagents(projectId?: string) {

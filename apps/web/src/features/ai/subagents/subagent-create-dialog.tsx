@@ -7,7 +7,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { useCreateSubagent, useGetSubagentModels } from "@/services/ai/ai";
+import { useCreateSubagent, usePrefetchSubagentModels } from "@/services/ai/ai";
 import { describeApiError } from "@/services/api/axios";
 import AiToolSelect from "../tools/ai-tool-select";
 import SubagentEffortField from "./subagent-effort-field";
@@ -43,12 +43,12 @@ function SubagentCreateDialog({ projectId, isOpen, onClose }: Props) {
 }
 
 function SubagentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "onClose">) {
+  usePrefetchSubagentModels("opencode");
   const createMutation = useCreateSubagent(projectId);
   const form = useForm<TSubagentCreate>({
     resolver: zodResolver(subagentCreateSchema),
     defaultValues: { tool: undefined, model: null, effort: null, name: "", description: "", instructions: "" },
   });
-  const modelsQuery = useGetSubagentModels();
   const [tool, model] = useWatch({ control: form.control, name: ["tool", "model"] });
 
   const onSubmit = (agent: TSubagentCreate) =>
@@ -102,8 +102,7 @@ function SubagentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "o
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <SubagentModelField
-                    options={modelsQuery.data?.[tool]}
-                    isError={modelsQuery.isError}
+                    tool={tool}
                     value={field.value}
                     onChange={(next) => {
                       field.onChange(next);
@@ -121,7 +120,6 @@ function SubagentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "o
                   <SubagentEffortField
                     id="subagent-effort"
                     tool={tool}
-                    models={modelsQuery.data?.[tool]}
                     model={model}
                     value={field.value}
                     onChange={field.onChange}

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
-import { useCopySubagent, useGetSubagentModels } from "@/services/ai/ai";
+import { useCopySubagent, usePrefetchSubagentModels } from "@/services/ai/ai";
 import { describeApiError } from "@/services/api/axios";
 import AiToolSelect from "../tools/ai-tool-select";
 import SubagentEffortField from "./subagent-effort-field";
@@ -43,7 +43,7 @@ function SubagentCopyDialog({ agent, projectId, isOpen, onClose }: Props) {
 
 function SubagentCopyForm({ agent, projectId, onClose }: Omit<Props, "isOpen">) {
   const missingTools = missingToolsOf(agent);
-  const modelsQuery = useGetSubagentModels();
+  usePrefetchSubagentModels("opencode");
   const copyMutation = useCopySubagent(agent.id, projectId);
   const form = useForm<TSubagentCopy>({
     resolver: zodResolver(subagentCopySchema),
@@ -97,8 +97,7 @@ function SubagentCopyForm({ agent, projectId, onClose }: Omit<Props, "isOpen">) 
               control={form.control}
               render={({ field, fieldState }) => (
                 <SubagentModelField
-                  options={modelsQuery.data?.[tool]}
-                  isError={modelsQuery.isError}
+                  tool={tool}
                   value={field.value}
                   onChange={(next) => {
                     field.onChange(next);
@@ -116,7 +115,6 @@ function SubagentCopyForm({ agent, projectId, onClose }: Omit<Props, "isOpen">) 
                 <SubagentEffortField
                   id="copy-subagent-effort"
                   tool={tool}
-                  models={modelsQuery.data?.[tool]}
                   model={model}
                   value={field.value}
                   onChange={field.onChange}

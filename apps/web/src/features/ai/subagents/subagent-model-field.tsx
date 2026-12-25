@@ -1,4 +1,4 @@
-import type { TSubagentModelOption } from "@dcc/shared";
+import type { TAiToolId, TSubagentModelOption } from "@dcc/shared";
 import {
   Combobox,
   ComboboxContent,
@@ -8,17 +8,17 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { useGetSubagentModels } from "@/services/ai/ai";
 
 type Props = {
-  options: TSubagentModelOption[] | undefined;
-  isError: boolean;
+  tool: TAiToolId;
   value: string | null;
   onChange: (model: string | null) => void;
   error?: { message?: string };
 };
 
-function SubagentModelField({ options, isError, value, onChange, error }: Props) {
-  const isLoading = !options && !isError;
+function SubagentModelField({ tool, value, onChange, error }: Props) {
+  const { data: options, isError, isPending: isLoading } = useGetSubagentModels(tool);
   const selected = options?.find((option) => option.value === value) ?? null;
 
   return (
