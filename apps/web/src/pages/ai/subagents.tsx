@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import SubagentCopyDialog from "@/features/ai/subagents/subagent-copy-dialog";
 import SubagentCreateDialog from "@/features/ai/subagents/subagent-create-dialog";
+import SubagentLimitsSection from "@/features/ai/subagents/subagent-limits-section";
 import { missingToolsOf } from "@/features/ai/subagents/subagent-missing-tools";
 import AiToolIcon from "@/features/ai/tools/ai-tool-icon";
 import { useGetSubagents } from "@/services/ai/ai";
@@ -89,6 +90,8 @@ function SubagentsPage() {
               ))}
             </ul>
           )}
+
+          {!projectId && <SubagentLimitsSection />}
 
           {builtIn.length > 0 && (
             <div className="space-y-4 pt-4">

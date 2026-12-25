@@ -2,9 +2,13 @@ import {
   subagentCopySchema,
   subagentCreateSchema,
   subagentEffortChangeSchema,
+  subagentLimitSchema,
+  subagentLimitToolSchema,
   type TSubagentCopy,
   type TSubagentCreate,
   type TSubagentEffortChange,
+  type TSubagentLimitChange,
+  type TSubagentLimitTool,
 } from '@dcc/shared';
 import {
   Controller,
@@ -16,6 +20,8 @@ import {
   Put,
 } from '@nestjs/common';
 import { ZodBody } from '../../common/decorators/zod-validation.decorator.js';
+import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
+import { listSubagentLimits, setSubagentLimit } from './subagent-limits.js';
 import { listSubagentModels } from './subagent-models.js';
 import { SubagentsService } from './subagents.service.js';
 
@@ -26,6 +32,20 @@ export class SubagentsController {
   @Get('ai/subagent-models')
   listModels() {
     return listSubagentModels();
+  }
+
+  @Get('ai/subagent-limits')
+  listLimits() {
+    return listSubagentLimits();
+  }
+
+  @Put('ai/subagent-limits/:tool')
+  setLimit(
+    @Param('tool', new ZodValidationPipe(subagentLimitToolSchema))
+    tool: TSubagentLimitTool,
+    @ZodBody(subagentLimitSchema) { limit }: TSubagentLimitChange,
+  ) {
+    return setSubagentLimit(tool, limit);
   }
 
   @Get('ai/subagents')

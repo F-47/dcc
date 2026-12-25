@@ -78,6 +78,22 @@ export const subagentEffortChangeSchema = z
 
 export type TSubagentEffortChange = z.infer<typeof subagentEffortChangeSchema>;
 
+// Only these tools have a setting for how many subagents run at once.
+export const subagentLimitToolSchema = z.enum(["claude-code", "codex"]);
+
+export type TSubagentLimitTool = z.infer<typeof subagentLimitToolSchema>;
+
+export const subagentLimitSchema = z.object({ limit: z.number().int().min(1).max(256).nullable() });
+
+export type TSubagentLimitChange = z.infer<typeof subagentLimitSchema>;
+
+export type TSubagentLimit = {
+  tool: TSubagentLimitTool;
+  path: string;
+  limit: number | null;
+  unreadable: boolean;
+};
+
 export type TSubagentCopy = z.infer<typeof subagentCopySchema>;
 
 export type TSubagentCreate = z.infer<typeof subagentCreateSchema>;

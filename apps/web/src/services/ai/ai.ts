@@ -19,6 +19,8 @@ import type {
   TSubagentCreate,
   TSubagentDetail,
   TSubagentEffortChange,
+  TSubagentLimit,
+  TSubagentLimitTool,
   TSubagentModels,
   TSubagentRemoveResult,
 } from "@dcc/shared";
@@ -44,6 +46,7 @@ const aiKeys = {
   registryLive: (sourceIds: string[]) => ["ai", "registry", "live", ...sourceIds] as const,
   subagents: (projectId?: string) => ["ai", "subagents", projectId ?? "global"] as const,
   subagentModels: ["ai", "subagent-models"] as const,
+  subagentLimits: ["ai", "subagent-limits"] as const,
   subagent: (subagentId: string, projectId?: string) => ["ai", "subagents", projectId ?? "global", subagentId] as const,
 };
 
@@ -381,6 +384,33 @@ export function useSetSubagentEffort(subagentId: string, projectId?: string) {
   return useMutation({
     mutationFn: (change: TSubagentEffortChange) => setSubagentEffort(subagentId, change, projectId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.subagents(projectId) }),
+  });
+}
+
+async function getSubagentLimits() {
+  const response = await api.get<TApiEnvelope<TSubagentLimit[]>>("/ai/subagent-limits");
+  return response.data.data;
+}
+
+export function useGetSubagentLimits() {
+  return useQuery({
+    queryKey: aiKeys.subagentLimits,
+    queryFn: getSubagentLimits,
+    refetchOnWindowFocus: true,
+  });
+}
+
+async function setSubagentLimit({ tool, limit }: { tool: TSubagentLimitTool; limit: number | null }) {
+  const response = await api.put<TApiEnvelope<TSubagentLimit>>(`/ai/subagent-limits/${tool}`, { limit });
+  return response.data.data;
+}
+
+export function useSetSubagentLimit() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: setSubagentLimit,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aiKeys.subagentLimits }),
   });
 }
 
