@@ -9,7 +9,8 @@ import { stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { nullIfMissing, pathExists } from '../../common/file-checks.js';
 import { openPath } from '../../common/open-path.js';
-import { openInFirstEditor } from '../../editors/editor-launch.js';
+import { DefaultEditorService } from '../../editors/default-editor.service.js';
+import { openInDefaultEditor } from '../../editors/editor-launch.js';
 import { ProjectsService } from '../../projects/projects.service.js';
 import {
   copyClaudeRules,
@@ -24,7 +25,10 @@ import {
 
 @Injectable()
 export class MemoryService {
-  constructor(private readonly projectsService: ProjectsService) {}
+  constructor(
+    private readonly projectsService: ProjectsService,
+    private readonly defaultEditor: DefaultEditorService,
+  ) {}
 
   findGlobalInstructions(): Promise<TGlobalInstructions> {
     return readGlobalInstructions();
@@ -40,7 +44,7 @@ export class MemoryService {
       );
     }
 
-    if (!(await openInFirstEditor(path))) {
+    if (!(await openInDefaultEditor(path, await this.defaultEditor.find()))) {
       throw new NotFoundException('No editor is installed on this computer.');
     }
   }

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { GitCommands } from '../git/git.commands.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import type { DefaultEditorService } from './default-editor.service.js';
 import { launchDetached, launchEditor } from './editor-launch.js';
 import { EditorsService } from './editors.service.js';
 import { findInstalledEditors } from './installed-editors.js';
@@ -32,6 +33,7 @@ function install(...ids: TEditorId[]) {
 describe('EditorsService', () => {
   const update = vi.fn();
   let folder: string;
+  let defaultEditor: TEditorId | null;
   let project: { path: string; editor: string | null };
   let service: EditorsService;
 
@@ -41,6 +43,7 @@ describe('EditorsService', () => {
   beforeEach(async () => {
     folder = await mkdtemp(join(tmpdir(), 'dcc-editors-'));
     project = { path: folder, editor: null };
+    defaultEditor = null;
     install('vscode', 'webstorm');
     vi.mocked(launchEditor).mockReset().mockResolvedValue();
     vi.mocked(launchDetached).mockReset().mockResolvedValue();
@@ -57,6 +60,9 @@ describe('EditorsService', () => {
     service = new EditorsService(
       prisma as unknown as PrismaService,
       {} as GitCommands,
+      {
+        find: () => Promise.resolve(defaultEditor),
+      } as unknown as DefaultEditorService,
     );
   });
 
@@ -92,6 +98,20 @@ describe('EditorsService', () => {
       project.editor = 'webstorm';
 
       expect(await suggest()).toBe('webstorm');
+    });
+
+    it('uses the default editor over the settings folder', async () => {
+      await mkdir(join(folder, '.vscode'));
+      defaultEditor = 'webstorm';
+
+      expect(await suggest()).toBe('webstorm');
+    });
+
+    it('prefers the editor last used for the project over the default', async () => {
+      project.editor = 'vscode';
+      defaultEditor = 'webstorm';
+
+      expect(await suggest()).toBe('vscode');
     });
 
     it('skips a last used editor that is no longer installed', async () => {

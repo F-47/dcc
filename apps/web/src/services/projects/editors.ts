@@ -1,13 +1,49 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TOpenFileInEditorPayload, TOpenInEditorPayload, TProjectEditors, TProjectWebLinks } from "@dcc/shared";
+import type {
+  TEditorSettings,
+  TOpenFileInEditorPayload,
+  TOpenInEditorPayload,
+  TProjectEditors,
+  TProjectWebLinks,
+  TSetDefaultEditorPayload,
+} from "@dcc/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
 import { projectKeys } from "./projects";
 
 const editorKeys = {
+  settings: ["editors"] as const,
   project: (projectId: string) => ["projects", projectId, "editors"] as const,
   webLinks: (projectId: string) => ["projects", projectId, "web-links"] as const,
 };
+
+async function getEditorSettings() {
+  const response = await api.get<TApiEnvelope<TEditorSettings>>("/editors");
+  return response.data.data;
+}
+
+export function useGetEditorSettings() {
+  return useQuery({ queryKey: editorKeys.settings, queryFn: getEditorSettings });
+}
+
+async function setDefaultEditor(payload: TSetDefaultEditorPayload) {
+  const response = await api.put<TApiEnvelope<TEditorSettings>>("/editors/default", payload);
+  return response.data.data;
+}
+
+export function useSetDefaultEditor() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: setDefaultEditor,
+    onSuccess: (settings) => {
+      queryClient.setQueryData(editorKeys.settings, settings);
+      queryClient.invalidateQueries({
+        predicate: ({ queryKey }) => queryKey[0] === "projects" && queryKey[2] === "editors",
+      });
+    },
+  });
+}
 
 async function getProjectEditors(projectId: string) {
   const response = await api.get<TApiEnvelope<TProjectEditors>>(`/projects/${projectId}/editors`);

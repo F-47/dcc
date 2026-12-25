@@ -15,6 +15,7 @@ import { isMissingPath } from '../common/file-checks.js';
 import { GitCommands } from '../git/git.commands.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { isLocalAbsolutePath } from '../projects/project-path.js';
+import { DefaultEditorService } from './default-editor.service.js';
 import {
   launchDetached,
   launchEditor,
@@ -38,6 +39,7 @@ export class EditorsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly gitCommands: GitCommands,
+    private readonly defaultEditor: DefaultEditorService,
   ) {}
 
   async findForProject(projectId: number): Promise<TProjectEditors> {
@@ -48,7 +50,7 @@ export class EditorsService {
 
     return {
       editors: installed.map(toEditor),
-      suggested: await suggestEditor(project, installed),
+      suggested: await this.suggestEditor(project, installed),
       terminal: (await findTerminal(project.path)) !== null,
     };
   }
@@ -106,7 +108,7 @@ export class EditorsService {
       this.findProject(projectId),
       findInstalledEditors(),
     ]);
-    const suggested = await suggestEditor(project, installed);
+    const suggested = await this.suggestEditor(project, installed);
     const editor = installed.find(({ id }) => id === suggested);
 
     if (!editor) {
@@ -163,6 +165,25 @@ export class EditorsService {
     return parseFirstChangedLine(diff);
   }
 
+  private async suggestEditor(
+    { path, editor }: TProjectFolder,
+    installed: TInstalledEditor[],
+  ): Promise<TEditorId | null> {
+    const defaultEditor = await this.defaultEditor.find();
+    const chosen =
+      installed.find(({ id }) => id === editor) ??
+      installed.find(({ id }) => id === defaultEditor);
+
+    if (chosen) return chosen.id;
+
+    const entries = await readEntries(path);
+    const fitting = installed.find(({ projectMarkers }) =>
+      projectMarkers.some((marker) => hasMarker(entries, marker)),
+    );
+
+    return (fitting ?? installed[0])?.id ?? null;
+  }
+
   private async findProject(id: number): Promise<TProjectFolder> {
     const project = await this.prisma.project.findUnique({
       where: { id },
@@ -179,22 +200,6 @@ export class EditorsService {
 
 function toEditor({ id, name }: TInstalledEditor): TEditor {
   return { id, name };
-}
-
-async function suggestEditor(
-  { path, editor }: TProjectFolder,
-  installed: TInstalledEditor[],
-): Promise<TEditorId | null> {
-  const lastUsed = installed.find(({ id }) => id === editor);
-
-  if (lastUsed) return lastUsed.id;
-
-  const entries = await readEntries(path);
-  const fitting = installed.find(({ projectMarkers }) =>
-    projectMarkers.some((marker) => hasMarker(entries, marker)),
-  );
-
-  return (fitting ?? installed[0])?.id ?? null;
 }
 
 function hasMarker(entries: string[], marker: string) {

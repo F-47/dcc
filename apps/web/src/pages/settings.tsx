@@ -2,6 +2,7 @@ import { Monitor, Moon, Settings, Sun } from "lucide-react";
 import PageIntro from "@/components/page-intro";
 import { Button } from "@/components/ui/button";
 import AiDefaultsSection from "@/features/ai/tools/ai-defaults-section";
+import DefaultEditorSection from "@/features/projects/default-editor-section";
 import { useTheme } from "@/hooks/use-theme";
 
 const THEMES = [
@@ -23,6 +24,8 @@ function SettingsPage() {
       />
 
       <AiDefaultsSection />
+
+      <DefaultEditorSection />
 
       <section className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5">
         <div className="space-y-1">

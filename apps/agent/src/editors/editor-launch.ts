@@ -1,13 +1,19 @@
 import { spawn } from 'node:child_process';
 import { dirname } from 'node:path';
+import type { TEditorId } from '@dcc/shared';
 import {
   findInstalledEditors,
   type TEditorLaunch,
   type TInstalledEditor,
 } from './installed-editors.js';
 
-export async function openInFirstEditor(file: string): Promise<boolean> {
-  const [editor] = await findInstalledEditors();
+export async function openInDefaultEditor(
+  file: string,
+  defaultEditor: TEditorId | null,
+): Promise<boolean> {
+  const installed = await findInstalledEditors();
+  const editor =
+    installed.find(({ id }) => id === defaultEditor) ?? installed[0];
   if (!editor) return false;
 
   const { program, args } = editor.launch;

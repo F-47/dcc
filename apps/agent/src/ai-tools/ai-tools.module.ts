@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { EditorsModule } from '../editors/editors.module.js';
 import { ProjectsModule } from '../projects/projects.module.js';
 import { SubagentsController } from './subagents/subagents.controller.js';
 import { SubagentsService } from './subagents/subagents.service.js';
@@ -20,7 +21,7 @@ import { WorkflowsController } from './workflows/workflows.controller.js';
 import { WorkflowsService } from './workflows/workflows.service.js';
 
 @Module({
-  imports: [ProjectsModule],
+  imports: [EditorsModule, ProjectsModule],
   controllers: [
     AiToolsController,
     DefaultsController,
