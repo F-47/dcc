@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TSshServer, TSshServerPayload, TTerminalSession } from "@dcc/shared";
+import type { TSshConfigHost, TSshServer, TSshServerPayload, TTerminalSession } from "@dcc/shared";
 import { useRefreshTerminals } from "./ai/ai-terminals";
 import { api } from "./api/axios";
 import type { TApiEnvelope } from "./api/types";
@@ -13,6 +13,24 @@ async function getSshServers() {
 
 export function useGetSshServers() {
   return useQuery({ queryKey: sshServersKey, queryFn: getSshServers });
+}
+
+async function getSshConfigHosts() {
+  const response = await api.get<TApiEnvelope<string[]>>("/ssh-servers/config-hosts");
+  return response.data.data;
+}
+
+export function useGetSshConfigHosts() {
+  return useQuery({ queryKey: [...sshServersKey, "config-hosts"], queryFn: getSshConfigHosts });
+}
+
+async function readSshConfigHost(host: string) {
+  const response = await api.get<TApiEnvelope<TSshConfigHost>>(`/ssh-servers/config-hosts/${encodeURIComponent(host)}`);
+  return response.data.data;
+}
+
+export function useReadSshConfigHost() {
+  return useMutation({ mutationFn: readSshConfigHost });
 }
 
 type TSaveSshServer = { id: number | null; data: TSshServerPayload };

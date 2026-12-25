@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
+import type { ClipboardEvent } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { sshServerPayloadSchema, type TSshServer, type TSshServerPayload } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,8 @@ import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";
 import { useGetSshKeyFiles } from "@/services/git/git-ssh-keys";
 import { useSaveSshServer } from "@/services/ssh-servers";
+import { parseSshCommand } from "./ssh-command";
+import SshConfigHostField from "./ssh-config-host-field";
 
 type Props = {
   server: TSshServer | null;
@@ -30,6 +33,24 @@ function SshServerForm({ server, onClose }: Props) {
     },
   });
 
+  const fillFromCommand = (event: ClipboardEvent) => {
+    const command = parseSshCommand(event.clipboardData.getData("text"));
+    if (!command) return;
+
+    event.preventDefault();
+    const { name, ...current } = form.getValues();
+    const values = { ...current, ...command.fields };
+    form.reset({ ...values, name: name || values.host.slice(0, 60) }, { keepDefaultValues: true });
+
+    if (command.ignored.length > 0) {
+      toast.add({
+        title: "Part of the command was left out",
+        description: `DCC doesn't save: ${command.ignored.join(", ")}`,
+        type: "warning",
+      });
+    }
+  };
+
   const onSubmit = (data: TSshServerPayload) =>
     saveMutation.mutate(
       { id: server?.id ?? null, data },
@@ -50,6 +71,14 @@ function SshServerForm({ server, onClose }: Props) {
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
       <FieldGroup className="gap-4">
+        {!server && (
+          <SshConfigHostField
+            onPick={({ host, username }) =>
+              form.reset({ name: host.slice(0, 60), host, username, port: null, keyPath: null })
+            }
+          />
+        )}
+
         <Controller
           name="name"
           control={form.control}
@@ -69,7 +98,17 @@ function SshServerForm({ server, onClose }: Props) {
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor="ssh-host">Host</FieldLabel>
-                <Input {...field} id="ssh-host" placeholder="203.0.113.10" aria-invalid={fieldState.invalid} />
+                <Input
+                  {...field}
+                  onPaste={fillFromCommand}
+                  id="ssh-host"
+                  placeholder="203.0.113.10"
+                  aria-invalid={fieldState.invalid}
+                  aria-describedby="ssh-host-description"
+                />
+                <FieldDescription id="ssh-host-description" className="text-xs">
+                  Or paste a whole command, like ssh ubuntu@203.0.113.10
+                </FieldDescription>
                 {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
               </Field>
             )}
