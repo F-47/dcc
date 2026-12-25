@@ -23,3 +23,23 @@ export type TSshServerPayload = z.infer<typeof sshServerPayloadSchema>;
 export type TSshConfigHost = { host: string; username: string };
 
 export type TSshServer = TSshServerPayload & { id: number };
+
+export const SSH_PROMPTS_EVENT = "ssh:prompts";
+
+export type TSshPrompt = {
+  id: string;
+  serverName: string;
+  text: string;
+  kind: "secret" | "confirm";
+  isRetry: boolean;
+};
+
+export const sshPromptAnswerSchema = z.strictObject({
+  answer: z
+    .string()
+    .min(1, "Enter an answer")
+    .max(1000)
+    .regex(/^[^\r\n]*$/, "Use one line"),
+});
+
+export type TSshPromptAnswer = z.infer<typeof sshPromptAnswerSchema>;

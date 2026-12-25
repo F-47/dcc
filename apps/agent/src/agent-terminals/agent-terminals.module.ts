@@ -14,6 +14,6 @@ import { TerminalAlertsService } from './alerts/terminal-alerts.service.js';
     TerminalAlertsService,
     AgentTerminalsGateway,
   ],
-  exports: [AgentTerminalsService],
+  exports: [AgentTerminalsService, TerminalAlertsService],
 })
 export class AgentTerminalsModule {}

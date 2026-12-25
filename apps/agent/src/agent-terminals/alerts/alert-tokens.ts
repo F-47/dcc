@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-const SESSION_ENV = 'DCC_TERMINAL_ID';
-const TOKEN_ENV = 'DCC_TERMINAL_TOKEN';
+export const SESSION_ENV = 'DCC_TERMINAL_ID';
+export const TOKEN_ENV = 'DCC_TERMINAL_TOKEN';
 const URL_ENV = 'DCC_ALERT_URL';
 
 export function alertEnv(key: string, sessionId: string, port: number) {

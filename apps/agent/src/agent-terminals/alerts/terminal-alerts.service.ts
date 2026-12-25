@@ -16,7 +16,7 @@ import { alertEnv, isAlertToken } from './alert-tokens.js';
 import { alertLaunchArgs, refreshAlertHooks } from './alert-tools.js';
 import { toAlert, type THookEvent } from './hook-events.js';
 
-type TAlertCredentials = {
+export type TTerminalCredentials = {
   sessionId?: string;
   token?: string;
 };
@@ -50,18 +50,24 @@ export class TerminalAlertsService implements OnModuleDestroy {
     if (this.alerts.delete(sessionId)) this.cleared$.next({ sessionId });
   }
 
-  receive({ sessionId, token }: TAlertCredentials, hook: THookEvent): void {
-    if (
-      !sessionId ||
-      !token ||
-      !this.hostKey ||
-      !this.isRunning(sessionId) ||
-      !isAlertToken(this.hostKey, sessionId, token)
-    ) {
-      throw new UnauthorizedException();
-    }
+  receive(credentials: TTerminalCredentials, hook: THookEvent): void {
+    if (!this.isTrusted(credentials)) throw new UnauthorizedException();
 
-    this.publish(sessionId, hook);
+    this.publish(credentials.sessionId, hook);
+  }
+
+  isTrusted(
+    credentials: TTerminalCredentials,
+  ): credentials is Required<TTerminalCredentials> {
+    const { sessionId, token } = credentials;
+
+    return Boolean(
+      sessionId &&
+      token &&
+      this.hostKey &&
+      this.isRunning(sessionId) &&
+      isAlertToken(this.hostKey, sessionId, token),
+    );
   }
 
   hostConnected(key: string): void {
