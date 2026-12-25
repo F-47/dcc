@@ -1,5 +1,5 @@
 import { FolderOpen, House, Plus } from "lucide-react";
-import { isShell, TERMINAL_TOOL_NAMES, type TTerminalTool } from "@dcc/shared";
+import { isShell, TERMINAL_TOOL_NAMES, type TStartableTool } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -34,7 +34,7 @@ function StartTerminal({ projectId, onStarted }: Props) {
   const recentProjects = useGetRecentProjects().data ?? [];
   const startMutation = useStartTerminal();
 
-  const start = (tool: TTerminalTool, targetProjectId: string | null) =>
+  const start = (tool: TStartableTool, targetProjectId: string | null) =>
     startMutation.mutate(
       { projectId: targetProjectId, tool },
       {
@@ -50,7 +50,7 @@ function StartTerminal({ projectId, onStarted }: Props) {
 
   const places = projectId ? [{ id: projectId, name: "This project" }] : recentProjects;
 
-  const renderTool = (tool: TTerminalTool) => {
+  const renderTool = (tool: TStartableTool) => {
     const label = (
       <>
         <TerminalToolIcon tool={tool} />

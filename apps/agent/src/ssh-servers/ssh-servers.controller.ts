@@ -37,4 +37,9 @@ export class SshServersController {
   remove(@Param('serverId', ParseIntPipe) serverId: number) {
     return this.sshServersService.remove(serverId);
   }
+
+  @Post(':serverId/connect')
+  connect(@Param('serverId', ParseIntPipe) serverId: number) {
+    return this.sshServersService.connect(serverId);
+  }
 }

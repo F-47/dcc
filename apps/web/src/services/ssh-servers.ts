@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TSshServer, TSshServerPayload } from "@dcc/shared";
+import type { TSshServer, TSshServerPayload, TTerminalSession } from "@dcc/shared";
+import { useRefreshTerminals } from "./ai/ai-terminals";
 import { api } from "./api/axios";
 import type { TApiEnvelope } from "./api/types";
 
@@ -43,4 +44,15 @@ export function useDeleteSshServer() {
     mutationFn: deleteSshServer,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: sshServersKey }),
   });
+}
+
+async function connectSshServer(id: number) {
+  const response = await api.post<TApiEnvelope<TTerminalSession>>(`/ssh-servers/${id}/connect`);
+  return response.data.data;
+}
+
+export function useConnectSshServer() {
+  const refreshTerminals = useRefreshTerminals();
+
+  return useMutation({ mutationFn: connectSshServer, onSuccess: () => refreshTerminals() });
 }

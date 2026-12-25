@@ -1,4 +1,8 @@
-import type { TSshServer, TSshServerPayload } from '@dcc/shared';
+import type {
+  TSshServer,
+  TSshServerPayload,
+  TTerminalSession,
+} from '@dcc/shared';
 import {
   BadRequestException,
   Injectable,
@@ -6,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
+import { AgentTerminalsService } from '../agent-terminals/agent-terminals.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { isLocalAbsolutePath } from '../projects/project-path.js';
 
@@ -20,7 +25,10 @@ const serverFields = {
 
 @Injectable()
 export class SshServersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly terminalsService: AgentTerminalsService,
+  ) {}
 
   findAll(): Promise<TSshServer[]> {
     return this.prisma.sshServer.findMany({
@@ -51,6 +59,13 @@ export class SshServersService {
     await this.prisma.sshServer.delete({ where: { id } });
   }
 
+  async connect(id: number): Promise<TTerminalSession> {
+    const server = await this.findOne(id);
+    if (server.keyPath) await requireKeyFile(server.keyPath);
+
+    return this.terminalsService.startSsh(server, sshArgs(server));
+  }
+
   private async findOne(id: number): Promise<TSshServer> {
     const server = await this.prisma.sshServer.findUnique({
       where: { id },
@@ -60,6 +75,17 @@ export class SshServersService {
 
     return server;
   }
+}
+
+function sshArgs({ host, port, username, keyPath }: TSshServer): string[] {
+  return [
+    ...(port ? ['-p', String(port)] : []),
+    ...(keyPath ? ['-i', keyPath, '-o', 'IdentitiesOnly=yes'] : []),
+    '-l',
+    username,
+    '--',
+    host,
+  ];
 }
 
 async function withFullKeyPath(
