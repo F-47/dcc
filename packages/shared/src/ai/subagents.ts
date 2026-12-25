@@ -72,6 +72,12 @@ export const subagentCreateSchema = z
 
 export const subagentCopySchema = z.object(subagentToolOptions).superRefine(refineToolOptions);
 
+export const subagentEffortChangeSchema = z
+  .object({ tool: aiToolIdSchema, effort: subagentEffortSchema.nullable() })
+  .superRefine(refineEffort);
+
+export type TSubagentEffortChange = z.infer<typeof subagentEffortChangeSchema>;
+
 export type TSubagentCopy = z.infer<typeof subagentCopySchema>;
 
 export type TSubagentCreate = z.infer<typeof subagentCreateSchema>;

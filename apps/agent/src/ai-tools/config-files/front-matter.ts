@@ -21,7 +21,7 @@ export function splitFrontMatter(content: string): TFrontMatter {
 export function setFrontMatterValue(
   content: string,
   key: string,
-  value: string,
+  value: string | null,
 ): string {
   const match = FRONT_MATTER.exec(content);
   const document = parseDocument(match?.[1] ?? '');
@@ -36,7 +36,8 @@ export function setFrontMatterValue(
     );
   }
 
-  document.set(key, value);
+  if (value === null) document.delete(key);
+  else document.set(key, value);
 
   return `---
 ${document.toString({ lineWidth: 0 })}---
