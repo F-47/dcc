@@ -20,6 +20,16 @@ export class SshServersController {
     return this.sshServersService.findAll();
   }
 
+  @Get('config-hosts')
+  findConfigHosts() {
+    return this.sshServersService.findConfigHosts();
+  }
+
+  @Get('config-hosts/:host')
+  findConfigHost(@Param('host') host: string) {
+    return this.sshServersService.findConfigHost(host);
+  }
+
   @Post()
   create(@ZodBody(sshServerPayloadSchema) data: TSshServerPayload) {
     return this.sshServersService.create(data);

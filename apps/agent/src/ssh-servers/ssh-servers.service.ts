@@ -1,10 +1,12 @@
 import type {
+  TSshConfigHost,
   TSshServer,
   TSshServerPayload,
   TTerminalSession,
 } from '@dcc/shared';
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -13,6 +15,10 @@ import { homedir } from 'node:os';
 import { AgentTerminalsService } from '../agent-terminals/agent-terminals.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { isLocalAbsolutePath } from '../projects/project-path.js';
+import {
+  findSshConfigHosts,
+  findSshConfigUsername,
+} from './ssh-config-hosts.js';
 
 const serverFields = {
   id: true,
@@ -35,6 +41,25 @@ export class SshServersService {
       select: serverFields,
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
     });
+  }
+
+  findConfigHosts(): Promise<string[]> {
+    return findSshConfigHosts();
+  }
+
+  async findConfigHost(host: string): Promise<TSshConfigHost> {
+    const hosts = await findSshConfigHosts();
+    if (!hosts.includes(host)) {
+      throw new NotFoundException('This host is not in your SSH config.');
+    }
+
+    try {
+      return { host, username: await findSshConfigUsername(host) };
+    } catch {
+      throw new ConflictException(
+        `SSH couldn't read this host. Run "ssh -G ${host}" in a terminal to see why.`,
+      );
+    }
   }
 
   async create(data: TSshServerPayload): Promise<TSshServer> {

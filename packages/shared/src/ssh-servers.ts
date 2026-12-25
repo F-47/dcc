@@ -20,4 +20,6 @@ export const sshServerPayloadSchema = z.strictObject({
 
 export type TSshServerPayload = z.infer<typeof sshServerPayloadSchema>;
 
+export type TSshConfigHost = { host: string; username: string };
+
 export type TSshServer = TSshServerPayload & { id: number };
