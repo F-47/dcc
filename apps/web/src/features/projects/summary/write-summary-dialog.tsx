@@ -45,7 +45,7 @@ function WriteSummaryDialog({ choice, hasSummary, isPending, onWrite, onClose }:
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl" initialFocus={submitRef}>
+      <DialogContent className="sm:max-w-xl" initialFocus={submitRef}>
         <DialogHeader>
           <DialogTitle>Write the summary?</DialogTitle>
           <DialogDescription>

@@ -96,38 +96,40 @@ function SubagentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "o
 
         {tool && (
           <>
-            <Controller
-              name="model"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <SubagentModelField
-                  options={modelsQuery.data?.[tool]}
-                  isError={modelsQuery.isError}
-                  value={field.value}
-                  onChange={(next) => {
-                    field.onChange(next);
-                    form.setValue("effort", null);
-                  }}
-                  error={fieldState.error}
-                />
-              )}
-            />
+            <div className="grid items-start gap-4 sm:grid-cols-2">
+              <Controller
+                name="model"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <SubagentModelField
+                    options={modelsQuery.data?.[tool]}
+                    isError={modelsQuery.isError}
+                    value={field.value}
+                    onChange={(next) => {
+                      field.onChange(next);
+                      form.setValue("effort", null);
+                    }}
+                    error={fieldState.error}
+                  />
+                )}
+              />
 
-            <Controller
-              name="effort"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <SubagentEffortField
-                  id="subagent-effort"
-                  tool={tool}
-                  models={modelsQuery.data?.[tool]}
-                  model={model}
-                  value={field.value}
-                  onChange={field.onChange}
-                  error={fieldState.error}
-                />
-              )}
-            />
+              <Controller
+                name="effort"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <SubagentEffortField
+                    id="subagent-effort"
+                    tool={tool}
+                    models={modelsQuery.data?.[tool]}
+                    model={model}
+                    value={field.value}
+                    onChange={field.onChange}
+                    error={fieldState.error}
+                  />
+                )}
+              />
+            </div>
 
             <Controller
               name="name"
