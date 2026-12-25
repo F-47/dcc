@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
-import { sshServerPayloadSchema, type TSshServerPayload } from "@dcc/shared";
+import { sshServerPayloadSchema, type TSshServer, type TSshServerPayload } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -11,37 +11,41 @@ import { useGetSshKeyFiles } from "@/services/git/git-ssh-keys";
 import { useSaveSshServer } from "@/services/ssh-servers";
 
 type Props = {
+  server: TSshServer | null;
   onClose: () => void;
 };
 
-function SshServerForm({ onClose }: Props) {
+function SshServerForm({ server, onClose }: Props) {
   const saveMutation = useSaveSshServer();
   const { data: keyFiles = [] } = useGetSshKeyFiles();
 
   const form = useForm<TSshServerPayload>({
     resolver: zodResolver(sshServerPayloadSchema),
     defaultValues: {
-      name: "",
-      host: "",
-      port: null,
-      username: "",
-      keyPath: null,
+      name: server?.name ?? "",
+      host: server?.host ?? "",
+      port: server?.port ?? null,
+      username: server?.username ?? "",
+      keyPath: server?.keyPath ?? null,
     },
   });
 
   const onSubmit = (data: TSshServerPayload) =>
-    saveMutation.mutate(data, {
-      onSuccess: () => {
-        toast.add({ title: "Server added", description: data.name, type: "success" });
-        onClose();
+    saveMutation.mutate(
+      { id: server?.id ?? null, data },
+      {
+        onSuccess: () => {
+          toast.add({ title: server ? "Server updated" : "Server added", description: data.name, type: "success" });
+          onClose();
+        },
+        onError: (error) =>
+          toast.add({
+            title: "Couldn't save the server",
+            description: describeApiError(error, "Something went wrong"),
+            type: "error",
+          }),
       },
-      onError: (error) =>
-        toast.add({
-          title: "Couldn't save the server",
-          description: describeApiError(error, "Something went wrong"),
-          type: "error",
-        }),
-    });
+    );
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
@@ -147,7 +151,7 @@ function SshServerForm({ onClose }: Props) {
         </Button>
         <Button type="submit" disabled={saveMutation.isPending}>
           {saveMutation.isPending && <Loader2 className="size-4 animate-spin" />}
-          {saveMutation.isPending ? "Saving..." : "Add server"}
+          {saveMutation.isPending ? "Saving..." : server ? "Save changes" : "Add server"}
         </Button>
       </div>
     </form>

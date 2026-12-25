@@ -14,8 +14,12 @@ export function useGetSshServers() {
   return useQuery({ queryKey: sshServersKey, queryFn: getSshServers });
 }
 
-async function saveSshServer(data: TSshServerPayload) {
-  const response = await api.post<TApiEnvelope<TSshServer>>("/ssh-servers", data);
+type TSaveSshServer = { id: number | null; data: TSshServerPayload };
+
+async function saveSshServer({ id, data }: TSaveSshServer) {
+  const response = await (id === null
+    ? api.post<TApiEnvelope<TSshServer>>("/ssh-servers", data)
+    : api.put<TApiEnvelope<TSshServer>>(`/ssh-servers/${id}`, data));
   return response.data.data;
 }
 
@@ -24,6 +28,19 @@ export function useSaveSshServer() {
 
   return useMutation({
     mutationFn: saveSshServer,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: sshServersKey }),
+  });
+}
+
+async function deleteSshServer(id: number) {
+  await api.delete(`/ssh-servers/${id}`);
+}
+
+export function useDeleteSshServer() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deleteSshServer,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: sshServersKey }),
   });
 }
