@@ -7,10 +7,10 @@ import {
   type TAlertHooks,
   type TGiveTodosToAi,
   type TShellId,
+  type TStartableTool,
   type TTerminalAlert,
   type TTerminalAlertCleared,
   type TTerminalSession,
-  type TTerminalTool,
 } from "@dcc/shared";
 import { askNotificationPermission } from "@/utils/alerts/terminal-notifications";
 import { api } from "../api/axios";
@@ -70,7 +70,7 @@ function withoutAlert(alerts: TTerminalAlert[] | undefined, sessionId: string) {
   return (alerts ?? []).filter((alert) => alert.sessionId !== sessionId);
 }
 
-type TStartTerminalVariables = { tool: TTerminalTool; projectId: string | null };
+type TStartTerminalVariables = { tool: TStartableTool; projectId: string | null };
 
 export function useLiveTerminals(onAlert: (alert: TTerminalAlert) => void) {
   const queryClient = useQueryClient();

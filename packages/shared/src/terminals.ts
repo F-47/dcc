@@ -5,9 +5,11 @@ export const SHELL_IDS = ["powershell", "cmd", "bash", "zsh", "fish"] as const;
 
 export type TShellId = (typeof SHELL_IDS)[number];
 
-export const TERMINAL_TOOL_IDS = [...AI_TOOL_IDS, ...SHELL_IDS] as const;
+export const STARTABLE_TOOL_IDS = [...AI_TOOL_IDS, ...SHELL_IDS] as const;
 
-export type TTerminalTool = (typeof TERMINAL_TOOL_IDS)[number];
+export type TStartableTool = (typeof STARTABLE_TOOL_IDS)[number];
+
+export type TTerminalTool = TStartableTool | "ssh";
 
 export const TERMINAL_TOOL_NAMES: Record<TTerminalTool, string> = {
   ...AI_TOOL_NAMES,
@@ -16,6 +18,7 @@ export const TERMINAL_TOOL_NAMES: Record<TTerminalTool, string> = {
   bash: "Bash",
   zsh: "Zsh",
   fish: "Fish",
+  ssh: "SSH",
 };
 
 export function isShell(tool: TTerminalTool): tool is TShellId {
@@ -41,7 +44,7 @@ const terminalSizeSchema = {
 };
 
 export const terminalStartSchema = z.strictObject({
-  tool: z.enum(TERMINAL_TOOL_IDS),
+  tool: z.enum(STARTABLE_TOOL_IDS),
   cols: terminalSizeSchema.cols.default(120),
   rows: terminalSizeSchema.rows.default(30),
 });
@@ -70,6 +73,8 @@ export type TTerminalSession = {
   id: string;
   projectId: number | null;
   projectName: string | null;
+  serverId?: number;
+  serverName?: string;
   tool: TTerminalTool;
   cwd: string;
   startedAt: string;

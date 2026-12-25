@@ -45,6 +45,15 @@ type TPendingRequest = {
   reject: (error: Error) => void;
 };
 
+type TTerminalLaunch = Omit<TTerminalStart, 'tool'> & {
+  tool: TTerminalTool;
+  toolArgs?: string[];
+};
+type TTerminalPlace = Pick<
+  TTerminalSession,
+  'projectId' | 'projectName' | 'serverId' | 'serverName'
+>;
+
 @Injectable()
 export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(AgentTerminalsService.name);
@@ -103,12 +112,10 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
     toolArgs: string[] = [],
   ): Promise<TTerminalSession> {
     const project = await this.projectsService.findOne(projectId);
-    return this.open(
-      data,
-      resolve(project.path),
-      { projectId, projectName: project.name },
-      toolArgs,
-    );
+    return this.open({ ...data, toolArgs }, resolve(project.path), {
+      projectId,
+      projectName: project.name,
+    });
   }
 
   async startWithTask(
@@ -125,6 +132,22 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
 
   startInHome(data: TTerminalStart): Promise<TTerminalSession> {
     return this.open(data, homedir(), { projectId: null, projectName: null });
+  }
+
+  startSsh(
+    server: { id: number; name: string },
+    toolArgs: string[],
+  ): Promise<TTerminalSession> {
+    return this.open(
+      { tool: 'ssh', cols: 120, rows: 30, toolArgs },
+      homedir(),
+      {
+        projectId: null,
+        projectName: null,
+        serverId: server.id,
+        serverName: server.name,
+      },
+    );
   }
 
   async runCommand(
@@ -162,10 +185,9 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async open(
-    { tool, cols, rows }: TTerminalStart,
+    { tool, cols, rows, toolArgs = [] }: TTerminalLaunch,
     cwd: string,
-    project: Pick<TTerminalSession, 'projectId' | 'projectName'>,
-    toolArgs: string[] = [],
+    place: TTerminalPlace,
   ): Promise<TTerminalSession> {
     const command = await findCommand(commandFor(tool));
     if (!command) {
@@ -176,7 +198,7 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
 
     const session: TTerminalSession = {
       id: randomUUID(),
-      ...project,
+      ...place,
       tool,
       cwd,
       startedAt: new Date().toISOString(),
@@ -309,7 +331,7 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
 }
 
 function commandFor(tool: TTerminalTool): string {
-  return isShell(tool) ? tool : findKnownTool(tool).command;
+  return isShell(tool) || tool === 'ssh' ? tool : findKnownTool(tool).command;
 }
 
 function findKnownTool(tool: TAiToolId) {
