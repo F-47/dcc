@@ -1,4 +1,5 @@
 import type {
+  TAiToolId,
   TSkillScope,
   TSubagent,
   TSubagentDetail,
@@ -13,7 +14,7 @@ import { readSubagentContent, type TSubagentContent } from './subagent-file.js';
 const AGENT_FILE_MAX_BYTES = 512 * 1024;
 const NESTED_AGENT_FILE = 'agent.md';
 
-type TFoundSubagent = Omit<TSubagentFile, 'model'> & {
+type TFoundSubagent = Omit<TSubagentFile, 'model' | 'effort'> & {
   fileName: string;
   content: TSubagentContent;
 };
@@ -32,6 +33,7 @@ export async function scanSubagents(
       tool: agent.tool,
       path: agent.path,
       model: agent.content.model,
+      effort: agent.content.effort,
     };
     const existing = byName.get(key);
 
@@ -60,7 +62,7 @@ export async function readSubagentDetail(
   agent: TSubagent,
 ): Promise<TSubagentDetail> {
   const [first] = agent.files;
-  const content = first ? await readSubagentPath(first.path) : null;
+  const content = first ? await readSubagentPath(first.path, first.tool) : null;
 
   return { ...agent, instructions: content?.instructions ?? '' };
 }
@@ -90,7 +92,7 @@ async function listFolderSubagents(
 
   const agents = await Promise.all(
     paths.map(async (path) => {
-      const content = await readSubagentPath(path);
+      const content = await readSubagentPath(path, folder.tool);
       return (
         content && {
           tool: folder.tool,
@@ -114,10 +116,10 @@ function subagentFileName(path: string): string {
 
 async function readSubagentPath(
   path: string,
+  tool: TAiToolId,
 ): Promise<TSubagentContent | null> {
   const info = await stat(path).catch(() => null);
   if (!info?.isFile() || info.size > AGENT_FILE_MAX_BYTES) return null;
 
-  const text = await readFile(path, 'utf8');
-  return readSubagentContent(text, extname(path) === '.toml' ? '.toml' : '.md');
+  return readSubagentContent(await readFile(path, 'utf8'), tool);
 }
