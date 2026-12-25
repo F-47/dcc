@@ -28,6 +28,7 @@ import { ProjectSummaryModule } from './project-summary/project-summary.module.j
 import { ProjectsModule } from './projects/projects.module.js';
 import { BookmarksModule } from './bookmarks/bookmarks.module.js';
 import { FilesModule } from './files/files.module.js';
+import { SshServersModule } from './ssh-servers/ssh-servers.module.js';
 import { StatsModule } from './stats/stats.module.js';
 import { TodosModule } from './todos/todos.module.js';
 import { WorkflowsModule } from './workflows/workflows.module.js';
@@ -56,6 +57,7 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     DesktopModule,
     DevServersModule,
     DockerModule,
+    SshServersModule,
     StatsModule,
     FilesModule,
     BookmarksModule,
