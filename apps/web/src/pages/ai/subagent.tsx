@@ -65,29 +65,30 @@ function SubagentPage() {
     });
 
   return (
-    <main className="space-y-6">
+    <main className="space-y-4">
       <Button variant="outline" nativeButton={false} render={<Link to={backUrl} />}>
         <ArrowLeft className="size-4" />
         {projectId ? "Project subagents" : "Subagents"}
       </Button>
-      <PageIntro
-        icon={Bot}
-        category={projectId ? "Project subagent" : "Global subagent"}
-        title={agent.name}
-        description={agent.description ?? "No description."}
-      />
-
-      <div className="flex flex-wrap gap-2">
-        {missingTools.length > 0 && (
-          <Button variant="outline" size="sm" onClick={() => setCopying(true)}>
-            <CopyPlus className="size-4" />
-            Add to another tool
+      <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-end">
+        <PageIntro
+          icon={Bot}
+          category={projectId ? "Project subagent" : "Global subagent"}
+          title={agent.name}
+          description={agent.description ?? "No description."}
+        />
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {missingTools.length > 0 && (
+            <Button variant="outline" size="sm" onClick={() => setCopying(true)}>
+              <CopyPlus className="size-4" />
+              Add to another tool
+            </Button>
+          )}
+          <Button variant="outline" size="sm" className="text-destructive" onClick={() => setConfirming(true)}>
+            <Trash2 className="size-4" />
+            Delete subagent
           </Button>
-        )}
-        <Button variant="outline" size="sm" className="text-destructive" onClick={() => setConfirming(true)}>
-          <Trash2 className="size-4" />
-          Delete subagent
-        </Button>
+        </div>
       </div>
 
       <SubagentCopyDialog agent={agent} projectId={projectId} isOpen={copying} onClose={() => setCopying(false)} />

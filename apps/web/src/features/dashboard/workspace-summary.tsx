@@ -1,5 +1,6 @@
 import { FolderKanban, Server } from "lucide-react";
 import { Link } from "react-router";
+import { Skeleton } from "@/components/ui/skeleton";
 import { countDevServers, useGetDevServers } from "@/services/dev-servers/dev-servers";
 import { useGetProjects } from "@/services/projects/projects";
 import { pluralize } from "@/utils/pluralize";
@@ -10,6 +11,15 @@ function WorkspaceSummary() {
 
   const totalProjects = projectsQuery.data?.pagination.total;
   const runningServers = serversQuery.data ? countDevServers(serversQuery.data).running : undefined;
+
+  if (projectsQuery.isPending || serversQuery.isPending) {
+    return (
+      <div role="status" aria-label="Loading your workspace" className="flex flex-wrap gap-2">
+        <Skeleton className="h-7.5 w-28 rounded-full" />
+        <Skeleton className="h-7.5 w-48 rounded-full" />
+      </div>
+    );
+  }
 
   if (totalProjects === undefined && runningServers === undefined) return null;
 

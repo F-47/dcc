@@ -6,6 +6,7 @@ import EmptyState from "@/components/states/empty-state";
 import QueryErrorState from "@/components/states/query-error-state";
 import QueryFallback from "@/components/states/query-fallback";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import BookmarkStar from "@/features/bookmarks/bookmark-star";
 import ChangedFileRow from "@/features/git/changed-file-row";
 import { primaryChangeCode } from "@/features/git/git-status";
@@ -58,8 +59,8 @@ function GitPage() {
   const commits = overview?.recentCommits.items ?? [];
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="space-y-4">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <PageIntro
           icon={FolderGit}
           category="Version control"
@@ -73,9 +74,16 @@ function GitPage() {
       </div>
 
       <section className="space-y-4">
-        <h2 className="text-foreground text-lg font-semibold">Git overview</h2>
         {isGitPending ? (
-          <p className="text-muted-foreground text-sm">Checking repository...</p>
+          <div role="status" aria-label="Checking repository" className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <Skeleton key={index} className="h-29 rounded-xl" />
+              ))}
+            </div>
+            <Skeleton className="h-24 rounded-xl" />
+            <Skeleton className="h-64 rounded-xl" />
+          </div>
         ) : isGitError ? (
           <QueryErrorState title="Couldn't retrieve Git information" error={gitError} onRetry={() => refetchGit()} />
         ) : !status?.isGitRepository ? (
@@ -105,13 +113,7 @@ function GitPage() {
 
             <section className="border-border space-y-3 rounded-xl border p-5">
               <div className="flex items-center justify-between">
-                <h3 className="text-foreground font-semibold">
-                  Changed files (
-                  {status.files.length > 0 && (
-                    <span className="text-muted-foreground text-sm font-normal">{status.files.length}</span>
-                  )}
-                  )
-                </h3>
+                <h3 className="text-foreground font-semibold">Changed files ({status.files.length})</h3>
                 {status.files.length > 0 && (
                   <Button
                     variant="outline"

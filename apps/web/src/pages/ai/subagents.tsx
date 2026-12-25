@@ -31,22 +31,16 @@ function SubagentsPage() {
   return (
     <Root className="space-y-4">
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-        {projectId ? (
-          <div>
-            <h2 className="font-semibold">Subagents</h2>
-            <p className="text-muted-foreground text-sm">
-              Helpers your AI tools can hand a task to, each with its own instructions. These live in this project's
-              folders.
-            </p>
-          </div>
-        ) : (
-          <PageIntro
-            icon={Bot}
-            category="AI"
-            title="Subagents"
-            description="Helpers your AI tools can hand a task to, each with its own instructions. These work in every project."
-          />
-        )}
+        <PageIntro
+          icon={Bot}
+          category="AI"
+          title="Subagents"
+          description={
+            projectId
+              ? "Helpers your AI tools can hand a task to, each with its own instructions. These live in this project's folders."
+              : "Helpers your AI tools can hand a task to, each with its own instructions. These work in every project."
+          }
+        />
         <Button onClick={() => setCreating(true)}>
           <Plus className="size-4" />
           New subagent
@@ -62,7 +56,7 @@ function SubagentsPage() {
           onRetry={() => subagentsQuery.refetch()}
         />
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {custom.length === 0 ? (
             <EmptyState
               icon={Bot}
@@ -97,9 +91,9 @@ function SubagentsPage() {
           )}
 
           {builtIn.length > 0 && (
-            <div className="space-y-2">
+            <div className="space-y-4 pt-4">
               <div>
-                <h3 className="text-sm font-medium">Built into your tools</h3>
+                <h2 className="text-lg font-semibold">Built into your tools</h2>
                 <p className="text-muted-foreground text-sm">
                   Ready to use in every project. They live inside each tool.
                 </p>

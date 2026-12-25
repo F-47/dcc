@@ -41,28 +41,15 @@ function StatsPage() {
 
   return (
     <main className="space-y-4">
-      <PageIntro
-        icon={ChartColumn}
-        category="Workspace"
-        title="Stats"
-        description="Commits, streaks, languages and unfinished work across all your projects."
-      />
-
-      {hasNoProjects ? (
-        <EmptyState
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+        <PageIntro
           icon={ChartColumn}
-          title="No stats yet"
-          description="Add a project to see your commits, streaks, languages and unfinished work here."
-          action={
-            <Button nativeButton={false} render={<Link to="/projects" />}>
-              <FolderPlus className="size-4" />
-              Add a project
-            </Button>
-          }
+          category="Workspace"
+          title="Stats"
+          description="Commits, streaks, languages and unfinished work across all your projects."
         />
-      ) : (
-        <section className="space-y-4">
-          <div className="flex items-center justify-end gap-2">
+        {!hasNoProjects && (
+          <div className="flex shrink-0 items-center gap-2">
             {stats && (
               <span className="text-muted-foreground text-xs">
                 Updated {formatRelativeTime(stats.generatedAt)}
@@ -89,7 +76,23 @@ function StatsPage() {
               <RefreshCw className={cn("size-4", refreshMutation.isPending && "animate-spin")} />
             </Button>
           </div>
+        )}
+      </div>
 
+      {hasNoProjects ? (
+        <EmptyState
+          icon={ChartColumn}
+          title="No stats yet"
+          description="Add a project to see your commits, streaks, languages and unfinished work here."
+          action={
+            <Button nativeButton={false} render={<Link to="/projects" />}>
+              <FolderPlus className="size-4" />
+              Add a project
+            </Button>
+          }
+        />
+      ) : (
+        <section>
           {isPending ? (
             <div role="status" aria-label="Loading stats" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Skeleton className="h-44 rounded-xl sm:col-span-2 lg:col-span-3" />

@@ -1,4 +1,4 @@
-import { ArrowRight, FolderGit2, FolderPlus } from "lucide-react";
+import { FolderGit2, FolderPlus } from "lucide-react";
 import { Link } from "react-router";
 import EmptyState from "@/components/states/empty-state";
 import SectionError from "@/components/states/section-error";
@@ -13,19 +13,7 @@ function RecentProjectsSection() {
   const { data: projects = [], isPending, isError, error, refetch } = useGetRecentProjects();
 
   return (
-    <section className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-semibold">Recent projects</h2>
-          <p className="text-muted-foreground text-sm">Pick up where you left off.</p>
-        </div>
-
-        <Button variant="ghost" size="sm" nativeButton={false} render={<Link to="/projects" />}>
-          All projects
-          <ArrowRight className="size-4" />
-        </Button>
-      </div>
-
+    <section aria-label="Recent projects">
       {isPending ? (
         <div
           role="status"

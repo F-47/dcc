@@ -1,4 +1,6 @@
+import { ShieldCheck } from "lucide-react";
 import { useParams } from "react-router";
+import PageIntro from "@/components/page-intro";
 import SectionError from "@/components/states/section-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PERMISSION_TOOLS } from "@/features/ai/permissions/permission-tools";
@@ -11,13 +13,12 @@ function ProjectPermissionsPage() {
 
   return (
     <main className="space-y-4">
-      <div>
-        <h2 className="font-semibold">Permissions</h2>
-        <p className="text-muted-foreground text-sm">
-          What your AI tools may do in this project without asking, merged from every settings file. Hover a badge to
-          see its file.
-        </p>
-      </div>
+      <PageIntro
+        icon={ShieldCheck}
+        category="AI"
+        title="Permissions"
+        description="What your AI tools may do in this project without asking, merged from every settings file. Hover a badge to see its file."
+      />
 
       {permissionsQuery.isPending ? (
         <Skeleton className="h-48 rounded-xl" />
