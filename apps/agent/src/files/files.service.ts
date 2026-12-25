@@ -25,6 +25,7 @@ import {
   listFolderPaths,
   listGitPaths,
   readFolder,
+  withLinkedFolders,
 } from './project-paths.js';
 
 const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
@@ -55,15 +56,17 @@ export class FilesService {
 
   async listFolder(projectId: number, dir: string): Promise<TFileEntry[]> {
     const root = await this.gitService.getProjectPath(projectId);
-    const folder = await resolveRepositoryDirectory(root, dir);
+    await resolveRepositoryDirectory(root, dir);
 
-    if (!(await this.gitService.isGitRepository(root))) {
-      return readFolder(root, folder.relative);
-    }
+    const entries = (await this.gitService.isGitRepository(root))
+      ? entriesUnder((await this.listRepository(root)).paths, dir)
+      : [];
 
-    const { paths } = await this.listRepository(root);
-
-    return entriesUnder(paths, folder.relative);
+    // Git lists nothing below a linked folder or a submodule, so those are read from the disk.
+    return withLinkedFolders(
+      root,
+      entries.length > 0 ? entries : await readFolder(root, dir),
+    );
   }
 
   async listPaths(projectId: number): Promise<TFilePaths> {

@@ -3,7 +3,8 @@ import { ChevronRight, Folder, FolderOpen } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useGetFolder } from "@/services/projects/files";
+import { describeApiError } from "@/services/api/axios";
+import { useGetFolder, usePrefetchFolder } from "@/services/projects/files";
 import { toCodeUrl } from "@/utils/code-url";
 import FileIcon from "./file-icon";
 
@@ -23,6 +24,7 @@ const ROW_CLASS =
 
 function TreeFolder({ projectId, dir, depth, expanded, activePath, fileAction, onToggle }: Props) {
   const folderQuery = useGetFolder(projectId, dir);
+  const prefetchFolder = usePrefetchFolder(projectId);
   const indent = { paddingLeft: `${0.5 + depth * INDENT_REM}rem` };
 
   if (folderQuery.isPending) return <Skeleton className="mx-2 my-1 h-5" style={indent} />;
@@ -30,7 +32,7 @@ function TreeFolder({ projectId, dir, depth, expanded, activePath, fileAction, o
   if (folderQuery.isError) {
     return (
       <p className="text-destructive px-2 py-1 text-xs" style={indent}>
-        Couldn't load this folder.
+        {describeApiError(folderQuery.error, "Couldn't load this folder.")}
       </p>
     );
   }
@@ -66,6 +68,8 @@ function TreeFolder({ projectId, dir, depth, expanded, activePath, fileAction, o
             <button
               type="button"
               onClick={() => onToggle(entry.path)}
+              onPointerEnter={() => prefetchFolder(entry.path)}
+              onFocus={() => prefetchFolder(entry.path)}
               aria-expanded={isOpen}
               style={indent}
               className={ROW_CLASS}

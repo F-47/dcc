@@ -5,7 +5,7 @@ import type {
   TUpdateBookmarkPayload,
 } from '@dcc/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { pathExists } from '../common/file-checks.js';
 import { resolveRepositoryFile } from '../common/repository-file.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -59,14 +59,15 @@ export class BookmarksService {
     data: TCreateBookmarkPayload,
   ): Promise<TBookmark> {
     const project = await this.findProject(projectId);
-    const file = await resolveRepositoryFile(project.path, data.path);
+    await resolveRepositoryFile(project.path, data.path);
+    const path = posix.normalize(data.path);
     const lines = {
       startLine: data.startLine ?? null,
       endLine: data.endLine ?? null,
     };
 
     const existing = await this.prisma.bookmark.findFirst({
-      where: { projectId, path: file.relative, ...lines },
+      where: { projectId, path, ...lines },
     });
 
     const bookmark = existing
@@ -78,7 +79,7 @@ export class BookmarksService {
       : await this.prisma.bookmark.create({
           data: {
             projectId,
-            path: file.relative,
+            path,
             ...lines,
             note: data.note ?? null,
           },

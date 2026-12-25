@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TFileContent, TFileEntry, TFilePaths } from "@dcc/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
@@ -15,11 +15,21 @@ async function getFolder(projectId: string, dir: string) {
   return response.data.data;
 }
 
-export function useGetFolder(projectId: string, dir: string) {
-  return useQuery({
+function folderQuery(projectId: string, dir: string) {
+  return queryOptions({
     queryKey: fileKeys.folder(projectId, dir),
     queryFn: () => getFolder(projectId, dir),
   });
+}
+
+export function useGetFolder(projectId: string, dir: string) {
+  return useQuery(folderQuery(projectId, dir));
+}
+
+export function usePrefetchFolder(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return (dir: string) => void queryClient.prefetchQuery(folderQuery(projectId, dir));
 }
 
 async function getFilePaths(projectId: string) {
