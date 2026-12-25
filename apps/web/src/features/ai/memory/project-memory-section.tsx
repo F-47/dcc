@@ -30,9 +30,9 @@ function ProjectMemorySection({ projectId }: Props) {
     });
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-4">
       <div className="space-y-1.5">
-        <h2 className="font-semibold">Memory</h2>
+        <h2 className="text-lg font-semibold">Memory</h2>
         <p className="text-muted-foreground text-sm">
           What Claude Code has remembered about this project. Its index is loaded into every session here, so remove
           facts that are no longer true.

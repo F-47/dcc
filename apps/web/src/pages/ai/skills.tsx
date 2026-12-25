@@ -1,7 +1,6 @@
-import { Sparkles } from "lucide-react";
-import PageIntro from "@/components/page-intro";
 import SectionError from "@/components/states/section-error";
 import { Skeleton } from "@/components/ui/skeleton";
+import SkillsHeader from "@/features/ai/skills/skills-header";
 import SkillsSection from "@/features/ai/skills/skills-section";
 import { useGetSkills } from "@/services/ai/ai";
 
@@ -9,13 +8,8 @@ function SkillsPage() {
   const skillsQuery = useGetSkills();
 
   return (
-    <main className="space-y-8">
-      <PageIntro
-        icon={Sparkles}
-        category="AI"
-        title={skillsQuery.data ? `Skills (${skillsQuery.data.length})` : "Skills"}
-        description="Skills installed in your home folder, so every project can use them. Each one is listed once, with the tools that can use it."
-      />
+    <main className="space-y-4">
+      <SkillsHeader skills={skillsQuery.data} description="Skills in your home folder, which every project can use." />
 
       {skillsQuery.isPending ? (
         <Skeleton className="h-64 rounded-xl" />

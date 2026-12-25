@@ -27,9 +27,9 @@ function GlobalInstructionsSection() {
   const instructionsQuery = useGetGlobalInstructions();
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-4">
       <div>
-        <h2 className="font-semibold">Global rules</h2>
+        <h2 className="text-lg font-semibold">Global rules</h2>
         <p className="text-muted-foreground text-sm">
           Instructions each tool reads in every project. Copies are marked, so dcc never replaces a file you wrote.
         </p>
