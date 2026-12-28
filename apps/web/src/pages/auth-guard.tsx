@@ -2,6 +2,7 @@ import { Navigate, Outlet } from "react-router";
 import StatusBar from "@/components/layouts/status-bar";
 import TerminalDrawer from "@/features/ai/terminal/terminal-drawer";
 import DefaultToolDialog from "@/features/ai/tools/default-tool-dialog";
+import ShortcutKeys from "@/features/customize/shortcut-keys";
 import SummaryToasts from "@/features/projects/summary/summary-toasts";
 import { useAuth } from "@/hooks/use-auth";
 import { CommandRunnerProvider } from "@/providers/command-runner-provider";
@@ -33,6 +34,7 @@ function AuthGuard() {
         </div>
         <CommandRunnerProvider>
           <StatusBar />
+          <ShortcutKeys />
         </CommandRunnerProvider>
         <TerminalDrawer />
         <SummaryToasts />

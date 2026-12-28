@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { aiChoiceSchema } from "./ai/defaults.js";
-import { uiCommandsSchema } from "./ui-commands.js";
+import { uiCommandIdSchema, uiCommandsSchema } from "./ui-commands.js";
 
 export const UI_CONFIG_EVENT = "ui-config:state";
 
@@ -56,6 +56,23 @@ export const PROJECT_PAGES = [
 
 export const STATUS_BAR_ITEMS = ["agent", "git-account", "commands", "editor", "theme"] as const;
 
+// Ctrl with a letter stays with the programs in the terminal, and Ctrl+Shift+C and V copy and paste there.
+const SHORTCUT_KEYS = /^(Ctrl\+\d|Ctrl\+Shift\+[ABD-UW-Z\d]|Alt\+[A-Z\d]|F([1-46-9]|10))$/;
+
+export const SHORTCUT_ACTIONS = [
+  "terminal",
+  "next-waiting",
+  ...HOME_PAGES.map((page) => `home:${page}` as const),
+  ...PROJECT_PAGES.map((page) => `project:${page}` as const),
+] as const;
+
+const shortcutsSchema = z.record(
+  z.string().regex(SHORTCUT_KEYS, "Use keys like Ctrl+1, Ctrl+Shift+T, Alt+G or F2"),
+  z.union([z.enum(SHORTCUT_ACTIONS), z.templateLiteral(["command:", uiCommandIdSchema])]),
+);
+
+export type TShortcutAction = z.infer<typeof shortcutsSchema>[string];
+
 export type THomePage = (typeof HOME_PAGES)[number];
 export type TProjectPage = (typeof PROJECT_PAGES)[number];
 export type TStatusBarItem = (typeof STATUS_BAR_ITEMS)[number];
@@ -88,6 +105,7 @@ export const uiConfigSchema = z.strictObject({
     .optional(),
   statusBar: z.strictObject({ left: statusBarSideSchema.optional(), right: statusBarSideSchema.optional() }).optional(),
   commands: uiCommandsSchema.optional(),
+  shortcuts: shortcutsSchema.optional(),
 });
 
 export type TUiConfig = z.infer<typeof uiConfigSchema>;

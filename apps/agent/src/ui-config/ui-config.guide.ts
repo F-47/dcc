@@ -1,6 +1,7 @@
 import {
   HOME_PAGES,
   PROJECT_PAGES,
+  SHORTCUT_ACTIONS,
   STATUS_BAR_ITEMS,
   UI_COLORS,
   UI_COMMAND_ICONS,
@@ -38,6 +39,7 @@ DCC reads \`ui.json\` in this folder and applies it as soon as it is saved. Noth
 | \`projectSidebar.order\`, \`projectSidebar.hidden\` | The same for the sidebar inside a project. |
 | \`statusBar.left\`, \`statusBar.right\` | Items on each side of the bottom bar. If you set one side, set both: an item in neither list is hidden. |
 | \`commands\` | Buttons that run a command. See below. |
+| \`shortcuts\` | Keyboard shortcuts. See below. |
 
 - Colors: ${list(UI_COLORS)}
 - Main sidebar pages: ${list(HOME_PAGES)}
@@ -58,12 +60,22 @@ If \`statusBar\` is set, add \`commands\` to one of its sides, or the buttons st
 
 Add only commands the user asked for. DCC shows the user the exact commands of all new buttons and asks once before the first run, and again when a button's name, command or folder changes. Tell the user what each command does, and never put passwords or keys in one: this file is plain text.
 
+## Keyboard shortcuts
+
+\`shortcuts\` maps keys to an action, like \`{ "Ctrl+1": "home:projects", "Ctrl+Shift+T": "command:run-tests" }\`. They work everywhere in DCC, also while typing in a terminal.
+
+- Keys: \`Ctrl\` with a digit, \`Ctrl+Shift\` with a letter or digit, \`Alt\` with a letter or digit, or \`F1\` to \`F10\`. Write them exactly like that, with capital letters. Not allowed: \`Ctrl\` with only a letter, \`Ctrl+Shift+C\`, \`Ctrl+Shift+V\` and \`F5\`.
+- Actions: ${list(SHORTCUT_ACTIONS)}, or \`command:\` followed by the \`id\` of a command button.
+- \`terminal\` opens or lowers the terminal. \`next-waiting\` opens a terminal that waits for the user. \`project:\` actions need an open project.
+- \`Alt\` with a letter can hide a shortcut of the AI tool in the terminal, so prefer \`Ctrl+Shift\` or digits.
+- When DCC runs in a browser, the browser keeps some keys for itself, such as \`Ctrl+Shift+T\` and \`Ctrl+1\`.
+
 ## Saved looks
 
 The \`looks\` folder holds looks the user can switch between in DCC's Settings, one file each, like \`looks/Ocean.json\`. The file name is the name the user sees: letters, numbers, spaces and dashes, up to 40 characters.
 
-- A look uses the same settings as \`ui.json\`, without \`commands\`. DCC ignores those in a look, and the user's buttons stay when they switch.
-- To switch to a look, copy its settings into \`ui.json\` and keep \`commands\`.
+- A look uses the same settings as \`ui.json\`, without \`commands\` and \`shortcuts\`. DCC ignores those in a look, and the user's buttons and keys stay when they switch.
+- To switch to a look, copy its settings into \`ui.json\` and keep \`commands\` and \`shortcuts\`.
 - Before replacing a look the user may want back, save it as a look first.
 - After saving a look, wait a second and check \`looks.error\`. If it exists, it lists the looks DCC refused and why.
 

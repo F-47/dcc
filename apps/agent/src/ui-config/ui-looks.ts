@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { readText, writeText } from '../common/text-file.js';
 import { parseUiConfig } from './ui-config.parse.js';
 
-type TLook = Omit<TUiConfig, '$schema' | 'commands'>;
+type TLook = Omit<TUiConfig, '$schema' | 'commands' | 'shortcuts'>;
 
 type TSavedLooks = { looks: TUiLook[]; mistakes: string[] };
 
@@ -13,6 +13,7 @@ export function lookOf(config: TUiConfig): TLook {
   const look = { ...config };
   delete look.$schema;
   delete look.commands;
+  delete look.shortcuts;
   return look;
 }
 
