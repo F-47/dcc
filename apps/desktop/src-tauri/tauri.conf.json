@@ -18,6 +18,13 @@
     "category": "DeveloperTool",
     "shortDescription": "Developer Command Center",
     "icon": ["icons/icon.ico", "icons/icon.png"],
-    "resources": { "../build/agent/": "agent/" }
+    "resources": { "../build/agent/": "agent/" },
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "installerHooks": "installer-hooks.nsh"
+      }
+    }
   }
 }
