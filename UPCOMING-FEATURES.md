@@ -10,7 +10,6 @@ Planned features, worked on one at a time in the order below. When one merges, a
 | 4   | AI agent runs            | Planned |
 | 6   | AI session browser       | Idea    |
 | 9   | AI usage alerts          | Idea    |
-| 15  | Desktop app updater      | Planned |
 
 ## 2. Skill health and cleanup
 
@@ -61,22 +60,6 @@ Past AI sessions per project, read from the history files the usage scan already
 ## 9. AI usage alerts
 
 Limits like "Claude Code over 2M tokens a day" or "one session over 500k", stored in SQLite. The agent re-checks usage every few minutes (the history cache only re-reads changed files), sends a Socket.IO event when a limit is crossed, and the web shows a toast, plus a browser notification when the tab isn't focused. Alerts count tokens used, not the plan's real rate limit, which isn't stored locally.
-
-## 15. Desktop app updater
-
-DCC finds a new release, asks, then updates itself and restarts. Build it before giving the app to users: a copy without the updater can only be updated by installing the new version by hand.
-
-Plan:
-
-- Use Tauri's official updater plugin (`tauri-plugin-updater`). It downloads the new installer and checks its signature.
-- Check on start and from a "Check for updates" item in the tray menu, then ask with a native dialog. Rust does all of it, so the web app still can't call Tauri.
-- Warn about running terminals first, like **Quit DCC** does.
-- Stop the agent and its terminals in the plugin's `on_before_exit`. On Windows the plugin ends the app without the normal exit event, and the installer can't replace `node.exe` while the agent or the terminal host still runs it.
-- Test a real update from one installed version to the next, with terminals and dev servers running.
-
-Open questions:
-
-- Where to keep the private signing key and its backup. Without it, installed apps can't accept any new update. This key is separate from a Windows code-signing certificate, so SmartScreen warnings stay.
 
 ## Leftovers
 

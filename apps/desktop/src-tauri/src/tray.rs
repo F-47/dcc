@@ -1,4 +1,4 @@
-use crate::{agent, window};
+use crate::{agent, updater, window};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -9,14 +9,16 @@ static IS_ASKING: AtomicBool = AtomicBool::new(false);
 
 pub fn add(app: &AppHandle) -> tauri::Result<()> {
     let open = MenuItem::with_id(app, "open", "Open DCC", true, None::<&str>)?;
+    let update = MenuItem::with_id(app, "update", "Check for updates", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit DCC", true, None::<&str>)?;
 
     let mut tray = TrayIconBuilder::new()
         .tooltip("DCC")
-        .menu(&Menu::with_items(app, &[&open, &quit])?)
+        .menu(&Menu::with_items(app, &[&open, &update, &quit])?)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
             "open" => window::show(app),
+            "update" => updater::check(app, true),
             "quit" => ask_to_quit(app),
             _ => {}
         })

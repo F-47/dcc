@@ -3,14 +3,20 @@ name: Release
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
-  # Builds the installers without publishing them.
+  # Everything but a version tag builds the installers without publishing them.
   workflow_dispatch:
+  pull_request:
+    paths:
+      - apps/desktop/**
+      - .github/workflows/release.yml
 
 permissions:
   contents: read
 
 env:
   VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.0.0' }}
+  # Pull requests from forks can't read the key.
+  SIGNED: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
 
 jobs:
   linux:
@@ -18,7 +24,12 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -f apps/desktop/linux.Dockerfile --build-arg VERSION="${VERSION#v}" -o installers .
+      - run: >
+          docker build -f apps/desktop/linux.Dockerfile -o installers
+          --build-arg VERSION="${VERSION#v}" --build-arg SIGNED="$SIGNED"
+          --secret id=signing-key,env=TAURI_SIGNING_PRIVATE_KEY .
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
       - uses: actions/upload-artifact@v7
         with:
           name: linux
@@ -39,12 +50,14 @@ jobs:
       - run: rustup toolchain install 1.99 --profile minimal && rustup default 1.99
       - run: pnpm -C apps/agent exec prisma generate
       - run: |
-          echo "{\"version\":\"${VERSION#v}\"}" > "$RUNNER_TEMP/version.json"
-          pnpm -C apps/desktop build --config "$RUNNER_TEMP/version.json"
+          echo "{\"version\":\"${VERSION#v}\",\"bundle\":{\"createUpdaterArtifacts\":$SIGNED}}" > "$RUNNER_TEMP/release.json"
+          pnpm -C apps/desktop build --config "$RUNNER_TEMP/release.json"
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
       - uses: actions/upload-artifact@v7
         with:
           name: windows
-          path: apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+          path: apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe*
           if-no-files-found: error
 
   publish:
@@ -54,10 +67,15 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
       - uses: actions/download-artifact@v8
         with:
           path: installers
           merge-multiple: true
+      - run: node apps/desktop/update-manifest.ts "$VERSION" installers
       - run: gh release create "$VERSION" installers/* --repo "$GITHUB_REPOSITORY" --title "DCC ${VERSION#v}" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

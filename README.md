@@ -103,6 +103,8 @@ The Linux files need x64 and at least Ubuntu 22.04 or a distribution of similar 
 
 These builds have version `0.0.0`. To publish a real version, push a tag from `main`: `git tag v0.1.0`, then `git push origin v0.1.0`. GitHub Actions builds the Windows and Linux installers and adds them to a new GitHub release.
 
+Installed apps look for the newest release when they start, and from **Check for updates** in the tray menu. They only install updates signed with DCC's own key, which is the `TAURI_SIGNING_PRIVATE_KEY` secret on GitHub. Without that key, installed apps can't be updated anymore, so keep a backup of it.
+
 The installers aren't signed, so Windows may warn about an unknown publisher. Choose **More info**, then **Run anyway**.
 
 Closing the window keeps dcc running in the tray. **Quit DCC** in the tray menu stops the agent, its dev servers and all terminals, and asks first if terminals are still running. On a Linux desktop without a tray, such as plain GNOME, closing the window quits instead.
