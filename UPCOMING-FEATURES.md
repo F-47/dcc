@@ -76,14 +76,13 @@ Plan:
 
 Open questions:
 
-- Where to host updates: the GitLab project is private, so installed apps can't download from it, and an access token must not ship inside the app. Options: a public releases-only project on NIX's GitLab, a public GitHub repo, or an internal HTTPS server.
 - Where to keep the private signing key and its backup. Without it, installed apps can't accept any new update. This key is separate from a Windows code-signing certificate, so SmartScreen warnings stay.
 
 ## Leftovers
 
 Ideas left open by features that are done, for when one becomes worth doing.
 
-- **Integration tests:** exercise a real SSH server and key when an isolated test server is available; cover workflow steps opened in a separate window; run the browser journey against the full production bootstrap, including host, origin and CSRF checks. Verify the new integration and browser jobs on their first GitLab pipeline.
+- **Integration tests:** exercise a real SSH server and key when an isolated test server is available; cover workflow steps opened in a separate window; run the browser journey against the full production bootstrap, including host, origin and CSRF checks. Verify the new integration and browser jobs on their first GitHub Actions run.
 - **Embedded terminal:** resume past AI sessions (see AI session browser); the 100 KB redraw can start mid escape code.
 - **AI permissions:** fill in the missing sources and settings below.
   - Claude Code: managed (`C:\Program Files\ClaudeCode\managed-settings.json`, `/Library/Application Support/ClaudeCode/`, `/etc/claude-code/`), then the project's `.claude/settings.local.json`, `.claude/settings.json`, then `~/.claude/settings.json`. `allow` / `ask` / `deny` lists from every file add up; deny beats ask beats allow, whatever the file. `defaultMode` comes from the highest file that sets it, but `auto` and `bypassPermissions` are ignored in project files. Allow rules in the shared project file wait until the folder is trusted (`hasTrustDialogAccepted` in `~/.claude.json`). Hooks from every file add up. Hook commands and URLs are masked like MCP args. Not read yet: `managed-settings.d/*.json`, the Windows registry policy, `disableAllHooks`, `additionalDirectories`.

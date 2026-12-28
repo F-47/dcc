@@ -101,10 +101,7 @@ To build the installers:
 
 The Linux files need x64 and at least Ubuntu 22.04 or a distribution of similar age.
 
-These builds have version `0.0.0`. To publish a real version:
-
-1. Push a tag from `main`: `git tag v0.1.0`, then `git push origin v0.1.0`. CI builds the Linux installers and creates the GitLab release.
-2. When that job is done, run `git checkout v0.1.0` and `pnpm -C apps/desktop release:windows` on Windows. It builds the Windows installer and adds it to the release. It needs [glab](https://gitlab.com/gitlab-org/cli), signed in.
+These builds have version `0.0.0`. To publish a real version, push a tag from `main`: `git tag v0.1.0`, then `git push origin v0.1.0`. GitHub Actions builds the Windows and Linux installers and adds them to a new GitHub release.
 
 The installers aren't signed, so Windows may warn about an unknown publisher. Choose **More info**, then **Run anyway**.
 
