@@ -14,7 +14,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { nullIfMissing } from '../../common/file-checks.js';
 import {
   ensureInsideRepository,
@@ -128,7 +128,7 @@ export class WorkflowsService {
     const moved =
       folder.layout === 'skill-folder' ? dirname(workflow.path) : workflow.path;
     const trash = join(dirname(folder.path), '.dcc-trash', 'workflows');
-    const target = join(trash, `${Date.now()}-${tool}-${name}`);
+    const target = join(trash, `${Date.now()}-${tool}-${basename(moved)}`);
 
     await mkdir(trash, { recursive: true });
     await rename(moved, target);
