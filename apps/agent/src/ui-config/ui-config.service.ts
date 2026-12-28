@@ -80,7 +80,7 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
   }
 
   async applyLook(name: string | null): Promise<void> {
-    const { commands, ...config } = await this.readConfig();
+    const { commands, shortcuts, ...config } = await this.readConfig();
     const look = name === null ? {} : await readLook(LOOKS_FOLDER, name);
     if (!look) throw new NotFoundException(`The look ${name} is gone.`);
 
@@ -92,7 +92,7 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
 
     await writeText(
       CONFIG_FILE,
-      toJson({ $schema: './ui.schema.json', ...look, commands }),
+      toJson({ $schema: './ui.schema.json', ...look, commands, shortcuts }),
     );
     await this.reload();
   }

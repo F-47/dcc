@@ -15,6 +15,11 @@ export const CUSTOMIZE_IDEAS = [
       "Turn the bottom bar into a Git toolbar with buttons for status, pull, push, the last 15 commits as a graph, and a summary of my uncommitted changes. Put Git first in the project sidebar.",
   },
   {
+    label: "Shortcuts",
+    request:
+      "Give me keyboard shortcuts: Ctrl+1 to Ctrl+5 for the first five pages in my main sidebar, one to open the terminal, one to go to a terminal that needs me, and one for each of my command buttons.",
+  },
+  {
     label: "Match my project",
     request:
       "Ask me for a project folder, read its package.json, and add buttons for the scripts I would use every day, such as dev, test, lint and build. Use the right package manager and a fitting icon for each one.",

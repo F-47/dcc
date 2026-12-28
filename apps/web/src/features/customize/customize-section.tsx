@@ -15,6 +15,7 @@ import { useChangeUiWithAi } from "@/services/ai/ai-terminals";
 import { describeApiError } from "@/services/api/axios";
 import { CUSTOMIZE_IDEAS } from "./customize-ideas";
 import SavedLooks from "./saved-looks";
+import ShortcutList from "./shortcut-list";
 
 const formSchema = changeUiWithAiSchema.pick({ request: true });
 
@@ -30,7 +31,8 @@ function CustomizeSection() {
         <div className="space-y-1">
           <h3 className="font-semibold">Ask your AI tool</h3>
           <p className="text-muted-foreground text-sm">
-            Change colors, the sidebars and the status bar, or add your own command buttons. Changes show right away.
+            Change colors, the sidebars and the status bar, or add your own command buttons and keyboard shortcuts.
+            Changes show right away.
           </p>
         </div>
 
@@ -55,6 +57,7 @@ function CustomizeSection() {
         )}
       </section>
       <SavedLooks />
+      <ShortcutList />
     </>
   );
 }
