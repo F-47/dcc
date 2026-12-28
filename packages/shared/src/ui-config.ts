@@ -28,6 +28,36 @@ export const UI_COLORS = [
   "sidebar-accent-foreground",
 ] as const;
 
+export const HOME_PAGES = [
+  "dashboard",
+  "projects",
+  "stats",
+  "dev-servers",
+  "ssh",
+  "workflows",
+  "ai",
+  "git-accounts",
+  "settings",
+] as const;
+
+export const PROJECT_PAGES = [
+  "overview",
+  "summary",
+  "code",
+  "git",
+  "todos",
+  "ai",
+  "dev-servers",
+  "tests",
+  "environment",
+] as const;
+
+export const STATUS_BAR_ITEMS = ["agent", "git-account", "editor", "theme"] as const;
+
+export type THomePage = (typeof HOME_PAGES)[number];
+export type TProjectPage = (typeof PROJECT_PAGES)[number];
+export type TStatusBarItem = (typeof STATUS_BAR_ITEMS)[number];
+
 // These values end up in a stylesheet, so only plain colors may pass.
 const COLOR_PATTERN = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|rgba|hsl|hsla|oklch|oklab)\([\d\s.,%/+-]+\))$/i;
 
@@ -36,10 +66,25 @@ const colorsSchema = z.partialRecord(
   z.string().max(80).regex(COLOR_PATTERN, "Use a color like #7c3aed or oklch(0.62 0.21 293)"),
 );
 
+const statusBarSideSchema = z.array(z.enum(STATUS_BAR_ITEMS)).max(STATUS_BAR_ITEMS.length);
+
 export const uiConfigSchema = z.strictObject({
   $schema: z.string().optional(),
   colors: z.strictObject({ light: colorsSchema.optional(), dark: colorsSchema.optional() }).optional(),
   radius: z.number().min(0).max(1.5).optional(),
+  sidebar: z
+    .strictObject({
+      order: z.array(z.enum(HOME_PAGES)).optional(),
+      hidden: z.array(z.enum(HOME_PAGES).exclude(["settings"])).optional(),
+    })
+    .optional(),
+  projectSidebar: z
+    .strictObject({
+      order: z.array(z.enum(PROJECT_PAGES)).optional(),
+      hidden: z.array(z.enum(PROJECT_PAGES)).optional(),
+    })
+    .optional(),
+  statusBar: z.strictObject({ left: statusBarSideSchema.optional(), right: statusBarSideSchema.optional() }).optional(),
 });
 
 export type TUiConfig = z.infer<typeof uiConfigSchema>;

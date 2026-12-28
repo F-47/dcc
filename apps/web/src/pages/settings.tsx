@@ -56,8 +56,8 @@ function SettingsPage() {
           <div className="space-y-1">
             <h2 className="font-semibold">Make DCC yours</h2>
             <p className="text-muted-foreground text-sm">
-              Change colors and corner roundness in ui.json. Give this to your AI tool, followed by what you want.
-              Changes show right away.
+              Change colors, the sidebars and the status bar in ui.json. Give this to your AI tool, followed by what you
+              want. Changes show right away.
             </p>
           </div>
           <CopyTextButton

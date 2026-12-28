@@ -15,7 +15,7 @@ dcc runs entirely on the developer's own machine: a React web app talks to a loc
 - **Workflows:** start several servers and commands together, in order or in parallel.
 - **Terminals:** run AI tools and shells inside dcc, with alerts when a tool finishes or needs input.
 - **AI tools:** skills, subagents, workflows, memory, MCP servers, permissions and token usage. Claude Code, Codex, OpenCode and Antigravity are supported, but not every feature covers every tool.
-- **Your own look:** change colors and corner roundness in `~/.dcc/ui/ui.json`, by hand or by asking an AI tool to read the `AGENTS.md` next to it. Changes show right away.
+- **Your own look:** change colors, the sidebars and the status bar in `~/.dcc/ui/ui.json`, by hand or by asking an AI tool to read the `AGENTS.md` next to it. Changes show right away.
 - **Docker:** view a project's Compose services, their status and port conflicts. dcc doesn't start or stop containers.
 - **Code viewer, bookmarks, todos and stats.**
 
