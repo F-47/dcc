@@ -1,5 +1,4 @@
 import {
-  AGENT_SOCKET_PATH,
   TERMINAL_EVENTS,
   terminalAttachSchema,
   terminalInputSchema,
@@ -11,13 +10,11 @@ import {
   ConnectedSocket,
   MessageBody,
   SubscribeMessage,
-  WebSocketGateway,
   type OnGatewayInit,
 } from '@nestjs/websockets';
 import { Subscription } from 'rxjs';
 import type { Server, Socket } from 'socket.io';
-import { AuthService } from '../auth/auth.service.js';
-import { requireSocketSession } from '../auth/socket-auth.js';
+import { AgentGateway } from '../common/decorators/agent-gateway.decorator.js';
 import { AgentTerminalsService } from './agent-terminals.service.js';
 import { TerminalAlertsService } from './alerts/terminal-alerts.service.js';
 
@@ -25,24 +22,16 @@ function terminalRoom(sessionId: string): string {
   return `terminal:${sessionId}`;
 }
 
-@WebSocketGateway({
-  path: AGENT_SOCKET_PATH,
-  transports: ['websocket'],
-  serveClient: false,
-  maxHttpBufferSize: 10_000,
-})
+@AgentGateway()
 export class AgentTerminalsGateway implements OnGatewayInit, OnModuleDestroy {
   private readonly subscriptions = new Subscription();
 
   constructor(
-    private readonly authService: AuthService,
     private readonly terminalsService: AgentTerminalsService,
     private readonly alertsService: TerminalAlertsService,
   ) {}
 
   afterInit(server: Server): void {
-    requireSocketSession(server, this.authService);
-
     this.subscriptions.add(
       this.terminalsService.output$.subscribe((event) => {
         server

@@ -109,6 +109,15 @@ describe("useTerminalStream", () => {
     expect(result.current).toMatchObject({ connection: "closed", error: "Unauthorized" });
   });
 
+  it("closes when the agent ends the connection, such as after signing out", () => {
+    const { result } = renderStream();
+
+    socket.active = false;
+    act(() => socket.receive("disconnect"));
+
+    expect(result.current.connection).toBe("closed");
+  });
+
   it("splits long input into chunks the agent accepts", () => {
     const { result } = renderStream();
     const pasted = "x".repeat(TERMINAL_INPUT_MAX + 5);

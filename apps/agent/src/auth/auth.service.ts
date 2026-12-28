@@ -2,6 +2,7 @@ import type { TPairPayload, TSignInPayload } from '@dcc/shared';
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { addDays } from 'date-fns/addDays';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { Subject } from 'rxjs';
 import type { AgentSession } from '../../generated/prisma/client.js';
 import { IS_APP, IS_DESKTOP } from '../config/app-mode.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -16,6 +17,8 @@ export class AuthService {
   constructor(private readonly prisma: PrismaService) {}
 
   private readonly logger = new Logger(AuthService.name);
+
+  readonly sessionEnded$ = new Subject<string>();
 
   private pairingCode: string | null = null;
   private pairingCodeExpiresAt = 0;
@@ -136,5 +139,6 @@ export class AuthService {
     await this.prisma.agentSession.deleteMany({
       where: { id: sessionId },
     });
+    this.sessionEnded$.next(sessionId);
   }
 }

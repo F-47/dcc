@@ -4,13 +4,11 @@ import {
   DEV_SERVER_LOG_LIMIT,
   type TDevServerLog,
   type TDevServerLogsAppended,
-  type TSubscribeDevServerLogsPayload,
   type TSubscribeDevServerLogsReply,
 } from "@dcc/shared";
-import { createAgentSocket } from "../api/socket";
+import { openAgentStream } from "../api/agent-stream";
 
 const FLUSH_INTERVAL_MS = 100;
-const SUBSCRIBE_TIMEOUT_MS = 5_000;
 
 export type TLogConnection = "connecting" | "live" | "reconnecting" | "closed";
 
@@ -27,10 +25,8 @@ export function useDevServerLogs(serverId: string) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const socket = createAgentSocket();
     let queue: TDevServerLog[] = [];
     let flushTimer: number | undefined;
-    let isDisposed = false;
 
     const enqueue = (incoming: TDevServerLog[]) => {
       queue.push(...incoming);
@@ -43,52 +39,29 @@ export function useDevServerLogs(serverId: string) {
       }, FLUSH_INTERVAL_MS);
     };
 
-    const close = (message: string) => {
-      setConnection("closed");
-      setError(message);
-      socket.disconnect();
-    };
-
-    const subscribe = async () => {
-      const payload: TSubscribeDevServerLogsPayload = { serverId };
-
-      try {
-        const reply: TSubscribeDevServerLogsReply = await socket
-          .timeout(SUBSCRIBE_TIMEOUT_MS)
-          .emitWithAck(DEV_SERVER_LOG_EVENTS.subscribe, payload);
-
-        if (isDisposed) return;
-        if (!reply.ok) return close(reply.message);
-
+    const { socket, dispose } = openAgentStream<TSubscribeDevServerLogsReply>({
+      event: DEV_SERVER_LOG_EVENTS.subscribe,
+      payload: { serverId },
+      timeoutMessage: "The agent didn't send the logs in time.",
+      onReady: (reply) => {
         enqueue(reply.logs);
         setConnection("live");
         setError(null);
-      } catch {
-        // A dropped connection resubscribes on its own when it reconnects.
-        if (!isDisposed && socket.connected) close("The agent didn't send the logs in time.");
-      }
-    };
-
-    socket.on("connect", () => void subscribe());
+      },
+      onReconnecting: () => setConnection("reconnecting"),
+      onClosed: (message) => {
+        setConnection("closed");
+        if (message) setError(message);
+      },
+    });
 
     socket.on(DEV_SERVER_LOG_EVENTS.append, (event: TDevServerLogsAppended) => {
       if (event.serverId === serverId) enqueue(event.logs);
     });
 
-    socket.on("connect_error", (connectError) => {
-      if (socket.active) setConnection("reconnecting");
-      else close(connectError.message);
-    });
-
-    socket.on("disconnect", () => {
-      if (socket.active) setConnection("reconnecting");
-      else if (!isDisposed) setConnection("closed");
-    });
-
     return () => {
-      isDisposed = true;
+      dispose();
       window.clearTimeout(flushTimer);
-      socket.disconnect();
       setLogs([]);
       setConnection("connecting");
       setError(null);
