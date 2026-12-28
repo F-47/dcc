@@ -27,7 +27,13 @@ describe('Terminal host reconnection (integration)', () => {
     const projectPath = join(directory, 'project');
     await mkdir(projectPath);
     const source = join(testRoot, '../src/agent-terminals/pty-host');
-    for (const file of ['host', 'protocol', 'sessions', 'cleanup']) {
+    for (const file of [
+      'host',
+      'protocol',
+      'sessions',
+      'program-status',
+      'cleanup',
+    ]) {
       const ts = await readFile(join(source, `${file}.ts`), 'utf8');
       const compiled = transpileModule(ts, {
         compilerOptions: {

@@ -1,13 +1,21 @@
-import type { TTerminalSession } from '@dcc/shared';
+import { isShell, type TTerminalSession } from '@dcc/shared';
 import { spawn, type IPty } from 'node-pty';
 import type { TPtyAttached, TPtyStart } from './protocol.js';
 import { releaseExitedPty, stopPty } from './cleanup.js';
+import {
+  readProgramStatus,
+  REPORT_LIMIT,
+  STATUS_REPLY,
+  type TProgramState,
+} from './program-status.js';
 
 type TLiveSession = {
   session: TTerminalSession;
   pty: IPty;
   output: string;
   lastInputAt: number;
+  isAtRest: boolean;
+  reported: TProgramState | null;
   idleTimer?: NodeJS.Timeout;
 };
 
@@ -21,6 +29,12 @@ const OUTPUT_LIMIT = 100_000;
 const RUNNING_LIMIT = 8;
 const ECHO_WINDOW_MS = 500;
 const IDLE_AFTER_MS = 1_500;
+const TITLE_LIMIT = 300;
+const TITLES =
+  // eslint-disable-next-line no-control-regex -- matches the escape sequence that sets the window title
+  /\x1b\][02];([^\x07\x1b]*)(?:\x07|\x1b\\)/g;
+// Claude Code starts its title with this while it waits for the user, even when it draws animations like /snow.
+const AT_REST_TITLE = '✳';
 
 export class PtySessions {
   private readonly sessions = new Map<string, TLiveSession>();
@@ -54,6 +68,8 @@ export class PtySessions {
       pty: spawnPty(spawnOptions),
       output: '',
       lastInputAt: 0,
+      isAtRest: false,
+      reported: null,
     };
 
     this.sessions.set(session.id, live);
@@ -95,6 +111,8 @@ export class PtySessions {
     live.pty.onData((data) => {
       live.output = (live.output + data).slice(-OUTPUT_LIMIT);
       this.listener.output(sessionId, data);
+      this.trackTitle(live, data.length);
+      this.trackReport(live, data.length);
       this.trackActivity(live);
     });
 
@@ -109,8 +127,34 @@ export class PtySessions {
     });
   }
 
+  private trackTitle(live: TLiveSession, newLength: number): void {
+    // A title can be split over two chunks, so this also reads the end of the one before.
+    const recent = live.output.slice(-(newLength + TITLE_LIMIT));
+    const title = [...recent.matchAll(TITLES)].at(-1)?.[1];
+    if (title === undefined) return;
+
+    live.isAtRest = title.startsWith(AT_REST_TITLE);
+  }
+
+  private trackReport(live: TLiveSession, newLength: number): void {
+    // A shell doesn't clear the state of a program that crashed in it, so it would look busy forever.
+    if (isShell(live.session.tool)) return;
+
+    const { isAsking, state } = readProgramStatus(
+      live.output.slice(-(newLength + REPORT_LIMIT)),
+      newLength,
+    );
+    if (isAsking) live.pty.write(STATUS_REPLY);
+    if (state !== undefined) live.reported = state;
+  }
+
   // Output right after typing or resizing is the tool echoing or redrawing, not working.
   private trackActivity(live: TLiveSession): void {
+    if (live.reported || live.isAtRest) {
+      clearTimeout(live.idleTimer);
+      this.setBusy(live, live.reported === 'working');
+      return;
+    }
     if (Date.now() - live.lastInputAt < ECHO_WINDOW_MS) return;
 
     clearTimeout(live.idleTimer);
@@ -145,6 +189,8 @@ function spawnPty({
       rows,
       cwd,
       env: { ...process.env, ...env },
+      // The one built into Windows drops our answer to a program that asks for status support.
+      useConptyDll: true,
     });
   } catch {
     throw new Error(`Couldn't start the terminal in ${cwd}.`);

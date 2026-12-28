@@ -2,6 +2,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
 import { useEffect, useEffectEvent, useRef } from "react";
+import { toast } from "@/components/ui/toast";
 import { useTerminalStream } from "@/services/ai/ai-terminal-stream";
 
 type Props = {
@@ -49,8 +50,18 @@ function TerminalView({ sessionId, isFocused, onExit }: Props) {
     });
     const fit = new FitAddon();
     terminal.loadAddon(fit);
+    terminal.attachCustomKeyEventHandler((event) => handleClipboardKey(event, terminal));
     terminal.open(container);
     terminalRef.current = terminal;
+
+    // AI tools read a copied image from the clipboard themselves when they get this key.
+    const forwardImagePaste = (event: ClipboardEvent) => {
+      if (event.clipboardData?.getData("text/plain")) return;
+      event.stopPropagation();
+      event.preventDefault();
+      forwardInput("\x16");
+    };
+    container.addEventListener("paste", forwardImagePaste, { capture: true });
 
     const input = terminal.onData((data) => forwardInput(data));
     const resize = terminal.onResize(({ cols, rows }) => forwardResize(cols, rows));
@@ -59,6 +70,7 @@ function TerminalView({ sessionId, isFocused, onExit }: Props) {
     fit.fit();
 
     return () => {
+      container.removeEventListener("paste", forwardImagePaste, { capture: true });
       observer.disconnect();
       input.dispose();
       resize.dispose();
@@ -86,6 +98,22 @@ function TerminalView({ sessionId, isFocused, onExit }: Props) {
       </div>
     </div>
   );
+}
+
+// Returning false keeps the key from the program, where Ctrl+C would stop it.
+function handleClipboardKey(event: KeyboardEvent, terminal: Terminal) {
+  if (!event.ctrlKey || event.altKey || event.metaKey) return true;
+  if (event.code === "KeyV") return false;
+  if (event.code !== "KeyC" || !terminal.hasSelection()) return true;
+
+  if (event.type === "keydown") {
+    event.preventDefault();
+    navigator.clipboard.writeText(terminal.getSelection()).then(
+      () => terminal.clearSelection(),
+      () => toast.add({ title: "Couldn't copy", type: "error" }),
+    );
+  }
+  return false;
 }
 
 export default TerminalView;
