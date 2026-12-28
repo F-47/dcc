@@ -111,7 +111,6 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
       );
       await mkdir(LOOKS_FOLDER, { recursive: true });
       await createConfigFile();
-      await this.reload();
 
       this.watcher = watch(FOLDER, { recursive: true }, (_, name) => {
         const [top] = name?.split(sep) ?? [];
@@ -119,6 +118,9 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
           this.scheduleReload();
         }
       }).on('error', (error) => this.logger.warn(error));
+
+      // After the watcher, so a ui.json that can't be read now is picked up once it can.
+      await this.reload();
     } catch (error) {
       this.logger.warn(`Couldn't set up ${FOLDER}: ${String(error)}`);
     }

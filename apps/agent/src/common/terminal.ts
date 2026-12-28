@@ -23,10 +23,12 @@ function launchDetached(file: string, args: string[], cwd: string) {
 
 async function openWindowsTerminal(cwd: string, command: string) {
   try {
-    // wt treats ";" as a separator between its own subcommands.
+    // wt treats ";" as a separator between its own subcommands, even inside quotes.
     await launchDetached(
       'wt',
-      ['-d', `"${cwd}"`, 'cmd', '/k', command.replaceAll(';', '\\;')],
+      ['-d', `"${cwd}"`, 'cmd', '/k', command].map((arg) =>
+        arg.replaceAll(';', '\\;'),
+      ),
       cwd,
     );
   } catch (error) {

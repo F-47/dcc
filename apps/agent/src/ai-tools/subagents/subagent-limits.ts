@@ -1,12 +1,10 @@
 import type { TSubagentLimit, TSubagentLimitTool } from '@dcc/shared';
 import { BadRequestException } from '@nestjs/common';
 import { applyEdits, modify } from 'jsonc-parser';
-import { readFile, realpath, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { parse as parseToml } from 'smol-toml';
-import { nullIfMissing } from '../../common/file-checks.js';
-import { writeText } from '../../common/text-file.js';
+import { readText, writeText } from '../../common/text-file.js';
 import {
   isRecord,
   parseStrictJsonc,
@@ -65,12 +63,9 @@ export async function setSubagentLimit(
   limit: number | null,
 ): Promise<TSubagentLimit> {
   const { path, write } = LIMIT_SETTINGS[tool];
-  // Follows a linked settings file, so saving doesn't replace the link.
-  const file = await realpath(path()).catch(() => path());
-  const text = (await readFile(file, 'utf8').catch(nullIfMissing)) ?? '';
-  const mode = (await stat(file).catch(nullIfMissing))?.mode ?? 0o600;
+  const text = (await readText(path())) ?? '';
 
-  await writeText(file, write(text, limit), mode);
+  await writeText(path(), write(text, limit), 0o600);
   return readSubagentLimit(tool);
 }
 

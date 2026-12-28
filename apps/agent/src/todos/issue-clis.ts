@@ -172,7 +172,7 @@ const gitlabCli: TIssueCli = {
   },
 };
 
-export const ISSUE_CLIS: TIssueCli[] = [githubCli, gitlabCli];
+const ISSUE_CLIS: TIssueCli[] = [githubCli, gitlabCli];
 
 export async function findSignedInCli(host: string): Promise<TIssueCli | null> {
   for (const cli of ISSUE_CLIS) {

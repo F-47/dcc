@@ -2,7 +2,8 @@ import { rm } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { TAlertTool } from './alert-tools.js';
-import { readText, writeText } from '../../common/text-file.js';
+import { pathExists } from '../../common/file-checks.js';
+import { writeText } from '../../common/text-file.js';
 import { POST_ALERT_SOURCE } from './hook-files.js';
 
 const PLUGIN_FILE = join(
@@ -76,7 +77,7 @@ export default {
 `;
 
 export const opencodeAlerts: TAlertTool = {
-  isOn: async () => (await readText(PLUGIN_FILE)) !== null,
+  isOn: () => pathExists(PLUGIN_FILE),
   install: () => writeText(PLUGIN_FILE, PLUGIN_SOURCE),
   remove: () => rm(PLUGIN_FILE, { force: true }),
   // Plugins otherwise run in a shared background service without this terminal's environment.

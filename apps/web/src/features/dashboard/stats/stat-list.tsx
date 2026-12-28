@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-export type TStatListRow = {
+type TStatListRow = {
   key: number;
   to: string;
   title: string;

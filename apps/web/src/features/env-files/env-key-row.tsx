@@ -8,7 +8,7 @@ import { useGetEnvValue } from "@/services/projects/env-files";
 import { STATE_TONES } from "@/utils/tone";
 import EnvValueForm from "./env-value-form";
 
-export type TEnvKeyStatus = "set" | "empty" | "missing";
+type TEnvKeyStatus = "set" | "empty" | "missing";
 
 type Props = {
   projectId: string;

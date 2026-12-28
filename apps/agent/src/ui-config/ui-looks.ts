@@ -34,7 +34,13 @@ export async function findLooks(
       continue;
     }
 
-    const parsed = parseUiConfig((await readText(join(folder, file))) ?? '');
+    const text = await readText(join(folder, file)).catch(() => null);
+    if (text === null) {
+      mistakes.push(`${file}: can't be read`);
+      continue;
+    }
+
+    const parsed = parseUiConfig(text);
     if (parsed.error !== null) {
       mistakes.push(`${file}: ${parsed.error}`);
       continue;

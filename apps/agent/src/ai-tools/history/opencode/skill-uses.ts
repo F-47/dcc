@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { readSqlite, tableNames } from '../sqlite.js';
-import { firstOpencodeSessionAt } from './database.js';
+import { firstOpencodeSessionAt } from './first-session.js';
 import type { TFileUsage } from '../history-files.js';
 
 type TSkillRow = { skill: unknown; at: unknown; cwd: unknown };

@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { z } from 'zod';
@@ -102,6 +103,12 @@ export function windowsHookCommand(...args: string[]): string {
     : `${WINDOWS_SHELL} /c "${WINDOWS_HOOK}"`;
 
   return [launcher, ...args].join(' ');
+}
+
+// A file that can't be read counts as one without alerts, so it can't stop the tool from starting.
+export async function hasDccHook(file: string): Promise<boolean> {
+  const text = await readFile(file, 'utf8').catch(() => null);
+  return text?.includes(MARKER) ?? false;
 }
 
 export function parseJson<T>(
