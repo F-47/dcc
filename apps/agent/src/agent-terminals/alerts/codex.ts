@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { TAlertTool } from './alert-tools.js';
 import { readText } from '../../common/text-file.js';
 import {
+  hasDccHook,
   MARKER,
   parseJson,
   posixHookCommand,
@@ -33,7 +34,7 @@ type THooksFile = z.infer<typeof hooksFileSchema>;
 type THookGroup = NonNullable<THooksFile['hooks']>[string][number];
 
 export const codexAlerts: TAlertTool = {
-  isOn: async () => (await readText(HOOKS_FILE))?.includes(MARKER) ?? false,
+  isOn: () => hasDccHook(HOOKS_FILE),
   install,
   remove,
   // Codex otherwise runs hooks in a shared background server without this terminal's environment.

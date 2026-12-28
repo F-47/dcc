@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { readSqlite, tableNames } from '../sqlite.js';
-import { firstOpencodeSessionAt } from './database.js';
+import { firstOpencodeSessionAt } from './first-session.js';
 import {
   numberOr0,
   sumBreakdown,

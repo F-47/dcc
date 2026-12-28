@@ -6,18 +6,16 @@ The local NestJS backend of dcc. It reads project folders, runs Git and other to
 
 Run these from the repository root:
 
-| Task             | Command                                                    |
-| ---------------- | ---------------------------------------------------------- |
-| Run with reload  | `pnpm dev:agent`                                           |
-| Build            | `pnpm build:agent`                                         |
-| Lint             | `pnpm -C apps/agent lint`                                  |
-| Test             | `pnpm -C apps/agent test`                                  |
-| Integration tests | `pnpm -C apps/agent test:integration`                     |
-| Browser tests     | `pnpm -C apps/agent test:browser`                         |
-| Apply migrations | `pnpm -C apps/agent exec prisma migrate deploy`            |
-| Create migration | `pnpm -C apps/agent exec prisma migrate dev --name <name>` |
-
-Some specs currently fail; see [KNOWN-ISSUES.md](../../KNOWN-ISSUES.md).
+| Task              | Command                                                    |
+| ----------------- | ---------------------------------------------------------- |
+| Run with reload   | `pnpm dev:agent`                                           |
+| Build             | `pnpm build:agent`                                         |
+| Lint              | `pnpm -C apps/agent lint`                                  |
+| Test              | `pnpm -C apps/agent test`                                  |
+| Integration tests | `pnpm -C apps/agent test:integration`                      |
+| Browser tests     | `pnpm -C apps/agent test:browser`                          |
+| Apply migrations  | `pnpm -C apps/agent exec prisma migrate deploy`            |
+| Create migration  | `pnpm -C apps/agent exec prisma migrate dev --name <name>` |
 
 Before running browser tests for the first time, install Chromium with `pnpm -C apps/agent exec playwright install chromium`. On Linux, install its system dependencies with `pnpm -C apps/agent exec playwright install-deps chromium` if needed.
 
@@ -53,6 +51,11 @@ Each folder in `src/` is one feature.
 | `docker`                      | Compose services, container status and port conflicts               |
 | `editors`                     | Opens projects and files in editors, terminals and Git websites     |
 | `files`, `bookmarks`, `todos` | Code viewer, saved code locations and project todos                 |
+| `env-files`                   | Lists the project's `.env` files and changes their values           |
+| `project-summary`             | Asks an AI tool to describe a project                               |
+| `ssh-servers`                 | Saved SSH servers and the questions ssh asks while connecting       |
+| `ui-config`                   | Colors, layout and command buttons from `~/.dcc/ui/ui.json`         |
+| `desktop`                     | Messages to and from the desktop app                                |
 | `stats`                       | Commit activity, unsaved work, todos and languages across projects  |
 | `health`                      | Uptime check; it doesn't test the database                          |
 | `common`, `config`, `prisma`  | Shared code, environment settings and the database client           |

@@ -3,7 +3,6 @@ import { once } from 'node:events';
 import { stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import type { DatabaseSync } from 'node:sqlite';
 import { Worker } from 'node:worker_threads';
 import type { TOpencodeRead } from './database.worker.js';
 
@@ -74,22 +73,4 @@ function opencodeDatabasePath(): string {
     process.env.XDG_DATA_HOME || join(homedir(), '.local', 'share');
 
   return join(dataHome, 'opencode', 'opencode.db');
-}
-
-export function firstOpencodeSessionAt(
-  db: DatabaseSync,
-  tables: Set<string>,
-): number | null {
-  const starts = ['session', 'session_v2']
-    .filter((table) => tables.has(table))
-    .map(
-      (table) =>
-        (
-          db.prepare(`select min(time_created) as at from ${table}`).get() as
-            { at: unknown } | undefined
-        )?.at,
-    )
-    .filter((at): at is number => typeof at === 'number');
-
-  return starts.length ? Math.min(...starts) : null;
 }

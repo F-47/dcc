@@ -73,7 +73,7 @@ function patternText(body: string): string | null {
   return words.length > 0 ? words.join(' ') : null;
 }
 
-export function parseCodexRules(text: string): Omit<TCodexRule, 'path'>[] {
+function parseCodexRules(text: string): Omit<TCodexRule, 'path'>[] {
   const source = withoutComments(text);
   const rules: Omit<TCodexRule, 'path'>[] = [];
 
