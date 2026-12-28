@@ -9,11 +9,19 @@ import {
 import { useClearTerminalAlert, useGetTerminalAlerts } from "@/services/ai/ai-terminals";
 import { setDocumentBadge } from "@/utils/document-title";
 
+type TPanes = { leftId: string | null; rightId: string | null; isRightActive: boolean };
+
+function withSelected(panes: TPanes, sessionId: string): TPanes {
+  if (sessionId === panes.leftId) return { ...panes, isRightActive: false };
+  if (sessionId === panes.rightId) return { ...panes, isRightActive: true };
+  return panes.isRightActive ? { ...panes, rightId: sessionId } : { ...panes, leftId: sessionId };
+}
+
 const NO_ALERTS: TTerminalDrawer["alerts"] = new Map();
 
 export function TerminalDrawerProvider({ children }: { children: ReactNode }) {
   const [snapPoint, setSnapPoint] = useState<TTerminalSnapPoint>(TERMINAL_SNAP_POINTS.lowered);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [panes, setPanes] = useState<TPanes>({ leftId: null, rightId: null, isRightActive: false });
   const alerts = useGetTerminalAlerts().data ?? NO_ALERTS;
   const clearAlert = useClearTerminalAlert();
   const { pathname } = useLocation();
@@ -31,19 +39,26 @@ export function TerminalDrawerProvider({ children }: { children: ReactNode }) {
     return () => setDocumentBadge(0);
   }, [alerts.size]);
 
+  const select = (sessionId: string) => setPanes((current) => withSelected(current, sessionId));
+
   const value: TTerminalDrawer = {
     snapPoint,
     isOpen,
-    selectedId,
+    selectedId: panes.isRightActive ? panes.rightId : panes.leftId,
+    leftId: panes.leftId,
+    rightId: panes.rightId,
     alerts,
     clearAlert,
     setSnapPoint,
     toggle: () => setSnapPoint(isOpen ? TERMINAL_SNAP_POINTS.lowered : TERMINAL_SNAP_POINTS.full),
     close: () => setSnapPoint(TERMINAL_SNAP_POINTS.lowered),
     show: (sessionId) => {
-      setSelectedId(sessionId);
+      select(sessionId);
       setSnapPoint(TERMINAL_SNAP_POINTS.full);
     },
+    select,
+    split: (leftId, rightId) => setPanes({ leftId, rightId, isRightActive: true }),
+    unsplit: (keptId) => setPanes({ leftId: keptId, rightId: null, isRightActive: false }),
   };
 
   return <TerminalDrawerContext.Provider value={value}>{children}</TerminalDrawerContext.Provider>;

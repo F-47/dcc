@@ -9,12 +9,17 @@ export type TTerminalDrawer = {
   snapPoint: TTerminalSnapPoint;
   isOpen: boolean;
   selectedId: string | null;
+  leftId: string | null;
+  rightId: string | null;
   alerts: ReadonlyMap<string, TTerminalAlertKind>;
   clearAlert: (sessionId: string) => void;
   setSnapPoint: (snapPoint: TTerminalSnapPoint) => void;
   toggle: () => void;
   close: () => void;
   show: (sessionId: string) => void;
+  select: (sessionId: string) => void;
+  split: (leftId: string, rightId: string) => void;
+  unsplit: (keptId: string) => void;
 };
 
 export const TerminalDrawerContext = createContext<TTerminalDrawer | null>(null);

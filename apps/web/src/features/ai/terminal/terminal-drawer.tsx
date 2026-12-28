@@ -1,11 +1,13 @@
 import { cn } from "cn";
-import { ChevronDown, ChevronUp, Maximize2, Minimize2, SquareTerminal } from "lucide-react";
-import { lazy, Suspense, useEffect, useEffectEvent, useState } from "react";
+import { ChevronDown, ChevronUp, Columns2, Maximize2, Minimize2, Square, SquareTerminal } from "lucide-react";
+import { Fragment, lazy, Suspense, useEffect, useEffectEvent, useState } from "react";
 import { useMatch } from "react-router";
 import { TERMINAL_TOOL_NAMES, type TTerminalAlert, type TTerminalAlertKind, type TTerminalSession } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { toast } from "@/components/ui/toast";
+import WithTooltip from "@/components/with-tooltip";
 import SshPromptDialog from "@/features/ssh-servers/ssh-prompt-dialog";
 import { TERMINAL_SNAP_POINTS, useTerminalDrawer, type TTerminalSnapPoint } from "@/hooks/use-terminal-drawer";
 import { useCloseTerminal, useGetTerminals, useLiveTerminals, useRefreshTerminals } from "@/services/ai/ai-terminals";
@@ -41,18 +43,22 @@ function TerminalDrawer() {
   if (drawer.isOpen && !hasOpened) setHasOpened(true);
 
   const sessions = terminalsQuery.data ?? [];
-  const selected = sessions.find((session) => session.id === drawer.selectedId) ?? sessions.at(-1);
+  const panes = [drawer.leftId, drawer.rightId].flatMap((id) => sessions.find((session) => session.id === id) ?? []);
+  const shown = panes.length > 0 ? panes : sessions.slice(-1);
+  const shownIds = shown.map(({ id }) => id);
+  const shownKey = shownIds.join();
+  const selected = shown.find(({ id }) => id === drawer.selectedId) ?? shown.at(0);
+  const isSplit = shown.length > 1;
+  const splitWith = sessions.findLast(({ id }) => id !== selected?.id);
   const runningCount = sessions.filter((session) => session.isRunning).length;
   const isFull = drawer.snapPoint === TERMINAL_SNAP_POINTS.full;
   const hasSessions = sessions.length > 0;
 
-  const clearShownAlert = useEffectEvent(() => {
-    if (selected) drawer.clearAlert(selected.id);
-  });
+  const clearShownAlerts = useEffectEvent(() => shownIds.forEach(drawer.clearAlert));
 
   useEffect(() => {
-    if (drawer.isOpen) clearShownAlert();
-  }, [drawer.isOpen, selected?.id]);
+    if (drawer.isOpen) clearShownAlerts();
+  }, [drawer.isOpen, shownKey]);
 
   useLiveTerminals((alert: TTerminalAlert) => {
     const session = sessions.find((candidate) => candidate.id === alert.sessionId);
@@ -60,7 +66,7 @@ function TerminalDrawer() {
 
     const isHidden = document.visibilityState === "hidden";
     const isAway = isUserAway();
-    if (drawer.isOpen && selected?.id === session.id && !isHidden && !isAway) {
+    if (drawer.isOpen && shownIds.includes(session.id) && !isHidden && !isAway) {
       drawer.clearAlert(session.id);
       return;
     }
@@ -102,8 +108,18 @@ function TerminalDrawer() {
     };
   }, [isFull, hasSessions]);
 
+  const toggleSplit = () => {
+    if (!selected) return;
+    if (isSplit) drawer.unsplit(selected.id);
+    else if (splitWith) drawer.split(selected.id, splitWith.id);
+  };
+
   const close = (session: TTerminalSession) =>
     closeMutation.mutate(session.id, {
+      onSuccess: () => {
+        const kept = shownIds.find((id) => id !== session.id);
+        if (isSplit && kept && shownIds.includes(session.id)) drawer.unsplit(kept);
+      },
       onError: (error) =>
         toast.add({
           title: `Couldn't close ${TERMINAL_TOOL_NAMES[session.tool]}`,
@@ -173,20 +189,56 @@ function TerminalDrawer() {
             <div inert={!drawer.isOpen} className="flex min-h-0 flex-1 flex-col border-t">
               <div className="flex items-center gap-1 border-b px-4 py-2">
                 <div className="min-w-0 overflow-x-auto">
-                  <TerminalTabs sessions={sessions} selectedId={selected?.id} onSelect={drawer.show} onClose={close} />
+                  <TerminalTabs
+                    sessions={sessions}
+                    shownIds={shownIds}
+                    selectedId={selected?.id}
+                    onSelect={drawer.show}
+                    onClose={close}
+                  />
                 </div>
                 <StartTerminal projectId={projectId} onStarted={drawer.show} />
+                {(isSplit || splitWith) && (
+                  <WithTooltip label={isSplit ? "Show one terminal" : "Show two terminals side by side"}>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="ml-auto shrink-0"
+                      aria-pressed={isSplit}
+                      aria-label="Split view"
+                      onClick={toggleSplit}
+                    >
+                      {isSplit ? <Square /> : <Columns2 />}
+                    </Button>
+                  </WithTooltip>
+                )}
               </div>
 
               <div className="flex min-h-0 flex-1 flex-col p-2">
-                {hasOpened && selected && (
+                {hasOpened && (
                   <Suspense>
-                    <TerminalView
-                      key={selected.id}
-                      sessionId={selected.id}
-                      isFocused={drawer.isOpen && !sshPrompt}
-                      onExit={() => void refreshTerminals()}
-                    />
+                    <ResizablePanelGroup>
+                      {shownIds.map((id, index) => (
+                        <Fragment key={id}>
+                          {index > 0 && <ResizableHandle withHandle className="mx-1" />}
+                          <ResizablePanel
+                            id={id}
+                            minSize="20%"
+                            className={cn(
+                              "flex rounded-lg border",
+                              isSplit && id === selected?.id ? "border-primary" : "border-transparent",
+                            )}
+                            onFocusCapture={() => drawer.select(id)}
+                          >
+                            <TerminalView
+                              sessionId={id}
+                              isFocused={drawer.isOpen && !sshPrompt && id === selected?.id}
+                              onExit={() => void refreshTerminals()}
+                            />
+                          </ResizablePanel>
+                        </Fragment>
+                      ))}
+                    </ResizablePanelGroup>
                   </Suspense>
                 )}
               </div>
