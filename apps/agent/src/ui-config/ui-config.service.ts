@@ -1,4 +1,9 @@
-import { uiConfigSchema, type TUiConfigState } from '@dcc/shared';
+import {
+  uiConfigSchema,
+  type TChangeUiWithAi,
+  type TTerminalSession,
+  type TUiConfigState,
+} from '@dcc/shared';
 import {
   Injectable,
   Logger,
@@ -11,8 +16,9 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { BehaviorSubject } from 'rxjs';
 import { z } from 'zod';
+import { AgentTerminalsService } from '../agent-terminals/agent-terminals.service.js';
 import { readText, writeText } from '../common/text-file.js';
-import { UI_GUIDE } from './ui-config.guide.js';
+import { describeUiTask, UI_GUIDE } from './ui-config.guide.js';
 import { parseUiConfig } from './ui-config.parse.js';
 
 const FOLDER = join(homedir(), '.dcc', 'ui');
@@ -32,6 +38,20 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(UiConfigService.name);
   private watcher?: FSWatcher;
   private reloadTimer?: NodeJS.Timeout;
+
+  constructor(private readonly terminals: AgentTerminalsService) {}
+
+  changeWithAi({
+    request,
+    ...choice
+  }: TChangeUiWithAi): Promise<TTerminalSession> {
+    return this.terminals.startWithTaskInFolder(
+      FOLDER,
+      'Make DCC yours',
+      choice,
+      describeUiTask(request),
+    );
+  }
 
   async onModuleInit(): Promise<void> {
     try {

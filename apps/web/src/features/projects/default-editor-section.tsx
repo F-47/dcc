@@ -31,7 +31,7 @@ function DefaultEditorSection() {
   return (
     <section className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5">
       <div className="min-w-0 flex-1 basis-80 space-y-1">
-        <h2 className="font-semibold">Default editor</h2>
+        <h3 className="font-semibold">Default editor</h3>
         <p className="text-muted-foreground text-sm">Applies to every project, until you open one in another editor.</p>
       </div>
 

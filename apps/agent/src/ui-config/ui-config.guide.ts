@@ -10,6 +10,14 @@ import {
 const list = (values: readonly string[]) =>
   values.map((value) => `\`${value}\``).join(', ');
 
+export function describeUiTask(request: string): string {
+  const task = request
+    ? `Then do what the user asks:\n\n${request}`
+    : 'Then ask the user what they want to change, with two or three short examples, and do it.';
+
+  return `Read AGENTS.md in the current folder. It explains how to change DCC, the app this terminal runs in. ${task}\n`;
+}
+
 export const UI_GUIDE = `# Changing DCC
 
 DCC reads \`ui.json\` in this folder and applies it as soon as it is saved. Nothing needs a rebuild or a restart.

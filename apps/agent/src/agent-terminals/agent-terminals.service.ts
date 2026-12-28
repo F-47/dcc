@@ -131,6 +131,23 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
+  async startWithTaskInFolder(
+    folder: string,
+    folderName: string,
+    { tool, model }: TAiChoice,
+    task: string,
+  ): Promise<TTerminalSession> {
+    const toolArgs = findKnownTool(tool).promptArgs({
+      ...(await writeTaskFile(task)),
+      model,
+    });
+    return this.open(
+      { ...terminalStartSchema.parse({ tool }), toolArgs },
+      folder,
+      { projectId: null, projectName: null, folderName },
+    );
+  }
+
   startInHome(data: TTerminalStart): Promise<TTerminalSession> {
     return this.open(data, homedir(), { projectId: null, projectName: null });
   }
