@@ -30,6 +30,7 @@ import { BookmarksModule } from './bookmarks/bookmarks.module.js';
 import { FilesModule } from './files/files.module.js';
 import { SshServersModule } from './ssh-servers/ssh-servers.module.js';
 import { StatsModule } from './stats/stats.module.js';
+import { UiConfigModule } from './ui-config/ui-config.module.js';
 import { TodosModule } from './todos/todos.module.js';
 import { WorkflowsModule } from './workflows/workflows.module.js';
 
@@ -61,6 +62,7 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     StatsModule,
     FilesModule,
     BookmarksModule,
+    UiConfigModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },

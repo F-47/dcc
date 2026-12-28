@@ -1,0 +1,42 @@
+import { useEffect, useLayoutEffect, type ReactNode } from "react";
+import type { TUiConfig } from "@dcc/shared";
+import { toast } from "@/components/ui/toast";
+import { UiConfigContext } from "@/hooks/use-ui-config";
+import { useLiveUiConfig } from "@/services/ui-config";
+
+export function UiConfigProvider({ children }: { children: ReactNode }) {
+  const state = useLiveUiConfig();
+  const { config, error } = state;
+
+  useLayoutEffect(() => {
+    const styles = new CSSStyleSheet();
+    styles.replaceSync(toCss(config));
+    document.adoptedStyleSheets.push(styles);
+
+    return () => {
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== styles);
+    };
+  }, [config]);
+
+  useEffect(() => {
+    if (!error) return;
+
+    const id = toast.add({
+      title: "ui.json has a mistake, so your last look was kept",
+      description: error,
+      type: "error",
+    });
+    return () => toast.close(id);
+  }, [error]);
+
+  return <UiConfigContext.Provider value={state}>{children}</UiConfigContext.Provider>;
+}
+
+function toCss({ colors, radius }: TUiConfig) {
+  const themes = (["light", "dark"] as const).map((theme) => {
+    const variables = Object.entries(colors?.[theme] ?? {}).map(([name, color]) => `--${name}: ${color};`);
+    return `:root.${theme} { ${variables.join(" ")} }`;
+  });
+
+  return [...themes, radius === undefined ? "" : `:root { --radius: ${radius}rem; }`].join("\n");
+}

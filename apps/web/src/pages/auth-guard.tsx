@@ -5,6 +5,7 @@ import DefaultToolDialog from "@/features/ai/tools/default-tool-dialog";
 import SummaryToasts from "@/features/projects/summary/summary-toasts";
 import { useAuth } from "@/hooks/use-auth";
 import { TerminalDrawerProvider } from "@/providers/terminal-drawer-provider";
+import { UiConfigProvider } from "@/providers/ui-config-provider";
 import AgentConnection from "./agent-connection";
 
 function AuthGuard() {
@@ -24,15 +25,17 @@ function AuthGuard() {
   }
 
   return (
-    <TerminalDrawerProvider>
-      <div className="pb-(--status-bar-height)">
-        <Outlet />
-      </div>
-      <StatusBar />
-      <TerminalDrawer />
-      <SummaryToasts />
-      <DefaultToolDialog />
-    </TerminalDrawerProvider>
+    <UiConfigProvider>
+      <TerminalDrawerProvider>
+        <div className="pb-(--status-bar-height)">
+          <Outlet />
+        </div>
+        <StatusBar />
+        <TerminalDrawer />
+        <SummaryToasts />
+        <DefaultToolDialog />
+      </TerminalDrawerProvider>
+    </UiConfigProvider>
   );
 }
 
