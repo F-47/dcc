@@ -3,6 +3,7 @@
 mod agent;
 mod alert;
 mod tray;
+mod updater;
 mod window;
 
 use agent::Agent;
@@ -21,6 +22,7 @@ fn main() {
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 // Without a running agent there is nothing to keep in the tray.
@@ -39,6 +41,7 @@ fn main() {
             tray::add(app.handle())?;
             #[cfg(windows)]
             alert::register(app.handle())?;
+            updater::check_on_start(app.handle());
 
             // Windows scans Node before its first start, which would freeze the loading screen.
             let app = app.handle().clone();
@@ -57,9 +60,7 @@ fn main() {
         .expect("DCC couldn't start")
         .run(|app, event| {
             if let RunEvent::Exit = event {
-                if let Some(agent) = app.try_state::<Agent>() {
-                    agent.stop();
-                }
+                agent::stop(app);
             }
         });
 }

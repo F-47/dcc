@@ -37,6 +37,12 @@ pub fn running_terminals() -> usize {
     RUNNING_TERMINALS.load(Ordering::Relaxed)
 }
 
+pub fn stop(app: &AppHandle) {
+    if let Some(agent) = app.try_state::<Agent>() {
+        agent.stop();
+    }
+}
+
 pub struct Agent {
     child: Mutex<Child>,
     stdin: Mutex<Option<ChildStdin>>,
@@ -105,7 +111,7 @@ impl Agent {
     }
 
     /// Without "quit", closing its input stops the agent and its dev servers but keeps terminals open.
-    pub fn stop(&self) {
+    fn stop(&self) {
         IS_STOPPING.store(true, Ordering::Relaxed);
         if let Some(mut stdin) = self.stdin.lock().unwrap().take() {
             let _ = stdin.write_all(b"\"quit\"\n");

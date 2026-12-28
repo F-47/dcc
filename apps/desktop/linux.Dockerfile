@@ -20,12 +20,14 @@ RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
 RUN --mount=type=cache,target=/pnpm-store pnpm install --frozen-lockfile --store-dir /pnpm-store
 RUN pnpm -C apps/agent exec prisma generate
 ARG VERSION=0.0.0
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
+ARG SIGNED=false
+RUN --mount=type=secret,id=signing-key,env=TAURI_SIGNING_PRIVATE_KEY \
+  --mount=type=cache,target=/usr/local/cargo/registry \
   --mount=type=cache,target=/dcc/apps/desktop/src-tauri/target \
   rm -rf apps/desktop/src-tauri/target/release/bundle \
-  && pnpm -C apps/desktop build --config "{\"version\":\"$VERSION\"}" \
+  && pnpm -C apps/desktop build --config "{\"version\":\"$VERSION\",\"bundle\":{\"createUpdaterArtifacts\":$SIGNED}}" \
   && mkdir /installers \
-  && cp apps/desktop/src-tauri/target/release/bundle/*/*.deb apps/desktop/src-tauri/target/release/bundle/*/*.rpm apps/desktop/src-tauri/target/release/bundle/*/*.AppImage /installers
+  && cp $(find apps/desktop/src-tauri/target/release/bundle -maxdepth 2 -type f -regex '.*\.\(deb\|rpm\|AppImage\)\(\.sig\)?') /installers
 
 FROM scratch
 COPY --from=build /installers /
