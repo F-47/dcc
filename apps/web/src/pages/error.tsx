@@ -11,7 +11,7 @@ function RouteError() {
     : "An unexpected error occurred. Please try again.";
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-6">
+    <main data-tauri-drag-region className="flex min-h-screen items-center justify-center px-6">
       <div className="w-full max-w-md text-center">
         <div className="bg-muted mx-auto mb-6 flex size-16 items-center justify-center rounded-2xl">
           <AlertTriangle className="text-muted-foreground size-8" />

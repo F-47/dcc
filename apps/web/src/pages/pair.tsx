@@ -33,7 +33,7 @@ function PairPage() {
   });
 
   return (
-    <main className="bg-background flex min-h-screen items-center justify-center px-4">
+    <main data-tauri-drag-region className="bg-background flex min-h-screen items-center justify-center px-4">
       <div className="bg-card border-border w-full max-w-md rounded-2xl border p-8 shadow-sm">
         <div className="mb-8 text-center">
           <div className="bg-primary text-primary-foreground mx-auto mb-4 flex size-14 items-center justify-center rounded-xl text-xl font-bold">

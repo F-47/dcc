@@ -8,7 +8,7 @@ type Props = {
 
 function AgentConnection({ onRetry, isRetrying }: Props) {
   return (
-    <main className="bg-background flex min-h-screen items-center justify-center px-4">
+    <main data-tauri-drag-region className="bg-background flex min-h-screen items-center justify-center px-4">
       <div className="bg-card border-border w-full max-w-md rounded-2xl border p-8 text-center">
         <div className="bg-warning/10 mx-auto mb-6 flex size-14 items-center justify-center rounded-xl">
           <Unplug className="text-warning size-7" aria-hidden />

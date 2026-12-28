@@ -13,7 +13,10 @@ type Props = {
 
 function QueryErrorState(props: Props) {
   return (
-    <main className="relative flex h-[calc(100dvh-var(--status-bar-height))] items-center justify-center overflow-hidden px-6 py-12">
+    <main
+      data-tauri-drag-region
+      className="relative flex h-[calc(100dvh-var(--status-bar-height))] items-center justify-center overflow-hidden px-6 py-12"
+    >
       <div className="from-destructive/5 via-background to-background absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))]" />
       <div className="w-full max-w-lg text-center">
         <div className="bg-card mx-auto mb-8 flex size-16 items-center justify-center rounded-2xl border shadow-sm">

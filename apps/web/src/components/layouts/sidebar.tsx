@@ -11,7 +11,7 @@ type Props = {
 
 function SidebarLogo() {
   return (
-    <div className="border-border flex h-14 shrink-0 items-center border-b px-5">
+    <div data-tauri-drag-region="deep" className="border-border flex h-14 shrink-0 items-center border-b px-5">
       <Link to="/" className="text-foreground flex items-center gap-2 font-semibold">
         <img src="/favicon.svg" alt="" className="size-6" />
         DCC

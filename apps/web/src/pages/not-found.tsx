@@ -4,7 +4,10 @@ import { Button } from "@/components/ui/button";
 
 function NotFound() {
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-6">
+    <main
+      data-tauri-drag-region
+      className="relative flex min-h-screen items-center justify-center overflow-hidden px-6"
+    >
       <div className="from-muted/60 via-background to-background absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))]" />
 
       <div className="w-full max-w-lg text-center">
