@@ -1,5 +1,4 @@
 import {
-  AGENT_SOCKET_PATH,
   DEV_SERVER_LOG_EVENTS,
   subscribeDevServerLogsSchema,
   type TSubscribeDevServerLogsReply,
@@ -9,37 +8,25 @@ import {
   ConnectedSocket,
   MessageBody,
   SubscribeMessage,
-  WebSocketGateway,
   type OnGatewayInit,
 } from '@nestjs/websockets';
 import type { Subscription } from 'rxjs';
 import type { Server, Socket } from 'socket.io';
-import { AuthService } from '../auth/auth.service.js';
-import { requireSocketSession } from '../auth/socket-auth.js';
+import { AgentGateway } from '../common/decorators/agent-gateway.decorator.js';
 import { DevServersService } from './dev-servers.service.js';
 
 function logsRoom(serverId: string): string {
   return `dev-server-logs:${serverId}`;
 }
 
-@WebSocketGateway({
-  path: AGENT_SOCKET_PATH,
-  transports: ['websocket'],
-  serveClient: false,
-  maxHttpBufferSize: 10_000,
-})
+@AgentGateway()
 export class DevServersGateway implements OnGatewayInit, OnModuleDestroy {
   private readonly logger = new Logger(DevServersGateway.name);
   private logsSubscription?: Subscription;
 
-  constructor(
-    private readonly authService: AuthService,
-    private readonly devServersService: DevServersService,
-  ) {}
+  constructor(private readonly devServersService: DevServersService) {}
 
   afterInit(server: Server): void {
-    requireSocketSession(server, this.authService);
-
     this.logsSubscription = this.devServersService.logsAppended$.subscribe(
       (event) => {
         server

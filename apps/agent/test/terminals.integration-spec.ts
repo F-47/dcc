@@ -305,6 +305,34 @@ describe('Terminal sessions (integration)', () => {
     ).resolves.toEqual({ ok: false, message: 'This terminal is closed.' });
   }, 15000);
 
+  it('disconnects the open sockets of a session that signs out, and no others', async () => {
+    const { app } = testApp!;
+    const otherToken = 'other-terminal-token';
+    await app.get(PrismaService).agentSession.create({
+      data: {
+        tokenHash: createHash('sha256').update(otherToken).digest('hex'),
+        expiresAt: new Date(Date.now() + 60_000),
+      },
+    });
+    const signedOut = await connectSocket(token);
+    socket = await connectSocket(otherToken);
+    const disconnected = new Promise<string>((resolve) =>
+      signedOut.once('disconnect', resolve),
+    );
+
+    await request(app.getHttpServer())
+      .post('/api/auth/logout')
+      .set(authorization)
+      .expect(200);
+
+    expect(await disconnected).toBe('io server disconnect');
+    await expect(
+      socket
+        .timeout(5000)
+        .emitWithAck(TERMINAL_EVENTS.attach, { sessionId: randomUUID() }),
+    ).resolves.toMatchObject({ ok: false });
+  }, 15000);
+
   it('rejects terminal access without a valid session', async () => {
     const { app } = testApp!;
     const expired = 'expired-terminal-token';

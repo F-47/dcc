@@ -2,16 +2,14 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   TERMINAL_EVENTS,
   TERMINAL_INPUT_MAX,
-  type TTerminalAttach,
   type TTerminalAttachReply,
   type TTerminalExit,
   type TTerminalOutput,
 } from "@dcc/shared";
-import { createAgentSocket } from "../api/socket";
+import { openAgentStream } from "../api/agent-stream";
+import type { createAgentSocket } from "../api/socket";
 
-const ATTACH_TIMEOUT_MS = 5_000;
-
-export type TTerminalConnection = "connecting" | "live" | "reconnecting" | "exited" | "closed";
+type TTerminalConnection = "connecting" | "live" | "reconnecting" | "exited" | "closed";
 
 type TStreamHandlers = {
   onReset: (output: string) => void;
@@ -28,36 +26,22 @@ export function useTerminalStream(sessionId: string, handlers: TStreamHandlers) 
   const onExit = useEffectEvent((exitCode: number) => handlers.onExit(exitCode));
 
   useEffect(() => {
-    const socket = createAgentSocket();
-    socketRef.current = socket;
-    let isDisposed = false;
-
-    const close = (message: string) => {
-      setConnection("closed");
-      setError(message);
-      socket.disconnect();
-    };
-
-    const attach = async () => {
-      const payload: TTerminalAttach = { sessionId };
-
-      try {
-        const reply: TTerminalAttachReply = await socket
-          .timeout(ATTACH_TIMEOUT_MS)
-          .emitWithAck(TERMINAL_EVENTS.attach, payload);
-
-        if (isDisposed) return;
-        if (!reply.ok) return close(reply.message);
-
+    const { socket, dispose } = openAgentStream<TTerminalAttachReply>({
+      event: TERMINAL_EVENTS.attach,
+      payload: { sessionId },
+      timeoutMessage: "The agent didn't answer in time.",
+      onReady: (reply) => {
         onReset(reply.output);
         setConnection(reply.session.isRunning ? "live" : "exited");
         setError(null);
-      } catch {
-        if (!isDisposed && socket.connected) close("The agent didn't answer in time.");
-      }
-    };
-
-    socket.on("connect", () => void attach());
+      },
+      onReconnecting: () => setConnection("reconnecting"),
+      onClosed: (message) => {
+        setConnection("closed");
+        if (message) setError(message);
+      },
+    });
+    socketRef.current = socket;
 
     socket.on(TERMINAL_EVENTS.output, (event: TTerminalOutput) => {
       if (event.sessionId === sessionId) onOutput(event.data);
@@ -69,19 +53,9 @@ export function useTerminalStream(sessionId: string, handlers: TStreamHandlers) 
       onExit(event.exitCode);
     });
 
-    socket.on("connect_error", (connectError) => {
-      if (socket.active) setConnection("reconnecting");
-      else close(connectError.message);
-    });
-
-    socket.on("disconnect", () => {
-      if (socket.active) setConnection("reconnecting");
-    });
-
     return () => {
-      isDisposed = true;
       socketRef.current = null;
-      socket.disconnect();
+      dispose();
       setConnection("connecting");
       setError(null);
     };

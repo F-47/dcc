@@ -30,7 +30,7 @@ All routes start with `/api`.
 5. `TransformInterceptor` wraps the result as `{ data, statusCode, message }`. File streams are sent as they are.
 6. `ApiExceptionsFilter` returns errors in the same shape, with `data: null`. A Prisma unique conflict becomes 409 and a missing record 404. Unexpected errors are logged and return a generic 500.
 
-Sockets skip this path: `LocalSocketAdapter` checks their host and origin, and `requireSocketSession` checks the token once, when they connect.
+Sockets skip this path: `LocalSocketAdapter` checks their host and origin, and `SocketSessionGateway` checks the token once, when they connect. Signing out closes the open sockets of that session, and so does its expiry, within a minute. Declare a gateway with `@AgentGateway()`, so it shares the server these checks run on.
 
 ## Modules
 
