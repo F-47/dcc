@@ -1,6 +1,6 @@
 use std::path::Path;
 use std::sync::{Once, OnceLock};
-use tauri::webview::{Color, NewWindowResponse, PageLoadEvent};
+use tauri::webview::{Color, NewWindowResponse, PageLoadEvent, ScrollBarStyle};
 use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
@@ -26,7 +26,11 @@ pub fn open(app: &AppHandle) -> tauri::Result<()> {
     WebviewWindowBuilder::new(app, LABEL, WebviewUrl::default())
         .title("DCC")
         .inner_size(1280.0, 800.0)
-        .min_inner_size(480.0, 400.0)
+        .min_inner_size(640.0, 400.0)
+        .decorations(false)
+        .initialization_script(include_str!("window-controls.js"))
+        // A normal scrollbar would push the window buttons out of the corner.
+        .scroll_bar_style(ScrollBarStyle::FluentOverlay)
         .background_color(BACKGROUND)
         // Shown once the loading screen is drawn, so nobody sees an empty window.
         .visible(false)
