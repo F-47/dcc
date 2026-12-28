@@ -1,0 +1,22 @@
+export const CUSTOMIZE_IDEAS = [
+  {
+    label: "Focus mode",
+    request:
+      "Make a focus mode: calm dark blue colors, only Projects, Dev Servers and AI in the main sidebar, and an almost empty bottom bar with just my command buttons and the theme switch.",
+  },
+  {
+    label: "Retro terminal",
+    request:
+      "Make DCC look like an old green terminal: near-black background, green text and borders, square corners. Give the light theme a matching paper-and-ink look. Keep all text easy to read.",
+  },
+  {
+    label: "Git toolbar",
+    request:
+      "Turn the bottom bar into a Git toolbar with buttons for status, pull, push, the last 15 commits as a graph, and a summary of my uncommitted changes. Put Git first in the project sidebar.",
+  },
+  {
+    label: "Match my project",
+    request:
+      "Ask me for a project folder, read its package.json, and add buttons for the scripts I would use every day, such as dev, test, lint and build. Use the right package manager and a fitting icon for each one.",
+  },
+] as const;

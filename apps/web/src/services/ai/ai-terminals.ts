@@ -5,6 +5,7 @@ import {
   type TAiChoice,
   type TAiToolId,
   type TAlertHooks,
+  type TChangeUiWithAi,
   type TGiveTodosToAi,
   type TShellId,
   type TStartableTool,
@@ -128,6 +129,21 @@ export function useGiveTodosToAi(projectId: string) {
 
   return useMutation({
     mutationFn: (data: TGiveTodosToAi) => giveTodosToAi(projectId, data),
+    onMutate: askNotificationPermission,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: terminalKeys.sessions }),
+  });
+}
+
+async function changeUiWithAi(data: TChangeUiWithAi) {
+  const response = await api.post<TApiEnvelope<TTerminalSession>>("/ui-config/change-with-ai", data);
+  return response.data.data;
+}
+
+export function useChangeUiWithAi() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: changeUiWithAi,
     onMutate: askNotificationPermission,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: terminalKeys.sessions }),
   });

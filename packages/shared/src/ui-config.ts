@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { aiChoiceSchema } from "./ai/defaults.js";
 import { uiCommandsSchema } from "./ui-commands.js";
 
 export const UI_CONFIG_EVENT = "ui-config:state";
@@ -90,5 +91,11 @@ export const uiConfigSchema = z.strictObject({
 });
 
 export type TUiConfig = z.infer<typeof uiConfigSchema>;
+
+export const changeUiWithAiSchema = aiChoiceSchema.extend({
+  request: z.string().trim().max(2000, "Keep it under 2000 characters"),
+});
+
+export type TChangeUiWithAi = z.infer<typeof changeUiWithAiSchema>;
 
 export type TUiConfigState = { config: TUiConfig; error: string | null; folder: string };

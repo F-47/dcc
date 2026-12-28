@@ -39,7 +39,7 @@ function AiDefaultsSection() {
   return (
     <section className="bg-card space-y-4 rounded-xl border p-5">
       <div className="space-y-1">
-        <h2 className="font-semibold">Default AI tool</h2>
+        <h3 className="font-semibold">Default AI tool</h3>
         <p className="text-muted-foreground text-sm">
           The tool and model DCC uses everywhere. Changes are saved right away.
         </p>

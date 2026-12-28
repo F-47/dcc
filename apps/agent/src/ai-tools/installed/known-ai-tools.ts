@@ -25,6 +25,14 @@ export function same(command: string): TToolCommand {
   return { shown: command, run: command };
 }
 
+// Claude Code asks the user to trust every folder given with --add-dir. This only lets it read there.
+function claudeReadRule(folder: string): string {
+  const path = folder
+    .replaceAll('\\', '/')
+    .replace(/^([a-z]):/i, (_, drive: string) => `/${drive.toLowerCase()}`);
+  return `Read(/${path}/**)`;
+}
+
 export const KNOWN_AI_TOOLS: TKnownAiTool[] = [
   {
     id: 'claude-code',
@@ -32,7 +40,7 @@ export const KNOWN_AI_TOOLS: TKnownAiTool[] = [
     command: 'claude',
     docsUrl: 'https://code.claude.com/docs',
     promptArgs: ({ prompt, folder, model }) => [
-      `--add-dir=${folder}`,
+      `--allowedTools=${claudeReadRule(folder)}`,
       ...modelArgs(model),
       prompt,
     ],
