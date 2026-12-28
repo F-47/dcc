@@ -74,6 +74,9 @@ describe('Project browser journey', () => {
         : {}),
     });
     page = await browser.newPage({ baseURL: `http://127.0.0.1:${webPort}` });
+    await page.addInitScript(() =>
+      localStorage.setItem('dcc.welcome_seen', 'yes'),
+    );
   });
 
   afterEach(async () => {
