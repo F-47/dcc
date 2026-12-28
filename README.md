@@ -15,7 +15,7 @@ dcc runs entirely on the developer's own machine: a React web app talks to a loc
 - **Workflows:** start several servers and commands together, in order or in parallel.
 - **Terminals:** run AI tools and shells inside dcc, with alerts when a tool finishes or needs input.
 - **AI tools:** skills, subagents, workflows, memory, MCP servers, permissions and token usage. Claude Code, Codex, OpenCode and Antigravity are supported, but not every feature covers every tool.
-- **Your own look:** change colors, the sidebars and the status bar in `~/.dcc/ui/ui.json`, by hand or by asking an AI tool to read the `AGENTS.md` next to it. Changes show right away.
+- **Your own look:** change colors, the sidebars and the status bar, or add your own command buttons, in `~/.dcc/ui/ui.json`, by hand or by asking an AI tool to read the `AGENTS.md` next to it. Changes show right away.
 - **Docker:** view a project's Compose services, their status and port conflicts. dcc doesn't start or stop containers.
 - **Code viewer, bookmarks, todos and stats.**
 
@@ -135,6 +135,7 @@ The agent can run commands with the user's own permissions, so access to it is r
 - Every route needs a session token from pairing, except pairing and the sign-in link, the health check and terminal alerts, which use their own tokens.
 - Session tokens last 30 days in development and until the agent stops in the built app. The database stores only their hash.
 - The sign-in link's secret is passed through a private file in `~/.dcc`, or a pipe in the desktop app, never on a command line or in a request's address. The desktop app creates no pairing code, because its log is a file.
+- Command buttons from `ui.json` run only after the user approves the exact name, command and folder. Approvals are kept in the database, not in that file.
 - The desktop window loads only dcc's own pages. They can move, resize and close the window through Tauri, and nothing else. Other links open in the browser.
 
 ## Documentation

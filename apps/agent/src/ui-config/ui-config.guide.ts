@@ -3,12 +3,14 @@ import {
   PROJECT_PAGES,
   STATUS_BAR_ITEMS,
   UI_COLORS,
+  UI_COMMAND_ICONS,
+  UI_COMMANDS_MAX,
 } from '@dcc/shared';
 
 const list = (values: readonly string[]) =>
   values.map((value) => `\`${value}\``).join(', ');
 
-export const UI_GUIDE = `# Changing how DCC looks
+export const UI_GUIDE = `# Changing DCC
 
 DCC reads \`ui.json\` in this folder and applies it as soon as it is saved. Nothing needs a rebuild or a restart.
 
@@ -27,11 +29,26 @@ DCC reads \`ui.json\` in this folder and applies it as soon as it is saved. Noth
 | \`sidebar.hidden\` | Pages to hide from the main sidebar. \`settings\` can't be hidden. |
 | \`projectSidebar.order\`, \`projectSidebar.hidden\` | The same for the sidebar inside a project. |
 | \`statusBar.left\`, \`statusBar.right\` | Items on each side of the bottom bar. If you set one side, set both: an item in neither list is hidden. |
+| \`commands\` | Buttons that run a command. See below. |
 
 - Colors: ${list(UI_COLORS)}
 - Main sidebar pages: ${list(HOME_PAGES)}
 - Project sidebar pages: ${list(PROJECT_PAGES)}
 - Status bar items: ${list(STATUS_BAR_ITEMS)}
+
+## Command buttons
+
+Each entry of \`commands\` adds a button to the status bar, up to ${UI_COMMANDS_MAX}. The command runs in a DCC terminal.
+
+- \`id\`: lowercase letters, digits and dashes. Each command needs its own.
+- \`label\`: the button's name, up to 24 characters.
+- \`run\`: the command, on one line. It runs in Command Prompt on Windows and Bash on Linux.
+- \`folder\`, optional: where to run it, as \`~\`, \`~/tools\` or a full path. With a folder, the button shows on every page and always runs there. Without one, it shows only inside a project and runs in that project's folder.
+- \`icon\`, optional: ${list(UI_COMMAND_ICONS)}
+
+If \`statusBar\` is set, add \`commands\` to one of its sides, or the buttons stay hidden.
+
+Add only commands the user asked for. DCC shows the user the exact commands of all new buttons and asks once before the first run, and again when a button's name, command or folder changes. Tell the user what each command does, and never put passwords or keys in one: this file is plain text.
 
 ## Choosing colors
 
@@ -51,7 +68,8 @@ DCC reads \`ui.json\` in this folder and applies it as soon as it is saved. Noth
     "light": { "primary": "#0f766e", "primary-foreground": "#ffffff", "ring": "#0f766e" }
   },
   "sidebar": { "order": ["projects", "dev-servers"], "hidden": ["ssh"] },
-  "statusBar": { "left": ["agent", "git-account"], "right": ["editor"] }
+  "statusBar": { "left": ["agent", "git-account"], "right": ["commands", "editor"] },
+  "commands": [{ "id": "run-tests", "label": "Run tests", "icon": "flask", "run": "pnpm test" }]
 }
 \`\`\`
 `;

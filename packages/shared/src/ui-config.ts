@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { uiCommandsSchema } from "./ui-commands.js";
 
 export const UI_CONFIG_EVENT = "ui-config:state";
 
@@ -52,7 +53,7 @@ export const PROJECT_PAGES = [
   "environment",
 ] as const;
 
-export const STATUS_BAR_ITEMS = ["agent", "git-account", "editor", "theme"] as const;
+export const STATUS_BAR_ITEMS = ["agent", "git-account", "commands", "editor", "theme"] as const;
 
 export type THomePage = (typeof HOME_PAGES)[number];
 export type TProjectPage = (typeof PROJECT_PAGES)[number];
@@ -85,6 +86,7 @@ export const uiConfigSchema = z.strictObject({
     })
     .optional(),
   statusBar: z.strictObject({ left: statusBarSideSchema.optional(), right: statusBarSideSchema.optional() }).optional(),
+  commands: uiCommandsSchema.optional(),
 });
 
 export type TUiConfig = z.infer<typeof uiConfigSchema>;
