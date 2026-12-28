@@ -7,6 +7,7 @@ import {
 import { createHash } from 'node:crypto';
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isNetworkLinkInProject } from '../../common/network-links.js';
 import { splitFrontMatter, textOrNull } from '../config-files/front-matter.js';
 import { isWorkflowFile } from '../workflows/workflow-file.js';
 import type { TSkillFolder } from './skill-folders.js';
@@ -50,6 +51,8 @@ type TSkillEntry = {
 };
 
 async function listSkillEntries(folder: TSkillFolder): Promise<TSkillEntry[]> {
+  if (await isNetworkLinkInProject(folder.path, folder.projectPath)) return [];
+
   const names = await listFolder(folder.path);
   const entries: TSkillEntry[] = [];
 
@@ -62,6 +65,8 @@ async function listSkillEntries(folder: TSkillFolder): Promise<TSkillEntry[]> {
       entries.push(...(await listSyncedEntries(location)));
       continue;
     }
+
+    if (await isNetworkLinkInProject(location, folder.projectPath)) continue;
 
     const realPath = await realpath(location).catch(() => null);
     if (realPath) entries.push({ location, realPath, synced: false });
@@ -93,6 +98,8 @@ async function readSkill(
   scope: TSkillScope,
 ): Promise<TSkill | null> {
   const file = join(entry.realPath, SKILL_FILE);
+  if (await isNetworkLinkInProject(file, folder.projectPath)) return null;
+
   const info = await stat(file).catch(() => null);
 
   if (!info?.isFile()) return null;

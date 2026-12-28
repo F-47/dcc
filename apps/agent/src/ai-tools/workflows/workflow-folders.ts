@@ -7,6 +7,7 @@ export type TWorkflowFolder = {
   tool: TAiWorkflowTool;
   path: string;
   layout: 'skill-folder' | 'command-file';
+  projectPath?: string;
 };
 
 export function workflowFolders(projectPath?: string): TWorkflowFolder[] {
@@ -46,7 +47,7 @@ export function workflowFolders(projectPath?: string): TWorkflowFolder[] {
       path: join(projectPath, '.agents', 'skills'),
       layout: 'skill-folder',
     },
-  ];
+  ].map((folder) => ({ ...folder, projectPath }) as TWorkflowFolder);
 }
 
 export function workflowFilePath(

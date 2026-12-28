@@ -40,7 +40,7 @@ function GitAccountsPage() {
           icon={CircleUser}
           category="Version control"
           title="Git accounts"
-          description="Accounts found on this device or added by you. Choose one per project from the project's header."
+          description="Accounts found on this device or added by you. Choose one per project from the bar at the bottom."
         />
 
         <Button onClick={() => setIsAddOpen(true)}>

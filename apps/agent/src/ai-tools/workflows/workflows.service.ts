@@ -16,6 +16,7 @@ import {
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { nullIfMissing } from '../../common/file-checks.js';
+import { isNetworkLinkInProject } from '../../common/network-links.js';
 import {
   ensureInsideRepository,
   resolveRepositoryFile,
@@ -162,6 +163,8 @@ export class WorkflowsService {
 }
 
 async function readFolder(folder: TWorkflowFolder): Promise<TAiWorkflow[]> {
+  if (await isNetworkLinkInProject(folder.path, folder.projectPath)) return [];
+
   const entries = (await readdir(folder.path).catch(nullIfMissing)) ?? [];
   const names =
     folder.layout === 'skill-folder'
@@ -181,6 +184,8 @@ async function readWorkflow(
   name: string,
 ): Promise<TAiWorkflow | null> {
   const path = workflowFilePath(folder, name);
+  if (await isNetworkLinkInProject(path, folder.projectPath)) return null;
+
   const content = await readFile(path, 'utf8').catch(nullIfMissing);
   const parsed = content === null ? null : parseWorkflow(content);
   if (!parsed) return null;

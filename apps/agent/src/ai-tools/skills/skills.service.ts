@@ -17,6 +17,7 @@ import {
 } from '@nestjs/common';
 import { readFile, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { leadsToNetwork } from '../../common/network-links.js';
 import { openPath } from '../../common/open-path.js';
 import { ensureInsideRepository } from '../../common/repository-file.js';
 import { ProjectsService } from '../../projects/projects.service.js';
@@ -155,7 +156,10 @@ export class SkillsService {
     const projectPath = await this.projectPath(projectId);
     const present = await Promise.all(
       INSTRUCTION_FILES.map(async (name) => {
-        const info = await stat(join(projectPath, name)).catch(() => null);
+        const file = join(projectPath, name);
+        if (await leadsToNetwork(file, projectPath)) return [];
+
+        const info = await stat(file).catch(() => null);
         return info?.isFile() ? [name] : [];
       }),
     );

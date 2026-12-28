@@ -7,6 +7,7 @@ export type TSkillFolder = {
   path: string;
   tools: TAiToolId[];
   hasSyncedSkills?: boolean;
+  projectPath?: string;
 };
 
 export function globalSkillFolders(): TSkillFolder[] {
@@ -38,7 +39,7 @@ export function projectSkillFolders(projectPath: string): TSkillFolder[] {
       path: join(projectPath, '.agents', 'skills'),
       tools: ['opencode', 'codex', 'antigravity'],
     },
-  ];
+  ].map((folder) => ({ ...folder, projectPath }) as TSkillFolder);
 }
 
 export const INSTRUCTION_FILES = ['CLAUDE.md', 'AGENTS.md'];

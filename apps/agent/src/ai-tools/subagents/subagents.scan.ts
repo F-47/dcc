@@ -8,6 +8,7 @@ import type {
 import { createHash } from 'node:crypto';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
+import { isNetworkLinkInProject } from '../../common/network-links.js';
 import type { TSubagentFolder } from './subagent-folders.js';
 import { readSubagentContent, type TSubagentContent } from './subagent-file.js';
 
@@ -77,6 +78,8 @@ function subagentId(scope: TSkillScope, key: string): string {
 async function listFolderSubagents(
   folder: TSubagentFolder,
 ): Promise<TFoundSubagent[]> {
+  if (await isNetworkLinkInProject(folder.path, folder.projectPath)) return [];
+
   const entries = await readdir(folder.path, { withFileTypes: true }).catch(
     () => [],
   );
@@ -92,6 +95,8 @@ async function listFolderSubagents(
 
   const agents = await Promise.all(
     paths.map(async (path) => {
+      if (await isNetworkLinkInProject(path, folder.projectPath)) return null;
+
       const content = await readSubagentPath(path, folder.tool);
       return (
         content && {

@@ -46,6 +46,7 @@ function DialogContent({
   return (
     <DialogPortal>
       <DialogOverlay />
+      <div data-tauri-drag-region aria-hidden className="fixed inset-x-0 top-0 z-50 h-(--window-drag-height)" />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(

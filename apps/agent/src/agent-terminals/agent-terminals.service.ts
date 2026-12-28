@@ -23,7 +23,7 @@ import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import type { Socket } from 'node:net';
 import { homedir } from 'node:os';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { firstValueFrom, Subject } from 'rxjs';
 import { findCommand } from '../ai-tools/installed/installed-ai-tools.js';
 import { KNOWN_AI_TOOLS } from '../ai-tools/installed/known-ai-tools.js';
@@ -52,7 +52,7 @@ type TTerminalLaunch = Omit<TTerminalStart, 'tool'> & {
 };
 type TTerminalPlace = Pick<
   TTerminalSession,
-  'projectId' | 'projectName' | 'serverId' | 'serverName'
+  'projectId' | 'projectName' | 'serverId' | 'serverName' | 'folderName'
 >;
 
 @Injectable()
@@ -157,10 +157,13 @@ export class AgentTerminalsService implements OnModuleInit, OnModuleDestroy {
     cwd: string,
     project: Pick<TTerminalSession, 'projectId' | 'projectName'>,
   ): Promise<TTerminalSession> {
+    const isOtherFolder = project.projectId === null && cwd !== homedir();
     const session = await this.open(
       terminalStartSchema.parse({ tool: COMMAND_SHELL }),
       cwd,
-      project,
+      isOtherFolder
+        ? { ...project, folderName: basename(cwd) || cwd }
+        : project,
     );
     this.write(session.id, `${command}\r`);
     return session;
