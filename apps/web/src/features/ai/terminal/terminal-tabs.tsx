@@ -7,12 +7,13 @@ import TerminalToolIcon from "./terminal-tool-icon";
 
 type Props = {
   sessions: TTerminalSession[];
+  shownIds: string[];
   selectedId: string | undefined;
   onSelect: (sessionId: string) => void;
   onClose: (session: TTerminalSession) => void;
 };
 
-function TerminalTabs({ sessions, selectedId, onSelect, onClose }: Props) {
+function TerminalTabs({ sessions, shownIds, selectedId, onSelect, onClose }: Props) {
   return (
     <div role="tablist" className="flex gap-1">
       {sessions.map((session) => {
@@ -23,7 +24,8 @@ function TerminalTabs({ sessions, selectedId, onSelect, onClose }: Props) {
             key={session.id}
             className={cn(
               "flex shrink-0 items-center rounded-md border border-transparent text-sm",
-              isSelected && "border-border bg-muted",
+              shownIds.includes(session.id) && "border-border",
+              isSelected && "bg-muted",
               !session.isRunning && "text-muted-foreground",
             )}
           >
