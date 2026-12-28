@@ -1,7 +1,8 @@
-import { Boxes, FolderGit2, Hammer, Languages, Layers, Package, RefreshCw } from "lucide-react";
+import { Boxes, FolderGit2, Hammer, Languages, Layers, Package } from "lucide-react";
 import { useParams } from "react-router";
 import OverviewCard from "@/components/overview-card";
 import PageIntro from "@/components/page-intro";
+import RefreshButton from "@/components/refresh-button";
 import StackBadges from "@/components/stack-badges";
 import EmptyState from "@/components/states/empty-state";
 import QueryFallback from "@/components/states/query-fallback";
@@ -53,15 +54,7 @@ function ProjectPage() {
           {metadata?.lastScannedAt && (
             <span className="text-muted-foreground text-xs">Scanned {formatDate(metadata.lastScannedAt)}</span>
           )}
-          <button
-            type="button"
-            onClick={handleScan}
-            disabled={scanMutation.isPending}
-            className="border-border text-muted-foreground hover:text-foreground inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-sm transition-colors disabled:opacity-50"
-          >
-            <RefreshCw className={`size-4 ${scanMutation.isPending ? "animate-spin" : ""}`} />
-            {scanMutation.isPending ? "Scanning..." : "Scan again"}
-          </button>
+          <RefreshButton label="Scan again" isRefreshing={scanMutation.isPending} onRefresh={handleScan} />
         </div>
       </div>
 

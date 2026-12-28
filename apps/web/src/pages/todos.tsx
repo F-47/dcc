@@ -10,7 +10,6 @@ import {
   ListTodo,
   Pencil,
   Plus,
-  RefreshCw,
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
@@ -19,6 +18,7 @@ import type { TGetTodo } from "@dcc/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import OverviewCard from "@/components/overview-card";
 import PageIntro from "@/components/page-intro";
+import RefreshButton from "@/components/refresh-button";
 import EmptyState from "@/components/states/empty-state";
 import QueryFallback from "@/components/states/query-fallback";
 import SectionError from "@/components/states/section-error";
@@ -190,15 +190,13 @@ function TodosPage() {
         />
 
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            disabled={!issueTarget?.repository || syncQuery.isFetching}
+          <RefreshButton
+            label="Sync issues"
             title={issueTarget?.reason ?? undefined}
-            onClick={() => void handleSync()}
-          >
-            <RefreshCw className={`size-4 ${syncQuery.isFetching ? "animate-spin" : ""}`} />
-            {syncQuery.isFetching ? "Syncing..." : "Sync issues"}
-          </Button>
+            disabled={!issueTarget?.repository}
+            isRefreshing={syncQuery.isFetching}
+            onRefresh={() => void handleSync()}
+          />
 
           <Button
             variant="outline"

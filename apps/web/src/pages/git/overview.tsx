@@ -1,7 +1,8 @@
-import { FolderGit, FolderGit2, GitBranch, GitCommit, RefreshCw } from "lucide-react";
+import { FolderGit, FolderGit2, GitBranch, GitCommit } from "lucide-react";
 import { Link, useParams } from "react-router";
 import OverviewCard from "@/components/overview-card";
 import PageIntro from "@/components/page-intro";
+import RefreshButton from "@/components/refresh-button";
 import EmptyState from "@/components/states/empty-state";
 import QueryErrorState from "@/components/states/query-error-state";
 import QueryFallback from "@/components/states/query-fallback";
@@ -67,10 +68,7 @@ function GitPage() {
           title="Git overview"
           description="Monitor your repository status, review uncommitted changes, and track recent commits."
         />
-        <Button variant="outline" onClick={() => refetchGit()} disabled={isGitFetching}>
-          <RefreshCw className={`size-4 ${isGitFetching ? "animate-spin" : ""}`} />
-          Refresh Git
-        </Button>
+        <RefreshButton isRefreshing={isGitFetching} onRefresh={() => refetchGit()} />
       </div>
 
       <section className="space-y-4">

@@ -1,7 +1,7 @@
-import { RefreshCw, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import type { TSkill } from "@dcc/shared";
 import PageIntro from "@/components/page-intro";
-import { Button } from "@/components/ui/button";
+import RefreshButton from "@/components/refresh-button";
 import { toast } from "@/components/ui/toast";
 import { useGetSkillUsage, useRefreshSkillUsage } from "@/services/ai/ai";
 import { describeApiError } from "@/services/api/axios";
@@ -50,10 +50,7 @@ function SkillsHeader({ skills, description, projectId }: Props) {
         <div className="flex shrink-0 flex-wrap gap-2">
           <SkillInstallDialog installed={skills} projectId={projectId} />
           <SkillsSyncDialog projectId={projectId} />
-          <Button variant="outline" size="sm" onClick={refresh} disabled={refreshMutation.isPending}>
-            <RefreshCw className={refreshMutation.isPending ? "size-4 animate-spin" : "size-4"} />
-            Recount usage
-          </Button>
+          <RefreshButton size="sm" label="Recount usage" isRefreshing={refreshMutation.isPending} onRefresh={refresh} />
         </div>
       )}
     </div>
