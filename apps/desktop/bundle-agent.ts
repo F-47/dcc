@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { cp, mkdir, readFile, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { basename, dirname, join, relative } from "node:path";
+import { writeThirdPartyLicenses } from "./third-party-licenses.ts";
 
 const REPOSITORY = join(import.meta.dirname, "..", "..");
 const AGENT = join(REPOSITORY, "apps", "agent");
@@ -48,6 +49,8 @@ await Promise.all([
   copyTo(join(REPOSITORY, "apps", "web", "dist"), join(OUTPUT, "apps", "web", "dist")),
   // The native modules were installed for this Node version, so it has to be the one that ships.
   copyTo(process.execPath, join(OUTPUT, basename(process.execPath))),
+  copyTo(join(REPOSITORY, "LICENSE"), join(OUTPUT, "LICENSE.txt")),
+  writeThirdPartyLicenses(join(OUTPUT, "THIRD-PARTY-LICENSES.txt")),
 ]);
 await rm(COMPILED, { recursive: true, force: true });
 
