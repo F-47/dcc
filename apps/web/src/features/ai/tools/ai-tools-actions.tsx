@@ -1,6 +1,7 @@
-import { BellRing, RefreshCw, Settings } from "lucide-react";
+import { BellRing, Settings } from "lucide-react";
 import { Link } from "react-router";
 import { AI_TOOL_NAMES } from "@dcc/shared";
+import RefreshButton from "@/components/refresh-button";
 import { Button } from "@/components/ui/button";
 import { useGetAiTools } from "@/services/ai/ai";
 import { useGetAlertHooks, useInstallAlertHooks, useIsChangingAlertHooks } from "@/services/ai/ai-terminals";
@@ -42,16 +43,12 @@ function AiToolsActions({ days, onDaysChange }: Props) {
         <Settings />
         Default AI tool
       </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label="Check for AI tools again"
-        title="Check again"
-        onClick={() => toolsQuery.refetch()}
-        disabled={toolsQuery.isFetching}
-      >
-        <RefreshCw className={toolsQuery.isFetching ? "animate-spin" : undefined} />
-      </Button>
+      <RefreshButton
+        size="sm"
+        title="Check for AI tools again"
+        isRefreshing={toolsQuery.isFetching}
+        onRefresh={() => toolsQuery.refetch()}
+      />
     </div>
   );
 }

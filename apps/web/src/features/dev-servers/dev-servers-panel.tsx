@@ -2,6 +2,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { AlertCircle, RefreshCw, Server } from "lucide-react";
 import type { ReactNode } from "react";
 import type { TDevServer } from "@dcc/shared";
+import RefreshButton from "@/components/refresh-button";
 import EmptyState from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,16 +34,12 @@ function DevServersPanel({ query, showProject, emptyDescription, emptyAction }: 
           icon={<span className="bg-muted-foreground size-2 rounded-full" />}
         />
 
-        <Button
-          variant="ghost"
+        <RefreshButton
           size="sm"
           className="ml-auto"
-          onClick={() => query.refetch()}
-          disabled={query.isFetching}
-        >
-          <RefreshCw className={`size-4 ${query.isFetching ? "animate-spin" : ""}`} />
-          Refresh
-        </Button>
+          isRefreshing={query.isFetching}
+          onRefresh={() => query.refetch()}
+        />
       </div>
 
       {query.isPending ? (

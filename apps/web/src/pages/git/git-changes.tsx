@@ -1,11 +1,11 @@
 import { cn } from "cn";
-import { CheckCircle2, FileDiff, FolderGit2, RefreshCw, Search } from "lucide-react";
+import { CheckCircle2, FileDiff, FolderGit2, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router";
 import PageIntro from "@/components/page-intro";
+import RefreshButton from "@/components/refresh-button";
 import EmptyState from "@/components/states/empty-state";
 import QueryFallback from "@/components/states/query-fallback";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import BookmarkStar from "@/features/bookmarks/bookmark-star";
 import ChangedFileRow from "@/features/git/changed-file-row";
@@ -68,10 +68,7 @@ function GitChangesPage() {
             .filter(Boolean)
             .join(" ")}
         />
-        <Button variant="outline" onClick={() => statusQuery.refetch()} disabled={statusQuery.isFetching}>
-          <RefreshCw className={`size-4 ${statusQuery.isFetching ? "animate-spin" : ""}`} />
-          Refresh
-        </Button>
+        <RefreshButton isRefreshing={statusQuery.isFetching} onRefresh={() => statusQuery.refetch()} />
       </div>
 
       {!status.isGitRepository ? (

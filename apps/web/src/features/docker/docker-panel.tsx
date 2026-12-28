@@ -1,8 +1,8 @@
-import { AlertCircle, Container, ExternalLink, RefreshCw } from "lucide-react";
+import { AlertCircle, Container, ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 import type { TDockerOverview, TDockerPort, TDockerService } from "@dcc/shared";
 import CopyTextButton from "@/components/copy-text-button";
-import { Button } from "@/components/ui/button";
+import RefreshButton from "@/components/refresh-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { describeApiError } from "@/services/api/axios";
 import { useGetDockerOverview } from "@/services/docker";
@@ -54,10 +54,7 @@ function DockerPanel({ projectId }: Props) {
           <p className="text-muted-foreground text-sm">{describeSource(docker)}</p>
         </div>
 
-        <Button variant="ghost" size="sm" onClick={() => query.refetch()} disabled={query.isFetching}>
-          <RefreshCw className={`size-4 ${query.isFetching ? "animate-spin" : ""}`} />
-          Refresh
-        </Button>
+        <RefreshButton size="sm" isRefreshing={query.isFetching} onRefresh={() => query.refetch()} />
       </div>
 
       {docker.composeFile && (

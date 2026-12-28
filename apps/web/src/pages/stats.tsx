@@ -1,8 +1,8 @@
-import { cn } from "cn";
-import { ChartColumn, FolderPlus, RefreshCw } from "lucide-react";
+import { ChartColumn, FolderPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import PageIntro from "@/components/page-intro";
+import RefreshButton from "@/components/refresh-button";
 import EmptyState from "@/components/states/empty-state";
 import SectionError from "@/components/states/section-error";
 import { Button } from "@/components/ui/button";
@@ -56,11 +56,10 @@ function StatsPage() {
                 {stats.skippedProjects > 0 && ` · ${pluralize(stats.skippedProjects, "project")} skipped`}
               </span>
             )}
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Refresh stats"
-              onClick={() =>
+            <RefreshButton
+              disabled={isPending}
+              isRefreshing={refreshMutation.isPending}
+              onRefresh={() =>
                 refreshMutation.mutate(undefined, {
                   onError: (refreshError) => {
                     toast.add({
@@ -71,10 +70,7 @@ function StatsPage() {
                   },
                 })
               }
-              disabled={refreshMutation.isPending || isPending}
-            >
-              <RefreshCw className={cn("size-4", refreshMutation.isPending && "animate-spin")} />
-            </Button>
+            />
           </div>
         )}
       </div>

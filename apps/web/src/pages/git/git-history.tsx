@@ -11,6 +11,7 @@ import {
 import { useState } from "react";
 import { useParams } from "react-router";
 import PageIntro from "@/components/page-intro";
+import RefreshButton from "@/components/refresh-button";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -57,10 +58,7 @@ function GitHistoryPage() {
           title="Git History"
           description="Browse commits and track changes across your project."
         />
-        <Button variant="outline" onClick={() => commitsQuery.refetch()} disabled={commitsQuery.isFetching}>
-          <RefreshCw className={`size-4 ${commitsQuery.isFetching ? "animate-spin" : ""}`} />
-          Refresh
-        </Button>
+        <RefreshButton isRefreshing={commitsQuery.isFetching} onRefresh={() => commitsQuery.refetch()} />
       </div>
       <div className="border-border bg-card flex flex-col gap-4 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
