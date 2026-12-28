@@ -1,5 +1,6 @@
 import { Monitor, Moon, Settings, Sun } from "lucide-react";
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 import Logout from "@/components/logout";
 import PageIntro from "@/components/page-intro";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,7 @@ import AiDefaultsSection from "@/features/ai/tools/ai-defaults-section";
 import CustomizeSection from "@/features/customize/customize-section";
 import DefaultEditorSection from "@/features/projects/default-editor-section";
 import { useTheme } from "@/hooks/use-theme";
+import { SHOW_WELCOME_LINK } from "@/hooks/use-welcome";
 
 const THEMES = [
   { value: "light", label: "Light", icon: Sun },
@@ -55,7 +57,17 @@ function SettingsPage() {
         <CustomizeSection />
       </SettingsGroup>
 
-      <SettingsGroup title="Access">
+      <SettingsGroup title="Help and access">
+        <section className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5">
+          <div className="space-y-1">
+            <h3 className="font-semibold">Welcome tour</h3>
+            <p className="text-muted-foreground text-sm">A short tour of what DCC can do, one step at a time.</p>
+          </div>
+          <Button variant="outline" nativeButton={false} render={<Link to={SHOW_WELCOME_LINK} />}>
+            Start the tour
+          </Button>
+        </section>
+
         <section className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5">
           <div className="space-y-1">
             <h3 className="font-semibold">Log out</h3>
