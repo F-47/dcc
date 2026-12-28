@@ -1,30 +1,45 @@
 import {
+  PREVIOUS_LOOK,
   uiConfigSchema,
   type TChangeUiWithAi,
   type TTerminalSession,
+  type TUiConfig,
   type TUiConfigState,
 } from '@dcc/shared';
 import {
+  ConflictException,
   Injectable,
   Logger,
+  NotFoundException,
   type OnModuleDestroy,
   type OnModuleInit,
 } from '@nestjs/common';
 import { watch, type FSWatcher } from 'node:fs';
-import { rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { BehaviorSubject } from 'rxjs';
 import { z } from 'zod';
 import { AgentTerminalsService } from '../agent-terminals/agent-terminals.service.js';
 import { readText, writeText } from '../common/text-file.js';
 import { describeUiTask, UI_GUIDE } from './ui-config.guide.js';
 import { parseUiConfig } from './ui-config.parse.js';
+import {
+  findLooks,
+  lookOf,
+  readLook,
+  removeLook,
+  toJson,
+  writeLook,
+} from './ui-looks.js';
 
 const FOLDER = join(homedir(), '.dcc', 'ui');
 const CONFIG_NAME = 'ui.json';
 const CONFIG_FILE = join(FOLDER, CONFIG_NAME);
 const ERROR_FILE = join(FOLDER, 'ui.error');
+const LOOKS_NAME = 'looks';
+const LOOKS_FOLDER = join(FOLDER, LOOKS_NAME);
+const LOOKS_ERROR_FILE = join(FOLDER, 'looks.error');
 const RELOAD_DELAY_MS = 150;
 
 @Injectable()
@@ -33,6 +48,7 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
     config: {},
     error: null,
     folder: FOLDER,
+    looks: [],
   });
 
   private readonly logger = new Logger(UiConfigService.name);
@@ -53,6 +69,39 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
+  async saveLook(name: string): Promise<void> {
+    const config = await this.readConfig();
+    if (this.findLook(name)) {
+      throw new ConflictException(`You already have a look named ${name}.`);
+    }
+
+    await writeLook(LOOKS_FOLDER, name, config);
+    await this.reload();
+  }
+
+  async applyLook(name: string | null): Promise<void> {
+    const { commands, ...config } = await this.readConfig();
+    const look = name === null ? {} : await readLook(LOOKS_FOLDER, name);
+    if (!look) throw new NotFoundException(`The look ${name} is gone.`);
+
+    const { looks } = await findLooks(LOOKS_FOLDER, config);
+    const isUnsaved =
+      Object.keys(lookOf(config)).length > 0 &&
+      !looks.some(({ isActive }) => isActive);
+    if (isUnsaved) await writeLook(LOOKS_FOLDER, PREVIOUS_LOOK, config);
+
+    await writeText(
+      CONFIG_FILE,
+      toJson({ $schema: './ui.schema.json', ...look, commands }),
+    );
+    await this.reload();
+  }
+
+  async removeLook(name: string): Promise<void> {
+    await removeLook(LOOKS_FOLDER, name);
+    await this.reload();
+  }
+
   async onModuleInit(): Promise<void> {
     try {
       await writeText(join(FOLDER, 'AGENTS.md'), UI_GUIDE);
@@ -60,11 +109,15 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
         join(FOLDER, 'ui.schema.json'),
         `${JSON.stringify(z.toJSONSchema(uiConfigSchema), null, 2)}\n`,
       );
+      await mkdir(LOOKS_FOLDER, { recursive: true });
       await createConfigFile();
       await this.reload();
 
-      this.watcher = watch(FOLDER, (_, name) => {
-        if (name === null || name === CONFIG_NAME) this.scheduleReload();
+      this.watcher = watch(FOLDER, { recursive: true }, (_, name) => {
+        const [top] = name?.split(sep) ?? [];
+        if (!top || top === CONFIG_NAME || top === LOOKS_NAME) {
+          this.scheduleReload();
+        }
       }).on('error', (error) => this.logger.warn(error));
     } catch (error) {
       this.logger.warn(`Couldn't set up ${FOLDER}: ${String(error)}`);
@@ -84,19 +137,35 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
     }, RELOAD_DELAY_MS);
   }
 
-  private async reload(): Promise<void> {
-    const { config, error } = parseUiConfig(
-      (await readText(CONFIG_FILE)) ?? '{}',
+  private findLook(name: string) {
+    return this.state$.value.looks.find(
+      (look) => look.name.toLowerCase() === name.toLowerCase(),
     );
-    this.state$.next({
-      config: config ?? this.state$.value.config,
-      error,
-      folder: FOLDER,
-    });
-
-    if (error) await writeText(ERROR_FILE, `${error}\n`);
-    else await rm(ERROR_FILE, { force: true });
   }
+
+  private async readConfig(): Promise<TUiConfig> {
+    const { config } = parseUiConfig((await readText(CONFIG_FILE)) ?? '{}');
+    if (!config) {
+      throw new ConflictException('Fix the mistake in ui.json first.');
+    }
+    return config;
+  }
+
+  private async reload(): Promise<void> {
+    const parsed = parseUiConfig((await readText(CONFIG_FILE)) ?? '{}');
+    const config = parsed.config ?? this.state$.value.config;
+    const { looks, mistakes } = await findLooks(LOOKS_FOLDER, config);
+    this.state$.next({ config, error: parsed.error, folder: FOLDER, looks });
+
+    await writeMistakes(ERROR_FILE, parsed.error ? [parsed.error] : []);
+    await writeMistakes(LOOKS_ERROR_FILE, mistakes);
+  }
+}
+
+function writeMistakes(file: string, mistakes: string[]): Promise<void> {
+  return mistakes.length > 0
+    ? writeText(file, `${mistakes.join('\n')}\n`)
+    : rm(file, { force: true });
 }
 
 async function createConfigFile(): Promise<void> {

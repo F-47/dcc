@@ -1,5 +1,7 @@
+import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { UI_CONFIG_EVENT, uiConfigSchema, type TUiConfigState } from "@dcc/shared";
+import { api } from "./api/axios";
 import { createAgentSocket } from "./api/socket";
 
 const STORAGE_KEY = "dcc.ui-config";
@@ -14,7 +16,12 @@ function readSavedConfig() {
 }
 
 export function useLiveUiConfig() {
-  const [state, setState] = useState<TUiConfigState>(() => ({ config: readSavedConfig(), error: null, folder: "" }));
+  const [state, setState] = useState<TUiConfigState>(() => ({
+    config: readSavedConfig(),
+    error: null,
+    folder: "",
+    looks: [],
+  }));
 
   useEffect(() => {
     const socket = createAgentSocket();
@@ -31,4 +38,28 @@ export function useLiveUiConfig() {
   }, []);
 
   return state;
+}
+
+async function saveLook(name: string) {
+  await api.post("/ui-config/looks", { name });
+}
+
+export function useSaveLook() {
+  return useMutation({ mutationFn: saveLook });
+}
+
+async function applyLook(name: string | null) {
+  await api.post("/ui-config/looks/apply", { name });
+}
+
+export function useApplyLook() {
+  return useMutation({ mutationFn: applyLook });
+}
+
+async function removeLook(name: string) {
+  await api.delete(`/ui-config/looks/${encodeURIComponent(name)}`);
+}
+
+export function useRemoveLook() {
+  return useMutation({ mutationFn: removeLook });
 }

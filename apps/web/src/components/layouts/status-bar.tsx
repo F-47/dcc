@@ -6,6 +6,7 @@ import OpenInEditorButton from "@/features/projects/open-in-editor-button";
 import { useUiConfig } from "@/hooks/use-ui-config";
 import AgentStatus from "./agent-status";
 import ThemeToggler from "./theme-toggler";
+import WaitingTerminals from "./waiting-terminals";
 
 const DEFAULT_LEFT: TStatusBarItem[] = ["agent", "git-account"];
 const DEFAULT_RIGHT: TStatusBarItem[] = ["commands", "editor", "theme"];
@@ -27,7 +28,10 @@ function StatusBar() {
       aria-label="Status bar"
       className="bg-sidebar text-muted-foreground @container fixed inset-x-0 bottom-0 z-40 flex h-(--status-bar-height) items-center justify-between gap-2 border-t px-2"
     >
-      <div className="flex min-w-0 items-center gap-1">{[...new Set(left)].map((item) => items[item])}</div>
+      <div className="flex min-w-0 items-center gap-1">
+        {[...new Set(left)].map((item) => items[item])}
+        <WaitingTerminals />
+      </div>
       <div className="flex shrink-0 items-center gap-1">{[...new Set(right)].map((item) => items[item])}</div>
     </footer>
   );
