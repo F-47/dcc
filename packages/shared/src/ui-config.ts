@@ -98,4 +98,23 @@ export const changeUiWithAiSchema = aiChoiceSchema.extend({
 
 export type TChangeUiWithAi = z.infer<typeof changeUiWithAiSchema>;
 
-export type TUiConfigState = { config: TUiConfig; error: string | null; folder: string };
+export const PREVIOUS_LOOK = "Previous look";
+
+export const lookNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Give the look a name")
+  .max(40, "Keep it under 40 characters")
+  .regex(/^[\p{L}\p{N}]([\p{L}\p{N} _-]*[\p{L}\p{N}])?$/u, "Use letters, numbers, spaces and dashes")
+  .refine((name) => !/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(name), "Windows doesn't allow this name");
+
+export const saveLookSchema = z.strictObject({ name: lookNameSchema });
+
+export const applyLookSchema = z.strictObject({ name: lookNameSchema.nullable() });
+
+export type TSaveLook = z.infer<typeof saveLookSchema>;
+export type TApplyLook = z.infer<typeof applyLookSchema>;
+
+export type TUiLook = { name: string; color: string | null; isActive: boolean };
+
+export type TUiConfigState = { config: TUiConfig; error: string | null; folder: string; looks: TUiLook[] };

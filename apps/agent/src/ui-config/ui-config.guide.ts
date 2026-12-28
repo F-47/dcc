@@ -58,6 +58,15 @@ If \`statusBar\` is set, add \`commands\` to one of its sides, or the buttons st
 
 Add only commands the user asked for. DCC shows the user the exact commands of all new buttons and asks once before the first run, and again when a button's name, command or folder changes. Tell the user what each command does, and never put passwords or keys in one: this file is plain text.
 
+## Saved looks
+
+The \`looks\` folder holds looks the user can switch between in DCC's Settings, one file each, like \`looks/Ocean.json\`. The file name is the name the user sees: letters, numbers, spaces and dashes, up to 40 characters.
+
+- A look uses the same settings as \`ui.json\`, without \`commands\`. DCC ignores those in a look, and the user's buttons stay when they switch.
+- To switch to a look, copy its settings into \`ui.json\` and keep \`commands\`.
+- Before replacing a look the user may want back, save it as a look first.
+- After saving a look, wait a second and check \`looks.error\`. If it exists, it lists the looks DCC refused and why.
+
 ## Choosing colors
 
 - A \`-foreground\` color is the text on top of the color it is named after. Change them together and keep a contrast of at least 4.5 to 1.

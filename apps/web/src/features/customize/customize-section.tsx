@@ -14,6 +14,7 @@ import { useUiConfig } from "@/hooks/use-ui-config";
 import { useChangeUiWithAi } from "@/services/ai/ai-terminals";
 import { describeApiError } from "@/services/api/axios";
 import { CUSTOMIZE_IDEAS } from "./customize-ideas";
+import SavedLooks from "./saved-looks";
 
 const formSchema = changeUiWithAiSchema.pick({ request: true });
 
@@ -53,6 +54,7 @@ function CustomizeSection() {
           </p>
         )}
       </section>
+      <SavedLooks />
     </>
   );
 }
