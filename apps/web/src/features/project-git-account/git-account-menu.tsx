@@ -12,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import WithTooltip from "@/components/with-tooltip";
 import { useGetRepositoryAccount } from "@/services/git/git";
 import { useGetGitAccounts, useGetGlobalGitDefault } from "@/services/git/git-accounts";
 import { useGetProjectById } from "@/services/projects/projects";
@@ -85,25 +86,26 @@ function LoadedGitAccountMenu({ projectId, repository, accounts, globalDefault }
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="outline"
-              className="h-auto max-w-56 gap-2 px-3 py-1.5"
-              disabled={isPending}
-              aria-busy={isPending}
-              aria-label="Git account for this project"
-            >
-              <TriggerIcon isPending={isPending} needsAttention={needsAttention} />
-              <span className="sr-only @2xl:not-sr-only @2xl:truncate">
-                {describeCurrentAccount(repository, accounts, globalDefault)}
-              </span>
-              <ChevronDown className="text-muted-foreground size-4" />
-            </Button>
-          }
-        />
+        <WithTooltip label="Git account for this project">
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="xs"
+                className="max-w-56 min-w-0 shrink"
+                disabled={isPending}
+                aria-busy={isPending}
+                aria-label="Git account for this project"
+              >
+                <TriggerIcon isPending={isPending} needsAttention={needsAttention} />
+                <span className="truncate">{describeCurrentAccount(repository, accounts, globalDefault)}</span>
+                <ChevronDown />
+              </Button>
+            }
+          />
+        </WithTooltip>
 
-        <DropdownMenuContent align="end" className="w-80">
+        <DropdownMenuContent side="top" className="w-80">
           <AccountNotes notes={notes} />
           <AccountChoices
             items={buildAccountItems({ repository, accounts, globalDefault })}
@@ -190,25 +192,26 @@ function GitAccountPending({ username }: { username: string | undefined }) {
   return (
     <span className="cursor-progress" title="Checking the Git account of this project">
       <Button
-        variant="outline"
-        className="text-muted-foreground h-auto max-w-56 gap-2 px-3 py-1.5 disabled:opacity-100"
+        variant="ghost"
+        size="xs"
+        className="max-w-56 disabled:opacity-100"
         disabled
         aria-busy="true"
         aria-label={`Checking Git account${username ? ` ${username}` : ""}`}
       >
-        <Loader2 className="size-4 animate-spin" />
+        <Loader2 className="animate-spin" />
         <span className="truncate">{username ?? "Checking account..."}</span>
-        <ChevronDown className="size-4" />
+        <ChevronDown />
       </Button>
     </span>
   );
 }
 
 function TriggerIcon({ isPending, needsAttention }: { isPending: boolean; needsAttention: boolean }) {
-  if (isPending) return <Loader2 className="size-4 animate-spin" />;
-  if (needsAttention) return <TriangleAlert className="text-warning size-4" />;
+  if (isPending) return <Loader2 className="animate-spin" />;
+  if (needsAttention) return <TriangleAlert className="text-warning" />;
 
-  return <CircleUser className="size-4" />;
+  return <CircleUser />;
 }
 
 type TAccountItemProps = {

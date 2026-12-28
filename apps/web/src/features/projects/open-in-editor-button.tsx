@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import { ChevronDown, Loader2, SquareCode, SquareTerminal } from "lucide-react";
 import { Fragment, useRef } from "react";
 import type { TEditor } from "@dcc/shared";
@@ -11,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
+import WithTooltip from "@/components/with-tooltip";
 import { describeApiError } from "@/services/api/axios";
 import {
   useGetProjectEditors,
@@ -97,31 +97,36 @@ function OpenInEditorButton({ projectId }: Props) {
 
   return (
     <div ref={groupRef} className="flex">
-      <Button
-        variant="outline"
-        className={cn("h-auto gap-2 px-3 py-1.5", hasMenu && "rounded-r-none")}
-        disabled={isPending}
-        onClick={() => handleOpen(suggested)}
-      >
-        {isPending ? <Loader2 className="size-4 animate-spin" /> : <SquareCode className="size-4" />}
-        <span className="sr-only @4xl:not-sr-only">Open in {suggested.name}</span>
-      </Button>
+      <WithTooltip label={`Open in ${suggested.name}`}>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={`Open in ${suggested.name}`}
+          disabled={isPending}
+          onClick={() => handleOpen(suggested)}
+        >
+          {isPending ? <Loader2 className="size-3.5 animate-spin" /> : <SquareCode className="size-3.5" />}
+        </Button>
+      </WithTooltip>
 
       {hasMenu && (
         <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="outline"
-                className="h-auto rounded-l-none border-l-0 px-2 py-1.5"
-                disabled={isPending}
-                aria-label="More ways to open the project"
-              >
-                <ChevronDown className="size-4" />
-              </Button>
-            }
-          />
-          <DropdownMenuContent anchor={groupRef} align="end">
+          <WithTooltip label="More ways to open">
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  className="w-4"
+                  disabled={isPending}
+                  aria-label="More ways to open the project"
+                >
+                  <ChevronDown />
+                </Button>
+              }
+            />
+          </WithTooltip>
+          <DropdownMenuContent anchor={groupRef} side="top" align="end" className="w-max">
             {menuSections.map((section, index) => (
               <Fragment key={index}>
                 {index > 0 && <DropdownMenuSeparator />}

@@ -1,4 +1,5 @@
 import { Navigate, Outlet } from "react-router";
+import StatusBar from "@/components/layouts/status-bar";
 import TerminalDrawer from "@/features/ai/terminal/terminal-drawer";
 import DefaultToolDialog from "@/features/ai/tools/default-tool-dialog";
 import SummaryToasts from "@/features/projects/summary/summary-toasts";
@@ -24,7 +25,10 @@ function AuthGuard() {
 
   return (
     <TerminalDrawerProvider>
-      <Outlet />
+      <div className="pb-(--status-bar-height)">
+        <Outlet />
+      </div>
+      <StatusBar />
       <TerminalDrawer />
       <SummaryToasts />
       <DefaultToolDialog />
