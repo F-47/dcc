@@ -53,7 +53,7 @@ function DashboardLayout() {
   );
 
   return (
-    <div className="bg-background flex min-h-dvh">
+    <div className="bg-background flex min-h-[calc(100dvh-var(--status-bar-height))]">
       <Sidebar>{navigation}</Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">

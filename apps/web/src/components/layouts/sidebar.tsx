@@ -9,21 +9,20 @@ type Props = {
   children: ReactNode;
 };
 
-function SidebarLogo({ children }: { children?: ReactNode }) {
+function SidebarLogo() {
   return (
-    <div className="border-border flex h-14 shrink-0 items-center justify-between gap-2 border-b px-5">
+    <div className="border-border flex h-14 shrink-0 items-center border-b px-5">
       <Link to="/" className="text-foreground flex items-center gap-2 font-semibold">
         <img src="/favicon.svg" alt="" className="size-6" />
         DCC
       </Link>
-      {children}
     </div>
   );
 }
 
 function Sidebar({ children }: Props) {
   return (
-    <aside className="border-border bg-sidebar sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r lg:flex">
+    <aside className="border-border bg-sidebar sticky top-0 hidden h-[calc(100dvh-var(--status-bar-height))] w-64 shrink-0 flex-col overflow-y-auto border-r lg:flex">
       <SidebarLogo />
       {children}
     </aside>
@@ -32,13 +31,7 @@ function Sidebar({ children }: Props) {
 
 export default Sidebar;
 
-type SidebarSheetProps = {
-  children: ReactNode;
-  status: ReactNode;
-  footer: ReactNode;
-};
-
-export function SidebarSheet({ children, status, footer }: SidebarSheetProps) {
+export function SidebarSheet({ children }: Props) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -54,15 +47,8 @@ export function SidebarSheet({ children, status, footer }: SidebarSheetProps) {
         onClick={(event) => (event.target as Element).closest("a") && setIsOpen(false)}
       >
         <SheetTitle className="sr-only">Menu</SheetTitle>
-        <SidebarLogo>
-          <div className="mr-8 [&_.sr-only]:not-sr-only [&_button]:h-7 [&_button]:gap-1.5 [&_button]:rounded-full [&_button]:px-2.5 [&_button]:text-xs [&_button]:font-normal [&_button_svg]:size-3.5">
-            {status}
-          </div>
-        </SidebarLogo>
+        <SidebarLogo />
         {children}
-        <div className="border-border text-muted-foreground [&_button:hover]:bg-sidebar-accent/60 [&_button:hover]:text-foreground shrink-0 space-y-1 border-t p-3 text-sm [&_.sr-only]:not-sr-only [&_button]:h-9 [&_button]:w-full [&_button]:justify-start [&_button]:gap-3 [&_button]:rounded-lg [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-3 [&_button]:font-normal dark:[&_button]:bg-transparent [&_button_svg]:size-4">
-          {footer}
-        </div>
       </SheetContent>
     </Sheet>
   );

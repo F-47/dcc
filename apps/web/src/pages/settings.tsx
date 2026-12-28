@@ -1,4 +1,5 @@
 import { Monitor, Moon, Settings, Sun } from "lucide-react";
+import Logout from "@/components/logout";
 import PageIntro from "@/components/page-intro";
 import { Button } from "@/components/ui/button";
 import AiDefaultsSection from "@/features/ai/tools/ai-defaults-section";
@@ -45,6 +46,16 @@ function SettingsPage() {
             </Button>
           ))}
         </div>
+      </section>
+
+      <section className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5">
+        <div className="space-y-1">
+          <h2 className="font-semibold">Log out</h2>
+          <p className="text-muted-foreground text-sm">
+            Connecting again needs a new pairing code. In the desktop app, quit DCC and start it again instead.
+          </p>
+        </div>
+        <Logout />
       </section>
     </div>
   );

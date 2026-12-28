@@ -77,6 +77,7 @@
   --chart-4: oklch(0.5 0.2 320);
   --chart-5: oklch(0.45 0.13 260);
   --radius: 0.625rem;
+  --status-bar-height: 1.75rem;
   --sidebar: oklch(0.965 0.006 290);
   --sidebar-foreground: oklch(0.21 0.02 280);
   --sidebar-primary: oklch(0.48 0.21 293);

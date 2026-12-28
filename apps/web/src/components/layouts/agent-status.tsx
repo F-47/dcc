@@ -1,39 +1,26 @@
 import { cn } from "cn";
-import { RefreshCcw } from "lucide-react";
+import WithTooltip from "@/components/with-tooltip";
 import { useGetHealth } from "@/services/health";
 import { Button } from "../ui/button";
 
 function AgentStatus() {
-  const {
-    data: agentStatus,
-    isPending: isCheckingAgent,
-    isError: isAgentDisconnected,
-    refetch: refetchHealth,
-    isFetching: isRefreshingHealth,
-  } = useGetHealth();
+  const { data, isPending, isError, refetch } = useGetHealth();
 
-  const agentConnected = !isCheckingAgent && !isAgentDisconnected && agentStatus?.status === "ok";
-  const agentLabel = isCheckingAgent ? "Checking..." : agentConnected ? "Connected" : "Disconnected";
+  const isConnected = !isError && data?.status === "ok";
+  const label = isPending ? "Checking agent..." : isConnected ? "Agent connected" : "Agent disconnected";
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      className="h-auto gap-2 px-3 py-1.5"
-      onClick={() => refetchHealth()}
-      disabled={isRefreshingHealth}
-    >
-      <span
-        className={cn(
-          "size-2 rounded-full",
-          isCheckingAgent && "bg-warning animate-pulse",
-          agentConnected && "bg-success",
-          !isCheckingAgent && !agentConnected && "bg-muted-foreground",
-        )}
-      />
-      <span className="sr-only @4xl:not-sr-only">Agent {agentLabel}</span>
-      <RefreshCcw className={cn("size-4", isRefreshingHealth && "animate-spin")} />
-    </Button>
+    <WithTooltip label={`${label}. Click to check again.`}>
+      <Button variant="ghost" size="xs" onClick={() => refetch()}>
+        <span
+          className={cn(
+            "size-2 rounded-full",
+            isPending ? "bg-warning animate-pulse" : isConnected ? "bg-success" : "bg-destructive",
+          )}
+        />
+        <span className={cn(isConnected && "sr-only")}>{label}</span>
+      </Button>
+    </WithTooltip>
   );
 }
 

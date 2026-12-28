@@ -32,7 +32,7 @@ function Logout() {
   return (
     <Button variant="outline" onClick={() => logoutMutation.mutate()} disabled={isLoggingOut}>
       {isLoggingOut ? <LoaderCircle className="animate-spin" /> : <LogOut />}
-      <span className="sr-only @4xl:not-sr-only">{isLoggingOut ? "Signing out..." : "Logout"}</span>
+      {isLoggingOut ? "Logging out..." : "Log out"}
     </Button>
   );
 }

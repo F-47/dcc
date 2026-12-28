@@ -22,9 +22,7 @@ import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
 import SidebarTerminals from "@/features/ai/terminal/sidebar-terminals";
 import TerminalDrawerSpacer from "@/features/ai/terminal/terminal-drawer-spacer";
-import GitAccountMenu from "@/features/project-git-account/git-account-menu";
 import MissingFolderAlert from "@/features/projects/missing-folder-alert";
-import OpenInEditorButton from "@/features/projects/open-in-editor-button";
 import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects/projects";
 import { getProjectTone } from "@/utils/tone";
 import PageLoading from "../states/page-loading";
@@ -245,19 +243,11 @@ function ProjectLayout() {
   );
 
   return (
-    <div className="bg-background flex min-h-dvh">
+    <div className="bg-background flex min-h-[calc(100dvh-var(--status-bar-height))]">
       <Sidebar>{sidebar}</Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header
-          sidebar={sidebar}
-          actions={
-            <>
-              <OpenInEditorButton projectId={projectId} />
-              <GitAccountMenu projectId={projectId} />
-            </>
-          }
-        >
+        <Header sidebar={sidebar}>
           <AppBreadcrumb items={breadcrumbItems} />
         </Header>
 
