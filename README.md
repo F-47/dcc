@@ -149,3 +149,5 @@ The agent can run commands with the user's own permissions, so access to it is r
 ## License
 
 [MIT](LICENSE)
+
+The desktop app also contains software from other projects. Their licenses are in `THIRD-PARTY-LICENSES.txt`, in the `agent` folder of the installed app. `build:agent` collects them, which needs Rust and a network connection.
