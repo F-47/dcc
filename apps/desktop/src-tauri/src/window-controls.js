@@ -12,6 +12,7 @@ addEventListener("DOMContentLoaded", () => {
       color: var(--foreground, #f1f1f6);
     }
     button {
+      position: relative;
       display: grid;
       place-items: center;
       width: 46px;
@@ -21,11 +22,21 @@ addEventListener("DOMContentLoaded", () => {
       background: none;
       color: inherit;
     }
-    button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
-    button:active { background: color-mix(in srgb, currentColor 16%, transparent); }
-    .close:hover { background: #c42b1c; color: #fff; }
-    .close:active { background: #b3271a; color: #fff; }
-    svg { width: 10px; height: 10px; fill: none; stroke: currentColor; }
+    button::before {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      translate: -50% -50%;
+    }
+    button:hover::before { background: color-mix(in srgb, currentColor 10%, transparent); }
+    button:active::before { background: color-mix(in srgb, currentColor 16%, transparent); }
+    .close:hover { color: #fff; }
+    .close:hover::before { background: #c42b1c; }
+    .close:active::before { background: #b3271a; }
+    svg { position: relative; width: 10px; height: 10px; fill: none; stroke: currentColor; }
     .maximized .maximize-icon, :not(.maximized) > .restore-icon { display: none; }
   `);
 
@@ -56,5 +67,6 @@ addEventListener("DOMContentLoaded", () => {
 
   // The web app's header leaves this much room for the buttons.
   document.documentElement.style.setProperty("--window-controls-width", "138px");
+  document.documentElement.style.setProperty("--window-drag-height", "56px");
   document.documentElement.append(host);
 });

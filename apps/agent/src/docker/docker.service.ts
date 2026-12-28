@@ -8,6 +8,7 @@ import type {
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { readdir } from 'node:fs/promises';
 import { join, posix } from 'node:path';
+import { leadsToNetwork } from '../common/network-links.js';
 import { runTool } from '../common/run-tool.js';
 import { isPortInUse } from '../dev-servers/port.js';
 import { ProjectsService } from '../projects/projects.service.js';
@@ -205,18 +206,30 @@ export class DockerService {
 
     for (const folder of DOCKER_FOLDERS) {
       const files = folder
-        ? await readdir(join(path, folder)).then(
-            (names) => new Set(names),
-            () => new Set<string>(),
-          )
+        ? await this.listDockerFolder(path, folder)
         : rootFiles;
       const compose = COMPOSE_FILES.find((file) => files.has(file));
 
-      composeFile ??= compose ? posix.join(folder, compose) : null;
+      if (
+        compose &&
+        !(await leadsToNetwork(join(path, folder, compose), path))
+      ) {
+        composeFile ??= posix.join(folder, compose);
+      }
       hasDockerfile ||= DOCKERFILES.some((file) => files.has(file));
     }
 
     return { composeFile, hasDockerfile };
+  }
+
+  private async listDockerFolder(
+    path: string,
+    folder: string,
+  ): Promise<Set<string>> {
+    const location = join(path, folder);
+    if (await leadsToNetwork(location, path)) return new Set();
+
+    return new Set(await readdir(location).catch(() => []));
   }
 
   private async listFiles(path: string): Promise<Set<string>> {

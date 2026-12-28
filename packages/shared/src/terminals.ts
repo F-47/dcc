@@ -75,6 +75,7 @@ export type TTerminalSession = {
   projectName: string | null;
   serverId?: number;
   serverName?: string;
+  folderName?: string;
   tool: TTerminalTool;
   cwd: string;
   startedAt: string;

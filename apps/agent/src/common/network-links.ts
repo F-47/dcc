@@ -31,3 +31,11 @@ export async function leadsToNetwork(
 
   return false;
 }
+
+// The user's own folders have no project path. Only links inside a project are untrusted.
+export async function isNetworkLinkInProject(
+  path: string,
+  projectPath: string | undefined,
+): Promise<boolean> {
+  return projectPath !== undefined && leadsToNetwork(path, projectPath);
+}

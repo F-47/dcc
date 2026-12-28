@@ -7,6 +7,7 @@ export type TSubagentFolder = {
   tool: TAiToolId;
   path: string;
   extension: '.md' | '.toml';
+  projectPath?: string;
 };
 
 export function globalSubagentFolders(): TSubagentFolder[] {
@@ -54,5 +55,5 @@ export function projectSubagentFolders(projectPath: string): TSubagentFolder[] {
       path: join(projectPath, '.agents', 'agents'),
       extension: '.md',
     },
-  ];
+  ].map((folder) => ({ ...folder, projectPath }) as TSubagentFolder);
 }
