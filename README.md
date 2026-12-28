@@ -141,6 +141,11 @@ The agent can run commands with the user's own permissions, so access to it is r
 ## Documentation
 
 - [apps/agent/README.md](apps/agent/README.md): how the backend is organized
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to report a bug or send a change
 - [AGENTS.md](AGENTS.md): commands, folder structure and Git conventions
 - [GLOSSARY.md](GLOSSARY.md): terms used in the code
 - [plan.md](plan.md): the original MVP plan and what changed since
+
+## License
+
+[MIT](LICENSE)
