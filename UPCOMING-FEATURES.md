@@ -10,7 +10,6 @@ Planned features, worked on one at a time in the order below. When one merges, a
 | 4   | AI agent runs            | Planned |
 | 6   | AI session browser       | Idea    |
 | 9   | AI usage alerts          | Idea    |
-| 15  | Desktop app updater      | Planned |
 
 ## 2. Skill health and cleanup
 
