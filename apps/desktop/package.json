@@ -7,8 +7,7 @@
     "dev": "tauri dev",
     "build": "tauri build",
     "build:linux": "docker build -f linux.Dockerfile -o build/linux ../..",
-    "build:agent": "node bundle-agent.ts",
-    "release:windows": "node release-windows.ts"
+    "build:agent": "node bundle-agent.ts"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",

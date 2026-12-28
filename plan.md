@@ -7,8 +7,8 @@
 **Scope:** MVP with room to grow  
 **Target users:** Individual developers  
 **Initial environment:** Local machine  
-**Repository platform:** GitLab  
-**Work tracking:** GitLab only; feature descriptions live in the README
+**Repository platform:** GitHub  
+**Work tracking:** GitHub only; feature descriptions live in the README
 
 ---
 
@@ -78,7 +78,7 @@ The architecture will follow these principles:
 5. **API-driven communication:** The frontend communicates with the backend through defined APIs.
 6. **Real-time updates:** WebSockets are used for live logs and process status updates.
 7. **Future extensibility:** Remote agents and external integrations can be added without redesigning the core application.
-8. **Single source of truth:** GitLab stores source code, and the repository README tracks feature descriptions. No external work-tracking tool is used.
+8. **Single source of truth:** GitHub stores source code, and the repository README tracks feature descriptions. No external work-tracking tool is used.
 
 ---
 
@@ -186,7 +186,7 @@ A hosted backend cannot directly access files or start processes on a developer'
 | Frontend testing             | Vitest                                                | Frontend unit tests                         |
 | End-to-end testing           | Playwright                                            | Critical user workflows                     |
 | Package manager              | pnpm                                                  | Dependency and workspace management         |
-| CI/CD                        | GitLab CI/CD                                          | Automated checks and build validation       |
+| CI/CD                        | GitHub Actions                                        | Automated checks and build validation       |
 
 **Database note:** For the local MVP, PostgreSQL requires a local instance, best managed through Docker; Docker Compose can keep onboarding simple. A possible future microservice split may revisit storage options, but that's out of MVP scope.
 
@@ -670,7 +670,7 @@ dcc/
 │   └── development-setup.md
 ├── prisma/
 │   └── schema.prisma
-├── .gitlab-ci.yml
+├── .github/
 ├── .gitignore
 ├── package.json
 ├── pnpm-workspace.yaml
@@ -693,12 +693,12 @@ The initial development setup should provide:
 
 The frontend and backend can initially run as separate development services. A unified command can be introduced once the workspace scripts are configured.
 
-### 14.3 GitLab Workflow
+### 14.3 GitHub Workflow
 
 - `main` contains reviewed, stable code.
-- Feature branches use a descriptive GitLab convention, for example `feat/project-registration`. Issue identifiers are tracked through GitLab; branch naming should be finalized during Phase 1.
+- Feature branches use a descriptive convention, for example `feat/project-registration`. Issue identifiers are tracked through GitHub; branch naming should be finalized during Phase 1.
 - Changes are submitted through merge requests.
-- GitLab CI runs linting, type checking, tests, and production builds.
+- GitHub Actions run linting, type checking, tests, and production builds.
 - Feature descriptions live in the repository README. No Jira project is used.
 
 ---
@@ -707,7 +707,7 @@ The frontend and backend can initially run as separate development services. A u
 
 ### Phase 1: Foundation
 
-- Create the GitLab repository and workspace.
+- Create the GitHub repository and workspace.
 - Set up React, Vite, and NestJS.
 - Configure TypeScript, linting, formatting, and testing.
 - Configure PostgreSQL and Prisma.
@@ -761,7 +761,7 @@ Decisions made so far (2026-10-14):
 - **Backend:** NestJS.
 - **Database:** PostgreSQL, later replaced by SQLite. The original reasoning: it needs a local instance (probably easiest through Docker), but that's fine. If we ever split the app into microservices we can revisit storage, but that's not an MVP thing.
 - **Execution:** In the MVP the NestJS backend just runs on the local machine, no separate agent. Machine-facing stuff stays behind adapters (process manager, Git CLI) so we could pull an agent out later if we really need one.
-- **Work tracking:** No Jira. Features go in the README, GitLab handles everything else.
+- **Work tracking:** No Jira. Features go in the README, GitHub handles everything else.
 
 Still to figure out before implementation:
 

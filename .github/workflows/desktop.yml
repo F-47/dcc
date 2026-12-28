@@ -1,0 +1,28 @@
+name: Desktop
+
+on:
+  pull_request:
+    paths:
+      - apps/desktop/src-tauri/**
+      - .github/workflows/desktop.yml
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    defaults:
+      run:
+        working-directory: apps/desktop/src-tauri
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install 1.99 --profile minimal --component clippy,rustfmt && rustup default 1.99
+      # Tauri wants the bundled agent's folder to exist, even to check the code.
+      - run: mkdir ../build/agent
+      - run: cargo fmt --check
+      - run: cargo clippy --locked -- -D warnings

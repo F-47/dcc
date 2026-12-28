@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  # Builds the installers without publishing them.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.0.0' }}
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f apps/desktop/linux.Dockerfile --build-arg VERSION="${VERSION#v}" -o installers .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: installers/*
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          install-flags: ""
+      - run: rustup toolchain install 1.99 --profile minimal && rustup default 1.99
+      - run: pnpm -C apps/agent exec prisma generate
+      - run: |
+          echo "{\"version\":\"${VERSION#v}\"}" > "$RUNNER_TEMP/version.json"
+          pnpm -C apps/desktop build --config "$RUNNER_TEMP/version.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: installers
+          merge-multiple: true
+      - run: gh release create "$VERSION" installers/* --repo "$GITHUB_REPOSITORY" --title "DCC ${VERSION#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
