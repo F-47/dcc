@@ -1,6 +1,12 @@
-import { UI_COLORS } from '@dcc/shared';
+import {
+  HOME_PAGES,
+  PROJECT_PAGES,
+  STATUS_BAR_ITEMS,
+  UI_COLORS,
+} from '@dcc/shared';
 
-const colorNames = UI_COLORS.map((name) => `\`${name}\``).join(', ');
+const list = (values: readonly string[]) =>
+  values.map((value) => `\`${value}\``).join(', ');
 
 export const UI_GUIDE = `# Changing how DCC looks
 
@@ -17,8 +23,15 @@ DCC reads \`ui.json\` in this folder and applies it as soon as it is saved. Noth
 | --- | --- |
 | \`colors.dark\`, \`colors.light\` | Colors for each theme. Hex, \`rgb()\`, \`hsl()\` or \`oklch()\` only. |
 | \`radius\` | Corner roundness in rem, from 0 to 1.5. DCC uses 0.625. |
+| \`sidebar.order\` | Pages of the main sidebar, first to last. Pages left out follow in their usual order. |
+| \`sidebar.hidden\` | Pages to hide from the main sidebar. \`settings\` can't be hidden. |
+| \`projectSidebar.order\`, \`projectSidebar.hidden\` | The same for the sidebar inside a project. |
+| \`statusBar.left\`, \`statusBar.right\` | Items on each side of the bottom bar. If you set one side, set both: an item in neither list is hidden. |
 
-- Colors: ${colorNames}
+- Colors: ${list(UI_COLORS)}
+- Main sidebar pages: ${list(HOME_PAGES)}
+- Project sidebar pages: ${list(PROJECT_PAGES)}
+- Status bar items: ${list(STATUS_BAR_ITEMS)}
 
 ## Choosing colors
 
@@ -37,7 +50,8 @@ DCC reads \`ui.json\` in this folder and applies it as soon as it is saved. Noth
     "dark": { "primary": "#14b8a6", "primary-foreground": "#04211d", "ring": "#14b8a6" },
     "light": { "primary": "#0f766e", "primary-foreground": "#ffffff", "ring": "#0f766e" }
   },
-  "radius": 0.5
+  "sidebar": { "order": ["projects", "dev-servers"], "hidden": ["ssh"] },
+  "statusBar": { "left": ["agent", "git-account"], "right": ["editor"] }
 }
 \`\`\`
 `;

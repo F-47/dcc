@@ -20,10 +20,13 @@ import {
 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
+import { PROJECT_PAGES, type TProjectPage } from "@dcc/shared";
 import SidebarTerminals from "@/features/ai/terminal/sidebar-terminals";
 import TerminalDrawerSpacer from "@/features/ai/terminal/terminal-drawer-spacer";
 import MissingFolderAlert from "@/features/projects/missing-folder-alert";
+import { useUiConfig } from "@/hooks/use-ui-config";
 import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects/projects";
+import { arrangeItems } from "@/utils/arrange-items";
 import { getProjectTone } from "@/utils/tone";
 import PageLoading from "../states/page-loading";
 import QueryFallback from "../states/query-fallback";
@@ -37,26 +40,27 @@ const READS_FOLDER = /^\/(git|code|ai|environment|tests|dev-servers$)/;
 function ProjectLayout() {
   const { projectId = "" } = useParams();
   const { pathname } = useLocation();
+  const { config } = useUiConfig();
   const openedProjectId = useRef<string | null>(null);
 
-  const navigation: TNavItem[] = [
-    {
+  const navigation: Record<TProjectPage, TNavItem> = {
+    overview: {
       label: "Overview",
       href: `/projects/${projectId}`,
       icon: LayoutDashboard,
     },
-    {
+    summary: {
       label: "Summary",
       href: `/projects/${projectId}/summary`,
       icon: ScrollText,
     },
-    {
+    code: {
       label: "Code",
       href: `/projects/${projectId}/code`,
       icon: FileCode2,
       end: false,
     },
-    {
+    git: {
       label: "Git",
       href: `/projects/${projectId}/git`,
       icon: GitBranch,
@@ -78,12 +82,12 @@ function ProjectLayout() {
         },
       ],
     },
-    {
+    todos: {
       label: "Todos",
       href: `/projects/${projectId}/todos`,
       icon: ListTodo,
     },
-    {
+    ai: {
       label: "AI",
       href: `/projects/${projectId}/ai`,
       icon: Bot,
@@ -120,23 +124,23 @@ function ProjectLayout() {
         },
       ],
     },
-    {
+    "dev-servers": {
       label: "Dev Servers",
       href: `/projects/${projectId}/dev-servers`,
       icon: ServerIcon,
       end: false,
     },
-    {
+    tests: {
       label: "Tests",
       href: `/projects/${projectId}/tests`,
       icon: FlaskConical,
     },
-    {
+    environment: {
       label: "Environment",
       href: `/projects/${projectId}/environment`,
       icon: FileKey2,
     },
-  ];
+  };
 
   const projectQuery = useGetProjectById(projectId);
   const project = projectQuery.data;
@@ -233,8 +237,8 @@ function ProjectLayout() {
             </p>
           </div>
 
-          {navigation.map((item) => (
-            <SidebarNavItem key={item.href} item={item} />
+          {arrangeItems(PROJECT_PAGES, config.projectSidebar).map((page) => (
+            <SidebarNavItem key={page} item={navigation[page]} />
           ))}
         </div>
       </nav>
