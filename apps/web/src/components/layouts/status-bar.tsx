@@ -1,5 +1,6 @@
 import { useMatch } from "react-router";
 import type { TStatusBarItem } from "@dcc/shared";
+import UiCommandButtons from "@/features/customize/ui-command-buttons";
 import GitAccountMenu from "@/features/project-git-account/git-account-menu";
 import OpenInEditorButton from "@/features/projects/open-in-editor-button";
 import { useUiConfig } from "@/hooks/use-ui-config";
@@ -7,7 +8,7 @@ import AgentStatus from "./agent-status";
 import ThemeToggler from "./theme-toggler";
 
 const DEFAULT_LEFT: TStatusBarItem[] = ["agent", "git-account"];
-const DEFAULT_RIGHT: TStatusBarItem[] = ["editor", "theme"];
+const DEFAULT_RIGHT: TStatusBarItem[] = ["commands", "editor", "theme"];
 
 function StatusBar() {
   const projectId = useMatch({ path: "/projects/:projectId", end: false })?.params.projectId;
@@ -16,6 +17,7 @@ function StatusBar() {
   const items: Record<TStatusBarItem, React.ReactNode> = {
     agent: <AgentStatus key="agent" />,
     "git-account": projectId && <GitAccountMenu key={`git-account-${projectId}`} projectId={projectId} />,
+    commands: <UiCommandButtons key={`commands-${projectId}`} projectId={projectId} />,
     editor: projectId && <OpenInEditorButton key={`editor-${projectId}`} projectId={projectId} />,
     theme: <ThemeToggler key="theme" />,
   };
@@ -23,7 +25,7 @@ function StatusBar() {
   return (
     <footer
       aria-label="Status bar"
-      className="bg-sidebar text-muted-foreground fixed inset-x-0 bottom-0 z-40 flex h-(--status-bar-height) items-center justify-between gap-2 border-t px-2"
+      className="bg-sidebar text-muted-foreground @container fixed inset-x-0 bottom-0 z-40 flex h-(--status-bar-height) items-center justify-between gap-2 border-t px-2"
     >
       <div className="flex min-w-0 items-center gap-1">{[...new Set(left)].map((item) => items[item])}</div>
       <div className="flex shrink-0 items-center gap-1">{[...new Set(right)].map((item) => items[item])}</div>
