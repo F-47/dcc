@@ -8,6 +8,8 @@
     "dev:web": "pnpm --filter web dev",
     "build:web": "pnpm --filter web build",
     "lint:web": "pnpm --filter web lint",
+    "dev:site": "pnpm --filter site dev",
+    "build:site": "pnpm --filter site build",
     "dev:agent": "pnpm --filter agent start:dev",
     "build:agent": "pnpm --filter agent build",
     "format": "prettier --write .",
