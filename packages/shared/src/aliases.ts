@@ -41,6 +41,8 @@ export type TAliasShell = {
   isBlocked: boolean;
 };
 
+export type TFoundAlias = { name: string; command: string | null; source: string };
+
 export type TAliases = { aliases: TAlias[]; shells: TAliasShell[] };
 
 export const aliasShellPayloadSchema = z.strictObject({ isOn: z.boolean() });

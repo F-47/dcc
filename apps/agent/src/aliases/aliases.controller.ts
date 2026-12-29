@@ -17,6 +17,11 @@ export class AliasesController {
     return this.aliasesService.findAll();
   }
 
+  @Get('existing')
+  findExisting() {
+    return this.aliasesService.findExisting();
+  }
+
   @Post()
   create(@ZodBody(aliasSchema) alias: TAlias) {
     return this.aliasesService.create(alias);

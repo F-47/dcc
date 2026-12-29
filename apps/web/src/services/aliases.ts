@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TAlias, TAliases, TAliasShellId } from "@dcc/shared";
+import type { TAlias, TAliases, TAliasShellId, TFoundAlias } from "@dcc/shared";
 import { api } from "./api/axios";
 import type { TApiEnvelope } from "./api/types";
 
@@ -12,6 +12,15 @@ async function getAliases() {
 
 export function useGetAliases() {
   return useQuery({ queryKey: aliasesKey, queryFn: getAliases });
+}
+
+async function getExistingAliases() {
+  const response = await api.get<TApiEnvelope<TFoundAlias[]>>("/aliases/existing");
+  return response.data.data;
+}
+
+export function useGetExistingAliases() {
+  return useQuery({ queryKey: [...aliasesKey, "existing"], queryFn: getExistingAliases });
 }
 
 type TSaveAlias = { currentName: string | null; alias: TAlias };
