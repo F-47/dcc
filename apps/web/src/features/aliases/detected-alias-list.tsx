@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useAddAliases } from "@/services/aliases";
 import { describeApiError } from "@/services/api/axios";
+import AliasSummary from "./alias-summary";
 
 type Props = {
   detected: TFoundAlias[];
@@ -11,13 +12,13 @@ type Props = {
 
 function DetectedAliasList({ detected }: Props) {
   const addMutation = useAddAliases();
-  const addable = detected.flatMap(({ name, command }) => (command ? [{ name, command }] : []));
+  const addable = detected.flatMap(({ name, command, isScript }) => (command ? [{ name, command, isScript }] : []));
 
   const add = (aliases: TAlias[]) =>
     addMutation.mutate(aliases, {
       onSuccess: () =>
         toast.add({
-          title: aliases.length === 1 ? `${aliases[0].name} added` : `${aliases.length} aliases added`,
+          title: aliases.length === 1 ? `${aliases[0].name} added` : `${aliases.length} commands added`,
           type: "success",
         }),
       onError: (error) =>
@@ -33,7 +34,7 @@ function DetectedAliasList({ detected }: Props) {
       <div className="flex items-end justify-between gap-4">
         <div>
           <h2 id="detected-aliases" className="text-sm font-medium">
-            Detected on this computer
+            Detected commands
           </h2>
           <p className="text-muted-foreground text-xs">
             Add them to use them in every shell you turn on. Your own files stay as they are.
@@ -47,37 +48,26 @@ function DetectedAliasList({ detected }: Props) {
         )}
       </div>
       <ul className="border-border divide-border divide-y rounded-xl border">
-        {detected.map(({ name, command, source }) => (
-          <li key={name} className="flex items-center justify-between gap-4 px-5 py-3">
-            <div className="min-w-0 space-y-1">
-              <div className="text-sm sm:flex sm:gap-4">
-                <p className="shrink-0 font-mono font-medium sm:w-32 sm:truncate" title={name}>
-                  {name}
-                </p>
-                {command ? (
-                  <p className="text-muted-foreground font-mono break-all">{command}</p>
-                ) : (
-                  <p className="text-muted-foreground">
-                    DCC can't turn this one into an alias. It keeps working as it does now.
-                  </p>
-                )}
-              </div>
-              <p className="text-muted-foreground text-xs break-all">{source}</p>
-            </div>
-            {command && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="shrink-0"
-                aria-label={`Add ${name}`}
-                disabled={addMutation.isPending}
-                onClick={() => add([{ name, command }])}
-              >
-                Add
-              </Button>
-            )}
-          </li>
-        ))}
+        {detected.map(({ source, ...alias }) => {
+          const { name, command, isScript } = alias;
+          return (
+            <li key={name} className="flex items-center justify-between gap-4 px-5 py-3">
+              <AliasSummary alias={alias}>{!isScript && source}</AliasSummary>
+              {command && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0"
+                  aria-label={`Add ${name}`}
+                  disabled={addMutation.isPending}
+                  onClick={() => add([{ name, command, isScript }])}
+                >
+                  Add
+                </Button>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

@@ -15,9 +15,7 @@ type TParsed = { name: string; command: string };
 export async function findExistingAliases(): Promise<TFoundAlias[]> {
   const targets = await findShellTargets();
   const found = await Promise.all([
-    findScripts(
-      targets.some(({ id }) => id === 'pwsh') ? 'pwsh' : 'powershell',
-    ),
+    findScripts(),
     ...targets.map(findInProfiles),
   ]);
 
@@ -113,7 +111,7 @@ function readWord(text: string, isFish: boolean): string {
   return word;
 }
 
-async function findScripts(powerShell: string): Promise<TFoundAlias[]> {
+async function findScripts(): Promise<TFoundAlias[]> {
   const onPath = new Set(
     findPathFolders().map((folder) => resolve(folder).toLowerCase()),
   );
@@ -128,7 +126,7 @@ async function findScripts(powerShell: string): Promise<TFoundAlias[]> {
         files.filter((file) => extname(file).toLowerCase() === extension),
       );
       const aliases = await Promise.all(
-        scripts.map((file) => readScript(join(folder, file), powerShell)),
+        scripts.map((file) => readScript(join(folder, file))),
       );
       return aliases.flat();
     }),
@@ -136,13 +134,13 @@ async function findScripts(powerShell: string): Promise<TFoundAlias[]> {
   return found.flat();
 }
 
-async function readScript(
-  file: string,
-  powerShell: string,
-): Promise<TFoundAlias[]> {
+async function readScript(file: string): Promise<TFoundAlias[]> {
   const text = await readSmallFile(file);
   // Programs can sit in these folders too.
   if (!text || text.includes('\0')) return [];
+  if (process.platform !== 'win32' && !((await stat(file)).mode & 0o111)) {
+    return [];
+  }
 
   const lines = text
     .split(/\r?\n/)
@@ -151,22 +149,9 @@ async function readScript(
   const name = basename(file, extname(file));
 
   return toFound(name, lines.length === 1 ? lines[0] : null, file).map(
-    (alias) => ({
-      ...alias,
-      command: alias.command ?? toRunCommand(file, powerShell),
-    }),
+    (alias) =>
+      alias.command ? alias : { ...alias, command: file, isScript: true },
   );
-}
-
-// The path has to mean the same in every shell, so quotes only go where all of them accept one.
-export function toRunCommand(file: string, powerShell: string): string | null {
-  const path = file.replaceAll('\\', '/');
-  if (extname(file).toLowerCase() === '.ps1') {
-    return /["$`%!]/.test(path)
-      ? null
-      : `${powerShell} -NoLogo -NoProfile -ExecutionPolicy Bypass -File "${path}"`;
-  }
-  return process.platform !== 'win32' && /^[\w./-]+$/.test(path) ? path : null;
 }
 
 function toFound(

@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { toast } from "@/components/ui/toast";
 import AliasForm from "@/features/aliases/alias-form";
 import AliasShellList from "@/features/aliases/alias-shell-list";
+import AliasSummary from "@/features/aliases/alias-summary";
 import DetectedAliasList from "@/features/aliases/detected-alias-list";
 import { useDeleteAlias, useGetAliases, useGetExistingAliases } from "@/services/aliases";
 import { describeApiError } from "@/services/api/axios";
@@ -25,9 +26,9 @@ function AliasesPage() {
     return (
       <QueryFallback
         query={aliasesQuery}
-        loadingLabel="Loading aliases..."
-        errorTitle="Couldn't load your aliases"
-        errorFallback="We couldn't read your aliases."
+        loadingLabel="Loading commands..."
+        errorTitle="Couldn't load your commands"
+        errorFallback="We couldn't read your commands."
       />
     );
   }
@@ -42,23 +43,23 @@ function AliasesPage() {
         <PageIntro
           icon={Terminal}
           category="Workspace"
-          title="Aliases"
-          description="Short names for long commands. Add one here and it works in every shell you turn on."
+          title="Commands"
+          description="Manage reusable commands and scripts across your shells."
         />
         <Button onClick={() => setFormFor("new")}>
           <Plus className="size-4" />
-          Add alias
+          Add command
         </Button>
       </div>
 
       {aliases.length === 0 && detected.length === 0 && (
-        <EmptyState icon={Terminal} title="No aliases yet" description="Try gs for git status -sb." />
+        <EmptyState icon={Terminal} title="No commands yet" description="Try gs for git status -sb." />
       )}
 
       {aliases.length > 0 && (
         <section aria-labelledby="your-aliases" className="space-y-2">
           <h2 id="your-aliases" className="text-sm font-medium">
-            Your aliases
+            Your commands
           </h2>
           <ul className="border-border divide-border divide-y rounded-xl border">
             {aliases.map((alias) => {
@@ -66,19 +67,10 @@ function AliasesPage() {
 
               return (
                 <li key={alias.name} className="flex items-center justify-between gap-4 px-5 py-3">
-                  <div className="min-w-0 space-y-1">
-                    <div className="font-mono text-sm sm:flex sm:gap-4">
-                      <p className="shrink-0 font-medium sm:w-32 sm:truncate" title={alias.name}>
-                        {alias.name}
-                      </p>
-                      <p className="text-muted-foreground break-all">{alias.command}</p>
-                    </div>
-                    {own && (
-                      <p className="text-muted-foreground text-xs break-all">
-                        Your own {own.name} in {own.source} may run instead. Remove that one to always get DCC's.
-                      </p>
-                    )}
-                  </div>
+                  <AliasSummary alias={alias}>
+                    {own &&
+                      `Your own ${own.name} in ${own.source} may run instead. Remove that one to always get DCC's.`}
+                  </AliasSummary>
                   <div className="flex shrink-0 gap-1">
                     <Button
                       variant="ghost"
@@ -113,7 +105,7 @@ function AliasesPage() {
       <Dialog open={formFor !== null} onOpenChange={(open) => !open && setFormFor(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{formFor === "new" ? "Add alias" : "Edit alias"}</DialogTitle>
+            <DialogTitle>{formFor === "new" ? "Add command" : "Edit command"}</DialogTitle>
             <DialogDescription>It works in every shell you turned on.</DialogDescription>
           </DialogHeader>
           <AliasForm alias={formFor === "new" ? null : formFor} onClose={() => setFormFor(null)} />
@@ -123,13 +115,13 @@ function AliasesPage() {
       <ConfirmRemoveDialog
         open={aliasToRemove !== null}
         onOpenChange={(open) => !open && setAliasToRemove(null)}
-        title="Remove alias?"
+        title="Remove command?"
         body={
           <>
             New terminals won't have <span className="text-foreground font-medium">{aliasToRemove?.name}</span> anymore.
           </>
         }
-        confirmLabel="Remove alias"
+        confirmLabel="Remove command"
         pending={deleteMutation.isPending}
         onConfirm={() =>
           aliasToRemove &&

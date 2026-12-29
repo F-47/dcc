@@ -5,6 +5,7 @@ import { readText, writeText } from '../common/text-file.js';
 import { addProfileLine, hasProfileLine } from './alias-profile.js';
 import { toAliasScript } from './alias-scripts.js';
 import type { TShellTarget } from './alias-shells.js';
+import { withScriptCommands } from './script-commands.js';
 import {
   isCmdCurrent,
   isCmdOn,
@@ -15,8 +16,9 @@ import {
 
 export async function describeShell(
   target: TShellTarget,
-  aliases: TAlias[],
+  saved: TAlias[],
 ): Promise<TAliasShell> {
+  const aliases = await withScriptCommands(target.id, saved);
   if (target.id === 'cmd') {
     const [isOn, isCurrent] = await Promise.all([
       isCmdOn(target.script),
@@ -35,8 +37,9 @@ export async function describeShell(
 
 export async function turnOnShell(
   target: TShellTarget,
-  aliases: TAlias[],
+  saved: TAlias[],
 ): Promise<void> {
+  const aliases = await withScriptCommands(target.id, saved);
   if (target.id === 'cmd') return turnOnCmd(target.script, aliases);
 
   await addProfileLine(target);
@@ -52,8 +55,9 @@ export function turnOffShell({ id, script }: TShellTarget): Promise<void> {
 
 export async function updateShell(
   { id, script }: TShellTarget,
-  aliases: TAlias[],
+  saved: TAlias[],
 ): Promise<void> {
+  const aliases = await withScriptCommands(id, saved);
   if (id === 'cmd') return writeCmdAliases(script, aliases);
 
   if (await pathExists(script)) {

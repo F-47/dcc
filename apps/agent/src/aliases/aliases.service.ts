@@ -5,12 +5,14 @@ import {
   type TFoundAlias,
 } from '@dcc/shared';
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { join } from 'node:path';
+import { pathExists } from '../common/file-checks.js';
 import { readText, writeText } from '../common/text-file.js';
 import {
   describeShell,
@@ -44,14 +46,16 @@ export class AliasesService {
     return findExistingAliases();
   }
 
-  create(alias: TAlias): Promise<void> {
+  async create(alias: TAlias): Promise<void> {
+    await requireScriptFile(alias);
     return this.change((aliases) => {
       requireFreeName(aliases, alias.name);
       return [...aliases, alias];
     });
   }
 
-  update(name: string, alias: TAlias): Promise<void> {
+  async update(name: string, alias: TAlias): Promise<void> {
+    await requireScriptFile(alias);
     return this.change((aliases) => {
       const others = withoutAlias(aliases, name);
       requireFreeName(others, alias.name);
@@ -115,20 +119,26 @@ async function readAliases(): Promise<TAlias[]> {
   }
 }
 
+async function requireScriptFile({ command, isScript }: TAlias): Promise<void> {
+  if (isScript && !(await pathExists(command))) {
+    throw new BadRequestException(`There's no script at ${command}.`);
+  }
+}
+
 // PowerShell ignores case, so GS and gs would replace each other there.
 function requireFreeName(aliases: TAlias[], name: string): void {
   const isTaken = aliases.some(
     (alias) => alias.name.toLowerCase() === name.toLowerCase(),
   );
   if (isTaken) {
-    throw new ConflictException(`You already have an alias named ${name}.`);
+    throw new ConflictException(`You already have a command named ${name}.`);
   }
 }
 
 function withoutAlias(aliases: TAlias[], name: string): TAlias[] {
   const others = aliases.filter((alias) => alias.name !== name);
   if (others.length === aliases.length) {
-    throw new NotFoundException('This alias was not found.');
+    throw new NotFoundException('This command was not found.');
   }
   return others;
 }

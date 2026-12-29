@@ -18,7 +18,7 @@ function AliasShellList({ shells }: Props) {
       {
         onSuccess: () =>
           toast.add({
-            title: isOn ? `${name} now has your aliases` : `${name} no longer loads your aliases`,
+            title: isOn ? `${name} now has your commands` : `${name} no longer loads your commands`,
             description:
               id === "cmd"
                 ? "Open a new cmd window. Apps that are already open, like VS Code and DCC, need a restart first."
@@ -37,7 +37,7 @@ function AliasShellList({ shells }: Props) {
   return (
     <section aria-labelledby="alias-shells" className="space-y-2">
       <h2 id="alias-shells" className="text-sm font-medium">
-        Where your aliases work
+        Shell integration
       </h2>
       <ul className="border-border divide-border divide-y rounded-xl border">
         {shells.map((shell) => {
@@ -64,7 +64,7 @@ function AliasShellList({ shells }: Props) {
                 </p>
                 {isBlocked && (
                   <p className="text-destructive text-xs">
-                    {name} blocks profile scripts, so it can't load aliases yet. Run this in it first:{" "}
+                    {name} blocks profile scripts, so it can't load your commands yet. Run this in it first:{" "}
                     <code>Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</code>
                   </p>
                 )}
@@ -78,7 +78,7 @@ function AliasShellList({ shells }: Props) {
                 <Button
                   variant="outline"
                   size="sm"
-                  aria-label={`Turn ${isOn ? "off" : "on"} aliases in ${name}`}
+                  aria-label={`Turn ${isOn ? "off" : "on"} commands in ${name}`}
                   disabled={setShellMutation.isPending}
                   onClick={() => setShell(shell, !isOn)}
                 >
