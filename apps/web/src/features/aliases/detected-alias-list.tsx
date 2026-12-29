@@ -58,7 +58,7 @@ function DetectedAliasList({ detected }: Props) {
                   <p className="text-muted-foreground font-mono break-all">{command}</p>
                 ) : (
                   <p className="text-muted-foreground">
-                    Script, too long for an alias. It keeps working as it does now.
+                    DCC can't turn this one into an alias. It keeps working as it does now.
                   </p>
                 )}
               </div>

@@ -51,59 +51,64 @@ function AliasesPage() {
         </Button>
       </div>
 
-      <AliasShellList shells={shells} />
-
       {aliases.length === 0 && detected.length === 0 && (
         <EmptyState icon={Terminal} title="No aliases yet" description="Try gs for git status -sb." />
       )}
 
       {aliases.length > 0 && (
-        <ul aria-label="Aliases" className="border-border divide-border divide-y rounded-xl border">
-          {aliases.map((alias) => {
-            const own = existing.find((one) => isSameName(alias, one));
+        <section aria-labelledby="your-aliases" className="space-y-2">
+          <h2 id="your-aliases" className="text-sm font-medium">
+            Your aliases
+          </h2>
+          <ul className="border-border divide-border divide-y rounded-xl border">
+            {aliases.map((alias) => {
+              const own = existing.find((one) => isSameName(alias, one) && one.command !== alias.command);
 
-            return (
-              <li key={alias.name} className="flex items-center justify-between gap-4 px-5 py-3">
-                <div className="min-w-0 space-y-1">
-                  <div className="font-mono text-sm sm:flex sm:gap-4">
-                    <p className="shrink-0 font-medium sm:w-32 sm:truncate" title={alias.name}>
-                      {alias.name}
-                    </p>
-                    <p className="text-muted-foreground break-all">{alias.command}</p>
+              return (
+                <li key={alias.name} className="flex items-center justify-between gap-4 px-5 py-3">
+                  <div className="min-w-0 space-y-1">
+                    <div className="font-mono text-sm sm:flex sm:gap-4">
+                      <p className="shrink-0 font-medium sm:w-32 sm:truncate" title={alias.name}>
+                        {alias.name}
+                      </p>
+                      <p className="text-muted-foreground break-all">{alias.command}</p>
+                    </div>
+                    {own && (
+                      <p className="text-muted-foreground text-xs break-all">
+                        Your own {own.name} in {own.source} may run instead. Remove that one to always get DCC's.
+                      </p>
+                    )}
                   </div>
-                  {own && (
-                    <p className="text-muted-foreground text-xs break-all">
-                      Your own {own.name} in {own.source} may run instead. Remove that one to always get DCC's.
-                    </p>
-                  )}
-                </div>
-                <div className="flex shrink-0 gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Edit ${alias.name}`}
-                    title="Edit"
-                    onClick={() => setFormFor(alias)}
-                  >
-                    <Pencil />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Remove ${alias.name}`}
-                    title="Remove"
-                    onClick={() => setAliasToRemove(alias)}
-                  >
-                    <Trash2 />
-                  </Button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                  <div className="flex shrink-0 gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Edit ${alias.name}`}
+                      title="Edit"
+                      onClick={() => setFormFor(alias)}
+                    >
+                      <Pencil />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remove ${alias.name}`}
+                      title="Remove"
+                      onClick={() => setAliasToRemove(alias)}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
 
       {detected.length > 0 && <DetectedAliasList detected={detected} />}
+
+      <AliasShellList shells={shells} />
 
       <Dialog open={formFor !== null} onOpenChange={(open) => !open && setFormFor(null)}>
         <DialogContent>
