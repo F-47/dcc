@@ -1,28 +1,28 @@
 import type { TAliasShell } from "@dcc/shared";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
-import { useSetAliasShell } from "@/services/aliases";
+import { useSetAliasShells } from "@/services/aliases";
 import { describeApiError } from "@/services/api/axios";
+import { groupShells, type TShellGroup } from "./shell-groups";
 
 type Props = {
   shells: TAliasShell[];
 };
 
 function AliasShellList({ shells }: Props) {
-  const setShellMutation = useSetAliasShell();
+  const setShellsMutation = useSetAliasShells();
 
-  const setShell = ({ id, name }: TAliasShell, isOn: boolean) =>
-    setShellMutation.mutate(
-      { id, isOn },
+  const setGroup = ({ name, shells }: TShellGroup, isOn: boolean) =>
+    setShellsMutation.mutate(
+      { ids: shells.map(({ id }) => id), isOn },
       {
         onSuccess: () =>
           toast.add({
-            title: isOn ? `${name} now has your commands` : `${name} no longer loads your commands`,
-            description:
-              id === "cmd"
-                ? "Open a new cmd window. Apps that are already open, like VS Code and DCC, need a restart first."
-                : "Terminals that are already open don't change.",
+            title: isOn ? `${name} now has your commands` : `${name} no longer has your commands`,
+            description: shells.some(({ id }) => id === "cmd")
+              ? "Open a new terminal window. Apps that are already open, like VS Code and DCC, need a restart first."
+              : "Terminals that are already open don't change.",
             type: "success",
           }),
         onError: (error) =>
@@ -36,51 +36,59 @@ function AliasShellList({ shells }: Props) {
 
   return (
     <section aria-labelledby="alias-shells" className="space-y-2">
-      <h2 id="alias-shells" className="text-sm font-medium">
-        Shell integration
-      </h2>
+      <div>
+        <h2 id="alias-shells" className="text-sm font-medium">
+          Shell integration
+        </h2>
+        <p className="text-muted-foreground text-xs">
+          Choose where your DCC commands work. Commands you set up outside DCC keep working either way.
+        </p>
+      </div>
       <ul className="border-border divide-border divide-y rounded-xl border">
-        {shells.map((shell) => {
-          const { id, name, profile, script, isOn, isCurrent, isBlocked } = shell;
-          const action = !isOn ? "Turn on" : isCurrent ? "Turn off" : "Sync";
+        {groupShells(shells).map((group) => {
+          const { name, isOn, isCurrent } = group;
+          const isChanging =
+            setShellsMutation.isPending && setShellsMutation.variables.ids.includes(group.shells[0].id);
 
           return (
-            <li key={id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-3">
+            <li key={name} className="flex items-center justify-between gap-4 px-5 py-3">
               <div className="min-w-0 space-y-1">
-                <div className="flex items-center gap-2">
-                  <p className="font-medium">{name}</p>
-                  {isOn && (
-                    <Badge variant={isCurrent ? "secondary" : "destructive"}>{isCurrent ? "On" : "Not synced"}</Badge>
-                  )}
-                </div>
-                <p className="text-muted-foreground text-xs break-all">
-                  {isOn
-                    ? "Loaded from"
-                    : profile
-                      ? "Adds one line to"
-                      : id === "cmd"
-                        ? "Adds to your PATH"
-                        : "Adds the file"}{" "}
-                  {profile ?? script}
-                </p>
-                {isBlocked && (
-                  <p className="text-destructive text-xs">
-                    {name} blocks profile scripts, so it can't load your commands yet. Run this in it first:{" "}
-                    <code>Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</code>
+                <p className="font-medium">{name}</p>
+                {group.shells.map(({ id, name: shellName, profile, script, isBlocked }) => (
+                  <div key={id} className="text-muted-foreground text-xs">
+                    <p className="wrap-anywhere">
+                      {group.shells.length > 1 && <span className="text-foreground">{shellName}: </span>}
+                      {profile ? "one line in" : id === "cmd" ? "on your PATH," : "the file"} {profile ?? script}
+                    </p>
+                    {isBlocked && (
+                      <p className="text-destructive">
+                        {shellName} blocks profile scripts, so it can't load your commands yet. Run this in it first:{" "}
+                        <code>Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</code>
+                      </p>
+                    )}
+                  </div>
+                ))}
+                {isOn && !isCurrent && (
+                  <p className="text-warning text-xs">
+                    Your commands aren't fully set up here.{" "}
+                    <Button
+                      variant="link"
+                      size="xs"
+                      className="h-auto p-0"
+                      disabled={setShellsMutation.isPending}
+                      onClick={() => setGroup(group, true)}
+                    >
+                      Finish setup
+                    </Button>
                   </p>
                 )}
               </div>
-              <div className="flex shrink-0 gap-1">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  aria-label={`${action} commands in ${name}`}
-                  disabled={setShellMutation.isPending}
-                  onClick={() => setShell(shell, !isOn || !isCurrent)}
-                >
-                  {action}
-                </Button>
-              </div>
+              <Switch
+                aria-label={`DCC commands in ${name}`}
+                checked={isChanging ? setShellsMutation.variables.isOn : isOn}
+                disabled={setShellsMutation.isPending}
+                onCheckedChange={(checked) => setGroup(group, checked)}
+              />
             </li>
           );
         })}

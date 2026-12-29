@@ -1,6 +1,7 @@
 import {
   aliasesSchema,
   type TAlias,
+  type TAliasOriginal,
   type TAliases,
   type TFoundAlias,
 } from '@dcc/shared';
@@ -20,6 +21,12 @@ import {
   turnOnShell,
   updateShell,
 } from './alias-install.js';
+import {
+  findMigrated,
+  findOriginals,
+  migrateAlias,
+  restoreAlias,
+} from './alias-migration.js';
 import { ALIASES_FOLDER, findShellTargets } from './alias-shells.js';
 import { findExistingAliases } from './found-aliases.js';
 
@@ -41,19 +48,40 @@ export class AliasesService {
   }
 
   private async describe(): Promise<TAliases> {
-    const [aliases, targets] = await Promise.all([
+    const [aliases, migrated, targets] = await Promise.all([
       readAliases(),
+      findMigrated(),
       findShellTargets(),
     ]);
     const shells = await Promise.all(
       targets.map((target) => describeShell(target, aliases)),
     );
 
-    return { aliases, shells };
+    return { aliases, migrated, shells };
   }
 
   findExisting(): Promise<TFoundAlias[]> {
     return findExistingAliases();
+  }
+
+  findOriginals(name: string): Promise<TAliasOriginal[]> {
+    return findOriginals(name);
+  }
+
+  migrate(name: string): Promise<void> {
+    return this.enqueue(async () =>
+      migrateAlias(findAlias(await readAliases(), name), (alias) =>
+        this.replace(name, alias),
+      ),
+    );
+  }
+
+  restore(name: string): Promise<void> {
+    return this.enqueue(async () =>
+      restoreAlias(findAlias(await readAliases(), name), (alias) =>
+        this.replace(name, alias),
+      ),
+    );
   }
 
   async create(alias: TAlias): Promise<void> {
@@ -66,6 +94,11 @@ export class AliasesService {
 
   async update(name: string, alias: TAlias): Promise<void> {
     await requireScriptFile(alias);
+    if (alias.name !== name && (await findMigrated()).includes(name)) {
+      throw new ConflictException(
+        `Restore your original ${name} before you rename it.`,
+      );
+    }
     return this.change((aliases) => {
       const others = withoutAlias(aliases, name);
       requireFreeName(others, alias.name);
@@ -73,7 +106,8 @@ export class AliasesService {
     });
   }
 
-  remove(name: string): Promise<void> {
+  async remove(name: string): Promise<void> {
+    if ((await findMigrated()).includes(name)) await this.restore(name);
     return this.change((aliases) => withoutAlias(aliases, name));
   }
 
@@ -88,13 +122,17 @@ export class AliasesService {
   }
 
   private change(edit: (aliases: TAlias[]) => TAlias[]): Promise<void> {
-    return this.enqueue(async () => {
-      const aliases = edit(await readAliases()).sort((a, b) =>
-        a.name.localeCompare(b.name),
-      );
-      await writeText(ALIASES_FILE, `${JSON.stringify(aliases, null, 2)}\n`);
-      await this.updateScripts(aliases);
-    });
+    return this.enqueue(async () => this.save(edit(await readAliases())));
+  }
+
+  private async replace(name: string, alias: TAlias): Promise<void> {
+    await this.save([...withoutAlias(await readAliases(), name), alias]);
+  }
+
+  private async save(aliases: TAlias[]): Promise<void> {
+    const sorted = aliases.toSorted((a, b) => a.name.localeCompare(b.name));
+    await writeText(ALIASES_FILE, `${JSON.stringify(sorted, null, 2)}\n`);
+    await this.updateScripts(sorted);
   }
 
   // The aliases are saved by now, so a script that fails shows as not synced instead of failing the save.
@@ -143,6 +181,12 @@ function requireFreeName(aliases: TAlias[], name: string): void {
   if (isTaken) {
     throw new ConflictException(`You already have a command named ${name}.`);
   }
+}
+
+function findAlias(aliases: TAlias[], name: string): TAlias {
+  const alias = aliases.find((one) => one.name === name);
+  if (!alias) throw new NotFoundException('This command was not found.');
+  return alias;
 }
 
 function withoutAlias(aliases: TAlias[], name: string): TAlias[] {
