@@ -3,8 +3,8 @@ import { z } from "zod";
 // Words that at least one shell reads as its own syntax, so an alias with that name breaks it.
 const RESERVED_WORDS = new Set(
   (
-    "and begin break builtin case catch class command continue coproc data do done elif else elseif end enum esac exec " +
-    "exit fi filter finally for foreach from function if in not or param process read return select set status " +
+    "and aux begin break builtin case catch class command con continue coproc data do done elif else elseif end enum esac exec " +
+    "exit fi filter finally for foreach from function if in not nul or param prn process read return select set status " +
     "string switch test then throw time trap try until using while"
   ).split(" "),
 );
@@ -29,7 +29,7 @@ export const aliasesSchema = z.array(aliasSchema);
 
 export type TAlias = z.infer<typeof aliasSchema>;
 
-export type TAliasShellId = "pwsh" | "powershell" | "bash" | "zsh" | "fish";
+export type TAliasShellId = "pwsh" | "powershell" | "cmd" | "bash" | "zsh" | "fish";
 
 export type TAliasShell = {
   id: TAliasShellId;

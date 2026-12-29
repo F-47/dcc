@@ -19,7 +19,10 @@ function AliasShellList({ shells }: Props) {
         onSuccess: () =>
           toast.add({
             title: isOn ? `${name} now has your aliases` : `${name} no longer loads your aliases`,
-            description: "Terminals that are already open don't change.",
+            description:
+              id === "cmd"
+                ? "Open a new cmd window. Apps that are already open, like VS Code and DCC, need a restart first."
+                : "Terminals that are already open don't change.",
             type: "success",
           }),
         onError: (error) =>
@@ -50,7 +53,14 @@ function AliasShellList({ shells }: Props) {
                   )}
                 </div>
                 <p className="text-muted-foreground text-xs break-all">
-                  {isOn ? "Loaded from" : profile ? "Adds one line to" : "Adds the file"} {profile ?? script}
+                  {isOn
+                    ? "Loaded from"
+                    : profile
+                      ? "Adds one line to"
+                      : id === "cmd"
+                        ? "Adds to your PATH"
+                        : "Adds the file"}{" "}
+                  {profile ?? script}
                 </p>
                 {isBlocked && (
                   <p className="text-destructive text-xs">

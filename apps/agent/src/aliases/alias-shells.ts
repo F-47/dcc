@@ -8,12 +8,20 @@ export const ALIASES_FOLDER = join(homedir(), '.dcc', 'aliases');
 
 export type TShellTarget = Omit<TAliasShell, 'isOn' | 'isCurrent'>;
 
+const CMD: TShellTarget = {
+  id: 'cmd',
+  name: 'cmd',
+  profile: null,
+  script: join(ALIASES_FOLDER, 'bin'),
+  isBlocked: false,
+};
+
 export async function findShellTargets(): Promise<TShellTarget[]> {
   const isWindows = process.platform === 'win32';
   const targets = await Promise.all([
     findPowerShell('pwsh', isWindows ? 'PowerShell 7' : 'PowerShell'),
     ...(isWindows
-      ? [findPowerShell('powershell', 'Windows PowerShell'), findGitBash()]
+      ? [findPowerShell('powershell', 'Windows PowerShell'), CMD, findGitBash()]
       : [
           findUnixShell('bash', join(homedir(), '.bashrc')),
           findUnixShell(

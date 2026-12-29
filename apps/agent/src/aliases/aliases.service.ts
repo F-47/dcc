@@ -2,7 +2,6 @@ import {
   aliasesSchema,
   type TAlias,
   type TAliases,
-  type TAliasShell,
 } from '@dcc/shared';
 import {
   ConflictException,
@@ -10,17 +9,15 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { pathExists } from '../common/file-checks.js';
 import { readText, writeText } from '../common/text-file.js';
-import { addProfileLine, hasProfileLine } from './alias-profile.js';
-import { toAliasScript } from './alias-scripts.js';
 import {
-  ALIASES_FOLDER,
-  findShellTargets,
-  type TShellTarget,
-} from './alias-shells.js';
+  describeShell,
+  turnOffShell,
+  turnOnShell,
+  updateShell,
+} from './alias-install.js';
+import { ALIASES_FOLDER, findShellTargets } from './alias-shells.js';
 
 const ALIASES_FILE = join(ALIASES_FOLDER, 'aliases.json');
 
@@ -35,7 +32,7 @@ export class AliasesService {
       findShellTargets(),
     ]);
     const shells = await Promise.all(
-      targets.map((target) => toShell(target, aliases)),
+      targets.map((target) => describeShell(target, aliases)),
     );
 
     return { aliases, shells };
@@ -65,14 +62,9 @@ export class AliasesService {
     const target = targets.find((shell) => shell.id === id);
     if (!target) throw new NotFoundException('This shell was not found.');
 
-    return this.enqueue(async () => {
-      // The profile line only loads a script that exists, so it can stay.
-      if (!isOn) return rm(target.script, { force: true });
-
-      const script = toAliasScript(target.id, await readAliases());
-      await addProfileLine(target);
-      await writeText(target.script, script);
-    });
+    return this.enqueue(async () =>
+      isOn ? turnOnShell(target, await readAliases()) : turnOffShell(target),
+    );
   }
 
   private change(edit: (aliases: TAlias[]) => TAlias[]): Promise<void> {
@@ -89,15 +81,11 @@ export class AliasesService {
   private async updateScripts(aliases: TAlias[]): Promise<void> {
     const targets = await findShellTargets();
     await Promise.all(
-      targets.map(async ({ id, script }) => {
-        try {
-          if (await pathExists(script)) {
-            await writeText(script, toAliasScript(id, aliases));
-          }
-        } catch (error) {
-          this.logger.warn(`Couldn't update ${script}: ${String(error)}`);
-        }
-      }),
+      targets.map((target) =>
+        updateShell(target, aliases).catch((error: unknown) =>
+          this.logger.warn(`Couldn't update ${target.name}: ${String(error)}`),
+        ),
+      ),
     );
   }
 
@@ -119,19 +107,6 @@ async function readAliases(): Promise<TAlias[]> {
       `Fix the mistake in ${ALIASES_FILE} first. DCC can't read it.`,
     );
   }
-}
-
-async function toShell(
-  target: TShellTarget,
-  aliases: TAlias[],
-): Promise<TAliasShell> {
-  const script = await readText(target.script);
-
-  return {
-    ...target,
-    isOn: script !== null && (await hasProfileLine(target)),
-    isCurrent: script === toAliasScript(target.id, aliases),
-  };
 }
 
 // PowerShell ignores case, so GS and gs would replace each other there.
