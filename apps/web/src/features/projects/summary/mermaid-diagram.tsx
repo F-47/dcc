@@ -39,6 +39,13 @@ const COLORS = {
   },
 };
 
+function withKindColors(source: string, colors: (typeof COLORS)["light"]) {
+  if (!source.startsWith("flowchart")) return source;
+
+  const classes = (["app", "storage", "external"] as const).map((kind) => `classDef ${kind} stroke:${colors[kind]}`);
+  return [source, ...classes].join("\n");
+}
+
 async function renderDiagram(id: string, source: string, isDark: boolean) {
   const { default: mermaid } = await import("mermaid");
   const colors = isDark ? COLORS.dark : COLORS.light;
@@ -70,9 +77,6 @@ async function renderDiagram(id: string, source: string, isDark: boolean) {
       rowOdd: colors.surface,
       rowEven: colors.group,
     },
-    themeCSS: (["app", "storage", "external"] as const)
-      .map((kind) => `.${kind} .label-container, .${kind} .label-container path { stroke: ${colors[kind]}; }`)
-      .join(" "),
     fontFamily: "Inter Variable, sans-serif",
     flowchart: { useMaxWidth: false, nodeSpacing: 30, rankSpacing: 36 },
     er: { useMaxWidth: false },
@@ -85,7 +89,7 @@ async function renderDiagram(id: string, source: string, isDark: boolean) {
   document.body.append(container);
 
   try {
-    return (await mermaid.render(id, source, container)).svg;
+    return (await mermaid.render(id, withKindColors(source, colors), container)).svg;
   } finally {
     container.remove();
   }
