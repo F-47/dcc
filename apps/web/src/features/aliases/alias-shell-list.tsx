@@ -42,6 +42,7 @@ function AliasShellList({ shells }: Props) {
       <ul className="border-border divide-border divide-y rounded-xl border">
         {shells.map((shell) => {
           const { id, name, profile, script, isOn, isCurrent, isBlocked } = shell;
+          const action = !isOn ? "Turn on" : isCurrent ? "Turn off" : "Sync";
 
           return (
             <li key={id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-3">
@@ -49,7 +50,7 @@ function AliasShellList({ shells }: Props) {
                 <div className="flex items-center gap-2">
                   <p className="font-medium">{name}</p>
                   {isOn && (
-                    <Badge variant={isCurrent ? "secondary" : "destructive"}>{isCurrent ? "On" : "Out of date"}</Badge>
+                    <Badge variant={isCurrent ? "secondary" : "destructive"}>{isCurrent ? "On" : "Not synced"}</Badge>
                   )}
                 </div>
                 <p className="text-muted-foreground text-xs break-all">
@@ -70,19 +71,14 @@ function AliasShellList({ shells }: Props) {
                 )}
               </div>
               <div className="flex shrink-0 gap-1">
-                {isOn && !isCurrent && (
-                  <Button size="sm" disabled={setShellMutation.isPending} onClick={() => setShell(shell, true)}>
-                    Update
-                  </Button>
-                )}
                 <Button
                   variant="outline"
                   size="sm"
-                  aria-label={`Turn ${isOn ? "off" : "on"} commands in ${name}`}
+                  aria-label={`${action} commands in ${name}`}
                   disabled={setShellMutation.isPending}
-                  onClick={() => setShell(shell, !isOn)}
+                  onClick={() => setShell(shell, !isOn || !isCurrent)}
                 >
-                  {isOn ? "Turn off" : "Turn on"}
+                  {action}
                 </Button>
               </div>
             </li>

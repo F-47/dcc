@@ -31,6 +31,16 @@ export class AliasesService {
   private pending: Promise<unknown> = Promise.resolve();
 
   async findAll(): Promise<TAliases> {
+    const found = await this.describe();
+    if (found.shells.every(({ isOn, isCurrent }) => !isOn || isCurrent)) {
+      return found;
+    }
+
+    await this.enqueue(async () => this.updateScripts(await readAliases()));
+    return this.describe();
+  }
+
+  private async describe(): Promise<TAliases> {
     const [aliases, targets] = await Promise.all([
       readAliases(),
       findShellTargets(),
@@ -87,7 +97,7 @@ export class AliasesService {
     });
   }
 
-  // The aliases are saved by now, so a script that fails shows as out of date instead of failing the save.
+  // The aliases are saved by now, so a script that fails shows as not synced instead of failing the save.
   private async updateScripts(aliases: TAlias[]): Promise<void> {
     const targets = await findShellTargets();
     await Promise.all(
