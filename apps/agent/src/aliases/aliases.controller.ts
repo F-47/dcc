@@ -1,0 +1,42 @@
+import {
+  aliasSchema,
+  aliasShellPayloadSchema,
+  type TAlias,
+  type TAliasShellPayload,
+} from '@dcc/shared';
+import { Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
+import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
+import { AliasesService } from './aliases.service.js';
+
+@Controller('aliases')
+export class AliasesController {
+  constructor(private readonly aliasesService: AliasesService) {}
+
+  @Get()
+  findAll() {
+    return this.aliasesService.findAll();
+  }
+
+  @Post()
+  create(@ZodBody(aliasSchema) alias: TAlias) {
+    return this.aliasesService.create(alias);
+  }
+
+  @Put('shells/:shellId')
+  setShell(
+    @Param('shellId') shellId: string,
+    @ZodBody(aliasShellPayloadSchema) { isOn }: TAliasShellPayload,
+  ) {
+    return this.aliasesService.setShell(shellId, isOn);
+  }
+
+  @Put(':name')
+  update(@Param('name') name: string, @ZodBody(aliasSchema) alias: TAlias) {
+    return this.aliasesService.update(name, alias);
+  }
+
+  @Delete(':name')
+  remove(@Param('name') name: string) {
+    return this.aliasesService.remove(name);
+  }
+}

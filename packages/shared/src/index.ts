@@ -29,6 +29,7 @@ export * from "./ai/mcp.js";
 export * from "./ai/permissions.js";
 export * from "./terminals.js";
 export * from "./ssh-servers.js";
+export * from "./aliases.js";
 export * from "./env-files.js";
 export * from "./ui-config.js";
 export * from "./ui-commands.js";
