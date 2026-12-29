@@ -38,6 +38,19 @@ export function useSaveAlias() {
   });
 }
 
+async function addAliases(aliases: TAlias[]) {
+  for (const alias of aliases) await api.post("/aliases", alias);
+}
+
+export function useAddAliases() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: addAliases,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: aliasesKey }),
+  });
+}
+
 async function deleteAlias(name: string) {
   await api.delete(`/aliases/${name}`);
 }
