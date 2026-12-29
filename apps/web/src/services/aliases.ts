@@ -1,0 +1,56 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { TAlias, TAliases, TAliasShellId } from "@dcc/shared";
+import { api } from "./api/axios";
+import type { TApiEnvelope } from "./api/types";
+
+const aliasesKey = ["aliases"] as const;
+
+async function getAliases() {
+  const response = await api.get<TApiEnvelope<TAliases>>("/aliases");
+  return response.data.data;
+}
+
+export function useGetAliases() {
+  return useQuery({ queryKey: aliasesKey, queryFn: getAliases });
+}
+
+type TSaveAlias = { currentName: string | null; alias: TAlias };
+
+async function saveAlias({ currentName, alias }: TSaveAlias) {
+  await (currentName === null ? api.post("/aliases", alias) : api.put(`/aliases/${currentName}`, alias));
+}
+
+export function useSaveAlias() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: saveAlias,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aliasesKey }),
+  });
+}
+
+async function deleteAlias(name: string) {
+  await api.delete(`/aliases/${name}`);
+}
+
+export function useDeleteAlias() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deleteAlias,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aliasesKey }),
+  });
+}
+
+async function setAliasShell({ id, isOn }: { id: TAliasShellId; isOn: boolean }) {
+  await api.put(`/aliases/shells/${id}`, { isOn });
+}
+
+export function useSetAliasShell() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: setAliasShell,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: aliasesKey }),
+  });
+}

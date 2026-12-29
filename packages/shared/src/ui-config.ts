@@ -36,6 +36,7 @@ export const HOME_PAGES = [
   "stats",
   "dev-servers",
   "ssh",
+  "aliases",
   "workflows",
   "ai",
   "git-accounts",

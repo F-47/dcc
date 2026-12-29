@@ -155,6 +155,13 @@ export const router = createBrowserRouter([
                 },
               },
               {
+                path: "/aliases",
+                lazy: lazyPage(() => import("./pages/aliases")),
+                handle: {
+                  title: "Aliases",
+                },
+              },
+              {
                 path: "/settings",
                 lazy: lazyPage(() => import("./pages/settings")),
                 handle: {

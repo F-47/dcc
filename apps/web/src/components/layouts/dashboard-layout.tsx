@@ -10,6 +10,7 @@ import {
   ServerNasIcon,
   Settings,
   Sparkles,
+  Terminal,
   Workflow,
 } from "lucide-react";
 import { Outlet } from "react-router";
@@ -28,6 +29,7 @@ const NAVIGATION: Record<THomePage, TNavItem> = {
   stats: { label: "Stats", href: "/stats", icon: ChartColumn },
   "dev-servers": { label: "Dev Servers", href: "/dev-servers", icon: ServerNasIcon },
   ssh: { label: "SSH", href: "/ssh", icon: Cable },
+  aliases: { label: "Aliases", href: "/aliases", icon: Terminal },
   workflows: { label: "Workflows", href: "/workflows", icon: Workflow },
   ai: {
     label: "AI",
