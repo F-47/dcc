@@ -1,8 +1,19 @@
+import { aiToolIdSchema, type TAiToolId } from '@deveye/shared';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import { createMcpHandler } from '@modelcontextprotocol/server';
-import { All, Controller, Delete, Get, Put, Req, Res } from '@nestjs/common';
+import {
+  All,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Put,
+  Req,
+  Res,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { Public } from '../common/decorators/public.decorator.js';
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { McpAccessService } from './mcp-access.service.js';
 import { McpToolsService } from './mcp-tools.service.js';
 
@@ -38,5 +49,19 @@ export class McpServerController {
   @Delete('ai/deveye-mcp')
   turnOff() {
     return this.access.turnOff();
+  }
+
+  @Put('ai/deveye-mcp/connections/:tool')
+  connect(
+    @Param('tool', new ZodValidationPipe(aiToolIdSchema)) tool: TAiToolId,
+  ) {
+    return this.access.connect(tool);
+  }
+
+  @Delete('ai/deveye-mcp/connections/:tool')
+  disconnect(
+    @Param('tool', new ZodValidationPipe(aiToolIdSchema)) tool: TAiToolId,
+  ) {
+    return this.access.disconnect(tool);
   }
 }

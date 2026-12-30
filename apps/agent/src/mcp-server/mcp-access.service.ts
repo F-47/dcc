@@ -1,11 +1,21 @@
-import type { TMcpAccess } from '@deveye/shared';
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import type { TAiToolId, TMcpAccess } from '@deveye/shared';
+import {
+  ConflictException,
+  Injectable,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DATA_FOLDER } from '../common/data-folder.js';
 import { readText, writeText } from '../common/text-file.js';
+import {
+  connectTool,
+  disconnectTool,
+  findConnectedTools,
+} from './mcp-clients.js';
 
 const TOKEN_FILE = join(DATA_FOLDER, 'mcp-token');
 
@@ -13,30 +23,57 @@ const digestOf = (text: string) => createHash('sha256').update(text).digest();
 
 @Injectable()
 export class McpAccessService {
+  private readonly logger = new Logger(McpAccessService.name);
+
   constructor(private readonly config: ConfigService) {}
 
   async find(): Promise<TMcpAccess> {
+    const { url } = this;
+    const token = await this.readToken();
+
     return {
-      url: `http://127.0.0.1:${this.config.getOrThrow<number>('port')}/api/mcp`,
-      token: (await readText(TOKEN_FILE)) || null,
+      url,
+      token,
+      connectedTools: token ? await findConnectedTools({ url, token }) : [],
     };
   }
 
   async turnOn(): Promise<TMcpAccess> {
-    const access = await this.find();
-    if (access.token) return access;
+    if (!(await this.readToken())) {
+      await writeText(TOKEN_FILE, randomBytes(32).toString('hex'), 0o600);
+    }
 
-    await writeText(TOKEN_FILE, randomBytes(32).toString('hex'), 0o600);
     return this.find();
   }
 
   async turnOff(): Promise<TMcpAccess> {
+    const { connectedTools } = await this.find();
     await rm(TOKEN_FILE, { force: true });
+
+    for (const tool of connectedTools) {
+      await disconnectTool(tool).catch((error: Error) =>
+        this.logger.warn(`${tool} still lists DevEye: ${error.message}`),
+      );
+    }
+
+    return this.find();
+  }
+
+  async connect(tool: TAiToolId): Promise<TMcpAccess> {
+    const token = await this.readToken();
+    if (!token) throw new ConflictException('Turn on the MCP server first.');
+
+    await connectTool(tool, { url: this.url, token });
+    return this.find();
+  }
+
+  async disconnect(tool: TAiToolId): Promise<TMcpAccess> {
+    await disconnectTool(tool);
     return this.find();
   }
 
   async check(authorization = ''): Promise<void> {
-    const { token } = await this.find();
+    const token = await this.readToken();
 
     if (
       !token ||
@@ -46,5 +83,13 @@ export class McpAccessService {
         "DevEye's MCP server is off or the token is wrong. Check the MCP servers page in DevEye.",
       );
     }
+  }
+
+  private get url(): string {
+    return `http://127.0.0.1:${this.config.getOrThrow<number>('port')}/api/mcp`;
+  }
+
+  private async readToken(): Promise<string | null> {
+    return (await readText(TOKEN_FILE)) || null;
   }
 }

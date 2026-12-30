@@ -1,21 +1,20 @@
 import { Copy } from "lucide-react";
-import { AI_TOOL_IDS, AI_TOOL_NAMES } from "@deveye/shared";
+import { AI_TOOL_NAMES } from "@deveye/shared";
 import SectionError from "@/components/states/section-error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
-import { useGetMcpAccess, useSetMcpAccess } from "@/services/ai/ai-mcp";
+import AiToolIcon from "@/features/ai/tools/ai-tool-icon";
+import { useGetAiTools } from "@/services/ai/ai";
+import { useChangeMcpAccess, useGetMcpAccess } from "@/services/ai/ai-mcp";
 import { describeApiError } from "@/services/api/axios";
 import { copyText } from "@/utils/clipboard";
-import { deveyeMcpSetup } from "./deveye-mcp-setup";
-
-const HIDDEN_TOKEN = "••••••••";
 
 function DeveyeMcpCard() {
   const accessQuery = useGetMcpAccess();
-  const setAccess = useSetMcpAccess();
+  const toolsQuery = useGetAiTools();
+  const changeMutation = useChangeMcpAccess();
 
   if (accessQuery.isPending) return <Skeleton className="h-24 rounded-xl" />;
   if (accessQuery.isError) {
@@ -28,64 +27,87 @@ function DeveyeMcpCard() {
     );
   }
 
-  const { url, token } = accessQuery.data;
+  const { url, token, connectedTools } = accessQuery.data;
+  const isBusy = changeMutation.isPending;
+  const installedTools = toolsQuery.data?.filter(({ installed }) => installed) ?? [];
+
+  const change = (next: Parameters<typeof changeMutation.mutate>[0]) =>
+    changeMutation.mutate(next, {
+      onSuccess: () => {
+        if (next.kind !== "connection") return;
+        toast.add({
+          title: `${AI_TOOL_NAMES[next.tool]} ${next.isOn ? "connected" : "disconnected"}`,
+          description: "Restart it if it's already open.",
+          type: "success",
+        });
+      },
+      onError: (error) =>
+        toast.add({
+          title: "Couldn't change DevEye's MCP server",
+          description: describeApiError(error, "Try again."),
+          type: "error",
+        }),
+    });
+
+  const copySetup = () =>
+    copyText(
+      JSON.stringify({ mcpServers: { deveye: { url, headers: { Authorization: `Bearer ${token}` } } } }, null, 2),
+      "Copied with your token",
+    );
 
   return (
-    <section className="space-y-4 rounded-xl border p-4">
-      <div className="flex items-start justify-between gap-4">
+    <section className="divide-y rounded-xl border">
+      <div className="flex items-start justify-between gap-4 p-4">
         <div className="space-y-1">
           <h2 id="deveye-mcp-title" className="font-medium">
             Let AI tools use DevEye
           </h2>
           <p className="text-muted-foreground text-sm">
             They can see your projects, Git status, dev server logs and todos, start and stop dev servers, and add or
-            complete todos. Turning this off disconnects every tool, and turning it on again makes a new token.
+            complete todos. Turning this off disconnects every tool.
           </p>
         </div>
         <Switch
           aria-labelledby="deveye-mcp-title"
           checked={Boolean(token)}
-          disabled={setAccess.isPending}
-          onCheckedChange={(isOn) =>
-            setAccess.mutate(isOn, {
-              onError: (error) =>
-                toast.add({
-                  title: "Couldn't change DevEye's MCP server",
-                  description: describeApiError(error, "Try again."),
-                  type: "error",
-                }),
-            })
-          }
+          disabled={isBusy}
+          onCheckedChange={(isOn) => change({ kind: "access", isOn })}
         />
       </div>
 
       {token && (
-        <Tabs defaultValue={AI_TOOL_IDS[0]}>
-          <TabsList>
-            {AI_TOOL_IDS.map((tool) => (
-              <TabsTrigger key={tool} value={tool}>
-                {AI_TOOL_NAMES[tool]}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {AI_TOOL_IDS.map((tool) => {
-            const { hint, text } = deveyeMcpSetup(tool, url, token);
+        <>
+          <ul className="space-y-2 p-4">
+            {installedTools.map(({ id }) => {
+              const isConnected = connectedTools.includes(id);
 
-            return (
-              <TabsContent key={tool} value={tool} className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-muted-foreground">{hint}</p>
-                  <Button variant="outline" size="sm" onClick={() => copyText(text, "Copied with your token")}>
-                    <Copy /> Copy
+              return (
+                <li key={id} className="flex items-center justify-between gap-2 text-sm">
+                  <span className="flex items-center gap-2">
+                    <AiToolIcon tool={id} />
+                    {AI_TOOL_NAMES[id]}
+                    {isConnected && <span className="text-success text-xs">Connected</span>}
+                  </span>
+                  <Button
+                    size="sm"
+                    variant={isConnected ? "ghost" : "outline"}
+                    aria-label={`${isConnected ? "Disconnect" : "Connect"} ${AI_TOOL_NAMES[id]}`}
+                    disabled={isBusy}
+                    onClick={() => change({ kind: "connection", tool: id, isOn: !isConnected })}
+                  >
+                    {isConnected ? "Disconnect" : "Connect"}
                   </Button>
-                </div>
-                <pre className="bg-muted/50 overflow-x-auto rounded-md border p-3 font-mono text-xs">
-                  {text.replaceAll(token, HIDDEN_TOKEN)}
-                </pre>
-              </TabsContent>
-            );
-          })}
-        </Tabs>
+                </li>
+              );
+            })}
+            <li className="text-muted-foreground flex items-center justify-between gap-2 text-sm">
+              Another tool
+              <Button size="sm" variant="outline" onClick={copySetup}>
+                <Copy /> Copy setup
+              </Button>
+            </li>
+          </ul>
+        </>
       )}
     </section>
   );

@@ -4,6 +4,10 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 
 ## Unreleased
 
+**Added**
+
+- Connect Claude Code, Codex, OpenCode or Antigravity to DevEye's MCP server in one click
+
 ## 0.2.0 - 2026-12-30
 
 **Added**
