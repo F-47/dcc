@@ -1,6 +1,7 @@
 import {
   parseCmdkeyList,
   parseCredentialManagerAccounts,
+  parseCredentialsFile,
   parseGithubCliActiveUsers,
   parseGithubCliHosts,
   parseGitlabCliConfig,
@@ -126,6 +127,24 @@ describe('parseCredentialManagerAccounts', () => {
         ({ username }) => username,
       ),
     ).toEqual(['one', 'two']);
+  });
+});
+
+describe('parseCredentialsFile', () => {
+  it('reads the accounts without their passwords and skips unsafe or broken lines', () => {
+    const content = [
+      'https://sam:fake-pass@github.com',
+      'https://sam%40work.io:fake-pass@git.example.com:8443',
+      'https://oauth2:fake-pass@gitlab.com',
+      'https://a%24%28b%29:fake-pass@github.com',
+      'https://%E0:fake-pass@github.com',
+      'not a url',
+    ].join('\n');
+
+    expect(parseCredentialsFile(content)).toEqual([
+      { host: 'github.com', username: 'sam' },
+      { host: 'git.example.com:8443', username: 'sam@work.io' },
+    ]);
   });
 });
 

@@ -1,6 +1,12 @@
 import { Globe, KeyRound, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { JETBRAINS_GIT_SOURCE, type TGitAccount, type TGitGlobalIdentity, type TGitLoginSource } from "@dcc/shared";
+import {
+  CREDENTIALS_FILE_SOURCE,
+  JETBRAINS_GIT_SOURCE,
+  type TGitAccount,
+  type TGitGlobalIdentity,
+  type TGitLoginSource,
+} from "@dcc/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -72,8 +78,11 @@ function GitAccountRow({ account, globalIdentity, onEdit }: Props) {
         {sources.includes(JETBRAINS_GIT_SOURCE) && (
           <p className="text-muted-foreground text-xs">
             Found in a JetBrains IDE
-            {loginSources.length === 0 && ". Its login works only there, so Git may ask you to sign in."}
+            {sources.length === 1 && ". Its login works only there, so Git may ask you to sign in."}
           </p>
+        )}
+        {sources.includes(CREDENTIALS_FILE_SOURCE) && (
+          <p className="text-muted-foreground text-xs">Saved as plain text in Git's credentials file</p>
         )}
         {hasSshKey && <p className="text-muted-foreground truncate text-xs">SSH key set up</p>}
       </div>

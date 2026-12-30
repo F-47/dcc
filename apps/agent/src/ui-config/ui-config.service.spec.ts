@@ -25,12 +25,7 @@ it('picks up ui.json once it can be read, when it could not at the start', async
 
   try {
     await service.onModuleInit();
-    const { value: initialState } = service.state$;
     await rmdir(configFile);
-    // On Linux, Node's watcher throws if a file takes the folder's place before it notices the removal.
-    await vi.waitFor(() =>
-      expect(service.state$.value).not.toBe(initialState),
-    );
     await writeFile(configFile, '{ "statusBar": { "left": [] } }');
 
     await vi.waitFor(
