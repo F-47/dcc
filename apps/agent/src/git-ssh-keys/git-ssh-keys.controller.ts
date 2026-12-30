@@ -8,7 +8,7 @@ import {
   gitAccountKeySchema,
   trustSshHostSchema,
 } from '@deveye/shared';
-import { Controller, Delete, Get, Post, Put } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, Post, Put } from '@nestjs/common';
 import {
   ZodBody,
   ZodQuery,
@@ -27,6 +27,13 @@ export class GitSshKeysController {
   @Delete()
   deleteFile(@ZodQuery(deleteSshKeyQuerySchema) query: TDeleteSshKeyQuery) {
     return this.gitSshKeysService.deleteFile(query);
+  }
+
+  // Contacts the sites, so it only runs when the user asks for it.
+  @Post('discover')
+  @HttpCode(200)
+  discover() {
+    return this.gitSshKeysService.discover();
   }
 
   @Get('account')

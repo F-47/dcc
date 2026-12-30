@@ -3,7 +3,11 @@ import {
   type TGitAccountKey,
   type TSshKeyCheck,
 } from '@deveye/shared';
-import { accountConfigPath, findConnection } from '../ssh-account.config.js';
+import {
+  accountConfigPath,
+  findConnection,
+  type TSshSite,
+} from '../ssh-account.config.js';
 import { runSsh } from '../ssh-client.js';
 import {
   isImpostor,
@@ -22,29 +26,35 @@ const GREETINGS = [
 
 // Signs in like Git would, so it also tells which account the site takes the key for.
 export async function checkKey(account: TGitAccountKey): Promise<TSshKeyCheck> {
+  const result = await signIn(account, accountConfigPath(account));
+  const isOther =
+    result.username !== null &&
+    result.username.toLowerCase() !== account.username.toLowerCase();
+
+  return isOther ? { ...result, state: 'other-account' } : result;
+}
+
+// "connected" here only means that the site accepts the key, whoever it belongs to.
+export async function signIn(
+  site: TSshSite,
+  configPath: string,
+): Promise<TSshKeyCheck> {
   const { isSuccess, output } = await runSsh([
     '-F',
-    accountConfigPath(account).replaceAll('\\', '/'),
+    configPath.replaceAll('\\', '/'),
     '-T',
     '-o',
     'BatchMode=yes',
     '-o',
     'ConnectTimeout=8',
-    `git@${toSshHost(account)}`,
+    `git@${toSshHost(site)}`,
   ]);
   const username = findGreeted(output);
 
-  if (username !== null) {
-    const isAccount = username.toLowerCase() === account.username.toLowerCase();
-
-    return checkResult(isAccount ? 'connected' : 'other-account', { username });
-  }
-
+  if (username !== null) return checkResult('connected', { username });
   if (isSuccess) return checkResult('connected');
   if (/IDENTIFICATION HAS CHANGED/.test(output)) {
-    const canForgetHost = await isTrustedByDevEye(
-      await findConnection(account),
-    );
+    const canForgetHost = await isTrustedByDevEye(await findConnection(site));
 
     return checkResult('changed-host', { canForgetHost });
   }
@@ -53,19 +63,20 @@ export async function checkKey(account: TGitAccountKey): Promise<TSshKeyCheck> {
     return checkResult('unreachable');
   }
 
-  return checkUnknownHost(account);
+  return checkUnknownHost(site, configPath);
 }
 
 // Well-known sites are compared with what they publish, so the user has nothing to compare.
 async function checkUnknownHost(
-  account: TGitAccountKey,
+  site: TSshSite,
+  configPath: string,
 ): Promise<TSshKeyCheck> {
-  const connection = await findConnection(account);
+  const connection = await findConnection(site);
   const hostKey = await scanHostKey(connection);
 
   if (!hostKey) return checkResult('unreachable');
 
-  const host = toSshHost(account);
+  const host = toSshHost(site);
 
   if (isImpostor(host, hostKey)) return checkResult('changed-host');
 
@@ -73,7 +84,7 @@ async function checkUnknownHost(
   if (isPublished(host, hostKey) && !(await isTrustedByDevEye(connection))) {
     await trustHostKey(hostKey);
 
-    return checkKey(account);
+    return signIn(site, configPath);
   }
 
   return checkResult('unknown-host', { hostFingerprint: hostKey.fingerprint });

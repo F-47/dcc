@@ -114,6 +114,7 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
         },
       } as unknown as PrismaService,
       {
+        findAll: () => Promise.resolve(accounts),
         findOne: (key: typeof ALICE) => {
           const account = accounts.find(
             (item) => item.host === key.host && item.username === key.username,

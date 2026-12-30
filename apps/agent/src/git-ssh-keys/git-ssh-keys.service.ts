@@ -4,6 +4,7 @@ import {
   type TDeleteSshKeyQuery,
   type TGitAccountKey,
   type TGitSshKey,
+  type TSshDiscovery,
   type TSshKeyCheck,
   type TSshKeyFile,
   type TSshKeyUsage,
@@ -34,6 +35,7 @@ import {
   trustHostKey,
 } from './ssh-host-keys.js';
 import { checkKey } from './keys/ssh-key.check.js';
+import { discoverAccounts } from './keys/ssh-key.discovery.js';
 import {
   deleteKey,
   findKeyFiles,
@@ -70,6 +72,46 @@ export class GitSshKeysService {
         .filter(({ sshKeyPath }) => sshKeyPath === file.path)
         .map(({ host, username }) => ({ host, username })),
     }));
+  }
+
+  async discover(): Promise<TSshDiscovery> {
+    const [files, known] = await Promise.all([
+      this.findFiles(),
+      this.gitAccountsService.findAll(),
+    ]);
+    const { accounts, ...discovery } = await discoverAccounts(
+      files,
+      known.map(({ host }) => host),
+    );
+
+    return {
+      ...discovery,
+      accounts: accounts.map(({ host, username, keyPaths }) => {
+        const id = toAccountId({ host, username });
+        // SSH doesn't use the port that an account's web address may have.
+        const account = known.find(
+          (item) => toAccountId({ ...item, host: toSshHost(item) }) === id,
+        );
+
+        return {
+          // As DevEye already writes it, so both stay one account.
+          host: account?.host ?? host,
+          username: account?.username ?? username,
+          isAdded: account !== undefined,
+          keys: keyPaths.map((path) => ({
+            path,
+            isUsed: files.some(
+              (file) =>
+                file.path === path &&
+                file.usedBy.some(
+                  (user) =>
+                    toAccountId({ ...user, host: toSshHost(user) }) === id,
+                ),
+            ),
+          })),
+        };
+      }),
+    };
   }
 
   // Accounts let go of the key first, so none of them is left with a key that is gone.

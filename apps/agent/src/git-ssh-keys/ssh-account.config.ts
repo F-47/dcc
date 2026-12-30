@@ -1,6 +1,6 @@
 import { toSshHost, type TGitAccountKey } from '@deveye/shared';
 import { randomUUID } from 'node:crypto';
-import { readFile, rename, writeFile } from 'node:fs/promises';
+import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { errorCodeOf } from '../common/file-checks.js';
 import { runSsh } from './ssh-client.js';
@@ -26,6 +26,9 @@ const USER_AND_SYSTEM_CONFIGS = [
   '__PROGRAMDATA__/ssh/ssh_config',
 ];
 
+// Reaching a site does not depend on who signs in there.
+export type TSshSite = Pick<TGitAccountKey, 'host'>;
+
 export type TSshConnection = { hostname: string; port: string };
 
 export function accountConfigPath(account: TGitAccountKey) {
@@ -36,15 +39,13 @@ export function knownHostsPath() {
   return join(devEyeKeyDirectory(), 'known_hosts');
 }
 
-export async function findConnection(
-  account: TGitAccountKey,
-): Promise<TSshConnection> {
-  const options = await readConnectionOptions(account);
+export async function findConnection(site: TSshSite): Promise<TSshConnection> {
+  const options = await readConnectionOptions(site);
   const find = (name: string) =>
     options.find((option) => option.name === name)?.value;
 
   return {
-    hostname: find('hostname') ?? toSshHost(account),
+    hostname: find('hostname') ?? toSshHost(site),
     port: find('port') ?? '22',
   };
 }
@@ -53,11 +54,11 @@ export async function findConnection(
 // the same server, keeps exactly the settings of the user. The host as it was typed decides, because
 // HostName changes the other one, and then the user's keys would be offered as well.
 async function buildSshConfig(
-  account: TGitAccountKey,
+  site: TSshSite,
   keyPath: string,
 ): Promise<string> {
-  const host = toSshHost(account);
-  const options = await readConnectionOptions(account);
+  const host = toSshHost(site);
+  const options = await readConnectionOptions(site);
 
   return [
     '# Written by DevEye. Changes are replaced.',
@@ -76,8 +77,32 @@ export async function writeAccountConfig(
   account: TGitAccountKey,
   keyPath: string,
 ): Promise<void> {
-  const content = await buildSshConfig(account, keyPath);
-  const path = accountConfigPath(account);
+  await writeSshConfig(accountConfigPath(account), account, keyPath);
+}
+
+// For trying a key before it belongs to an account.
+export async function withTemporaryConfig<T>(
+  site: TSshSite,
+  keyPath: string,
+  action: (configPath: string) => Promise<T>,
+): Promise<T> {
+  const path = join(devEyeKeyDirectory(), `.try-${randomUUID()}.config`);
+
+  await writeSshConfig(path, site, keyPath);
+
+  try {
+    return await action(path);
+  } finally {
+    await rm(path, { force: true });
+  }
+}
+
+async function writeSshConfig(
+  path: string,
+  site: TSshSite,
+  keyPath: string,
+): Promise<void> {
+  const content = await buildSshConfig(site, keyPath);
   const draft = `${path}.${randomUUID()}`;
 
   await createKeyDirectory();
@@ -101,8 +126,8 @@ export async function isAccountConfigCurrent(
   }
 }
 
-async function readConnectionOptions(account: TGitAccountKey) {
-  const { output } = await runSsh(['-G', toSshHost(account)]);
+async function readConnectionOptions(site: TSshSite) {
+  const { output } = await runSsh(['-G', toSshHost(site)]);
 
   return output
     .split(/\r?\n/)

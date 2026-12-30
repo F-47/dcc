@@ -19,11 +19,14 @@ const FIELDS = [
 type Props = {
   mode: "add" | "edit";
   account: TGitAccount | null;
+  // An account that a site named, so only its commit identity is left to fill in.
+  found?: TManualGitAccountPayload | null;
   isOpen: boolean;
   onClose: () => void;
+  onAdded?: (account: TGitAccount) => void;
 };
 
-function ManualAccountDialog({ mode, account, isOpen, onClose }: Props) {
+function ManualAccountDialog({ mode, account, found = null, isOpen, onClose, onAdded }: Props) {
   return (
     <Dialog
       open={isOpen}
@@ -35,26 +38,31 @@ function ManualAccountDialog({ mode, account, isOpen, onClose }: Props) {
         <DialogHeader>
           <DialogTitle>{mode === "edit" ? "Edit Git account" : "Add Git account"}</DialogTitle>
           <DialogDescription>
-            For an account DevEye can't detect. Its commit name and email are applied when you select it for a project.
-            This doesn't sign you in: Git asks the credential helper on this computer, so DevEye never needs your
-            password or token.
+            {found
+              ? "Its commit name and email are applied when you select it for a project, so check that they belong to this account."
+              : "For an account DevEye can't detect. Its commit name and email are applied when you select it for a project. This doesn't sign you in: Git asks the credential helper on this computer, so DevEye never needs your password or token."}
           </DialogDescription>
         </DialogHeader>
 
-        {isOpen && <ManualAccountForm account={account} onClose={onClose} />}
+        {isOpen && <ManualAccountForm account={account} found={found} onClose={onClose} onAdded={onAdded} />}
       </DialogContent>
     </Dialog>
   );
 }
 
-function ManualAccountForm({ account, onClose }: Pick<Props, "account" | "onClose">) {
+function ManualAccountForm({
+  account,
+  found = null,
+  onClose,
+  onAdded,
+}: Pick<Props, "account" | "found" | "onClose" | "onAdded">) {
   const addMutation = useAddGitAccount();
   const updateMutation = useUpdateGitAccount();
   const isPending = addMutation.isPending || updateMutation.isPending;
 
   const form = useForm<TManualGitAccountPayload>({
     resolver: zodResolver(manualGitAccountSchema),
-    defaultValues: {
+    defaultValues: found ?? {
       host: account?.host ?? "",
       username: account?.username ?? "",
       name: account?.name ?? "",
@@ -64,7 +72,15 @@ function ManualAccountForm({ account, onClose }: Pick<Props, "account" | "onClos
 
   const onSubmit = (payload: TManualGitAccountPayload) => {
     const options = {
-      onSuccess: ({ username, host }: TGitAccount) => {
+      onSuccess: (saved: TGitAccount) => {
+        const { username, host } = saved;
+
+        if (onAdded) {
+          onAdded(saved);
+          onClose();
+          return;
+        }
+
         toast.add({
           title: account ? "Git account updated" : "Git account added",
           description: account
@@ -104,6 +120,7 @@ function ManualAccountForm({ account, onClose }: Pick<Props, "account" | "onClos
                   id={name}
                   type={name === "email" ? "email" : "text"}
                   placeholder={placeholder}
+                  readOnly={found !== null && (name === "host" || name === "username")}
                   aria-invalid={fieldState.invalid}
                 />
                 {fieldState.invalid && <FieldError errors={[fieldState.error]} />}

@@ -4,6 +4,10 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 
 ## Unreleased
 
+**Added**
+
+- Discover SSH accounts: find the GitHub, GitLab and other Git accounts your SSH keys belong to, and add them with their key
+
 **Changed**
 
 - Smaller downloads, most of all on Linux
