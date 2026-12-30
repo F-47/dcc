@@ -26,7 +26,25 @@ Planned work is in [UPCOMING-FEATURES.md](UPCOMING-FEATURES.md).
 
 Remote servers, cloud deployment, team accounts and hosted use.
 
+## Install
+
+On Windows, in PowerShell:
+
+```powershell
+irm https://deveye.vercel.app/install.ps1 | iex
+```
+
+On Linux:
+
+```sh
+curl -fsSL https://deveye.vercel.app/install.sh | sh
+```
+
+Both get the newest installer from the [releases page](https://github.com/F-47/deveye/releases), where you can also download it yourself. On Linux it is the `.deb`, the `.rpm` or the AppImage, depending on the system.
+
 ## Getting started
+
+These steps run DevEye from its source code.
 
 You need Git, Node.js 26 (the version CI uses) and pnpm. The exact pnpm version is in `package.json` under `packageManager`.
 

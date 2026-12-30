@@ -11,6 +11,10 @@
       ]
     },
     {
+      "source": "/install\\.(ps1|sh)",
+      "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }]
+    },
+    {
       "source": "/(.*)\\.(svg|png)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
     }

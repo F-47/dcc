@@ -1,6 +1,6 @@
 ---
 import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
-import { ChevronDown, Download } from "lucide-react";
+import { ChevronDown, Copy, Download } from "lucide-react";
 import AiBeams from "@/components/ai-beams";
 import AiCards from "@/components/cards/ai-cards";
 import WorkCards from "@/components/cards/work-cards";
@@ -34,6 +34,11 @@ const FILES = [
   { kind: "deb", system: "Ubuntu, Debian", file: ".deb package" },
   { kind: "rpm", system: "Fedora", file: ".rpm package" },
   { kind: "appimage", system: "Other Linux", file: "AppImage" },
+];
+
+const COMMANDS = [
+  { system: "Windows", command: `irm ${PAGE}install.ps1 | iex` },
+  { system: "Linux", command: `curl -fsSL ${PAGE}install.sh | sh` },
 ];
 
 const QUESTIONS = [
@@ -188,6 +193,28 @@ const heading = "text-center text-4xl leading-[1.05] sm:text-5xl";
             ))
           }
         </ul>
+        <p class="text-dim mt-12">Or paste one line in a terminal</p>
+        <ul class="mt-5 grid gap-3 text-left lg:grid-cols-2">
+          {
+            COMMANDS.map(({ system, command }) => (
+              <li class="border-line bg-panel flex min-w-0 items-center gap-3 rounded-xl border py-3 pr-3 pl-5">
+                <div class="min-w-0 flex-1">
+                  <span class="text-dim block text-sm">{system}</span>
+                  <code class="mt-1 block overflow-x-auto font-mono text-sm whitespace-nowrap">{command}</code>
+                </div>
+                <button
+                  type="button"
+                  data-copy={command}
+                  aria-label={`Copy the command for ${system}`}
+                  class="hover:bg-accent hover:text-page flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm"
+                >
+                  <Copy className="size-4" />
+                  <span aria-live="polite">Copy</span>
+                </button>
+              </li>
+            ))
+          }
+        </ul>
       </section>
     </main>
 
@@ -201,5 +228,6 @@ const heading = "text-center text-4xl leading-[1.05] sm:text-5xl";
       </div>
     </footer>
     <script src="../release-links.ts"></script>
+    <script src="../copy-buttons.ts"></script>
   </body>
 </html>
