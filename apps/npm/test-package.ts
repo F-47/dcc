@@ -10,9 +10,11 @@ import { setTimeout as sleep } from "node:timers/promises";
 const URL = "http://127.0.0.1:4777";
 const START_TIMEOUT_MS = 60_000;
 
-const home = await mkdtemp(join(tmpdir(), "deveye-test-"));
+// macOS allows 104 characters for the path of a socket, and its own temporary folder uses up half of them.
+const temporary = process.platform === "win32" ? tmpdir() : "/tmp";
+const home = await mkdtemp(join(temporary, "deveye-test-"));
 // Like a user's project, whose settings DevEye has to ignore.
-const project = await mkdtemp(join(tmpdir(), "deveye-project-"));
+const project = await mkdtemp(join(temporary, "deveye-project-"));
 await writeFile(join(project, ".env"), "DATABASE_URL=file:./wrong.db\nPORT=5999\n");
 
 const { child, output } = startDevEye();
@@ -37,12 +39,14 @@ try {
   assert.equal(terminals.find(({ id }) => id === terminal.id)?.isRunning, true, "keeps a terminal running");
   await call("DELETE", `ai/terminals/${terminal.id}`, undefined, token);
 
+  assert.doesNotMatch(output(), /\[Nest\]/, "keeps technical messages out of the terminal");
+
   const second = startDevEye();
   const [exitCode] = await once(second.child, "close");
   assert.equal(exitCode, 1, "refuses to start twice");
   assert.match(second.output(), /already running/);
 
-  console.log("The package works.");
+  console.log(`The package works. It printed:\n${output()}`);
 } catch (error) {
   console.error(output());
   throw error;
