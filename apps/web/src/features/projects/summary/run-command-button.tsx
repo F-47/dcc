@@ -1,7 +1,7 @@
 import { Loader2, Play } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { startDevServerCommandSchema } from "@dcc/shared";
+import { startDevServerCommandSchema } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

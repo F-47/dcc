@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { expect, it, vi } from "vitest";
-import type { TEnvFile } from "@dcc/shared";
+import type { TEnvFile } from "@deveye/shared";
 import { getEnvFileText, useGetEnvFiles } from "@/services/projects/env-files";
 import { copyText } from "@/utils/clipboard";
 import EnvironmentPage from "./environment";

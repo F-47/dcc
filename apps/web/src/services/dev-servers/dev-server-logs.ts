@@ -5,7 +5,7 @@ import {
   type TDevServerLog,
   type TDevServerLogsAppended,
   type TSubscribeDevServerLogsReply,
-} from "@dcc/shared";
+} from "@deveye/shared";
 import { openAgentStream } from "../api/agent-stream";
 
 const FLUSH_INTERVAL_MS = 100;

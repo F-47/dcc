@@ -1,4 +1,4 @@
-import type { TMcpScope, TMcpServer, TMcpServers } from '@dcc/shared';
+import type { TMcpScope, TMcpServer, TMcpServers } from '@deveye/shared';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { parse as parseToml } from 'smol-toml';

@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { AI_TOOL_NAMES, type TAiToolId } from "@dcc/shared";
+import { AI_TOOL_NAMES, type TAiToolId } from "@deveye/shared";
 import antigravityIcon from "@/assets/ai-tools/antigravity.svg";
 import claudeCodeIcon from "@/assets/ai-tools/claude-code.svg";
 import codexIcon from "@/assets/ai-tools/codex.svg";

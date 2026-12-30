@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { UI_CONFIG_EVENT, uiConfigSchema, type TUiConfigState } from "@dcc/shared";
+import { UI_CONFIG_EVENT, uiConfigSchema, type TUiConfigState } from "@deveye/shared";
 import { api } from "./api/axios";
 import { createAgentSocket } from "./api/socket";
 

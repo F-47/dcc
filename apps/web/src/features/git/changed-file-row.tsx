@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { FileCode2, SquareCode } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { Link } from "react-router";
-import type { TGitFile } from "@dcc/shared";
+import type { TGitFile } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";

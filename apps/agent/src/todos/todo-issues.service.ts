@@ -1,4 +1,4 @@
-import type { TIssueTarget } from '@dcc/shared';
+import type { TIssueTarget } from '@deveye/shared';
 import {
   BadGatewayException,
   BadRequestException,

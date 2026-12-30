@@ -19,7 +19,7 @@ const isWindows = process.platform === 'win32';
 let folder: string;
 
 beforeEach(async () => {
-  folder = await mkdtemp(join(tmpdir(), 'dcc-text-file-'));
+  folder = await mkdtemp(join(tmpdir(), 'deveye-text-file-'));
 });
 
 afterEach(() => rm(folder, { recursive: true, force: true }));

@@ -14,7 +14,7 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 # Containers have no FUSE, which the AppImage tools would use to run themselves.
 ENV RUSTUP_HOME=/usr/local/rustup PATH=/usr/local/cargo/bin:$PATH APPIMAGE_EXTRACT_AND_RUN=1 CI=true
 
-WORKDIR /dcc
+WORKDIR /deveye
 COPY . .
 RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
 RUN --mount=type=cache,target=/pnpm-store pnpm install --frozen-lockfile --store-dir /pnpm-store
@@ -23,7 +23,7 @@ ARG VERSION=0.0.0
 ARG SIGNED=false
 RUN --mount=type=secret,id=signing-key,env=TAURI_SIGNING_PRIVATE_KEY \
   --mount=type=cache,target=/usr/local/cargo/registry \
-  --mount=type=cache,target=/dcc/apps/desktop/src-tauri/target \
+  --mount=type=cache,target=/deveye/apps/desktop/src-tauri/target \
   rm -rf apps/desktop/src-tauri/target/release/bundle \
   && pnpm -C apps/desktop build --config "{\"version\":\"$VERSION\",\"bundle\":{\"createUpdaterArtifacts\":$SIGNED}}" \
   && mkdir /installers \

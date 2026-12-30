@@ -3,7 +3,7 @@ import type {
   TCreateBookmarkPayload,
   TRecentBookmarks,
   TUpdateBookmarkPayload,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { join, posix } from 'node:path';
 import { pathExists } from '../common/file-checks.js';

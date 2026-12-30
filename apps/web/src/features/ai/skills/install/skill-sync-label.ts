@@ -1,4 +1,4 @@
-import { AI_TOOL_IDS, AI_TOOL_NAMES, type TAiToolId, type TSkill, type TSkillSyncPlan } from "@dcc/shared";
+import { AI_TOOL_IDS, AI_TOOL_NAMES, type TAiToolId, type TSkill, type TSkillSyncPlan } from "@deveye/shared";
 import { pluralize } from "@/utils/pluralize";
 
 export function missingTools(skill: TSkill): TAiToolId[] {

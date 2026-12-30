@@ -1,4 +1,4 @@
-import { isShell, type TTerminalSession } from '@dcc/shared';
+import { isShell, type TTerminalSession } from '@deveye/shared';
 import { spawn, type IPty } from 'node-pty';
 import type { TPtyAttached, TPtyStart } from './protocol.js';
 import { releaseExitedPty, stopPty } from './cleanup.js';

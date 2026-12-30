@@ -1,4 +1,4 @@
-import { chooseSshKeySchema, gitAccountKeySchema } from '@dcc/shared';
+import { chooseSshKeySchema, gitAccountKeySchema } from '@deveye/shared';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { execFile } from 'node:child_process';
 import {
@@ -61,7 +61,7 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
   };
 
   beforeEach(async () => {
-    home = await mkdtemp(join(tmpdir(), 'dcc-ssh-'));
+    home = await mkdtemp(join(tmpdir(), 'deveye-ssh-'));
     process.env.HOME = home;
     process.env.USERPROFILE = home;
     rows = [];

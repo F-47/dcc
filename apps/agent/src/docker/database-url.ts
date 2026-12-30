@@ -1,4 +1,4 @@
-import type { TDockerPort } from '@dcc/shared';
+import type { TDockerPort } from '@deveye/shared';
 
 type TEnvironment = Record<string, string | null | undefined>;
 

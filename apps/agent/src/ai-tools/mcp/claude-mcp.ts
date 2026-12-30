@@ -3,7 +3,7 @@ import type {
   TMcpServer,
   TMcpServers,
   TMcpTransport,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { claudeProjectEntry } from '../config-files/claude-json.js';

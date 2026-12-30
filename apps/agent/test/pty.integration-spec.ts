@@ -6,7 +6,7 @@ import { PtySessions } from '../src/agent-terminals/pty-host/sessions.js';
 
 describe('Pseudo-terminal sessions (integration)', () => {
   it('runs a real process, accepts input, and retains output for reattachment', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'dcc-pty-test-'));
+    const directory = await mkdtemp(join(tmpdir(), 'deveye-pty-test-'));
     const sessionId = randomUUID();
     let output = '';
     let exitCode: number | undefined;

@@ -3,7 +3,7 @@ import type {
   TGitCommitsQuery,
   TGitOverview,
   TGitStatus,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   ConflictException,
   Injectable,

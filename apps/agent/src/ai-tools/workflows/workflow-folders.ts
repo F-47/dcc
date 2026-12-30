@@ -1,4 +1,4 @@
-import type { TAiWorkflowTool } from '@dcc/shared';
+import type { TAiWorkflowTool } from '@deveye/shared';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { configHome } from '../config-files/config-home.js';

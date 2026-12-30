@@ -4,7 +4,7 @@ import {
   terminalInputSchema,
   terminalResizeSchema,
   type TTerminalAttachReply,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { HttpException, type OnModuleDestroy } from '@nestjs/common';
 import {
   ConnectedSocket,

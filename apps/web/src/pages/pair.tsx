@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { useLoaderData, useNavigate } from "react-router";
-import { pairPayloadSchema, type TPairPayload } from "@dcc/shared";
+import { pairPayloadSchema, type TPairPayload } from "@deveye/shared";
 import Logo from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";

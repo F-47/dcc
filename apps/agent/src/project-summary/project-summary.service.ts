@@ -5,7 +5,7 @@ import {
   type TSavedSummary,
   type TSummaryInProgress,
   type TWriteSummary,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { resolve } from 'node:path';
 import { findCommand } from '../ai-tools/installed/installed-ai-tools.js';

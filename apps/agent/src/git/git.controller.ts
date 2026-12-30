@@ -1,4 +1,4 @@
-import { gitCommitsQuerySchema, type TGitCommitsQuery } from '@dcc/shared';
+import { gitCommitsQuerySchema, type TGitCommitsQuery } from '@deveye/shared';
 import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
 import { ZodQuery } from '../common/decorators/zod-validation.decorator.js';
 import { GitService } from './git.service.js';

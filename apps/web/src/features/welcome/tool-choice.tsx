@@ -1,5 +1,5 @@
 import { CircleCheck, Loader2 } from "lucide-react";
-import { AI_TOOL_IDS, AI_TOOL_NAMES, type TAiChoice } from "@dcc/shared";
+import { AI_TOOL_IDS, AI_TOOL_NAMES, type TAiChoice } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import AiChoicePicker from "@/features/ai/tools/ai-choice-picker";

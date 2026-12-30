@@ -1,7 +1,7 @@
 import { AlertCircle, Loader2, Pencil, Play, ScrollText, Square, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
-import type { TWorkflow, TWorkflowStep, TWorkflowStepRun } from "@dcc/shared";
+import type { TWorkflow, TWorkflowStep, TWorkflowStepRun } from "@deveye/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import { Button } from "@/components/ui/button";
 import type { TWorkflowAction } from "@/services/workflows";

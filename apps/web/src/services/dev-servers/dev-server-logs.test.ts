@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEV_SERVER_LOG_EVENTS, DEV_SERVER_LOG_LIMIT, type TDevServerLog } from "@dcc/shared";
+import { DEV_SERVER_LOG_EVENTS, DEV_SERVER_LOG_LIMIT, type TDevServerLog } from "@deveye/shared";
 import { asAgentSocket, createFakeSocket, type TFakeSocket } from "../api/agent-socket.test-data";
 import { createAgentSocket } from "../api/socket";
 import { useDevServerLogs } from "./dev-server-logs";

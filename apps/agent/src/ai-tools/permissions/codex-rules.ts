@@ -1,4 +1,4 @@
-import type { TPermissionEffect } from '@dcc/shared';
+import type { TPermissionEffect } from '@deveye/shared';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { nullIfMissing } from '../../common/file-checks.js';

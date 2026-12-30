@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import type { TGitAccount, TRepositoryAccount } from "@dcc/shared";
+import type { TGitAccount, TRepositoryAccount } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";
 import { useSelectRepositoryAccount } from "@/services/git/git";

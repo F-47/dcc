@@ -4,7 +4,7 @@ import type {
   TSubagent,
   TSubagentDetail,
   TSubagentFile,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { createHash } from 'node:crypto';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';

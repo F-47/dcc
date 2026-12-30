@@ -1,4 +1,8 @@
-import type { TGitAccount, TGitAccountSource, TSshKeyCheck } from '@dcc/shared';
+import type {
+  TGitAccount,
+  TGitAccountSource,
+  TSshKeyCheck,
+} from '@deveye/shared';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { execFile, spawn } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -176,7 +180,9 @@ describe('ProjectGitAccountService (integration)', { timeout: 60_000 }, () => {
     });
     host = `127.0.0.1:${(server.address() as AddressInfo).port}`;
     await mkdir(SCRATCH_ROOT, { recursive: true });
-    const seed = await mkdtemp(join(SCRATCH_ROOT, 'dcc-git-account-template-'));
+    const seed = await mkdtemp(
+      join(SCRATCH_ROOT, 'deveye-git-account-template-'),
+    );
     template = seed;
     await Promise.all(
       ['bin', 'tokens', 'server'].map((name) => mkdir(join(seed, name))),
@@ -243,7 +249,7 @@ describe('ProjectGitAccountService (integration)', { timeout: 60_000 }, () => {
   });
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(SCRATCH_ROOT, 'dcc-git-account-'));
+    directory = await mkdtemp(join(SCRATCH_ROOT, 'deveye-git-account-'));
     await cp(template, directory, { recursive: true });
     selections.clear();
     accounts.clear();

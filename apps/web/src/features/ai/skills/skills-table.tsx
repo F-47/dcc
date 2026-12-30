@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { AI_TOOL_IDS, AI_TOOL_NAMES, type TAiToolId, type TSkill, type TSkillUsageReport } from "@dcc/shared";
+import { AI_TOOL_IDS, AI_TOOL_NAMES, type TAiToolId, type TSkill, type TSkillUsageReport } from "@deveye/shared";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";

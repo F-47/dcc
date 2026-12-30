@@ -1,5 +1,5 @@
 import { Loader2, Play } from "lucide-react";
-import type { TUiCommand } from "@dcc/shared";
+import type { TUiCommand } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

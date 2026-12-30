@@ -7,7 +7,7 @@ import {
   type TSubagentDetail,
   type TSubagentEffortChange,
   type TSubagentRemoveResult,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   BadRequestException,
   ConflictException,

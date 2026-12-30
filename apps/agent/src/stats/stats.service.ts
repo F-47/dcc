@@ -4,7 +4,7 @@ import {
   type TLimitedList,
   type TStats,
   type TUnsavedProject,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {

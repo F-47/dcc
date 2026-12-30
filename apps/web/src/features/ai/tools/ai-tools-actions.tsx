@@ -1,6 +1,6 @@
 import { BellRing, Settings } from "lucide-react";
 import { Link } from "react-router";
-import { AI_TOOL_NAMES } from "@dcc/shared";
+import { AI_TOOL_NAMES } from "@deveye/shared";
 import RefreshButton from "@/components/refresh-button";
 import { Button } from "@/components/ui/button";
 import { useGetAiTools } from "@/services/ai/ai";

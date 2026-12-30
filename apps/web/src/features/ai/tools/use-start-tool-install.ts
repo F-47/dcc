@@ -1,4 +1,4 @@
-import type { TAiToolId } from "@dcc/shared";
+import type { TAiToolId } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { useInstallAiTool } from "@/services/ai/ai";
 import { describeApiError } from "@/services/api/axios";

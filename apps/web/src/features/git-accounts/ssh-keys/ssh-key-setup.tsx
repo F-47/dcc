@@ -1,6 +1,6 @@
 import { Copy, ExternalLink, Trash2 } from "lucide-react";
 import { useState } from "react";
-import type { TGitAccount, TGitAccountKey, TGitSshKey, TSshKeyUsage } from "@dcc/shared";
+import type { TGitAccount, TGitAccountKey, TGitSshKey, TSshKeyUsage } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";

@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { FolderGit2, FolderOpen, FolderSearch, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
-import type { TGetProject } from "@dcc/shared";
+import type { TGetProject } from "@deveye/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import ProjectGitAccountLabel from "@/components/project-git-account-label";
 import StackBadges from "@/components/stack-badges";

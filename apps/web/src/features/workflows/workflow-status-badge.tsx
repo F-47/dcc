@@ -1,4 +1,4 @@
-import type { TWorkflowRunStatus, TWorkflowStepRunStatus } from "@dcc/shared";
+import type { TWorkflowRunStatus, TWorkflowStepRunStatus } from "@deveye/shared";
 import { Badge } from "@/components/ui/badge";
 
 type TStatus = TWorkflowStepRunStatus | TWorkflowRunStatus;

@@ -1,5 +1,5 @@
 import { FolderOpen, House, Plus } from "lucide-react";
-import { isShell, TERMINAL_TOOL_NAMES, type TStartableTool } from "@dcc/shared";
+import { isShell, TERMINAL_TOOL_NAMES, type TStartableTool } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

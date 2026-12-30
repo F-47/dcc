@@ -1,4 +1,4 @@
-import { sshPromptAnswerSchema, type TSshPromptAnswer } from '@dcc/shared';
+import { sshPromptAnswerSchema, type TSshPromptAnswer } from '@deveye/shared';
 import {
   Controller,
   Delete,
@@ -24,8 +24,8 @@ export class SshPromptsController {
   @Public()
   @Post()
   ask(
-    @Headers('x-dcc-terminal') sessionId: string | undefined,
-    @Headers('x-dcc-terminal-token') token: string | undefined,
+    @Headers('x-deveye-terminal') sessionId: string | undefined,
+    @Headers('x-deveye-terminal-token') token: string | undefined,
     @ZodBody(sshQuestionSchema) question: TSshQuestion,
   ) {
     return this.promptsService.ask({ sessionId, token }, question);

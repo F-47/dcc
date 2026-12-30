@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { TAlertTool } from './alert-tools.js';
 import { readText } from '../../common/text-file.js';
 import {
-  hasDccHook,
+  hasDevEyeHook,
   MARKER,
   parseJson,
   posixHookCommand,
@@ -16,7 +16,7 @@ const HOOKS_FILE = join(homedir(), '.gemini', 'config', 'hooks.json');
 const hooksFileSchema = z.record(z.string(), z.unknown());
 
 export const antigravityAlerts: TAlertTool = {
-  isOn: () => hasDccHook(HOOKS_FILE),
+  isOn: () => hasDevEyeHook(HOOKS_FILE),
   install,
   remove,
   launchArgs: () => Promise.resolve([]),

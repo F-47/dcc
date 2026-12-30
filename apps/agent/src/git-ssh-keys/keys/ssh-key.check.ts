@@ -1,10 +1,14 @@
-import { toSshHost, type TGitAccountKey, type TSshKeyCheck } from '@dcc/shared';
+import {
+  toSshHost,
+  type TGitAccountKey,
+  type TSshKeyCheck,
+} from '@deveye/shared';
 import { accountConfigPath, findConnection } from '../ssh-account.config.js';
 import { runSsh } from '../ssh-client.js';
 import {
   isImpostor,
   isPublished,
-  isTrustedByDcc,
+  isTrustedByDevEye,
   scanHostKey,
   trustHostKey,
 } from '../ssh-host-keys.js';
@@ -38,7 +42,9 @@ export async function checkKey(account: TGitAccountKey): Promise<TSshKeyCheck> {
 
   if (isSuccess) return checkResult('connected');
   if (/IDENTIFICATION HAS CHANGED/.test(output)) {
-    const canForgetHost = await isTrustedByDcc(await findConnection(account));
+    const canForgetHost = await isTrustedByDevEye(
+      await findConnection(account),
+    );
 
     return checkResult('changed-host', { canForgetHost });
   }
@@ -64,7 +70,7 @@ async function checkUnknownHost(
   if (isImpostor(host, hostKey)) return checkResult('changed-host');
 
   // Trusted already and still refused, so asking SSH again would not end.
-  if (isPublished(host, hostKey) && !(await isTrustedByDcc(connection))) {
+  if (isPublished(host, hostKey) && !(await isTrustedByDevEye(connection))) {
     await trustHostKey(hostKey);
 
     return checkKey(account);

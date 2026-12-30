@@ -1,4 +1,4 @@
-import type { TRepositoryAccount } from '@dcc/shared';
+import type { TRepositoryAccount } from '@deveye/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import { errorCodeOf } from '../common/file-checks.js';

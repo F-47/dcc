@@ -1,4 +1,4 @@
-import type { TGitAccount, TGitCommitIdentity } from '@dcc/shared';
+import type { TGitAccount, TGitCommitIdentity } from '@deveye/shared';
 import { ConflictException } from '@nestjs/common';
 
 // An account can only be used while it is signed in and its commit name and email are known.

@@ -3,7 +3,7 @@ import {
   type THeatmapDay,
   type THeatmapLevel,
   type TStats,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { eachDayOfInterval } from 'date-fns/eachDayOfInterval';
 import { format } from 'date-fns/format';
 import { startOfWeek } from 'date-fns/startOfWeek';

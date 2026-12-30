@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { TRepositoryAccount } from "@dcc/shared";
+import type { TRepositoryAccount } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";
 import { useCheckRepositoryAccount } from "@/services/git/git";

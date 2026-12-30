@@ -4,7 +4,7 @@ import type {
   TOpenFileInEditorPayload,
   TOpenInEditorPayload,
   TProjectEditors,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   ConflictException,
   Injectable,

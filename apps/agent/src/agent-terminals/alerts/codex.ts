@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { TAlertTool } from './alert-tools.js';
 import { readText } from '../../common/text-file.js';
 import {
-  hasDccHook,
+  hasDevEyeHook,
   MARKER,
   parseJson,
   posixHookCommand,
@@ -34,7 +34,7 @@ type THooksFile = z.infer<typeof hooksFileSchema>;
 type THookGroup = NonNullable<THooksFile['hooks']>[string][number];
 
 export const codexAlerts: TAlertTool = {
-  isOn: () => hasDccHook(HOOKS_FILE),
+  isOn: () => hasDevEyeHook(HOOKS_FILE),
   install,
   remove,
   // Codex otherwise runs hooks in a shared background server without this terminal's environment.
@@ -49,7 +49,7 @@ async function install(): Promise<void> {
     (await readText(HOOKS_FILE)) ?? '{}',
     hooksFileSchema,
   );
-  const hooks = withoutDccHooks(config.hooks);
+  const hooks = withoutDevEyeHooks(config.hooks);
 
   for (const event of EVENTS) {
     (hooks[event] ??= []).push({
@@ -74,21 +74,21 @@ async function remove(): Promise<void> {
   const config = parseJson(HOOKS_FILE, text, hooksFileSchema);
   await writeJson(HOOKS_FILE, {
     ...config,
-    hooks: withoutDccHooks(config.hooks),
+    hooks: withoutDevEyeHooks(config.hooks),
   });
 }
 
-function withoutDccHooks(
+function withoutDevEyeHooks(
   hooks: THooksFile['hooks'] = {},
 ): Record<string, THookGroup[]> {
   return Object.fromEntries(
     Object.entries(hooks)
-      .map(([event, groups]) => [event, withoutDccGroups(groups)] as const)
+      .map(([event, groups]) => [event, withoutDevEyeGroups(groups)] as const)
       .filter(([, groups]) => groups.length > 0),
   );
 }
 
-function withoutDccGroups(groups: THookGroup[]): THookGroup[] {
+function withoutDevEyeGroups(groups: THookGroup[]): THookGroup[] {
   return groups
     .map((group) => ({
       ...group,

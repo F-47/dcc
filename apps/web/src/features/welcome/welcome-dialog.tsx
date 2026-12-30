@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { useRef, useState } from "react";
 import { Link } from "react-router";
-import type { TAiChoice } from "@dcc/shared";
+import type { TAiChoice } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";

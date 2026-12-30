@@ -1,4 +1,4 @@
-import type { TGitAccount, TGitGlobalIdentity } from "@dcc/shared";
+import type { TGitAccount, TGitGlobalIdentity } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

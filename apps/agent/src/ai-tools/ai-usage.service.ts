@@ -6,7 +6,7 @@ import type {
   TDailyTokens,
   TModelUsage,
   TTokenBreakdown,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Injectable } from '@nestjs/common';
 import { resolve } from 'node:path';
 import { ProjectsService } from '../projects/projects.service.js';

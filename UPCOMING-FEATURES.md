@@ -31,7 +31,7 @@ Decisions:
   - Claude Code: `claude -p "<prompt>" --output-format stream-json`
   - Codex: `codex exec "<prompt>"`
   - Gemini CLI: `gemini -p "<prompt>"`
-- One adapter per CLI turns its output into a shared event shape (text, tool call, done, error) in `@dcc/shared`.
+- One adapter per CLI turns its output into a shared event shape (text, tool call, done, error) in `@deveye/shared`.
 
 Places to use it:
 

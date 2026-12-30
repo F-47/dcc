@@ -1,4 +1,4 @@
-import type { TAliasShell } from "@dcc/shared";
+import type { TAliasShell } from "@deveye/shared";
 
 export type TShellGroup = { name: string; shells: TAliasShell[]; isOn: boolean; isCurrent: boolean };
 

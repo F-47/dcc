@@ -4,7 +4,7 @@ import {
   type TDevServer,
   type TDevServerLog,
   type TTerminalSession,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   BadRequestException,
   Injectable,

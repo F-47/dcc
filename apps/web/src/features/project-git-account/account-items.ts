@@ -1,4 +1,4 @@
-import type { TGitAccount, TGitGlobalDefault, TGitGlobalIdentity, TRepositoryAccount } from "@dcc/shared";
+import type { TGitAccount, TGitGlobalDefault, TGitGlobalIdentity, TRepositoryAccount } from "@deveye/shared";
 import { isGlobalDefault } from "../git-accounts/account-status";
 import {
   canPushWithoutSelecting,

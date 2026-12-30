@@ -1,4 +1,4 @@
-import type { TAlias, TAliasShell } from '@dcc/shared';
+import type { TAlias, TAliasShell } from '@deveye/shared';
 import { rm } from 'node:fs/promises';
 import { pathExists } from '../common/file-checks.js';
 import { readText, writeText } from '../common/text-file.js';

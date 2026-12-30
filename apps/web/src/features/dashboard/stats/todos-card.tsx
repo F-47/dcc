@@ -1,5 +1,5 @@
 import { ListTodo } from "lucide-react";
-import type { TStats } from "@dcc/shared";
+import type { TStats } from "@deveye/shared";
 import { formatDate } from "@/utils/date";
 import StatCard from "./stat-card";
 import StatList from "./stat-list";

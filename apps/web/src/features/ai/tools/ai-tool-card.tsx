@@ -1,6 +1,6 @@
 import { CheckCircle2, Download, ExternalLink, SquareTerminal, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import type { TAiPlan, TAiTool } from "@dcc/shared";
+import type { TAiPlan, TAiTool } from "@deveye/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import CopyTextButton from "@/components/copy-text-button";
 import { Badge } from "@/components/ui/badge";

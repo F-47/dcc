@@ -1,5 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TAiWorkflow, TAiWorkflowCopy, TAiWorkflowCreate, TAiWorkflowTool, TAiWorkflowUpdate } from "@dcc/shared";
+import type {
+  TAiWorkflow,
+  TAiWorkflowCopy,
+  TAiWorkflowCreate,
+  TAiWorkflowTool,
+  TAiWorkflowUpdate,
+} from "@deveye/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
 

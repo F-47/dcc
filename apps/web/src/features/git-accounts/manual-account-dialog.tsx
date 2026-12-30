@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { manualGitAccountSchema, type TGitAccount, type TManualGitAccountPayload } from "@dcc/shared";
+import { manualGitAccountSchema, type TGitAccount, type TManualGitAccountPayload } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";

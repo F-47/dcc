@@ -1,4 +1,4 @@
-import { DEV_SERVER_LOG_LIMIT, type TDevServerLog } from '@dcc/shared';
+import { DEV_SERVER_LOG_LIMIT, type TDevServerLog } from '@deveye/shared';
 import { stripVTControlCharacters } from 'node:util';
 
 const MAX_PENDING_LENGTH = 10_000;

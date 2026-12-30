@@ -3,13 +3,13 @@ import { join } from 'node:path';
 import type { TAlertTool } from './alert-tools.js';
 import { writeText } from '../../common/text-file.js';
 import {
-  DCC_FOLDER,
+  DEVEYE_FOLDER,
   posixHookCommand,
   writeHookScripts,
 } from './hook-files.js';
 
-const ALERTS_OFF = join(DCC_FOLDER, 'claude-alerts-off');
-const SETTINGS = join(DCC_FOLDER, 'claude-alert-hooks.json');
+const ALERTS_OFF = join(DEVEYE_FOLDER, 'claude-alerts-off');
+const SETTINGS = join(DEVEYE_FOLDER, 'claude-alert-hooks.json');
 
 export const claudeCodeAlerts: TAlertTool = {
   isOn: () =>

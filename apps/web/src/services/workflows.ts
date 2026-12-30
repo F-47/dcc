@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type Query } from "@tanstack/react-query";
-import type { TWorkflow, TWorkflowPayload } from "@dcc/shared";
+import type { TWorkflow, TWorkflowPayload } from "@deveye/shared";
 import { api } from "./api/axios";
 import type { TApiEnvelope } from "./api/types";
 import { devServerKeys } from "./dev-servers/dev-servers";

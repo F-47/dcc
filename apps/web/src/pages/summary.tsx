@@ -1,7 +1,7 @@
 import { BookOpen, Database, Loader2, Network, Route, ScrollText, ShieldCheck, Sparkles } from "lucide-react";
 import { Suspense, useState } from "react";
 import { useParams, useSearchParams } from "react-router";
-import { AI_TOOL_NAMES, type TWriteSummary } from "@dcc/shared";
+import { AI_TOOL_NAMES, type TWriteSummary } from "@deveye/shared";
 import PageIntro from "@/components/page-intro";
 import EmptyState from "@/components/states/empty-state";
 import PageLoading from "@/components/states/page-loading";

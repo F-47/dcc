@@ -7,7 +7,7 @@ import {
   deleteSshKeyQuerySchema,
   gitAccountKeySchema,
   trustSshHostSchema,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Controller, Delete, Get, Post, Put } from '@nestjs/common';
 import {
   ZodBody,

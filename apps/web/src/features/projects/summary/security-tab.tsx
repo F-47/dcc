@@ -1,6 +1,6 @@
 import { ArrowLeftRight, KeyRound, ShieldCheck, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
-import type { TSecurity } from "@dcc/shared";
+import type { TSecurity } from "@deveye/shared";
 import LimitationActions from "./limitation-actions";
 import SummarySection from "./summary-section";
 

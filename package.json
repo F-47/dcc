@@ -1,5 +1,5 @@
 {
-  "name": "dcc",
+  "name": "deveye",
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
@@ -14,7 +14,7 @@
     "build:agent": "pnpm --filter agent build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "build:shared": "pnpm --filter @dcc/shared build",
+    "build:shared": "pnpm --filter @deveye/shared build",
     "fallow": "fallow",
     "fallow:audit": "fallow audit"
   },

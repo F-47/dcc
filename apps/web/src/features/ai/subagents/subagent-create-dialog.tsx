@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import { AI_TOOL_IDS, AI_TOOL_NAMES, subagentCreateSchema, type TSubagentCreate } from "@dcc/shared";
+import { AI_TOOL_IDS, AI_TOOL_NAMES, subagentCreateSchema, type TSubagentCreate } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";

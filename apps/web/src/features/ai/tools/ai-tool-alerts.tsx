@@ -1,5 +1,5 @@
 import { BellOff, BellRing } from "lucide-react";
-import { AI_TOOL_NAMES, type TAiToolId } from "@dcc/shared";
+import { AI_TOOL_NAMES, type TAiToolId } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import {

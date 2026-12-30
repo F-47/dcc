@@ -1,4 +1,4 @@
-import { isOutsideGitSource, type TGitAccount } from '@dcc/shared';
+import { isOutsideGitSource, type TGitAccount } from '@deveye/shared';
 import { shellQuote } from '../common/run-tool.js';
 import type { TGitConfig } from '../git/git-config.service.js';
 import { loginKeys } from '../git/account-config-keys.js';

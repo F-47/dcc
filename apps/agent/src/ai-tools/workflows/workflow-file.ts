@@ -3,7 +3,7 @@ import {
   type TAiWorkflowCreate,
   type TAiWorkflowStep,
   type TAiWorkflowTool,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { stringify } from 'yaml';
 import {
   setFrontMatterValue,

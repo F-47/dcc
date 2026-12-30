@@ -15,7 +15,7 @@ describe('Agent application startup (integration)', () => {
   let host: string;
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dcc-startup-test-'));
+    directory = await mkdtemp(join(tmpdir(), 'deveye-startup-test-'));
     const databaseUrl = createTestDatabase(directory);
     vi.stubEnv('DATABASE_URL', databaseUrl);
     const log = vi

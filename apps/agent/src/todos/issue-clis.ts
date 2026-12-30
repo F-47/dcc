@@ -1,4 +1,4 @@
-import type { TGitLoginSource } from '@dcc/shared';
+import type { TGitLoginSource } from '@deveye/shared';
 import { z } from 'zod';
 import { runTool } from '../common/run-tool.js';
 import { GIT_LOGIN_STORES } from '../git-accounts/logins/git-logins.stores.js';

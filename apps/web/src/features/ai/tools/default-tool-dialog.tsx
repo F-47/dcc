@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { AI_TOOL_NAMES, type TAiChoice } from "@dcc/shared";
+import { AI_TOOL_NAMES, type TAiChoice } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

@@ -4,7 +4,7 @@ import {
   type TAliasOriginal,
   type TAliases,
   type TFoundAlias,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   BadRequestException,
   ConflictException,

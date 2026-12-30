@@ -6,7 +6,7 @@ import {
   forgetHost,
   isImpostor,
   isPublished,
-  isTrustedByDcc,
+  isTrustedByDevEye,
   trustHostKey,
 } from './ssh-host-keys.js';
 
@@ -20,7 +20,7 @@ describe('SSH host keys', () => {
   let home: string;
 
   beforeEach(async () => {
-    home = await mkdtemp(join(tmpdir(), 'dcc-hosts-'));
+    home = await mkdtemp(join(tmpdir(), 'deveye-hosts-'));
     process.env.HOME = home;
     process.env.USERPROFILE = home;
   });
@@ -48,13 +48,13 @@ describe('SSH host keys', () => {
     for (const name of ['git.test', '[git.test]:2222', 'git.test.example'])
       await trustHostKey({ line: line(name), fingerprint: GITHUB });
 
-    expect(await isTrustedByDcc({ hostname: 'git.test', port: '22' })).toBe(
+    expect(await isTrustedByDevEye({ hostname: 'git.test', port: '22' })).toBe(
       true,
     );
 
     await forgetHost({ hostname: 'git.test', port: '22' });
 
-    expect(await isTrustedByDcc({ hostname: 'git.test', port: '22' })).toBe(
+    expect(await isTrustedByDevEye({ hostname: 'git.test', port: '22' })).toBe(
       false,
     );
     expect(await readFile(knownHostsPath(), 'utf8')).toBe(
@@ -63,7 +63,7 @@ describe('SSH host keys', () => {
   });
 
   it('trusts nothing without a file', async () => {
-    expect(await isTrustedByDcc({ hostname: 'git.test', port: '22' })).toBe(
+    expect(await isTrustedByDevEye({ hostname: 'git.test', port: '22' })).toBe(
       false,
     );
   });

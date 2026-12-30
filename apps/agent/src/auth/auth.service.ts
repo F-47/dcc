@@ -1,4 +1,4 @@
-import type { TPairPayload, TSignInPayload } from '@dcc/shared';
+import type { TPairPayload, TSignInPayload } from '@deveye/shared';
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { addDays } from 'date-fns/addDays';
 import { createHash, randomBytes, randomInt } from 'node:crypto';

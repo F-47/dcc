@@ -1,4 +1,4 @@
-import { desktopAlertSchema, type TDesktopAlert } from '@dcc/shared';
+import { desktopAlertSchema, type TDesktopAlert } from '@deveye/shared';
 import { Controller, HttpCode, Post } from '@nestjs/common';
 import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
 import { IS_DESKTOP } from '../config/app-mode.js';

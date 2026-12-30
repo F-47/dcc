@@ -1,4 +1,4 @@
-import type { TAlias } from '@dcc/shared';
+import type { TAlias } from '@deveye/shared';
 import { mkdir, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { nullIfMissing } from '../common/file-checks.js';
@@ -11,11 +11,11 @@ $ErrorActionPreference = 'Stop'
 $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
 $kind = if ($key.GetValueNames() -contains 'Path') { $key.GetValueKind('Path') } else { 'ExpandString' }
 $old = [string]$key.GetValue('Path', '', 'DoNotExpandEnvironmentNames')
-$folders = @($old -split ';' | Where-Object { $_ -and $_.TrimEnd('\\') -ne $env:DCC_ALIAS_FOLDER })
-if ($env:DCC_ALIAS_ADD) { $folders += $env:DCC_ALIAS_FOLDER }
+$folders = @($old -split ';' | Where-Object { $_ -and $_.TrimEnd('\\') -ne $env:DEVEYE_ALIAS_FOLDER })
+if ($env:DEVEYE_ALIAS_ADD) { $folders += $env:DEVEYE_ALIAS_FOLDER }
 $new = $folders -join ';'
 if ($new -ne $old.TrimEnd(';')) { $key.SetValue('Path', $new, $kind) }
-[Environment]::SetEnvironmentVariable('DCC_ALIAS_REFRESH', $null, 'User')
+[Environment]::SetEnvironmentVariable('DEVEYE_ALIAS_REFRESH', $null, 'User')
 `;
 
 export async function turnOnCmd(
@@ -108,8 +108,8 @@ async function changePath(folder: string, isAdded: boolean): Promise<void> {
       timeout: 20_000,
       env: {
         PSModulePath: undefined,
-        DCC_ALIAS_FOLDER: folder,
-        DCC_ALIAS_ADD: isAdded ? '1' : '',
+        DEVEYE_ALIAS_FOLDER: folder,
+        DEVEYE_ALIAS_ADD: isAdded ? '1' : '',
       },
     },
   );

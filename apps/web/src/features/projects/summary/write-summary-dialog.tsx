@@ -8,7 +8,7 @@ import {
   type TAiChoice,
   type TSummarySection,
   type TWriteSummary,
-} from "@dcc/shared";
+} from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

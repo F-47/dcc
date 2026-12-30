@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { ChevronRight, FolderGit2, GitBranch, ListTodo, Server, type LucideIcon } from "lucide-react";
 import { Link } from "react-router";
-import type { TGetProject } from "@dcc/shared";
+import type { TGetProject } from "@deveye/shared";
 import ProjectGitAccountLabel from "@/components/project-git-account-label";
 import StackBadges from "@/components/stack-badges";
 import { Button } from "@/components/ui/button";

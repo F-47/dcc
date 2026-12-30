@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { TTerminalAlertKind, TTerminalSession } from "@dcc/shared";
+import type { TTerminalAlertKind, TTerminalSession } from "@deveye/shared";
 import { useTerminalDrawer } from "@/hooks/use-terminal-drawer";
 
 type Props = {

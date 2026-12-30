@@ -1,4 +1,7 @@
-import type { TPaginatedResponse, TParsedPaginationQuery } from '@dcc/shared';
+import type {
+  TPaginatedResponse,
+  TParsedPaginationQuery,
+} from '@deveye/shared';
 
 export function createPaginatedResponse<T>(
   items: T[],

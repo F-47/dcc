@@ -21,7 +21,7 @@ describe('writeSummary', () => {
   let project: string;
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'dcc-summary-'));
+    root = await mkdtemp(join(tmpdir(), 'deveye-summary-'));
     project = join(root, 'shop');
     await mkdir(join(project, 'src'), { recursive: true });
     await writeFile(join(project, 'src', 'main.ts'), '');

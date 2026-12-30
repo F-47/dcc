@@ -11,7 +11,7 @@ import {
   type TSelectGitAccountPayload,
   type TSshKeyCheck,
   type TSwitchRemoteProtocolPayload,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   ConflictException,
   Injectable,
@@ -63,7 +63,7 @@ const CHECK_ARGS = [
   '--no-verify',
   '--end-of-options',
 ];
-const NO_REFS = ':refs/dcc/none';
+const NO_REFS = ':refs/deveye/none';
 
 @Injectable()
 export class ProjectGitAccountService implements OnModuleInit {

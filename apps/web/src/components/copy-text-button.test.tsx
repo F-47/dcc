@@ -13,11 +13,11 @@ beforeEach(() => {
 describe("CopyTextButton", () => {
   it("copies the text and confirms it", async () => {
     const user = userEvent.setup();
-    render(<CopyTextButton text="git@github.com:me/dcc.git" copiedTitle="Remote copied" />);
+    render(<CopyTextButton text="git@github.com:me/deveye.git" copiedTitle="Remote copied" />);
 
     await user.click(screen.getByRole("button", { name: /git@github\.com/ }));
 
-    await expect(navigator.clipboard.readText()).resolves.toBe("git@github.com:me/dcc.git");
+    await expect(navigator.clipboard.readText()).resolves.toBe("git@github.com:me/deveye.git");
     expect(toast.add).toHaveBeenCalledWith({ title: "Remote copied", type: "success" });
   });
 

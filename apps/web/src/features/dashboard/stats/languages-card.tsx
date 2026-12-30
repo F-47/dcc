@@ -1,5 +1,5 @@
 import { Code } from "lucide-react";
-import type { TLanguageCount } from "@dcc/shared";
+import type { TLanguageCount } from "@deveye/shared";
 import StatCard from "./stat-card";
 
 type Props = {

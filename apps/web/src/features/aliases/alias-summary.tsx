@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { TFoundAlias } from "@dcc/shared";
+import type { TFoundAlias } from "@deveye/shared";
 import { Badge } from "@/components/ui/badge";
 
 type Props = {

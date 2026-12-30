@@ -1,5 +1,5 @@
 import { Test, type TestingModule } from '@nestjs/testing';
-import type { TGitCommitsQuery } from '@dcc/shared';
+import type { TGitCommitsQuery } from '@deveye/shared';
 import { GitController } from './git.controller.js';
 import { GitService } from './git.service.js';
 

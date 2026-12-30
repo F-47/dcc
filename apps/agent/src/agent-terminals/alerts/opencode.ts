@@ -23,7 +23,7 @@ const PLUGIN_SOURCE = `const ALERTS = {
 ${POST_ALERT_SOURCE}
 
 // OpenCode loads this plugin once per folder and every copy sees every event, so copies share this state.
-const state = (globalThis.__dccAlerts ??= { isMain: new Map(), sentAt: new Map() });
+const state = (globalThis.__devEyeAlerts ??= { isMain: new Map(), sentAt: new Map() });
 const MAX_REMEMBERED = 500;
 
 function isFirstCopy(key) {
@@ -66,7 +66,7 @@ async function onEvent(ctx, type, data = {}) {
 export default {
   id: "dcc-alerts",
   setup: async (ctx) => {
-    if (!process.env.DCC_TERMINAL_ID || typeof ctx?.event?.subscribe !== "function") return async () => {};
+    if (!process.env.DEVEYE_TERMINAL_ID || typeof ctx?.event?.subscribe !== "function") return async () => {};
     const controller = new AbortController();
     void (async () => {
       for await (const event of ctx.event.subscribe({ signal: controller.signal })) await onEvent(ctx, event.type, event.data);

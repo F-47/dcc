@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEV_SERVER_COMMAND_MAX, type TWorkflow } from "@dcc/shared";
+import { DEV_SERVER_COMMAND_MAX, type TWorkflow } from "@deveye/shared";
 import {
   CUSTOM_COMMAND,
   EMPTY_ROW,

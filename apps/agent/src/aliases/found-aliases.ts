@@ -1,4 +1,4 @@
-import { aliasSchema, type TFoundAlias } from '@dcc/shared';
+import { aliasSchema, type TFoundAlias } from '@deveye/shared';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { basename, dirname, extname, join, resolve } from 'node:path';

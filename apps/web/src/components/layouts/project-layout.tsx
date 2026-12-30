@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
-import { PROJECT_PAGES, type TProjectPage } from "@dcc/shared";
+import { PROJECT_PAGES, type TProjectPage } from "@deveye/shared";
 import SidebarTerminals from "@/features/ai/terminal/sidebar-terminals";
 import TerminalDrawerSpacer from "@/features/ai/terminal/terminal-drawer-spacer";
 import MissingFolderAlert from "@/features/projects/missing-folder-alert";

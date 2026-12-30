@@ -1,4 +1,4 @@
-import type { TAiToolId, TSubagent } from '@dcc/shared';
+import type { TAiToolId, TSubagent } from '@deveye/shared';
 
 type TBuiltInSubagent = {
   tool: TAiToolId;

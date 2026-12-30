@@ -14,7 +14,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { Outlet } from "react-router";
-import { HOME_PAGES, type THomePage } from "@dcc/shared";
+import { HOME_PAGES, type THomePage } from "@deveye/shared";
 import SidebarTerminals from "@/features/ai/terminal/sidebar-terminals";
 import TerminalDrawerSpacer from "@/features/ai/terminal/terminal-drawer-spacer";
 import { useUiConfig } from "@/hooks/use-ui-config";

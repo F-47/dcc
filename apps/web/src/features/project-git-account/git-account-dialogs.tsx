@@ -1,4 +1,4 @@
-import type { TRepositoryAccount } from "@dcc/shared";
+import type { TRepositoryAccount } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

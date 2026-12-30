@@ -69,8 +69,8 @@ describe('Project browser journey', () => {
     const webPort = (web.httpServer.address() as AddressInfo).port;
     browser = await chromium.launch({
       headless: true,
-      ...(process.env.DCC_BROWSER_CHANNEL
-        ? { channel: process.env.DCC_BROWSER_CHANNEL }
+      ...(process.env.DEVEYE_BROWSER_CHANNEL
+        ? { channel: process.env.DEVEYE_BROWSER_CHANNEL }
         : {}),
     });
     page = await browser.newPage({ baseURL: `http://127.0.0.1:${webPort}` });

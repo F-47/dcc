@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/services/api/axios";
 import { askNotificationPermission, notifyTerminal, OPEN_TERMINAL_EVENT } from "./terminal-notifications";
 
-const alert = { title: "Claude is done", body: "dcc", sessionId: "terminal-1" };
+const alert = { title: "Claude is done", body: "deveye", sessionId: "terminal-1" };
 
 function stubDesktop(isShown: boolean) {
   return vi.spyOn(api, "post").mockResolvedValue({ data: { data: { isShown } } });
@@ -85,7 +85,7 @@ describe("notifyTerminal", () => {
 
     await notifyTerminal(alert);
     const [notification] = created;
-    expect(notification).toMatchObject({ title: "Claude is done", options: { body: "dcc" } });
+    expect(notification).toMatchObject({ title: "Claude is done", options: { body: "deveye" } });
     notification.onclick?.();
 
     expect(focus).toHaveBeenCalled();

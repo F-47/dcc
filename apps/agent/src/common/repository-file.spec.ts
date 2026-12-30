@@ -11,7 +11,7 @@ describe('resolveRepositoryFile', () => {
   let root: string;
 
   beforeEach(async () => {
-    base = await mkdtemp(join(tmpdir(), 'dcc-repo-file-'));
+    base = await mkdtemp(join(tmpdir(), 'deveye-repo-file-'));
     root = join(base, 'repo');
     await mkdir(join(root, 'src'), { recursive: true });
     await writeFile(join(root, 'src', 'app.ts'), '');

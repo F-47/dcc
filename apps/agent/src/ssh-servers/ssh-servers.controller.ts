@@ -1,4 +1,4 @@
-import { sshServerPayloadSchema, type TSshServerPayload } from '@dcc/shared';
+import { sshServerPayloadSchema, type TSshServerPayload } from '@deveye/shared';
 import {
   Controller,
   Delete,

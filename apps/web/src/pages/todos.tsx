@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import type { TGetTodo } from "@dcc/shared";
+import type { TGetTodo } from "@deveye/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import OverviewCard from "@/components/overview-card";
 import PageIntro from "@/components/page-intro";

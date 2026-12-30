@@ -7,7 +7,7 @@ import type {
   TSshKeyFile,
   TSshKeyUsage,
   TTrustSshHostPayload,
-} from "@dcc/shared";
+} from "@deveye/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
 import { projectKeys } from "../projects/projects";

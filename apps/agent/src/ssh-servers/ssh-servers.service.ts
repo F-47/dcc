@@ -3,7 +3,7 @@ import type {
   TSshServer,
   TSshServerPayload,
   TTerminalSession,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   BadRequestException,
   ConflictException,

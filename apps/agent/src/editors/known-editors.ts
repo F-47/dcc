@@ -1,4 +1,4 @@
-import type { TEditorId } from '@dcc/shared';
+import type { TEditorId } from '@deveye/shared';
 
 export type TLineSyntax = 'goto' | 'suffix' | 'flag';
 

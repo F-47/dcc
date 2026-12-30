@@ -1,6 +1,6 @@
 import { AlertCircle, Container, ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
-import type { TDockerOverview, TDockerPort, TDockerService } from "@dcc/shared";
+import type { TDockerOverview, TDockerPort, TDockerService } from "@deveye/shared";
 import CopyTextButton from "@/components/copy-text-button";
 import RefreshButton from "@/components/refresh-button";
 import { Skeleton } from "@/components/ui/skeleton";

@@ -1,4 +1,4 @@
-import type { TBookmark } from "@dcc/shared";
+import type { TBookmark } from "@deveye/shared";
 import { toCodeUrl, type TLineRange } from "@/utils/code-url";
 
 export function bookmarkRange({ startLine, endLine }: Pick<TBookmark, "startLine" | "endLine">): TLineRange | null {

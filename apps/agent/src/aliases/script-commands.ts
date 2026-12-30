@@ -1,4 +1,4 @@
-import type { TAlias, TAliasShellId } from '@dcc/shared';
+import type { TAlias, TAliasShellId } from '@deveye/shared';
 import { extname } from 'node:path';
 import { findExecutable, shellQuote } from '../common/run-tool.js';
 

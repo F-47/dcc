@@ -5,7 +5,7 @@ import {
   aiChoiceSchema,
   startDevServerRequestSchema,
   startTestRunSchema,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   Controller,
   Delete,

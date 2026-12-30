@@ -19,7 +19,7 @@ describe('Docker overview', () => {
 
   beforeEach(async () => {
     docker.mockReset();
-    directory = await mkdtemp(join(tmpdir(), 'dcc-docker-'));
+    directory = await mkdtemp(join(tmpdir(), 'deveye-docker-'));
     service = new DockerService({
       findOne: () => Promise.resolve({ path: directory }),
     } as unknown as ProjectsService);

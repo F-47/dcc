@@ -4,7 +4,7 @@ import type {
   TGitGlobalDefault,
   TRepositoryAccount,
   TRepositoryRemote,
-} from "@dcc/shared";
+} from "@deveye/shared";
 
 export function createAccount(username: string, overrides: Partial<TGitAccount> = {}): TGitAccount {
   return {

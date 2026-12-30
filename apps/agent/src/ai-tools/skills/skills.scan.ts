@@ -3,7 +3,7 @@ import {
   type TAiToolId,
   type TSkill,
   type TSkillScope,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { createHash } from 'node:crypto';
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { join } from 'node:path';

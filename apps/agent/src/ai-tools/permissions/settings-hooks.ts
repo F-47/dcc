@@ -1,4 +1,4 @@
-import type { TPermissionHook } from '@dcc/shared';
+import type { TPermissionHook } from '@deveye/shared';
 import {
   isRecord,
   recordsOf,

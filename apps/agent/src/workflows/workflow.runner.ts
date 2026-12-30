@@ -6,7 +6,7 @@ import {
   type TWorkflowRun,
   type TWorkflowStep,
   type TWorkflowStepRun,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   ConflictException,
   Injectable,

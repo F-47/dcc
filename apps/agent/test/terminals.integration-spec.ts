@@ -3,7 +3,7 @@ import {
   TERMINAL_EVENTS,
   TERMINAL_INPUT_MAX,
   type TTerminalSession,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { APP_GUARD } from '@nestjs/core';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';

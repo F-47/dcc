@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import type { TRunUiCommandReply, TUiCommand } from "@dcc/shared";
+import type { TRunUiCommandReply, TUiCommand } from "@deveye/shared";
 import { useRefreshTerminals } from "./ai/ai-terminals";
 import { api } from "./api/axios";
 import type { TApiEnvelope } from "./api/types";

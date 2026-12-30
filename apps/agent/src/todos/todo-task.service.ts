@@ -1,4 +1,4 @@
-import type { TGiveTodosToAi, TTerminalSession } from '@dcc/shared';
+import type { TGiveTodosToAi, TTerminalSession } from '@deveye/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { ProjectTodo } from '../../generated/prisma/client.js';
 import { AgentTerminalsService } from '../agent-terminals/agent-terminals.service.js';

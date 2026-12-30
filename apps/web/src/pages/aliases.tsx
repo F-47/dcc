@@ -1,6 +1,6 @@
 import { Pencil, Plus, Terminal, Trash2 } from "lucide-react";
 import { useState } from "react";
-import type { TAlias } from "@dcc/shared";
+import type { TAlias } from "@deveye/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import PageIntro from "@/components/page-intro";
 import EmptyState from "@/components/states/empty-state";

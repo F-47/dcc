@@ -12,7 +12,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager, Url};
 
-const MESSAGE_PREFIX: &str = "DCC_DESKTOP ";
+const MESSAGE_PREFIX: &str = "DEVEYE_DESKTOP ";
 const STOP_TIMEOUT: Duration = Duration::from_secs(10);
 
 static IS_RUNNING: AtomicBool = AtomicBool::new(false);

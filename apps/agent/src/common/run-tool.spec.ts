@@ -5,7 +5,7 @@ import { shellQuote } from './run-tool.js';
 function printThroughGit(quoted: string) {
   return execFileSync(
     'git',
-    ['-c', `alias.dcc-print=!printf %s ${quoted}`, 'dcc-print'],
+    ['-c', `alias.deveye-print=!printf %s ${quoted}`, 'deveye-print'],
     { encoding: 'utf8' },
   );
 }

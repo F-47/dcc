@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { dirname } from 'node:path';
-import type { TEditorId } from '@dcc/shared';
+import type { TEditorId } from '@deveye/shared';
 import {
   findInstalledEditors,
   type TEditorLaunch,

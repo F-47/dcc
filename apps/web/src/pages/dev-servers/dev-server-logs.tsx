@@ -1,6 +1,6 @@
 import { ArrowLeft, ScrollText } from "lucide-react";
 import { Link, useParams } from "react-router";
-import { devServerCommandLine, devServerLabel } from "@dcc/shared";
+import { devServerCommandLine, devServerLabel } from "@deveye/shared";
 import PageIntro from "@/components/page-intro";
 import { Button } from "@/components/ui/button";
 import DevServerStatusBadge from "@/features/dev-servers/dev-server-status-badge";

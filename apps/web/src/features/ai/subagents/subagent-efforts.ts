@@ -1,4 +1,4 @@
-import { CLAUDE_EFFORTS, type TAiToolId, type TSubagentModelOption } from "@dcc/shared";
+import { CLAUDE_EFFORTS, type TAiToolId, type TSubagentModelOption } from "@deveye/shared";
 
 export function effortsFor(
   tool: TAiToolId,

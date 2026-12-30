@@ -1,5 +1,5 @@
 import { Loader2 } from "lucide-react";
-import type { TAlias, TAliasShell } from "@dcc/shared";
+import type { TAlias, TAliasShell } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

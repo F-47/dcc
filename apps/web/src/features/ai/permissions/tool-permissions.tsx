@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { AI_TOOL_NAMES, type TAiPermissions, type TPermissionSetting } from "@dcc/shared";
+import { AI_TOOL_NAMES, type TAiPermissions, type TPermissionSetting } from "@deveye/shared";
 import AiToolIcon from "../tools/ai-tool-icon";
 import PermissionRules from "./permission-rules";
 import PermissionSource from "./permission-source";

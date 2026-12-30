@@ -1,5 +1,5 @@
 import { FolderOpen } from "lucide-react";
-import { AI_TOOL_NAMES, type TAiToolId, type TSkill, type TSkillUsageReport } from "@dcc/shared";
+import { AI_TOOL_NAMES, type TAiToolId, type TSkill, type TSkillUsageReport } from "@deveye/shared";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/toast";
 import { useAiChoice } from "@/hooks/use-ai-choice";

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TGetTodo } from "@dcc/shared";
+import type { TGetTodo } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { useCreateTodo, useCreateTodoWithIssue, useGetIssueTarget, useUpdateTodo } from "@/services/todos";
 import TodoForm from "./todo-form";

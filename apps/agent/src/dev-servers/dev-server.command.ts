@@ -1,4 +1,4 @@
-import type { TPackageManager } from '@dcc/shared';
+import type { TPackageManager } from '@deveye/shared';
 import { stripVTControlCharacters } from 'node:util';
 
 const PORT_FLAGS: Array<{

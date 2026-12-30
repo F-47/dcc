@@ -3,7 +3,7 @@ import {
   type TFileContent,
   type TFileEntry,
   type TFilePaths,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   BadRequestException,
   Injectable,

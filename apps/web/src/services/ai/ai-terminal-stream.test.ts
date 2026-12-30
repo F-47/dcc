@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { TERMINAL_EVENTS, TERMINAL_INPUT_MAX, type TTerminalSession } from "@dcc/shared";
+import { TERMINAL_EVENTS, TERMINAL_INPUT_MAX, type TTerminalSession } from "@deveye/shared";
 import { asAgentSocket, createFakeSocket, type TFakeSocket } from "../api/agent-socket.test-data";
 import { createAgentSocket } from "../api/socket";
 import { useTerminalStream } from "./ai-terminal-stream";

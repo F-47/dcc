@@ -1,6 +1,6 @@
 import { CircleUser, Plus } from "lucide-react";
 import { useState } from "react";
-import type { TGitAccount } from "@dcc/shared";
+import type { TGitAccount } from "@deveye/shared";
 import PageIntro from "@/components/page-intro";
 import EmptyState from "@/components/states/empty-state";
 import QueryFallback from "@/components/states/query-fallback";

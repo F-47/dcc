@@ -3,7 +3,7 @@ import {
   openInEditorSchema,
   type TOpenFileInEditorPayload,
   type TOpenInEditorPayload,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
 import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
 import { EditorsService } from './editors.service.js';

@@ -1,4 +1,4 @@
-import type { TFileEntry, TFilePaths } from '@dcc/shared';
+import type { TFileEntry, TFilePaths } from '@deveye/shared';
 import { lstat, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { leadsToNetwork } from '../common/network-links.js';

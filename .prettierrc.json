@@ -4,5 +4,5 @@
   "plugins": ["@ianvs/prettier-plugin-sort-imports", "prettier-plugin-tailwindcss"],
   "importOrderParserPlugins": ["typescript", "jsx", "decorators-legacy"],
   "importOrderTypeScriptVersion": "5.0.0",
-  "importOrder": ["^(?!@dcc/|@/)(?:@?[^./])", "^@dcc/", "^@/", "<BUILTIN_MODULES>", "^\\.\\.(?:/|$)", "^\\./"]
+  "importOrder": ["^(?!@deveye/|@/)(?:@?[^./])", "^@deveye/", "^@/", "<BUILTIN_MODULES>", "^\\.\\.(?:/|$)", "^\\./"]
 }

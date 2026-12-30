@@ -1,4 +1,4 @@
-import type { TMcpScope, TMcpServer, TMcpServers } from '@dcc/shared';
+import type { TMcpScope, TMcpServer, TMcpServers } from '@deveye/shared';
 import { join } from 'node:path';
 import { configHome } from '../config-files/config-home.js';
 import {

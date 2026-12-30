@@ -3,7 +3,7 @@ import { Loader2, TriangleAlert } from "lucide-react";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
-import { createTodoPayloadSchema, type TGetTodo, type TSavedTodo } from "@dcc/shared";
+import { createTodoPayloadSchema, type TGetTodo, type TSavedTodo } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

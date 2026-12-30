@@ -2,7 +2,7 @@ import type {
   TGitAccount,
   TGitAccountKey,
   TRemoveGitLoginQuery,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   Injectable,
   Logger,

@@ -5,7 +5,7 @@ import {
   type TEnvFileQuery,
   type TEnvValueQuery,
   type TSetEnvValuePayload,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   Controller,
   Get,

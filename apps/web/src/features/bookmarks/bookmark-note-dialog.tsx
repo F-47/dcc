@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Trash2 } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
-import { BOOKMARK_NOTE_MAX, updateBookmarkPayloadSchema, type TUpdateBookmarkPayload } from "@dcc/shared";
+import { BOOKMARK_NOTE_MAX, updateBookmarkPayloadSchema, type TUpdateBookmarkPayload } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

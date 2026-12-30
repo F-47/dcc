@@ -1,4 +1,4 @@
-import type { TAiToolId, TSubagentCreate } from '@dcc/shared';
+import type { TAiToolId, TSubagentCreate } from '@deveye/shared';
 import { BadRequestException } from '@nestjs/common';
 import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
 import { stringify as stringifyYaml } from 'yaml';

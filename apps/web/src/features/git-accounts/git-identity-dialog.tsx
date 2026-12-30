@@ -1,4 +1,4 @@
-import type { TGitAccount } from "@dcc/shared";
+import type { TGitAccount } from "@deveye/shared";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import GitIdentityForm from "./git-identity-form";
 

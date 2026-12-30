@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { TUiConfigState } from "@dcc/shared";
+import type { TUiConfigState } from "@deveye/shared";
 
 export const UiConfigContext = createContext<TUiConfigState | null>(null);
 

@@ -1,4 +1,4 @@
-import type { TCreateTodoPayload } from '@dcc/shared';
+import type { TCreateTodoPayload } from '@deveye/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 

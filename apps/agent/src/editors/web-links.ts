@@ -1,4 +1,4 @@
-import type { TProjectWebLinks } from '@dcc/shared';
+import type { TProjectWebLinks } from '@deveye/shared';
 import { findRepositoryPath } from '../project-git-account/git-remote.parser.js';
 import type { TNamedRemote } from '../project-git-account/git-remotes.service.js';
 

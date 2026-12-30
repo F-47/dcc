@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { TUiCommand } from "@dcc/shared";
+import type { TUiCommand } from "@deveye/shared";
 
 export type TCommandRunner = {
   runningId: string | null;

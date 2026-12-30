@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { TPermissionEffect, TPermissionRule } from "@dcc/shared";
+import type { TPermissionEffect, TPermissionRule } from "@deveye/shared";
 import { Badge } from "@/components/ui/badge";
 import PermissionSource from "./permission-source";
 

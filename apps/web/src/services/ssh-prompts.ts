@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { SSH_PROMPTS_EVENT, type TSshPrompt, type TSshPromptAnswer } from "@dcc/shared";
+import { SSH_PROMPTS_EVENT, type TSshPrompt, type TSshPromptAnswer } from "@deveye/shared";
 import { api } from "./api/axios";
 import { createAgentSocket } from "./api/socket";
 

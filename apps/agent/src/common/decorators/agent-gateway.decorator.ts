@@ -1,4 +1,4 @@
-import { AGENT_SOCKET_PATH } from '@dcc/shared';
+import { AGENT_SOCKET_PATH } from '@deveye/shared';
 import { WebSocketGateway } from '@nestjs/websockets';
 
 // Gateways with the same path share one server, so SocketSessionGateway guards them all.

@@ -1,4 +1,4 @@
-import type { TSshServerPayload } from "@dcc/shared";
+import type { TSshServerPayload } from "@deveye/shared";
 
 type TSshCommand = {
   fields: Partial<Omit<TSshServerPayload, "name">>;

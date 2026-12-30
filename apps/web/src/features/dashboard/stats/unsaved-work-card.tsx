@@ -1,5 +1,5 @@
 import { CloudOff } from "lucide-react";
-import type { TStats, TUnsavedProject } from "@dcc/shared";
+import type { TStats, TUnsavedProject } from "@deveye/shared";
 import { pluralize } from "@/utils/pluralize";
 import StatCard from "./stat-card";
 import StatList from "./stat-list";

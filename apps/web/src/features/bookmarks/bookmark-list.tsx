@@ -1,7 +1,7 @@
 import { FileWarning, Pencil, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
-import type { TBookmark } from "@dcc/shared";
+import type { TBookmark } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { useDeleteBookmark, useUpdateBookmark } from "@/services/bookmarks";
 import BookmarkNoteDialog from "./bookmark-note-dialog";

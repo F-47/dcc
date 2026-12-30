@@ -1,5 +1,5 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TFileContent, TFileEntry, TFilePaths } from "@dcc/shared";
+import type { TFileContent, TFileEntry, TFilePaths } from "@deveye/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
 

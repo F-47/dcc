@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TGetTodo } from "@dcc/shared";
+import type { TGetTodo } from "@deveye/shared";
 import { useCreateTodo, useGetTodos } from "@/services/todos";
 import LimitationActions from "./limitation-actions";
 

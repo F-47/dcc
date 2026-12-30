@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { TDockerOverview } from "@dcc/shared";
+import type { TDockerOverview } from "@deveye/shared";
 import { api } from "./api/axios";
 import type { TApiEnvelope } from "./api/types";
 

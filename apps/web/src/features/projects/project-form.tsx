@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { FolderOpen, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { createProjectPayloadSchema, type TCreateProjectPayload, type TGetProject } from "@dcc/shared";
+import { createProjectPayloadSchema, type TCreateProjectPayload, type TGetProject } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

@@ -4,7 +4,7 @@ import type {
   TDockerPort,
   TDockerService,
   TDockerServiceState,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { readdir } from 'node:fs/promises';
 import { join, posix } from 'node:path';

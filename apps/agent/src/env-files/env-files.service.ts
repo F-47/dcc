@@ -1,4 +1,4 @@
-import type { TEnvFile, TEnvFileText, TEnvValue } from '@dcc/shared';
+import type { TEnvFile, TEnvFileText, TEnvValue } from '@deveye/shared';
 import {
   BadRequestException,
   Injectable,

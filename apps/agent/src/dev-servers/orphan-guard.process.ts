@@ -13,7 +13,7 @@ function Stop-Tree($id, $since) {
     Stop-Process -Id $child.ProcessId -Force -ErrorAction SilentlyContinue
   }
 }
-foreach ($server in $env:DCC_ORPHANS -split ',') {
+foreach ($server in $env:DEVEYE_ORPHANS -split ',') {
   $id, $startedAt = $server -split ':'
   Stop-Tree ([int]$id) ([DateTimeOffset]::FromUnixTimeMilliseconds([long]$startedAt).LocalDateTime)
 }`;
@@ -24,7 +24,7 @@ function stopServers(): void {
   if (process.platform === 'win32') {
     const orphans = [...startTimes].map((entry) => entry.join(':')).join(',');
     spawn('powershell.exe', ['-NoProfile', '-Command', STOP_TREES], {
-      env: { ...process.env, DCC_ORPHANS: orphans },
+      env: { ...process.env, DEVEYE_ORPHANS: orphans },
       windowsHide: true,
       stdio: 'ignore',
     });

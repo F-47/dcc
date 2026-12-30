@@ -1,4 +1,4 @@
-import type { TAiChoice, TAiTask } from "@dcc/shared";
+import type { TAiChoice, TAiTask } from "@deveye/shared";
 import { useGetAiTools } from "@/services/ai/ai";
 import { useGetAiDefaults } from "@/services/ai/ai-defaults";
 

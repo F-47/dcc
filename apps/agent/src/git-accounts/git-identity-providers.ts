@@ -1,4 +1,4 @@
-import type { TGitAccount, TGitIdentityOption } from '@dcc/shared';
+import type { TGitAccount, TGitIdentityOption } from '@deveye/shared';
 import { Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { runTool } from '../common/run-tool.js';

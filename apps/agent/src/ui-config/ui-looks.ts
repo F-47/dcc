@@ -1,4 +1,4 @@
-import { lookNameSchema, type TUiConfig, type TUiLook } from '@dcc/shared';
+import { lookNameSchema, type TUiConfig, type TUiLook } from '@deveye/shared';
 import { readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';

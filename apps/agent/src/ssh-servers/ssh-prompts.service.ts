@@ -1,4 +1,4 @@
-import type { TSshPrompt } from '@dcc/shared';
+import type { TSshPrompt } from '@deveye/shared';
 import {
   Injectable,
   NotFoundException,
@@ -71,7 +71,7 @@ export class SshPromptsService implements OnModuleDestroy {
       SSH_ASKPASS: process.execPath,
       SSH_ASKPASS_REQUIRE: 'force',
       NODE_OPTIONS: `--import=${ASKPASS_MODULE.href}`,
-      DCC_SSH_PROMPT_URL: `http://127.0.0.1:${port}/api/ssh-prompts`,
+      DEVEYE_SSH_PROMPT_URL: `http://127.0.0.1:${port}/api/ssh-prompts`,
     };
   }
 

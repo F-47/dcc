@@ -1,4 +1,4 @@
-import type { TSubagentFile } from '@dcc/shared';
+import type { TSubagentFile } from '@deveye/shared';
 import { mkdir, rename } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import type { TSubagentFolder } from './subagent-folders.js';

@@ -1,5 +1,5 @@
 import { ArrowLeftRight, KeyRound } from "lucide-react";
-import type { TGitAccount, TRepositoryRemote } from "@dcc/shared";
+import type { TGitAccount, TRepositoryRemote } from "@deveye/shared";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import type { TRemoteProtocol } from "./actions/use-remote-switch";
 import { findSwitchableRemotes } from "./git-account";

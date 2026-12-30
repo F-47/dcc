@@ -1,5 +1,5 @@
 import { GitBranch, GitPullRequest, Globe, type LucideIcon } from "lucide-react";
-import type { TProjectWebLinks } from "@dcc/shared";
+import type { TProjectWebLinks } from "@deveye/shared";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 type Props = {

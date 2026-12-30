@@ -1,4 +1,4 @@
-import type { TAiTool } from '@dcc/shared';
+import type { TAiTool } from '@deveye/shared';
 import { execFile } from 'node:child_process';
 import { join } from 'node:path';
 import { promisify } from 'node:util';

@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { PREVIOUS_LOOK, saveLookSchema } from "@dcc/shared";
+import { PREVIOUS_LOOK, saveLookSchema } from "@deveye/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";

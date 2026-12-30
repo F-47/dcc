@@ -1,4 +1,4 @@
-import { SSH_PROMPTS_EVENT } from '@dcc/shared';
+import { SSH_PROMPTS_EVENT } from '@deveye/shared';
 import type { OnModuleDestroy } from '@nestjs/common';
 import {
   type OnGatewayConnection,

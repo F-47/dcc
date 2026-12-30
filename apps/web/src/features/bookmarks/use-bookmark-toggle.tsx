@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { TBookmark } from "@dcc/shared";
+import type { TBookmark } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";
 import { useCreateBookmark, useDeleteBookmark, useGetProjectBookmarks, useUpdateBookmark } from "@/services/bookmarks";

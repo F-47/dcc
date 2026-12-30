@@ -25,7 +25,7 @@ All routes start with `/api`.
 
 1. `LocalHostMiddleware` rejects requests that don't target the local agent.
 2. `AuthGuard` checks the bearer token, unless the route is marked `@Public()`.
-3. `ZodBody` and `ZodQuery` validate input with schemas, mostly from `@dcc/shared`. Invalid input returns 400.
+3. `ZodBody` and `ZodQuery` validate input with schemas, mostly from `@deveye/shared`. Invalid input returns 400.
 4. The controller calls its service, which holds the logic.
 5. `TransformInterceptor` wraps the result as `{ data, statusCode, message }`. File streams are sent as they are.
 6. `ApiExceptionsFilter` returns errors in the same shape, with `data: null`. A Prisma unique conflict becomes 409 and a missing record 404. Unexpected errors are logged and return a generic 500.

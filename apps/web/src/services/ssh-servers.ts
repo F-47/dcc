@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TSshConfigHost, TSshServer, TSshServerPayload, TTerminalSession } from "@dcc/shared";
+import type { TSshConfigHost, TSshServer, TSshServerPayload, TTerminalSession } from "@deveye/shared";
 import { useRefreshTerminals } from "./ai/ai-terminals";
 import { api } from "./api/axios";
 import type { TApiEnvelope } from "./api/types";

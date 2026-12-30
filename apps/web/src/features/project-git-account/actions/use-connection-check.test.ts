@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TGitConnectionCheck } from "@dcc/shared";
+import type { TGitConnectionCheck } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { useCheckRepositoryAccount } from "@/services/git/git";
 import { createRemote, createRepository } from "../git-account.test-data";

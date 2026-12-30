@@ -3,7 +3,7 @@ import {
   type TAiChoice,
   type TAiDefaults,
   type TAiTask,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 

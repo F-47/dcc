@@ -8,7 +8,7 @@ import {
   signInPayloadSchema,
   type TPairPayload,
   type TSignInPayload,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
 
 @Controller('auth')

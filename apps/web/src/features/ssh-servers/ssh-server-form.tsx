@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import type { ClipboardEvent } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { sshServerPayloadSchema, type TSshServer, type TSshServerPayload } from "@dcc/shared";
+import { sshServerPayloadSchema, type TSshServer, type TSshServerPayload } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

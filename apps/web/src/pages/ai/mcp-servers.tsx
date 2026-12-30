@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { Plug } from "lucide-react";
 import { useParams } from "react-router";
-import { AI_TOOL_NAMES, type TMcpScope, type TMcpTransport } from "@dcc/shared";
+import { AI_TOOL_NAMES, type TMcpScope, type TMcpTransport } from "@deveye/shared";
 import PageIntro from "@/components/page-intro";
 import EmptyState from "@/components/states/empty-state";
 import SectionError from "@/components/states/section-error";

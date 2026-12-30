@@ -12,7 +12,7 @@ import {
   type TTerminalAlert,
   type TTerminalAlertCleared,
   type TTerminalSession,
-} from "@dcc/shared";
+} from "@deveye/shared";
 import { askNotificationPermission } from "@/utils/alerts/terminal-notifications";
 import { api } from "../api/axios";
 import { createAgentSocket } from "../api/socket";

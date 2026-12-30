@@ -3,7 +3,7 @@ import {
   aiUsageQuerySchema,
   type TAiToolId,
   type TAiUsageQuery,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
 import { ZodQuery } from '../common/decorators/zod-validation.decorator.js';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';

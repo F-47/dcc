@@ -6,7 +6,7 @@ import {
   type TApplyLook,
   type TChangeUiWithAi,
   type TSaveLook,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Controller, Delete, Param, Post } from '@nestjs/common';
 import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';

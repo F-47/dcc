@@ -2,7 +2,7 @@ import {
   DEV_SERVER_LOG_EVENTS,
   subscribeDevServerLogsSchema,
   type TSubscribeDevServerLogsReply,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { HttpException, Logger, type OnModuleDestroy } from '@nestjs/common';
 import {
   ConnectedSocket,

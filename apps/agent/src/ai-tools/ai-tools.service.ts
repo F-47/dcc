@@ -1,4 +1,4 @@
-import type { TAiTool, TAiToolId } from '@dcc/shared';
+import type { TAiTool, TAiToolId } from '@deveye/shared';
 import {
   ConflictException,
   Injectable,

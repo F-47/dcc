@@ -2,7 +2,7 @@ import type {
   TIssueSyncResult,
   TSetTodoCompletionPayload,
   TUpdateTodoPayload,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
 import type { ProjectTodo } from '../../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';

@@ -2,7 +2,7 @@ import {
   FIXED_SUBAGENT_MODELS,
   type TAiToolId,
   type TSubagentModelOption,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Logger } from '@nestjs/common';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

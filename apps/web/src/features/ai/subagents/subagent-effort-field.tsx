@@ -1,4 +1,4 @@
-import type { TAiToolId } from "@dcc/shared";
+import type { TAiToolId } from "@deveye/shared";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useGetSubagentModels } from "@/services/ai/ai";

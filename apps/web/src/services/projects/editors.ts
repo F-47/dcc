@@ -6,7 +6,7 @@ import type {
   TProjectEditors,
   TProjectWebLinks,
   TSetDefaultEditorPayload,
-} from "@dcc/shared";
+} from "@deveye/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
 import { projectKeys } from "./projects";
