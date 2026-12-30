@@ -9,7 +9,7 @@ target_identity: "file:apps\\web\\src\\pages\\protected"
 timestamp: 2026-11-13T08-30-26Z
 slug: apps-web-src-pages-protected
 ---
-# Design Critique — dcc Authenticated App
+# Design Critique — DevEye Authenticated App
 
 Method: dual-agent (A: design review · B: detector + browser evidence)
 
@@ -44,7 +44,7 @@ Engineering care is visible (pending-state guards, real error messages, aria att
 
 ## What's Working
 
-1. query-error-state.tsx — API-derived messages via describeApiError, Retry + contextual Back, typographic signature (ghosted ERROR wordmark + dcc footer).
+1. query-error-state.tsx — API-derived messages via describeApiError, Retry + contextual Back, typographic signature (ghosted ERROR wordmark + DevEye footer).
 2. ConfirmRemoveDialog and call sites — confirm disables while pending, onOpenChange refuses to close mid-deletion (projects-section.tsx); tone-on-tone destructive variant (bg-destructive/10) reads "dangerous but calm".
 3. StackBadges — per-value badges with per-category icons plus quiet placeholders; honest about unknowns.
 4. Todos completion toggle carries aria-label, aria-pressed, aria-busy, disabled:cursor-wait (todos.tsx).

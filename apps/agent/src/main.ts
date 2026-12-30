@@ -10,8 +10,8 @@ import { LocalSocketAdapter } from './common/local-host/local-socket.adapter.js'
 import { IS_APP, IS_DESKTOP } from './config/app-mode.js';
 import { tellDesktop } from './desktop/desktop-messages.js';
 import { describeStartError, followDesktop } from './desktop/follow-desktop.js';
-import { moveOldFolders } from './move-from-dcc/move-folders.js';
-import { moveOldProjects } from './move-from-dcc/move-projects.js';
+import { moveOldFolders } from './move-old-data/move-folders.js';
+import { moveOldProjects } from './move-old-data/move-projects.js';
 import { serveWebApp } from './web-app.js';
 
 process.env.NoDefaultCurrentDirectoryInExePath = '1';

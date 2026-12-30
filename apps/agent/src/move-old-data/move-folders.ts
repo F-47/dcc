@@ -18,7 +18,7 @@ const DATABASE = 'deveye.db';
 const OLD_DATABASE = 'dcc.db';
 const RENAME_TRIES = 10;
 
-// DevEye was called DCC until 0.4.0. Runs before anything opens the old files.
+// DevEye had another name until 0.4.0. Runs before anything opens the old files.
 export async function moveOldFolders(): Promise<void> {
   await setAsideFolderWithoutData();
   if (await canMove(OLD_DATA_FOLDER, DATA_FOLDER)) {
@@ -66,7 +66,7 @@ async function moveFolder(from: string, to: string): Promise<void> {
       }
       if (tries === RENAME_TRIES) {
         throw new Error(
-          `DevEye couldn't move your data from ${from} to ${to}, because another program still uses it. Close every DCC or DevEye window and terminal, then start DevEye again.`,
+          `DevEye couldn't move your data from ${from} to ${to}, because another program still uses it. Your data is safe. Close other DevEye windows, terminals and editors like VS Code, then start DevEye again.`,
           { cause: error },
         );
       }

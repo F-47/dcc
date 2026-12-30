@@ -61,7 +61,7 @@ it('leaves the old folder alone when the new one has a database', async () => {
   expect(await read('.deveye/deveye.db')).toBe('new');
 });
 
-it('moves the data of DCC and everything that points to it, once', async () => {
+it('moves the old data and everything that points to it, once', async () => {
   const old = join(home, '.dcc', 'aliases', 'scripts', 'go.sh');
   await write('.dcc/dcc.db', 'data');
   await write('.dcc/dcc.db-wal', 'changes');

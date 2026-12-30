@@ -80,7 +80,7 @@ export class GitConfigService {
     return (await this.readBackup(path)) !== null;
   }
 
-  async moveFromDcc(
+  async renameOldSettings(
     path: string,
     rename: (value: string) => string,
   ): Promise<void> {

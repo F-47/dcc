@@ -6,7 +6,7 @@ import { devEyeKeyDirectory } from '../git-ssh-keys/keys/ssh-key.directory.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MOVING_FILE, OLD_KEY_FOLDER, withNewNames } from './old-names.js';
 
-const logger = new Logger('MoveFromDcc');
+const logger = new Logger('MoveOldData');
 
 // Every DevEye database is asked at each start, because one computer can have more than one.
 export async function moveOldProjects(
@@ -77,7 +77,7 @@ async function renameInProject(
   try {
     if ((await gitConfig.findStore(path)) === null) return false;
 
-    await gitConfig.moveFromDcc(path, withNewNames);
+    await gitConfig.renameOldSettings(path, withNewNames);
     return true;
   } catch (error) {
     logger.warn(

@@ -1,14 +1,25 @@
 !define OLD_UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\DCC"
 
+; Each version has new names for its web files, so an update would keep the old ones forever.
+!macro NSIS_HOOK_PREINSTALL
+  !insertmacro CheckIfAppIsRunning "$INSTDIR\${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
+  RMDir /r "$INSTDIR\agent\apps\web\dist\assets"
+!macroend
+
+!macro NSIS_HOOK_POSTUNINSTALL
+  RMDir /r "$INSTDIR\agent"
+  RMDir "$INSTDIR"
+!macroend
+
 !macro NSIS_HOOK_POSTINSTALL
-  !insertmacro REPLACE_DCC
+  !insertmacro REPLACE_OLD_APP
 
   ; Windows keeps showing the old icon after an update until it is told to reload icons.
   !insertmacro UPDATEFILEASSOC
 !macroend
 
-; Until 0.4.0 the app was called DCC, and Windows sees the new name as another app.
-!macro REPLACE_DCC
+; The app had another name until 0.4.0, and Windows sees the new name as another app.
+!macro REPLACE_OLD_APP
   ReadRegStr $R7 HKCU "${OLD_UNINSTALL_KEY}" "UninstallString"
   ${If} $R7 != ""
     ; An update creates no shortcuts, so the new ones follow the old ones.

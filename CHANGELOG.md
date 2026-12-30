@@ -4,9 +4,17 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 
 ## Unreleased
 
+**Changed**
+
+- The message about data that can't be moved yet also names editors like VS Code
+
+**Fixed**
+
+- Updating or removing the Windows app no longer leaves old files behind
+
 ## 0.5.0 - 2026-12-30
 
-DCC is now called DevEye, with a new look and a public website.
+The app is now called DevEye, with a new look and a public website.
 
 **Added**
 
@@ -19,8 +27,8 @@ DCC is now called DevEye, with a new look and a public website.
 
 **Changed**
 
-- New name everywhere. The first start moves `~/.dcc` to `~/.deveye` and `~/.ssh/dcc` to `~/.ssh/deveye`
-- The installer replaces an installed DCC
+- New name everywhere. The first start moves your data to `~/.deveye` and your SSH keys to `~/.ssh/deveye`
+- The installer replaces the app under its old name
 - Navy and sky blue theme, and a new eye logo
 - A clearer status bar
 
