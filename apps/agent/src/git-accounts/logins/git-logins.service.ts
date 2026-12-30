@@ -83,7 +83,7 @@ export class GitLoginsService {
   async remove({ source, ...login }: TRemoveGitLoginQuery): Promise<null> {
     const store = GIT_LOGIN_STORES.find((item) => item.source === source);
 
-    if (!store || !(await this.isInStore(store, login))) {
+    if (!store?.remove || !(await this.isInStore(store, login))) {
       throw new NotFoundException(
         `${login.username} on ${login.host} was not found in ${source}.`,
       );

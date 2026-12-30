@@ -1,4 +1,8 @@
-import type { TGitAccountKey, TGitLoginSource } from '@dcc/shared';
+import {
+  JETBRAINS_GIT_SOURCE,
+  type TGitAccountKey,
+  type TGitLoginSource,
+} from '@dcc/shared';
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -12,11 +16,12 @@ import {
   parseGitlabCliConfig,
   toAccountId,
 } from './git-logins.parser.js';
+import { findJetbrainsAccounts } from './jetbrains-accounts.js';
 
 export type TGitLoginStore = {
-  source: TGitLoginSource;
+  source: TGitLoginSource | typeof JETBRAINS_GIT_SOURCE;
   find: () => Promise<TGitAccountKey[]>;
-  remove: (login: TGitAccountKey) => Promise<void>;
+  remove?: (login: TGitAccountKey) => Promise<void>;
 };
 
 const githubCli: TGitLoginStore = {
@@ -68,11 +73,17 @@ const windowsCredentialManager: TGitLoginStore = {
   },
 };
 
-export const GIT_LOGIN_STORES = [
+const jetbrainsIde: TGitLoginStore = {
+  source: JETBRAINS_GIT_SOURCE,
+  find: findJetbrainsAccounts,
+};
+
+export const GIT_LOGIN_STORES: TGitLoginStore[] = [
   githubCli,
   gitlabCli,
   gitCredentialManager,
   windowsCredentialManager,
+  jetbrainsIde,
 ];
 
 export async function findGithubCliActiveUsers() {

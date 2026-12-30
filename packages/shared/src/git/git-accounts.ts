@@ -56,7 +56,10 @@ export type TGitLoginSource = z.infer<typeof gitLoginSourceSchema>;
 // Added by the user because no login was detected. Git asks its own helper, so DevEye cannot know if it is signed in.
 export const MANUAL_GIT_SOURCE = "Git credential helper";
 
-export type TGitAccountSource = TGitLoginSource | typeof MANUAL_GIT_SOURCE;
+// Its token only works inside the IDE, so Git asks its own helper here too.
+export const JETBRAINS_GIT_SOURCE = "JetBrains IDE";
+
+export type TGitAccountSource = TGitLoginSource | typeof MANUAL_GIT_SOURCE | typeof JETBRAINS_GIT_SOURCE;
 
 export const removeGitLoginQuerySchema = gitAccountKeySchema.extend({ source: gitLoginSourceSchema });
 

@@ -56,6 +56,41 @@ export function parseGitlabCliConfig(content: string): TGitAccountKey[] {
   });
 }
 
+export function parseJetbrainsGitlabAccounts(xml: string): TGitAccountKey[] {
+  const json =
+    /<component name="GitLabAccounts"><!\[CDATA\[([\s\S]*?)\]\]>/.exec(
+      xml,
+    )?.[1];
+  const { accounts } = readYamlMap(json ?? '');
+
+  if (!Array.isArray(accounts)) return [];
+
+  return accounts.flatMap((account: unknown) => {
+    if (!isMap(account) || !isMap(account.server)) return [];
+
+    const username = readText(account.name);
+    const uri = readText(account.server.uri);
+
+    return username && uri && URL.canParse(uri)
+      ? toLogin(new URL(uri).host, username)
+      : [];
+  });
+}
+
+export function parseJetbrainsGithubAccounts(xml: string): TGitAccountKey[] {
+  const accounts = xml.matchAll(/<account ([^>]*)>\s*<server ([^>]*)>/g);
+
+  return [...accounts].flatMap(([, account, server]) => {
+    const username = readAttribute(account, 'name');
+    const host = readAttribute(server, 'host');
+    const port = readAttribute(server, 'port');
+
+    return username && host
+      ? toLogin(port ? `${host}:${port}` : host, username)
+      : [];
+  });
+}
+
 export function parseCredentialManagerAccounts(
   output: string,
 ): TGitAccountKey[] {
@@ -92,6 +127,10 @@ function toLogin(host: string, username: string): TGitAccountKey[] {
   return key.success && !TOKEN_USERNAMES.includes(username.toLowerCase())
     ? [key.data]
     : [];
+}
+
+function readAttribute(attributes: string, name: string) {
+  return new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attributes)?.[1];
 }
 
 // A broken file still gives what could be read, like gh and glab themselves.
