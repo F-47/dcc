@@ -38,8 +38,11 @@ main() {
   start="Start it from your app menu, or run: deveye"
   case $kind in
     deb)
-      as_root apt-get update -qq
-      as_root apt-get install -y "$folder/deveye.deb"
+      # Refreshing every package list is slow and shows errors of other repositories, so only when it's needed.
+      as_root apt-get install -y "$folder/deveye.deb" || {
+        as_root apt-get update -qq
+        as_root apt-get install -y "$folder/deveye.deb"
+      }
       ;;
     rpm) as_root dnf install -y "$folder/deveye.rpm" ;;
     AppImage)
