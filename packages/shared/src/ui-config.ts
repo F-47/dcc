@@ -83,7 +83,7 @@ const COLOR_PATTERN = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|rgba|hsl|
 
 const colorsSchema = z.partialRecord(
   z.enum(UI_COLORS),
-  z.string().max(80).regex(COLOR_PATTERN, "Use a color like #7c3aed or oklch(0.62 0.21 293)"),
+  z.string().max(80).regex(COLOR_PATTERN, "Use a color like #6db8ff or oklch(0.763 0.127 249)"),
 );
 
 const statusBarSideSchema = z.array(z.enum(STATUS_BAR_ITEMS)).max(STATUS_BAR_ITEMS.length);

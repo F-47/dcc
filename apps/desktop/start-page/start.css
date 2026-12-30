@@ -4,8 +4,8 @@ body {
   place-items: center;
   height: 100vh;
   margin: 0;
-  background: oklch(0.165 0.012 280);
-  color: oklch(0.96 0.006 280);
+  background: oklch(0.186 0.038 267);
+  color: oklch(0.964 0.017 268);
   font: 15px/1.5 system-ui;
   user-select: none;
 }
@@ -24,7 +24,7 @@ body {
   height: 3px;
   overflow: hidden;
   border-radius: 3px;
-  background: oklch(1 0 0 / 8%);
+  background: oklch(0.347 0.066 268);
 }
 
 .bar::before {
@@ -32,7 +32,7 @@ body {
   width: 40%;
   height: 100%;
   border-radius: inherit;
-  background: oklch(0.62 0.21 293);
+  background: oklch(0.763 0.127 249);
   content: "";
   animation: slide 1.2s ease-in-out infinite;
 }
@@ -41,7 +41,7 @@ body {
   position: absolute;
   top: 100%;
   width: max-content;
-  color: oklch(0.7 0.022 280);
+  color: oklch(0.74 0.046 265);
   opacity: 0;
   animation: appear 0.4s 4s forwards;
 }
@@ -54,7 +54,7 @@ h1 {
 #error p {
   max-width: 26rem;
   margin: -16px 0 0;
-  color: oklch(0.7 0.022 280);
+  color: oklch(0.74 0.046 265);
   text-wrap: balance;
   user-select: text;
 }
