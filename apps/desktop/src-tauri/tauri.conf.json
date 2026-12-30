@@ -20,6 +20,10 @@
     "shortDescription": "One window for all your dev projects",
     "icon": ["icons/icon.ico", "icons/icon.png"],
     "resources": { "../build/agent/": "agent/" },
+    "linux": {
+      "deb": { "compression": { "type": "xz", "level": 6 } },
+      "rpm": { "compression": { "type": "xz", "level": 6 } }
+    },
     "windows": {
       "nsis": {
         "installerIcon": "icons/icon.ico",

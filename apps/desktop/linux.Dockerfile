@@ -8,6 +8,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   libssl-dev libwebkit2gtk-4.1-dev patchelf python3 xdg-utils
 COPY --from=node /usr/local/bin/node /usr/local/bin/
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+# The app ships this Node, and its debug information is a large part of it.
+RUN strip --strip-unneeded /usr/local/bin/node
 COPY --from=rust /usr/local/cargo /usr/local/cargo
 COPY --from=rust /usr/local/rustup /usr/local/rustup
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm

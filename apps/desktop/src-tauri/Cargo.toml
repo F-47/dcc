@@ -7,6 +7,11 @@ license = "MIT"
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }
 
