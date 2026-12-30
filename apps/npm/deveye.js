@@ -63,7 +63,7 @@ function isPortUsed() {
 
 async function isDevEyeRunning() {
   try {
-    const response = await fetch(`http://127.0.0.1:${PORT}/api/health`, { signal: AbortSignal.timeout(3_000) });
+    const response = await fetch(`http://127.0.0.1:${PORT}/api/health`, { signal: AbortSignal.timeout(15_000) });
     const body = await response.json();
     const health = body.data ?? body;
 
