@@ -17,5 +17,7 @@ minimumReleaseAgeExclude:
 overrides:
   # Patched versions for tools that still ask for older ones.
   "effect@3": ^3.22.1
-  "minimatch@10 || 11": ^11.0.8
+  "minimatch@10 || 11": ^11.0.25
+  "css-select@6": ^7.0.0
+  "css-what@7": ^8.1.0
   "mysql2@3": ^3.25.0
