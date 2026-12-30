@@ -8,6 +8,7 @@ import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { errorCodeOf, pathExists } from '../common/file-checks.js';
 import { runTool } from '../common/run-tool.js';
+import { safeGitEnv } from './safe-git-config.js';
 
 const GIT_TIMEOUT_MS = 30_000;
 
@@ -19,9 +20,12 @@ export class GitCommands {
     try {
       this.program ??= findGitProgram();
 
-      return await runTool(await this.program, args, {
+      const git = await this.program;
+
+      return await runTool(git, args, {
         cwd,
         timeout: GIT_TIMEOUT_MS,
+        env: await safeGitEnv(git, args, cwd),
       });
     } catch (error) {
       if (errorCodeOf(error) === 'ENOENT') {

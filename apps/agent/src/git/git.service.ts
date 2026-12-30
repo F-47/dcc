@@ -18,6 +18,7 @@ import {
   parseGitBranches,
   parseGitCommits,
   parseGitStatus,
+  STATUS_ARGS,
 } from './git.parser.js';
 
 const RECENT_COMMITS_QUERY = { limit: 5, offset: 0 };
@@ -123,10 +124,7 @@ export class GitService {
   }
 
   private async readStatus(path: string): Promise<TGitStatus> {
-    const output = await this.gitCommands.run(
-      ['status', '--porcelain=v1', '-z', '--branch'],
-      path,
-    );
+    const output = await this.gitCommands.run(STATUS_ARGS, path);
 
     return parseGitStatus(output);
   }

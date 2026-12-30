@@ -259,6 +259,8 @@ export const SUMMARY_TOOLS: Record<TAiToolId, TSummaryTool> = {
       ],
       input: `${prompt}\n\nReply with only a JSON object that matches this JSON Schema, without a code block:\n${toJsonSchema(schema)}`,
       env: {
+        // The project's own plugins would run on this computer.
+        OPENCODE_DISABLE_PROJECT_CONFIG: '1',
         OPENCODE_CONFIG_CONTENT: JSON.stringify({
           permissions: [
             { action: '*', resource: '*', effect: 'deny' },

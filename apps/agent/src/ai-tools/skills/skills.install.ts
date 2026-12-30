@@ -8,6 +8,7 @@ import {
 import { exec } from 'node:child_process';
 import { homedir } from 'node:os';
 import { promisify } from 'node:util';
+import { DCC_FOLDER } from '../../agent-terminals/alerts/hook-files.js';
 
 const execAsync = promisify(exec);
 
@@ -82,7 +83,9 @@ async function runSkillsCli(
 ): Promise<TInstallEntry | undefined> {
   try {
     // Runs through a shell so Windows finds the npx.cmd shim; safe only because skillInstallSchema allows no shell characters.
-    const { stdout } = await execAsync(['npx', ...args].join(' '), {
+    // Without its own prefix, npx would use the project's .npmrc and its own copy of "skills".
+    const npx = `npx --prefix "${DCC_FOLDER}"`;
+    const { stdout } = await execAsync([npx, ...args].join(' '), {
       cwd,
       encoding: 'utf8',
       windowsHide: true,
