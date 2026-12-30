@@ -4,7 +4,10 @@ import { shellQuote } from '../common/run-tool.js';
 // Windows PowerShell reads a file without a byte order mark as ANSI.
 const BYTE_ORDER_MARK = '\uFEFF';
 
-export function toAliasScript(shell: TAliasShellId, aliases: TAlias[]): string {
+export function toAliasScript(
+  shell: Exclude<TAliasShellId, 'cmd'>,
+  aliases: TAlias[],
+): string {
   const isPowerShell = shell === 'pwsh' || shell === 'powershell';
   const toLine = isPowerShell
     ? toPowerShell
