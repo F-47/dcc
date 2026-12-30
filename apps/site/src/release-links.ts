@@ -20,5 +20,20 @@ async function linkLatestFiles() {
   for (const version of document.querySelectorAll("[data-version]")) version.textContent = `${tag} · `;
 }
 
+function offerLinuxFirst() {
+  const main = document.querySelector<HTMLAnchorElement>("[data-main-download]");
+  const other = document.querySelector<HTMLAnchorElement>("[data-other-download]");
+  if (!main || !other) return;
+
+  other.href = main.href;
+  other.dataset.download = "windows";
+  other.textContent = "Get it for Windows";
+  main.href = "#download";
+  delete main.dataset.download;
+  main.lastChild!.textContent = "Download for Linux";
+}
+
+if (/Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) offerLinuxFirst();
+
 // Without GitHub's answer, the links still open the release page.
 linkLatestFiles().catch(() => {});
