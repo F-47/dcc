@@ -49,7 +49,9 @@ export type TAliasShell = {
 
 export type TFoundAlias = Omit<TAlias, "command"> & { command: string | null; source: string };
 
-export type TAliases = { aliases: TAlias[]; shells: TAliasShell[] };
+export type TAliasOriginal = { path: string; line: string | null };
+
+export type TAliases = { aliases: TAlias[]; migrated: string[]; shells: TAliasShell[] };
 
 export const aliasShellPayloadSchema = z.strictObject({ isOn: z.boolean() });
 

@@ -10,36 +10,61 @@ const MAX_FILE_BYTES = 256_000;
 const SCRIPT_EXTENSIONS =
   process.platform === 'win32' ? ['.ps1', '.cmd', '.bat'] : ['', '.sh'];
 
-type TParsed = { name: string; command: string };
+type TParsed = { name: string; command: string; isAlone: boolean };
+
+type TLine = { index: number; text: string; hidden: string; isAlone: boolean };
+
+export type TDefinition = TFoundAlias & { line: TLine | null };
 
 export async function findExistingAliases(): Promise<TFoundAlias[]> {
-  const targets = await findShellTargets();
-  const found = await Promise.all([
-    findScripts(),
-    ...targets.map(findInProfiles),
-  ]);
-
   const byName = new Map<string, TFoundAlias>();
-  for (const alias of found.flat()) {
-    const key = alias.name.toLowerCase();
-    if (!byName.has(key)) byName.set(key, alias);
+  for (const { name, command, isScript, source } of await findDefinitions()) {
+    const key = name.toLowerCase();
+    if (!byName.has(key)) byName.set(key, { name, command, isScript, source });
   }
   return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-async function findInProfiles(target: TShellTarget): Promise<TFoundAlias[]> {
+export async function findDefinitions(): Promise<TDefinition[]> {
+  const targets = await findShellTargets();
+  const [scripts, ...profiles] = await Promise.all([
+    findScripts(),
+    ...targets.map(findInProfiles),
+  ]);
+  return [
+    ...scripts.map((script) => ({ ...script, line: null })),
+    ...profiles.flat(),
+  ];
+}
+
+async function findInProfiles(target: TShellTarget): Promise<TDefinition[]> {
   const files = await profileFiles(target);
-  const parse =
-    target.id === 'pwsh' || target.id === 'powershell'
-      ? parsePowerShell
-      : parsePosix;
+  const isPowerShell = target.id === 'pwsh' || target.id === 'powershell';
+  const parse = isPowerShell ? parsePowerShell : parsePosix;
+  // Only ":" keeps an if or a function valid in bash when this was its only line.
+  const prefix = `${isPowerShell || target.id === 'fish' ? '' : ': '}# Moved to DCC: `;
 
   const found = await Promise.all(
     files.map(async (file) =>
       (await readSmallFile(file))
+        .replace(/^\uFEFF/, '')
         .split(/\r?\n/)
-        .flatMap((line) => parse(line, target.id === 'fish') ?? [])
-        .flatMap(({ name, command }) => toFound(name, command, file)),
+        .flatMap((text, index, lines) => {
+          const parsed = parse(text, target.id === 'fish');
+          if (!parsed) return [];
+
+          const isContinued = /[\\`]$/.test(lines[index - 1] ?? '');
+          const line = {
+            index,
+            text,
+            hidden: `${prefix}${text}`,
+            isAlone: parsed.isAlone && !isContinued,
+          };
+          return toFound(parsed.name, parsed.command, file).map((alias) => ({
+            ...alias,
+            line,
+          }));
+        }),
     ),
   );
   return found.flat();
@@ -75,13 +100,32 @@ async function profileFiles({
 export function parsePowerShell(line: string): TParsed | null {
   const [, name, body] =
     /^\s*function\s+(?:global:)?([\w-]+)\s*\{(.+)\}\s*$/i.exec(line) ?? [];
-  if (name) return { name, command: body };
+  if (name) return { name, command: body, isAlone: isOneBlock(body) };
 
-  const [, alias, quoted, plain] =
+  const [match = '', alias, quoted, plain] =
     /^\s*(?:Set-Alias|New-Alias|sal|nal)\s+(?:-Name\s+)?["']?([\w-]+)["']?\s+(?:-Value\s+)?(?:["']([^"']+)["']|([^\s"'-]\S*))/i.exec(
       line,
     ) ?? [];
-  return alias ? { name: alias, command: quoted ?? plain } : null;
+  if (!alias) return null;
+
+  const rest = line.slice(match.length);
+  return {
+    name: alias,
+    command: quoted ?? plain,
+    isAlone:
+      !match.includes(';') && /^(\s+-\w+(\s+[\w,]+)?)*\s*(#.*)?$/.test(rest),
+  };
+}
+
+// Two functions on one line look like one long body.
+function isOneBlock(body: string): boolean {
+  let depth = 0;
+  for (const character of body) {
+    if (character === '{') depth += 1;
+    if (character === '}') depth -= 1;
+    if (depth < 0) return false;
+  }
+  return depth === 0;
 }
 
 export function parsePosix(line: string, isFish = false): TParsed | null {
@@ -89,17 +133,23 @@ export function parsePosix(line: string, isFish = false): TParsed | null {
     /^\s*alias\s+(?:--\s+)?([\w-]+)(?:=|\s+)(.+)$/.exec(line) ?? [];
   if (!name || (!isFish && !line.includes(`${name}=`))) return null;
 
-  const command = readWord(value, isFish);
-  return command ? { name, command } : null;
+  const { word, rest } = readWord(value, isFish);
+  return word
+    ? { name, command: word, isAlone: /^\s*(#.*)?$/.test(rest) }
+    : null;
 }
 
 // One shell word can join quoted and plain parts, like 'it'\''s'.
-function readWord(text: string, isFish: boolean): string {
+function readWord(
+  text: string,
+  isFish: boolean,
+): { word: string; rest: string } {
   const parts = isFish
     ? /'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|\\(.)|([^\s'"\\;#]+)/y
     : /'([^']*)'|"((?:[^"\\]|\\.)*)"|\\(.)|([^\s'"\\;#]+)/y;
 
   let word = '';
+  let end = 0;
   for (let part = parts.exec(text); part; part = parts.exec(text)) {
     const [, single, double, escaped, plain] = part;
     word +=
@@ -107,8 +157,9 @@ function readWord(text: string, isFish: boolean): string {
       double?.replace(/\\(["\\$`])/g, '$1') ??
       escaped ??
       plain;
+    end = parts.lastIndex;
   }
-  return word;
+  return { word, rest: text.slice(end) };
 }
 
 async function findScripts(): Promise<TFoundAlias[]> {

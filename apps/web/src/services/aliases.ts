@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TAlias, TAliases, TAliasShellId, TFoundAlias } from "@dcc/shared";
+import type { TAlias, TAliases, TAliasOriginal, TAliasShellId, TFoundAlias } from "@dcc/shared";
 import { api } from "./api/axios";
 import type { TApiEnvelope } from "./api/types";
 
@@ -64,15 +64,50 @@ export function useDeleteAlias() {
   });
 }
 
-async function setAliasShell({ id, isOn }: { id: TAliasShellId; isOn: boolean }) {
-  await api.put(`/aliases/shells/${id}`, { isOn });
+async function getAliasOriginals(name: string) {
+  const response = await api.get<TApiEnvelope<TAliasOriginal[]>>(`/aliases/${name}/originals`);
+  return response.data.data;
 }
 
-export function useSetAliasShell() {
+export function useGetAliasOriginals(name: string) {
+  return useQuery({ queryKey: [...aliasesKey, "originals", name], queryFn: () => getAliasOriginals(name), gcTime: 0 });
+}
+
+async function migrateAlias(name: string) {
+  await api.post(`/aliases/${name}/migration`);
+}
+
+export function useMigrateAlias() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: setAliasShell,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: aliasesKey }),
+    mutationFn: migrateAlias,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: aliasesKey }),
+  });
+}
+
+async function restoreAlias(name: string) {
+  await api.delete(`/aliases/${name}/migration`);
+}
+
+export function useRestoreAlias() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: restoreAlias,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: aliasesKey }),
+  });
+}
+
+async function setAliasShells({ ids, isOn }: { ids: TAliasShellId[]; isOn: boolean }) {
+  for (const id of ids) await api.put(`/aliases/shells/${id}`, { isOn });
+}
+
+export function useSetAliasShells() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: setAliasShells,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: aliasesKey }),
   });
 }

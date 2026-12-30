@@ -27,6 +27,21 @@ export class AliasesController {
     return this.aliasesService.create(alias);
   }
 
+  @Get(':name/originals')
+  findOriginals(@Param('name') name: string) {
+    return this.aliasesService.findOriginals(name);
+  }
+
+  @Post(':name/migration')
+  migrate(@Param('name') name: string) {
+    return this.aliasesService.migrate(name);
+  }
+
+  @Delete(':name/migration')
+  restore(@Param('name') name: string) {
+    return this.aliasesService.restore(name);
+  }
+
   @Put('shells/:shellId')
   setShell(
     @Param('shellId') shellId: string,

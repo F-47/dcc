@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "tauri dev",
+    "dev": "tauri dev --no-dev-server",
     "build": "tauri build",
     "build:linux": "docker build -f linux.Dockerfile -o build/linux ../..",
     "build:agent": "node bundle-agent.ts"
