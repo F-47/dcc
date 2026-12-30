@@ -6,6 +6,7 @@ import AiCards from "@/components/cards/ai-cards";
 import WorkCards from "@/components/cards/work-cards";
 import DayDemo from "@/components/day/day-demo";
 import Hero from "@/components/hero/hero";
+import McpDemo from "@/components/mcp-demo";
 import "@/styles/global.css";
 
 const REPO = "https://github.com/F-47/deveye";
@@ -103,6 +104,7 @@ const heading = "text-center text-4xl leading-[1.05] sm:text-5xl";
         </a>
         <nav aria-label="Main" class="text-dim flex gap-6 text-sm font-medium max-sm:hidden">
           <a class="hover:text-ink" href="#ai">AI tools</a>
+          <a class="hover:text-ink" href="#mcp">MCP</a>
           <a class="hover:text-ink" href="#work">Everyday work</a>
           <a class="hover:text-ink" href="#questions">Questions</a>
         </nav>
@@ -139,6 +141,12 @@ const heading = "text-center text-4xl leading-[1.05] sm:text-5xl";
         <h2 class={heading}>All your AI tools, one place</h2>
         <div class="mt-14"><AiBeams client:visible /></div>
         <div class="mt-16"><AiCards client:visible /></div>
+      </section>
+
+      <section class="wrap pt-20 sm:pt-28" id="mcp">
+        <h2 class={heading}>Your AI tools can use DevEye too</h2>
+        <p class="text-dim mt-5 text-center text-lg">Through its own MCP server. It’s off until you turn it on.</p>
+        <div class="mt-14"><McpDemo client:visible /></div>
       </section>
 
       <section class="wrap pt-20 sm:pt-28" id="work">
