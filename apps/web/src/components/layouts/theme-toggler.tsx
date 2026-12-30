@@ -17,10 +17,10 @@ function ThemeToggler() {
       <WithTooltip label="Theme">
         <DropdownMenuTrigger
           render={
-            <Button variant="ghost" size="icon-xs">
-              <Sun className="size-3.5 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-              <Moon className="absolute size-3.5 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-              <span className="sr-only">Theme</span>
+            <Button variant="ghost" size="xs">
+              <Sun className="size-3.5 dark:hidden" />
+              <Moon className="hidden size-3.5 dark:block" />
+              <span className="sr-only @2xl:not-sr-only">Theme</span>
             </Button>
           }
         />

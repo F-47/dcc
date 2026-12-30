@@ -9,6 +9,7 @@ import CustomizeSection from "@/features/customize/customize-section";
 import DefaultEditorSection from "@/features/projects/default-editor-section";
 import { useTheme } from "@/hooks/use-theme";
 import { SHOW_WELCOME_LINK } from "@/hooks/use-welcome";
+import { IS_DESKTOP_APP } from "@/utils/is-desktop-app";
 
 const THEMES = [
   { value: "light", label: "Light", icon: Sun },
@@ -68,15 +69,18 @@ function SettingsPage() {
           </Button>
         </section>
 
-        <section className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5">
-          <div className="space-y-1">
-            <h3 className="font-semibold">Log out</h3>
-            <p className="text-muted-foreground text-sm">
-              Connecting again needs a new pairing code. In the desktop app, quit DCC and start it again instead.
-            </p>
-          </div>
-          <Logout />
-        </section>
+        {!IS_DESKTOP_APP && (
+          <section className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5">
+            <div className="space-y-1">
+              <h3 className="font-semibold">Disconnect this browser</h3>
+              <p className="text-muted-foreground text-sm">
+                DCC has no account, so this only unpairs this browser. Your projects and Git accounts stay as they are.
+                Connecting again needs a new pairing code.
+              </p>
+            </div>
+            <Logout />
+          </section>
+        )}
       </SettingsGroup>
     </div>
   );

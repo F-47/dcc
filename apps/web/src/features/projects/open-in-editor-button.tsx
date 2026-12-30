@@ -100,12 +100,13 @@ function OpenInEditorButton({ projectId }: Props) {
       <WithTooltip label={`Open in ${suggested.name}`}>
         <Button
           variant="ghost"
-          size="icon-xs"
+          size="xs"
           aria-label={`Open in ${suggested.name}`}
           disabled={isPending}
           onClick={() => handleOpen(suggested)}
         >
           {isPending ? <Loader2 className="size-3.5 animate-spin" /> : <SquareCode className="size-3.5" />}
+          <span className="hidden @2xl:inline">Open in {suggested.name}</span>
         </Button>
       </WithTooltip>
 
