@@ -17,5 +17,6 @@ import { TodosController } from './todos.controller.js';
     IssueSyncService,
     TodoTaskService,
   ],
+  exports: [TodosService, IssueSyncService],
 })
 export class TodosModule {}

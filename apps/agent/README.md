@@ -48,6 +48,7 @@ Each folder in `src/` is one feature.
 | `workflows`                   | Saved workflows and the runner that starts their steps              |
 | `agent-terminals`             | Terminals, which run in a separate host process, and their alerts   |
 | `ai-tools`                    | Skills, subagents, AI workflows, memory, MCP, permissions and usage |
+| `mcp-server`                  | DevEye's own MCP server, its tools and its token                    |
 | `docker`                      | Compose services, container status and port conflicts               |
 | `editors`                     | Opens projects and files in editors, terminals and Git websites     |
 | `files`, `bookmarks`, `todos` | Code viewer, saved code locations and project todos                 |

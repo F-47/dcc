@@ -16,6 +16,11 @@ export type TMcpServer = {
   configPath: string;
 };
 
+export type TMcpAccess = {
+  url: string;
+  token: string | null;
+};
+
 export type TMcpServers = {
   servers: TMcpServer[];
   unreadableFiles: string[];

@@ -17,6 +17,7 @@ DevEye runs entirely on the developer's own machine: a React web app talks to a 
 - **Terminals:** run AI tools and shells inside DevEye, with alerts when a tool finishes or needs input.
 - **AI tools:** skills, subagents, workflows, memory, MCP servers, permissions and token usage. Claude Code, Codex, OpenCode and Antigravity are supported, but not every feature covers every tool.
 - **Your own look:** change colors, the sidebars and the status bar, or add your own command buttons and keyboard shortcuts, in `~/.deveye/ui/ui.json`, by hand or by asking an AI tool to read the `AGENTS.md` next to it. You can save several looks and switch between them in Settings. Changes show right away.
+- **MCP server:** let AI tools see your projects, Git status, dev servers and todos, and start or stop dev servers. It is off until you turn it on in the MCP servers page, which also shows how to connect each tool.
 - **Docker:** view a project's Compose services, their status and port conflicts. DevEye doesn't start or stop containers.
 - **Code viewer, bookmarks, todos and stats.**
 
@@ -151,8 +152,9 @@ The agent can run commands with the user's own permissions, so access to it is r
 
 - It listens on `127.0.0.1` only and rejects requests whose `Host` is not `localhost` or `127.0.0.1` with the agent's port.
 - Browser requests and sockets are limited to the origins in `CORS_ORIGINS`.
-- Every route needs a session token from pairing, except pairing and the sign-in link, the health check and terminal alerts, which use their own tokens.
+- Every route needs a session token from pairing, except pairing and the sign-in link, the health check, terminal alerts and the MCP server. Alerts and the MCP server use their own tokens.
 - Session tokens last 30 days in development and until the agent stops in the built app. The database stores only their hash.
+- The MCP server is off by default. Its token stays valid across restarts, in `~/.deveye/mcp-token`, until you turn the server off. Through it, AI tools can only start scripts from a project's `package.json`, not their own commands.
 - The sign-in link's secret is passed through a private file in `~/.deveye`, or a pipe in the desktop app, never on a command line or in a request's address. The desktop app creates no pairing code, because its log is a file.
 - Command buttons from `ui.json` run only after the user approves the exact name, command and folder. Approvals are kept in the database, not in that file.
 - The desktop window loads only DevEye's own pages. They can move, resize and close the window through Tauri, and nothing else. Other links open in the browser.

@@ -4,6 +4,12 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-30
+
+**Added**
+
+- MCP server: let Claude Code, Codex, OpenCode and Antigravity see your projects, dev server logs and todos, and start or stop dev servers. Turn it on in AI > MCP servers
+
 ## 0.1.0 - 2026-12-30
 
 The first release, for Windows and Linux.
