@@ -11,6 +11,7 @@ import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DATA_FOLDER } from '../common/data-folder.js';
 import { readText, writeText } from '../common/text-file.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import {
   connectTool,
   disconnectTool,
@@ -18,6 +19,7 @@ import {
 } from './mcp-clients.js';
 
 const TOKEN_FILE = join(DATA_FOLDER, 'mcp-token');
+const LOOK_ONLY_KEY = 'mcp-look-only';
 
 const digestOf = (text: string) => createHash('sha256').update(text).digest();
 
@@ -25,7 +27,10 @@ const digestOf = (text: string) => createHash('sha256').update(text).digest();
 export class McpAccessService {
   private readonly logger = new Logger(McpAccessService.name);
 
-  constructor(private readonly config: ConfigService) {}
+  constructor(
+    private readonly config: ConfigService,
+    private readonly prisma: PrismaService,
+  ) {}
 
   async find(): Promise<TMcpAccess> {
     const { url } = this;
@@ -34,6 +39,7 @@ export class McpAccessService {
     return {
       url,
       token,
+      isLookOnly: await this.isLookOnly(),
       connectedTools: token ? await findConnectedTools({ url, token }) : [],
     };
   }
@@ -70,6 +76,25 @@ export class McpAccessService {
   async disconnect(tool: TAiToolId): Promise<TMcpAccess> {
     await disconnectTool(tool);
     return this.find();
+  }
+
+  async setLookOnly(isLookOnly: boolean): Promise<TMcpAccess> {
+    const value = String(isLookOnly);
+    await this.prisma.setting.upsert({
+      where: { key: LOOK_ONLY_KEY },
+      create: { key: LOOK_ONLY_KEY, value },
+      update: { value },
+    });
+
+    return this.find();
+  }
+
+  async isLookOnly(): Promise<boolean> {
+    const setting = await this.prisma.setting.findUnique({
+      where: { key: LOOK_ONLY_KEY },
+    });
+
+    return setting?.value === 'true';
   }
 
   async check(authorization = ''): Promise<void> {

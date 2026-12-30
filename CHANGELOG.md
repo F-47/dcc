@@ -4,9 +4,13 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-30
+
 **Added**
 
 - Connect Claude Code, Codex, OpenCode or Antigravity to DevEye's MCP server in one click
+- AI tools can run your tests, start and stop your saved workflows, and see Docker status through the MCP server
+- "Look only" for the MCP server: AI tools can read, but not change anything
 
 ## 0.2.0 - 2026-12-30
 

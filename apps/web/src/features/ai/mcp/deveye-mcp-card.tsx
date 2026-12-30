@@ -27,7 +27,7 @@ function DeveyeMcpCard() {
     );
   }
 
-  const { url, token, connectedTools } = accessQuery.data;
+  const { url, token, isLookOnly, connectedTools } = accessQuery.data;
   const isBusy = changeMutation.isPending;
   const installedTools = toolsQuery.data?.filter(({ installed }) => installed) ?? [];
 
@@ -63,8 +63,8 @@ function DeveyeMcpCard() {
             Let AI tools use DevEye
           </h2>
           <p className="text-muted-foreground text-sm">
-            They can see your projects, Git status, dev server logs and todos, start and stop dev servers, and add or
-            complete todos. Turning this off disconnects every tool.
+            They can see your projects, Git and Docker status, logs and todos, run dev servers, tests and your saved
+            workflows, and add or complete todos. Turning this off disconnects every tool.
           </p>
         </div>
         <Switch
@@ -77,6 +77,22 @@ function DeveyeMcpCard() {
 
       {token && (
         <>
+          <div className="flex items-center justify-between gap-4 p-4">
+            <div>
+              <h3 id="deveye-mcp-look-only" className="text-sm font-medium">
+                Look only
+              </h3>
+              <p className="text-muted-foreground text-sm">
+                AI tools can read, but not start, stop or change anything.
+              </p>
+            </div>
+            <Switch
+              aria-labelledby="deveye-mcp-look-only"
+              checked={isLookOnly}
+              disabled={isBusy}
+              onCheckedChange={(isOn) => change({ kind: "look-only", isOn })}
+            />
+          </div>
           <ul className="space-y-2 p-4">
             {installedTools.map(({ id }) => {
               const isConnected = connectedTools.includes(id);

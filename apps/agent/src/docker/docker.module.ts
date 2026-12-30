@@ -7,5 +7,6 @@ import { DockerService } from './docker.service.js';
   imports: [ProjectsModule],
   controllers: [DockerController],
   providers: [DockerService],
+  exports: [DockerService],
 })
 export class DockerModule {}
