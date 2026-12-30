@@ -1,4 +1,4 @@
-import { CircleUserRound, FolderKanban, Palette, Server, SquareTerminal, type LucideIcon } from "lucide-react";
+import { Bot, CircleUserRound, FolderKanban, Palette, Server, SquareTerminal, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { AccountsPreview, CustomizePreview, ProjectPreview, ServersPreview, TerminalsPreview } from "./tour-previews";
 
@@ -6,7 +6,7 @@ type TTourStep = {
   title: string;
   description: string;
   icon: LucideIcon;
-  preview: ReactNode;
+  preview: ReactNode | "tool-choice";
   tips: string[];
 };
 
@@ -32,6 +32,17 @@ export const TOUR_STEPS: TTourStep[] = [
       "Click + next to Terminals in the sidebar to start one.",
       "The colored dot shows what each one is doing. DCC tells you when one finishes or needs an answer.",
       "Give your AI tool a list of todos or a failing test, and it starts working on it.",
+    ],
+  },
+  {
+    title: "Choose your default AI tool",
+    description: "DCC uses it to write project summaries, work on todos and fix failing tests.",
+    icon: Bot,
+    preview: "tool-choice",
+    tips: [
+      "DCC starts this tool unless you choose another one.",
+      "Leave the model empty to use the tool's own.",
+      "Change it any time in Settings, or set a different tool for each task.",
     ],
   },
   {

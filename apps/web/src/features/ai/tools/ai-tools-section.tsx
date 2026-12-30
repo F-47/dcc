@@ -1,11 +1,10 @@
 import { AI_TOOL_IDS, type TAiToolId } from "@dcc/shared";
 import SectionError from "@/components/states/section-error";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/components/ui/toast";
-import { useGetAiTools, useGetAiUsage, useInstallAiTool } from "@/services/ai/ai";
-import { describeApiError } from "@/services/api/axios";
+import { useGetAiTools, useGetAiUsage } from "@/services/ai/ai";
 import AiToolCard from "./ai-tool-card";
 import AiToolUsage from "./ai-tool-usage";
+import { useStartToolInstall } from "./use-start-tool-install";
 
 type Props = {
   days: number;
@@ -14,23 +13,7 @@ type Props = {
 function AiToolsSection({ days }: Props) {
   const toolsQuery = useGetAiTools();
   const usageQuery = useGetAiUsage(days);
-  const installMutation = useInstallAiTool();
-
-  const install = (id: TAiToolId) =>
-    installMutation.mutate(id, {
-      onSuccess: () =>
-        toast.add({
-          title: "Install started in a terminal window",
-          description: "When it finishes, come back here and the card updates.",
-          type: "success",
-        }),
-      onError: (error) =>
-        toast.add({
-          title: "Couldn't start the install",
-          description: describeApiError(error, "Something went wrong"),
-          type: "error",
-        }),
-    });
+  const { install, installingId } = useStartToolInstall();
 
   const usageOf = (id: TAiToolId) => usageQuery.data?.tools.find((item) => item.tool === id);
 
@@ -63,7 +46,7 @@ function AiToolsSection({ days }: Props) {
               key={tool.id}
               tool={tool}
               plan={usageOf(tool.id)?.plan ?? null}
-              installing={installMutation.isPending && installMutation.variables === tool.id}
+              installing={installingId === tool.id}
               onInstall={() => install(tool.id)}
             >
               {usageBody(tool.id)}

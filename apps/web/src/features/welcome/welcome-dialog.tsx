@@ -1,8 +1,14 @@
 import { cn } from "cn";
 import { useRef, useState } from "react";
 import { Link } from "react-router";
+import type { TAiChoice } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import { toast } from "@/components/ui/toast";
+import { useAiChoice } from "@/hooks/use-ai-choice";
+import { useGetAiDefaults, useSetAiDefault } from "@/services/ai/ai-defaults";
+import { describeApiError } from "@/services/api/axios";
+import ToolChoice from "./tool-choice";
 import { TOUR_STEPS } from "./tour-steps";
 
 type Props = {
@@ -33,6 +39,28 @@ function Tour({ onClose, onLeave }: Omit<Props, "isOpen">) {
   const [index, setIndex] = useState(0);
   const { title, description, icon: Icon, preview, tips } = TOUR_STEPS[index];
   const isLast = index === TOUR_STEPS.length - 1;
+  const [picked, setPicked] = useState<TAiChoice | null>(null);
+  const { choice: current } = useAiChoice("general");
+  const { data: defaults } = useGetAiDefaults();
+  const setMutation = useSetAiDefault();
+  const choice = picked ?? current;
+
+  const goNext = () => {
+    if (preview === "tool-choice" && choice && (picked || defaults?.general === null)) {
+      setMutation.mutate(
+        { task: "general", choice },
+        {
+          onError: (error) =>
+            toast.add({
+              title: "Couldn't save your AI tool",
+              description: describeApiError(error, "Choose it again in Settings."),
+              type: "error",
+            }),
+        },
+      );
+    }
+    setIndex(index + 1);
+  };
 
   return (
     <>
@@ -55,8 +83,11 @@ function Tour({ onClose, onLeave }: Omit<Props, "isOpen">) {
           </DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </div>
-        <div aria-hidden className="bg-muted/50 flex flex-col justify-center gap-2 rounded-xl p-4 sm:h-40">
-          {preview}
+        <div
+          aria-hidden={preview !== "tool-choice"}
+          className="bg-muted/50 flex flex-col justify-center gap-2 rounded-xl p-4 sm:h-40"
+        >
+          {preview === "tool-choice" ? <ToolChoice value={choice} onChange={setPicked} /> : preview}
         </div>
         <ul className="marker:text-primary list-disc space-y-2 pl-5">
           {tips.map((tip) => (
@@ -85,7 +116,7 @@ function Tour({ onClose, onLeave }: Omit<Props, "isOpen">) {
               Try it now
             </Button>
           )}
-          <Button onClick={() => (isLast ? onClose() : setIndex(index + 1))}>{isLast ? "Finish" : "Next"}</Button>
+          <Button onClick={() => (isLast ? onClose() : goNext())}>{isLast ? "Finish" : "Next"}</Button>
         </div>
       </DialogFooter>
     </>

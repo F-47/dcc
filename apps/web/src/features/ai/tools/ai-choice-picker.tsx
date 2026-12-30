@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import type { TAiChoice, TAiToolId, TSubagentModelOption } from "@dcc/shared";
 import {
   Combobox,
@@ -16,16 +17,17 @@ type Props = {
   value: TAiChoice;
   onChange: (choice: TAiChoice) => void;
   disabled?: boolean;
+  className?: string;
 };
 
-function AiChoicePicker({ id, tools, value, onChange, disabled }: Props) {
+function AiChoicePicker({ id, tools, value, onChange, disabled, className }: Props) {
   const { data: options = [], isPending } = useGetAiModels(value.tool);
   const selected: TSubagentModelOption | null =
     options.find((option) => option.value === value.model) ??
     (value.model ? { value: value.model, label: value.model } : null);
 
   return (
-    <div className="grid w-104 max-w-full grid-cols-2 gap-2">
+    <div className={cn("grid w-104 max-w-full grid-cols-2 gap-2", className)}>
       <AiToolSelect
         id={id}
         label="AI tool"
