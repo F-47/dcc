@@ -19,6 +19,7 @@ import { toast } from "@/components/ui/toast";
 import { useCreateAiWorkflow, useUpdateAiWorkflow } from "@/services/ai/ai-workflows";
 import { describeApiError } from "@/services/api/axios";
 import AiToolSelect from "../tools/ai-tool-select";
+import ToolNotInstalledNote from "../tools/tool-not-installed-note";
 import SubagentSelect from "./subagent-select";
 import { useToolSubagentNames } from "./use-tool-subagents";
 import { workflowCommand } from "./workflow-command";
@@ -118,6 +119,8 @@ function AiWorkflowForm({ workflow, projectId, onClose }: Omit<Props, "isOpen">)
 
         {tool && (
           <>
+            <ToolNotInstalledNote tool={tool} />
+
             {!workflow && (
               <Controller
                 name="name"

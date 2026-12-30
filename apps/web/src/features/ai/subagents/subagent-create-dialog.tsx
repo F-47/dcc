@@ -10,6 +10,7 @@ import { toast } from "@/components/ui/toast";
 import { useCreateSubagent, usePrefetchSubagentModels } from "@/services/ai/ai";
 import { describeApiError } from "@/services/api/axios";
 import AiToolSelect from "../tools/ai-tool-select";
+import ToolNotInstalledNote from "../tools/tool-not-installed-note";
 import SubagentEffortField from "./subagent-effort-field";
 import SubagentModelField from "./subagent-model-field";
 
@@ -96,6 +97,8 @@ function SubagentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "o
 
         {tool && (
           <>
+            <ToolNotInstalledNote tool={tool} />
+
             <div className="grid items-start gap-4 sm:grid-cols-2">
               <Controller
                 name="model"
