@@ -18,6 +18,7 @@ The first release, for Windows and Linux.
 - SSH servers: save, import and connect
 - Your own colors, layout, shortcuts and status bar commands
 - Welcome tour and in-app updates
+- Install from one line with `irm` on Windows or `curl` on Linux
 
 **Known problem**
 
