@@ -39,7 +39,7 @@ A single local dashboard for the developer's own machine: the web UI pairs with 
 
 ## Brand Commitments
 
-- The name "DevEye" is settled (it was "dcc", Developer Command Center, until 2026-12-30).
+- The name "DevEye" is settled.
 - The current "D" monogram is a simple placeholder logo, not a binding mark; visual identity is otherwise open.
 
 ## Evidence on Hand

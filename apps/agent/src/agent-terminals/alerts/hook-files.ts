@@ -1,14 +1,13 @@
 import { readFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { z } from 'zod';
+import { DATA_FOLDER } from '../../common/data-folder.js';
 import { writeText } from '../../common/text-file.js';
 
-export const MARKER = 'dcc-alert-hook';
-export const DEVEYE_FOLDER = join(homedir(), '.dcc');
-const HOOK_SCRIPT = join(DEVEYE_FOLDER, `${MARKER}.mjs`);
-const WINDOWS_HOOK = join(DEVEYE_FOLDER, `${MARKER}.cmd`);
-const WINDOWS_POWERSHELL_HOOK = join(DEVEYE_FOLDER, `${MARKER}.ps1`);
+export const MARKER = 'deveye-alert-hook';
+const HOOK_SCRIPT = join(DATA_FOLDER, `${MARKER}.mjs`);
+const WINDOWS_HOOK = join(DATA_FOLDER, `${MARKER}.cmd`);
+const WINDOWS_POWERSHELL_HOOK = join(DATA_FOLDER, `${MARKER}.ps1`);
 const SYSTEM_FOLDER = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32');
 const WINDOWS_SHELL = join(SYSTEM_FOLDER, 'cmd.exe');
 const WINDOWS_POWERSHELL = join(
@@ -18,7 +17,7 @@ const WINDOWS_POWERSHELL = join(
   'powershell.exe',
 );
 // cmd drops the quotes around a path that holds one of these, so the hook then runs through PowerShell, which starts slower.
-const NEEDS_POWERSHELL = /[&()@^]/.test(DEVEYE_FOLDER);
+const NEEDS_POWERSHELL = /[&()@^]/.test(DATA_FOLDER);
 
 export class AlertHookConfigError extends Error {}
 

@@ -16,7 +16,7 @@ DevEye runs entirely on the developer's own machine: a React web app talks to a 
 - **Workflows:** start several servers and commands together, in order or in parallel.
 - **Terminals:** run AI tools and shells inside DevEye, with alerts when a tool finishes or needs input.
 - **AI tools:** skills, subagents, workflows, memory, MCP servers, permissions and token usage. Claude Code, Codex, OpenCode and Antigravity are supported, but not every feature covers every tool.
-- **Your own look:** change colors, the sidebars and the status bar, or add your own command buttons and keyboard shortcuts, in `~/.dcc/ui/ui.json`, by hand or by asking an AI tool to read the `AGENTS.md` next to it. You can save several looks and switch between them in Settings. Changes show right away.
+- **Your own look:** change colors, the sidebars and the status bar, or add your own command buttons and keyboard shortcuts, in `~/.deveye/ui/ui.json`, by hand or by asking an AI tool to read the `AGENTS.md` next to it. You can save several looks and switch between them in Settings. Changes show right away.
 - **Docker:** view a project's Compose services, their status and port conflicts. DevEye doesn't start or stop containers.
 - **Code viewer, bookmarks, todos and stats.**
 
@@ -62,7 +62,7 @@ You need Git, Node.js 26 (the version CI uses) and pnpm. The exact pnpm version 
 
 | Variable       | Default                                       | Purpose                                                        |
 | -------------- | --------------------------------------------- | -------------------------------------------------------------- |
-| `DATABASE_URL` | `file:~/.dcc/dcc.db`                          | Path of the SQLite database                                    |
+| `DATABASE_URL` | `file:~/.deveye/deveye.db`                    | Path of the SQLite database                                    |
 | `PORT`         | `4777`                                        | Agent port                                                     |
 | `CORS_ORIGINS` | `http://localhost:4173,http://127.0.0.1:4173` | Other web origins that may call the API. None in the built app |
 
@@ -110,7 +110,7 @@ The installers aren't signed, so Windows may warn about an unknown publisher. Ch
 
 Closing the window keeps DevEye running in the tray. **Quit DevEye** in the tray menu stops the agent, its dev servers and all terminals, and asks first if terminals are still running. On a Linux desktop without a tray, such as plain GNOME, closing the window quits instead.
 
-In development, the app uses `PORT` and `DATABASE_URL` from the terminal, so it can run next to `pnpm dev:agent`. The agent's log is `agent.log` in the app's log folder, which is `%LOCALAPPDATA%\dev.dcc.desktop\logs` on Windows and `~/.local/share/dev.dcc.desktop/logs` on Linux.
+In development, the app uses `PORT` and `DATABASE_URL` from the terminal, so it can run next to `pnpm dev:agent`. The agent's log is `agent.log` in the app's log folder, which is `%LOCALAPPDATA%\dev.deveye.desktop\logs` on Windows and `~/.local/share/dev.deveye.desktop/logs` on Linux.
 
 ### Platform support
 
@@ -135,7 +135,7 @@ The agent can run commands with the user's own permissions, so access to it is r
 - Browser requests and sockets are limited to the origins in `CORS_ORIGINS`.
 - Every route needs a session token from pairing, except pairing and the sign-in link, the health check and terminal alerts, which use their own tokens.
 - Session tokens last 30 days in development and until the agent stops in the built app. The database stores only their hash.
-- The sign-in link's secret is passed through a private file in `~/.dcc`, or a pipe in the desktop app, never on a command line or in a request's address. The desktop app creates no pairing code, because its log is a file.
+- The sign-in link's secret is passed through a private file in `~/.deveye`, or a pipe in the desktop app, never on a command line or in a request's address. The desktop app creates no pairing code, because its log is a file.
 - Command buttons from `ui.json` run only after the user approves the exact name, command and folder. Approvals are kept in the database, not in that file.
 - The desktop window loads only DevEye's own pages. They can move, resize and close the window through Tauri, and nothing else. Other links open in the browser.
 

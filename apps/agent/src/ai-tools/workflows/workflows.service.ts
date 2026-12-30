@@ -128,7 +128,7 @@ export class WorkflowsService {
     const folder = this.folderOf(await this.folders(projectId), tool);
     const moved =
       folder.layout === 'skill-folder' ? dirname(workflow.path) : workflow.path;
-    const trash = join(dirname(folder.path), '.dcc-trash', 'workflows');
+    const trash = join(dirname(folder.path), '.deveye-trash', 'workflows');
     const target = join(trash, `${Date.now()}-${tool}-${basename(moved)}`);
 
     await mkdir(trash, { recursive: true });

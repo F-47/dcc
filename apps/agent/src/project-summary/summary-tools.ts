@@ -4,7 +4,7 @@ import { glob, mkdir, writeFile } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
 import { parse as parseToml } from 'smol-toml';
 import { z } from 'zod';
-import { DEVEYE_FOLDER } from '../agent-terminals/alerts/hook-files.js';
+import { DATA_FOLDER } from '../common/data-folder.js';
 import {
   isRecord,
   readConfigFile,
@@ -394,8 +394,8 @@ async function findSecretFiles(projectPath: string): Promise<string[]> {
 async function writeSchemaFile(schema: z.ZodType): Promise<string> {
   const content = toJsonSchema(schema);
   const hash = createHash('sha256').update(content).digest('hex').slice(0, 12);
-  const path = join(DEVEYE_FOLDER, `summary-schema-${hash}.json`);
-  await mkdir(DEVEYE_FOLDER, { recursive: true });
+  const path = join(DATA_FOLDER, `summary-schema-${hash}.json`);
+  await mkdir(DATA_FOLDER, { recursive: true });
   await writeFile(path, content);
 
   return path;

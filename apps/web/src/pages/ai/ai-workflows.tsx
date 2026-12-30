@@ -162,7 +162,7 @@ function AiWorkflowRow({ workflow, all, projectId }: TRowProps) {
         open={confirming}
         onOpenChange={setConfirming}
         title={`Delete ${command} from ${toolName}?`}
-        body={`${toolName} loses the command. The file moves to a .dcc-trash folder next to it.`}
+        body={`${toolName} loses the command. The file moves to a .deveye-trash folder next to it.`}
         confirmLabel="Delete"
         pending={removeMutation.isPending}
         onConfirm={() =>

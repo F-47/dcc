@@ -22,7 +22,7 @@ export async function addProfileLine({
   const text = await readProfile(profile);
   if (hasLine(text, script)) return;
 
-  const path = `"$HOME/.dcc/aliases/${basename(script)}"`;
+  const path = `"$HOME/.deveye/aliases/${basename(script)}"`;
   const line =
     id === 'pwsh' || id === 'powershell'
       ? `if (Test-Path ${path}) { . ${path} } # Aliases from DevEye`
@@ -45,7 +45,7 @@ function hasLine(text: string, script: string): boolean {
     .some(
       (line) =>
         !line.trimStart().startsWith('#') &&
-        line.includes(`.dcc/aliases/${basename(script)}`),
+        line.includes(`.deveye/aliases/${basename(script)}`),
     );
 }
 

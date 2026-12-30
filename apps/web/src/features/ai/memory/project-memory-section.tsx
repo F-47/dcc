@@ -94,7 +94,7 @@ function MemoryList({ memory, projectId }: { memory: TProjectMemory; projectId: 
         setRemoving(null);
         toast.add({
           title: `Removed ${entry.name}`,
-          description: "Moved to .dcc-trash next to the memory folder.",
+          description: "Moved to .deveye-trash next to the memory folder.",
           type: "success",
         });
       },
@@ -161,7 +161,7 @@ function MemoryList({ memory, projectId }: { memory: TProjectMemory; projectId: 
           if (!open) setRemoving(null);
         }}
         title={`Remove ${removing?.name ?? "this memory"}?`}
-        body="Claude Code forgets it in this project. The file moves to .dcc-trash and its line leaves MEMORY.md."
+        body="Claude Code forgets it in this project. The file moves to .deveye-trash and its line leaves MEMORY.md."
         pending={removeMutation.isPending}
         onConfirm={() => removing && remove(removing)}
       />

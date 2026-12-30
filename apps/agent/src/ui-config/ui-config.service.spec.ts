@@ -17,7 +17,7 @@ beforeEach(async () => {
 afterEach(() => rm(home, { recursive: true, force: true }));
 
 it('picks up ui.json once it can be read, when it could not at the start', async () => {
-  const configFile = join(home, '.dcc', 'ui', 'ui.json');
+  const configFile = join(home, '.deveye', 'ui', 'ui.json');
   await mkdir(configFile, { recursive: true });
   const { UiConfigService } = await import('./ui-config.service.js');
   const service = new UiConfigService({} as AgentTerminalsService);

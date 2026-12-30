@@ -11,7 +11,7 @@ const PLUGIN_FILE = join(
   '.config',
   'opencode',
   'plugins',
-  'dcc-alerts.js',
+  'deveye-alerts.js',
 );
 
 const PLUGIN_SOURCE = `const ALERTS = {
@@ -64,7 +64,7 @@ async function onEvent(ctx, type, data = {}) {
 }
 
 export default {
-  id: "dcc-alerts",
+  id: "deveye-alerts",
   setup: async (ctx) => {
     if (!process.env.DEVEYE_TERMINAL_ID || typeof ctx?.event?.subscribe !== "function") return async () => {};
     const controller = new AbortController();
