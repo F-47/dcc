@@ -8,7 +8,7 @@ import {
   type TManualGitAccountPayload,
   type TSetGitAccountIdentityPayload,
   MANUAL_GIT_SOURCE,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   ConflictException,
   Injectable,

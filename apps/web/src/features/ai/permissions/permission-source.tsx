@@ -1,4 +1,4 @@
-import type { TPermissionRule, TPermissionScope } from "@dcc/shared";
+import type { TPermissionRule, TPermissionScope } from "@deveye/shared";
 import { Badge } from "@/components/ui/badge";
 
 type Props = {

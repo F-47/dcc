@@ -1,4 +1,4 @@
-import type { TTerminalAlert } from '@dcc/shared';
+import type { TTerminalAlert } from '@deveye/shared';
 import { z } from 'zod';
 
 const WAITING_NOTIFICATIONS = new Set([

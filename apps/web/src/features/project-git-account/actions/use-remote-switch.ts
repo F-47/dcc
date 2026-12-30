@@ -1,4 +1,4 @@
-import type { TSwitchRemoteProtocolPayload } from "@dcc/shared";
+import type { TSwitchRemoteProtocolPayload } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";
 import { useSwitchRemoteProtocol } from "@/services/git/git";

@@ -1,4 +1,4 @@
-import type { TSshKeyFile } from '@dcc/shared';
+import type { TSshKeyFile } from '@deveye/shared';
 import { appendFile, readFile, rename, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { errorCodeOf } from '../common/file-checks.js';
@@ -60,7 +60,7 @@ export async function trustHostKey({ line }: THostKey): Promise<void> {
   await appendFile(knownHostsPath(), `${line}\n`, { mode: 0o600 });
 }
 
-export async function isTrustedByDcc(
+export async function isTrustedByDevEye(
   connection: TSshConnection,
 ): Promise<boolean> {
   const lines = await readKnownHosts();

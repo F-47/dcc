@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { CalendarDays } from "lucide-react";
-import type { THeatmapDay } from "@dcc/shared";
+import type { THeatmapDay } from "@deveye/shared";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDate } from "@/utils/date";
 import { pluralize } from "@/utils/pluralize";

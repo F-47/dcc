@@ -1,4 +1,4 @@
-import { UI_CONFIG_EVENT } from '@dcc/shared';
+import { UI_CONFIG_EVENT } from '@deveye/shared';
 import type { OnModuleDestroy } from '@nestjs/common';
 import {
   type OnGatewayConnection,

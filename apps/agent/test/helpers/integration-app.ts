@@ -20,7 +20,7 @@ export async function createIntegrationApp({
   providers,
   configure,
 }: Options) {
-  const directory = await mkdtemp(join(tmpdir(), 'dcc-integration-'));
+  const directory = await mkdtemp(join(tmpdir(), 'deveye-integration-'));
   let app: INestApplication<App> | undefined;
 
   try {

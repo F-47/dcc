@@ -5,10 +5,10 @@ import type { z } from 'zod';
 import { writeText } from '../../common/text-file.js';
 
 export const MARKER = 'dcc-alert-hook';
-export const DCC_FOLDER = join(homedir(), '.dcc');
-const HOOK_SCRIPT = join(DCC_FOLDER, `${MARKER}.mjs`);
-const WINDOWS_HOOK = join(DCC_FOLDER, `${MARKER}.cmd`);
-const WINDOWS_POWERSHELL_HOOK = join(DCC_FOLDER, `${MARKER}.ps1`);
+export const DEVEYE_FOLDER = join(homedir(), '.dcc');
+const HOOK_SCRIPT = join(DEVEYE_FOLDER, `${MARKER}.mjs`);
+const WINDOWS_HOOK = join(DEVEYE_FOLDER, `${MARKER}.cmd`);
+const WINDOWS_POWERSHELL_HOOK = join(DEVEYE_FOLDER, `${MARKER}.ps1`);
 const SYSTEM_FOLDER = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32');
 const WINDOWS_SHELL = join(SYSTEM_FOLDER, 'cmd.exe');
 const WINDOWS_POWERSHELL = join(
@@ -18,16 +18,16 @@ const WINDOWS_POWERSHELL = join(
   'powershell.exe',
 );
 // cmd drops the quotes around a path that holds one of these, so the hook then runs through PowerShell, which starts slower.
-const NEEDS_POWERSHELL = /[&()@^]/.test(DCC_FOLDER);
+const NEEDS_POWERSHELL = /[&()@^]/.test(DEVEYE_FOLDER);
 
 export class AlertHookConfigError extends Error {}
 
 export const POST_ALERT_SOURCE = `function postAlert(hook) {
-  const { DCC_ALERT_URL: url, DCC_TERMINAL_ID: id, DCC_TERMINAL_TOKEN: token } = process.env;
+  const { DEVEYE_ALERT_URL: url, DEVEYE_TERMINAL_ID: id, DEVEYE_TERMINAL_TOKEN: token } = process.env;
   if (!url || !id || !token) return Promise.resolve();
   return fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Dcc-Terminal": id, "X-Dcc-Terminal-Token": token },
+    headers: { "Content-Type": "application/json", "X-DevEye-Terminal": id, "X-DevEye-Terminal-Token": token },
     body: JSON.stringify(hook),
     signal: AbortSignal.timeout(800),
   }).catch(() => {});
@@ -106,7 +106,7 @@ export function windowsHookCommand(...args: string[]): string {
 }
 
 // A file that can't be read counts as one without alerts, so it can't stop the tool from starting.
-export async function hasDccHook(file: string): Promise<boolean> {
+export async function hasDevEyeHook(file: string): Promise<boolean> {
   const text = await readFile(file, 'utf8').catch(() => null);
   return text?.includes(MARKER) ?? false;
 }

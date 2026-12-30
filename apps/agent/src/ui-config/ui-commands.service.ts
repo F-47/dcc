@@ -3,7 +3,7 @@ import type {
   TRunUiCommandReply,
   TShownUiCommand,
   TUiCommand,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   BadRequestException,
   ConflictException,

@@ -1,4 +1,4 @@
-import type { TAlias, TAliasShellId } from '@dcc/shared';
+import type { TAlias, TAliasShellId } from '@deveye/shared';
 import { shellQuote } from '../common/run-tool.js';
 
 // Windows PowerShell reads a file without a byte order mark as ANSI.

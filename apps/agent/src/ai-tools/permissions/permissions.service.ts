@@ -1,4 +1,4 @@
-import type { TAiPermissions } from '@dcc/shared';
+import type { TAiPermissions } from '@deveye/shared';
 import { Injectable } from '@nestjs/common';
 import { resolve } from 'node:path';
 import { ProjectsService } from '../../projects/projects.service.js';

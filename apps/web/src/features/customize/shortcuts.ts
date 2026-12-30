@@ -1,4 +1,4 @@
-import type { TShortcutAction, TUiCommand, TUiConfig } from "@dcc/shared";
+import type { TShortcutAction, TUiCommand, TUiConfig } from "@deveye/shared";
 
 export function keysPressed({ code, ctrlKey, shiftKey, altKey, metaKey }: KeyboardEvent): string | null {
   if (metaKey) return null;

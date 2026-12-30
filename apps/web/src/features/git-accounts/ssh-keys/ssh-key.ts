@@ -1,4 +1,4 @@
-import type { TGitAccount, TGitAccountKey, TGitSshKey, TSshKeyCheck } from "@dcc/shared";
+import type { TGitAccount, TGitAccountKey, TGitSshKey, TSshKeyCheck } from "@deveye/shared";
 
 export const KEY_STATES: Record<TGitSshKey["state"], string> = {
   ready: "Ready to use",

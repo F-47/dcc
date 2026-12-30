@@ -1,5 +1,5 @@
 import { Flame } from "lucide-react";
-import type { TStats } from "@dcc/shared";
+import type { TStats } from "@deveye/shared";
 import { pluralize } from "@/utils/pluralize";
 import StatCard from "./stat-card";
 

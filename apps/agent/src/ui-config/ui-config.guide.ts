@@ -6,7 +6,7 @@ import {
   UI_COLORS,
   UI_COMMAND_ICONS,
   UI_COMMANDS_MAX,
-} from '@dcc/shared';
+} from '@deveye/shared';
 
 const list = (values: readonly string[]) =>
   values.map((value) => `\`${value}\``).join(', ');

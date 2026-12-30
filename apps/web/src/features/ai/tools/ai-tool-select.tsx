@@ -1,4 +1,4 @@
-import { AI_TOOL_NAMES, type TAiToolId } from "@dcc/shared";
+import { AI_TOOL_NAMES, type TAiToolId } from "@deveye/shared";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import AiToolIcon from "./ai-tool-icon";
 

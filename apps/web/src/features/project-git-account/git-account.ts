@@ -7,7 +7,7 @@ import {
   type TGitGlobalDefault,
   type TRepositoryAccount,
   type TRepositoryRemote,
-} from "@dcc/shared";
+} from "@deveye/shared";
 import { isGlobalDefault } from "../git-accounts/account-status";
 
 export function findUsableAccounts(accounts: TGitAccount[], remotes: TRepositoryRemote[]) {

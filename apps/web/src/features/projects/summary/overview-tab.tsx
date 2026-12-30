@@ -1,6 +1,6 @@
 import { BookOpen, Compass, Layers, SquareTerminal } from "lucide-react";
 import { Link } from "react-router";
-import type { TProjectSummary } from "@dcc/shared";
+import type { TProjectSummary } from "@deveye/shared";
 import CopyTextButton from "@/components/copy-text-button";
 import { toCodeUrl } from "@/utils/code-url";
 import RunCommandButton from "./run-command-button";

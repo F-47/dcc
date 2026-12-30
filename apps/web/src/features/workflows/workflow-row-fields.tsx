@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, FolderOpen, Trash2 } from "lucide-react";
 import { useRef } from "react";
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
-import type { TWorkflowPayload } from "@dcc/shared";
+import type { TWorkflowPayload } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

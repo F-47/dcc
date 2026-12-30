@@ -1,4 +1,4 @@
-import type { TAgentStatus } from '@dcc/shared';
+import type { TAgentStatus } from '@deveye/shared';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

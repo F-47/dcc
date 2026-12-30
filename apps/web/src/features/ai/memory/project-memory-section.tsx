@@ -1,6 +1,6 @@
 import { FolderOpen, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { MEMORY_INDEX_MAX_BYTES, MEMORY_INDEX_MAX_LINES, type TMemoryEntry, type TProjectMemory } from "@dcc/shared";
+import { MEMORY_INDEX_MAX_BYTES, MEMORY_INDEX_MAX_LINES, type TMemoryEntry, type TProjectMemory } from "@deveye/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import SectionError from "@/components/states/section-error";
 import { Badge } from "@/components/ui/badge";

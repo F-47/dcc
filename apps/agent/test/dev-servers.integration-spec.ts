@@ -3,7 +3,7 @@ import {
   DEV_SERVER_LOG_EVENTS,
   type TDevServerLogsAppended,
   type TSubscribeDevServerLogsReply,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import type { Server } from 'node:http';

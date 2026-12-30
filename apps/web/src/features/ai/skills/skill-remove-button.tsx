@@ -1,6 +1,6 @@
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
-import type { TSkill } from "@dcc/shared";
+import type { TSkill } from "@deveye/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";

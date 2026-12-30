@@ -1,7 +1,7 @@
 import { ArrowLeft, Bot, CopyPlus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { AI_TOOL_NAMES, type TSubagentEffortChange } from "@dcc/shared";
+import { AI_TOOL_NAMES, type TSubagentEffortChange } from "@deveye/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import PageIntro from "@/components/page-intro";
 import SectionError from "@/components/states/section-error";

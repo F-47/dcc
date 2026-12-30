@@ -5,7 +5,7 @@ import {
   createProjectPayloadSchema,
   projectsQuerySchema,
   updateProjectPayloadSchema,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   Controller,
   Delete,

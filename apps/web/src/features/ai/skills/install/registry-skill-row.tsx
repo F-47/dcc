@@ -1,7 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { ArrowLeftRight, Check, ExternalLink } from "lucide-react";
 import { Link } from "react-router";
-import type { TRegistrySkill, TRegistrySource, TSkill } from "@dcc/shared";
+import type { TRegistrySkill, TRegistrySource, TSkill } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { pluralize } from "@/utils/pluralize";
 import { skillPageUrl } from "../skill-url";

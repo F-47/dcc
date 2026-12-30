@@ -54,7 +54,7 @@ async function runInGit(command: string): Promise<TSshResult> {
   try {
     const output = await runTool(
       'git',
-      ['-c', `alias.dcc-ssh=!${command}`, 'dcc-ssh'],
+      ['-c', `alias.deveye-ssh=!${command}`, 'deveye-ssh'],
       { timeout: TIMEOUT_MS },
     );
 

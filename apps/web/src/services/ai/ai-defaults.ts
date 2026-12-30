@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TAiChoice, TAiDefaults, TAiTask, TAiToolId, TSubagentModelOption } from "@dcc/shared";
+import type { TAiChoice, TAiDefaults, TAiTask, TAiToolId, TSubagentModelOption } from "@deveye/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
 

@@ -1,5 +1,5 @@
 import { CheckCircle2, CircleSlash, Loader2, XCircle } from "lucide-react";
-import { devServerCommandLine, type TDevServer } from "@dcc/shared";
+import { devServerCommandLine, type TDevServer } from "@deveye/shared";
 import LogViewer from "@/features/dev-servers/log-viewer";
 import { useDevServerLogs } from "@/services/dev-servers/dev-server-logs";
 import { testOutcome } from "@/services/test-runs";

@@ -1,4 +1,4 @@
-import { statsQuerySchema, type TStatsQuery } from '@dcc/shared';
+import { statsQuerySchema, type TStatsQuery } from '@deveye/shared';
 import { Controller, Get } from '@nestjs/common';
 import { ZodQuery } from '../common/decorators/zod-validation.decorator.js';
 import { StatsService } from './stats.service.js';

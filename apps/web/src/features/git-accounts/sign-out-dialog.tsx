@@ -1,4 +1,4 @@
-import type { TGitAccount, TGitLoginSource } from "@dcc/shared";
+import type { TGitAccount, TGitLoginSource } from "@deveye/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";

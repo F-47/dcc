@@ -2,7 +2,7 @@ import {
   skillUsageName,
   type TSkillUsage,
   type TSkillUsageReport,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Injectable } from '@nestjs/common';
 import {
   listClaudeHistoryFiles,

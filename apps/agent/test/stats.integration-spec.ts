@@ -1,4 +1,4 @@
-import type { TStats } from '@dcc/shared';
+import type { TStats } from '@deveye/shared';
 import { execFile } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

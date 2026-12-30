@@ -8,7 +8,7 @@ import {
   type TSshKeyFile,
   type TSshKeyUsage,
   type TTrustSshHostPayload,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   ConflictException,
   ForbiddenException,

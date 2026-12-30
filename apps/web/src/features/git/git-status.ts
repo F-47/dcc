@@ -1,4 +1,4 @@
-import type { TGitFile } from "@dcc/shared";
+import type { TGitFile } from "@deveye/shared";
 
 export type TChangeGroup = "conflicts" | "staged" | "unstaged" | "untracked";
 

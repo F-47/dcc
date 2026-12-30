@@ -7,7 +7,7 @@ import {
   type TSkillInstall,
   type TSkillSearchQuery,
   type TSkillUsageQuery,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   Controller,
   Delete,

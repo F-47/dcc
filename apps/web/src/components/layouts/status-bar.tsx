@@ -1,5 +1,5 @@
 import { useMatch } from "react-router";
-import type { TStatusBarItem } from "@dcc/shared";
+import type { TStatusBarItem } from "@deveye/shared";
 import UiCommandButtons from "@/features/customize/ui-command-buttons";
 import GitAccountMenu from "@/features/project-git-account/git-account-menu";
 import OpenInEditorButton from "@/features/projects/open-in-editor-button";

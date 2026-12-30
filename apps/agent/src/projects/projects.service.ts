@@ -5,7 +5,7 @@ import {
   type TProjectGroup,
   type TProjectScripts,
   type TUpdateProjectPayload,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { pickFolder } from 'native-folder-picker';
 import { homedir } from 'node:os';

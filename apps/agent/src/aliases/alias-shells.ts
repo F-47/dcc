@@ -1,4 +1,4 @@
-import type { TAliasShell, TAliasShellId } from '@dcc/shared';
+import type { TAliasShell, TAliasShellId } from '@deveye/shared';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathExists } from '../common/file-checks.js';

@@ -11,7 +11,7 @@ import {
   type TSubagentEffortChange,
   type TSubagentLimitChange,
   type TSubagentLimitTool,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   Controller,
   Delete,

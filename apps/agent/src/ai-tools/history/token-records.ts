@@ -1,4 +1,4 @@
-import type { TTokenBreakdown } from '@dcc/shared';
+import type { TTokenBreakdown } from '@deveye/shared';
 
 export type TTokenRecord = {
   key: string;

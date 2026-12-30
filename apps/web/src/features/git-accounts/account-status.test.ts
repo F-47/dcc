@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MANUAL_GIT_SOURCE, type TGitAccount } from "@dcc/shared";
+import { MANUAL_GIT_SOURCE, type TGitAccount } from "@deveye/shared";
 import { findLoginSources, isAddedManually, isGlobalDefault } from "./account-status";
 
 function createAccount(overrides: Partial<TGitAccount> = {}): TGitAccount {

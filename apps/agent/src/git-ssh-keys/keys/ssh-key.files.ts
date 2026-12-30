@@ -1,11 +1,11 @@
-import type { TGitAccountKey, TGitSshKey, TSshKeyFile } from '@dcc/shared';
+import type { TGitAccountKey, TGitSshKey, TSshKeyFile } from '@deveye/shared';
 import { ConflictException, HttpException } from '@nestjs/common';
 import { link, mkdtemp, readdir, readFile, rm, unlink } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { errorCodeOf, pathExists } from '../../common/file-checks.js';
 import {
   createKeyDirectory,
-  dccKeyDirectory,
+  devEyeKeyDirectory,
   keyFileName,
   sshDirectory,
 } from './ssh-key.directory.js';
@@ -19,7 +19,7 @@ const MAX_KEYS = 20;
 
 // The keys a user can choose from: those next to their public half in the usual places.
 export async function findKeyFiles(): Promise<TKeyFile[]> {
-  const directories = [sshDirectory(), dccKeyDirectory()];
+  const directories = [sshDirectory(), devEyeKeyDirectory()];
   const found = await Promise.all(directories.map(findInDirectory));
 
   return found.flat();
@@ -92,7 +92,7 @@ export async function deleteKey(path: string): Promise<void> {
 }
 
 function isGenerated(path: string) {
-  return dirname(path) === dccKeyDirectory();
+  return dirname(path) === devEyeKeyDirectory();
 }
 
 async function findInDirectory(directory: string): Promise<TKeyFile[]> {

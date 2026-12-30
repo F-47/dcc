@@ -3,7 +3,7 @@ import type {
   TGlobalInstructions,
   TInstructionsStatus,
   TToolInstructions,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';

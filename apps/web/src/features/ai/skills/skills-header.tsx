@@ -1,5 +1,5 @@
 import { Sparkles } from "lucide-react";
-import type { TSkill } from "@dcc/shared";
+import type { TSkill } from "@deveye/shared";
 import PageIntro from "@/components/page-intro";
 import RefreshButton from "@/components/refresh-button";
 import { toast } from "@/components/ui/toast";

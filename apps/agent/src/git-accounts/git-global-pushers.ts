@@ -2,7 +2,7 @@ import {
   type TGitAccount,
   type TGitAccountKey,
   isOutsideGitSource,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { errorCodeOf } from '../common/file-checks.js';
 import { runTool } from '../common/run-tool.js';
 import { findGithubCliActiveUsers } from './logins/git-logins.stores.js';

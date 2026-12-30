@@ -1,4 +1,4 @@
-import type { TTerminalSession } from '@dcc/shared';
+import type { TTerminalSession } from '@deveye/shared';
 import type { Socket } from 'node:net';
 import { createInterface } from 'node:readline';
 

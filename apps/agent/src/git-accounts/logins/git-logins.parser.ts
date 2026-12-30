@@ -1,4 +1,4 @@
-import { gitAccountKeySchema, type TGitAccountKey } from '@dcc/shared';
+import { gitAccountKeySchema, type TGitAccountKey } from '@deveye/shared';
 import { parseDocument } from 'yaml';
 
 type TWindowsCredential = TGitAccountKey & { target: string };

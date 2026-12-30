@@ -1,5 +1,5 @@
 import { io } from "socket.io-client";
-import { AGENT_SOCKET_PATH } from "@dcc/shared";
+import { AGENT_SOCKET_PATH } from "@deveye/shared";
 import { getToken } from "./token-storage";
 
 export function createAgentSocket() {

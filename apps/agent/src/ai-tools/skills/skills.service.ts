@@ -9,7 +9,7 @@ import type {
   TSkillRemoveResult,
   TSkillSyncPlan,
   TSkillUsageReport,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   ConflictException,
   Injectable,

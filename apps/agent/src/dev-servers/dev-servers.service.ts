@@ -31,7 +31,7 @@ import {
   type TStartDevServerPayload,
   type TStartDevServerRequest,
   type TStartTestRunPayload,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { errorCodeOf } from '../common/file-checks.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { readPackageJson } from '../common/package-json.js';

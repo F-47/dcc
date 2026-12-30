@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { AppWindow, Box, Cloud, Database, type LucideIcon } from "lucide-react";
-import type { TArchitecture } from "@dcc/shared";
+import type { TArchitecture } from "@deveye/shared";
 import { groupParts, type TPartKind } from "./architecture-groups";
 import { toArchitectureDiagram } from "./diagram-source";
 import MermaidDiagram from "./mermaid-diagram";

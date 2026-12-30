@@ -3,7 +3,7 @@ import type {
   TTerminalAlertCleared,
   TTerminalSession,
   TTerminalTool,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   Injectable,
   Logger,

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TAlertHooks, TAlertHookStatus } from "@dcc/shared";
+import type { TAlertHooks, TAlertHookStatus } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { alertSetupToast } from "./alert-setup-toast";
 

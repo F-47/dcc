@@ -1,4 +1,4 @@
-import type { TProjectWebLinks } from '@dcc/shared';
+import type { TProjectWebLinks } from '@deveye/shared';
 import { Injectable } from '@nestjs/common';
 import { GitCommands } from '../git/git.commands.js';
 import { GitService } from '../git/git.service.js';

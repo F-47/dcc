@@ -1,4 +1,4 @@
-import type { TAiToolId, TSubagentModelOption } from "@dcc/shared";
+import type { TAiToolId, TSubagentModelOption } from "@deveye/shared";
 import {
   Combobox,
   ComboboxContent,

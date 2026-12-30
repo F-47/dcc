@@ -1,4 +1,4 @@
-import type { TEditorId } from '@dcc/shared';
+import type { TEditorId } from '@deveye/shared';
 import { NotFoundException } from '@nestjs/common';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -41,7 +41,7 @@ describe('EditorsService', () => {
     (await service.findForProject(PROJECT_ID)).suggested;
 
   beforeEach(async () => {
-    folder = await mkdtemp(join(tmpdir(), 'dcc-editors-'));
+    folder = await mkdtemp(join(tmpdir(), 'deveye-editors-'));
     project = { path: folder, editor: null };
     defaultEditor = null;
     install('vscode', 'webstorm');

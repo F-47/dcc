@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { TSkill, TSkillUsage, TSkillUsageReport } from "@dcc/shared";
+import type { TSkill, TSkillUsage, TSkillUsageReport } from "@deveye/shared";
 import { describeSkillUsage, findSkillUsage } from "./skill-usage-label";
 
 const usage: TSkillUsage = { total: 3, lastUsedAt: null, byTool: {} };

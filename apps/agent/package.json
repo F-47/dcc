@@ -23,7 +23,7 @@
     "test:browser": "pnpm -C ../web build && vitest run --config ./vitest.config.browser.ts"
   },
   "dependencies": {
-    "@dcc/shared": "workspace:*",
+    "@deveye/shared": "workspace:*",
     "@nestjs/common": "^12.7.6",
     "@nestjs/config": "^12.1.2",
     "@nestjs/core": "^12.7.6",

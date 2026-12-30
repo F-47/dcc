@@ -2,7 +2,7 @@ import type {
   TDockerPort,
   TDockerService,
   TDockerServiceState,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { databaseUrl } from './database-url.js';
 
 type TComposeConfig = {

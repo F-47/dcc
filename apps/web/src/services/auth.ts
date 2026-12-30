@@ -1,5 +1,5 @@
 import { redirect } from "react-router";
-import type { TAuthSession, TPairPayload, TPairResponse, TSignInPayload } from "@dcc/shared";
+import type { TAuthSession, TPairPayload, TPairResponse, TSignInPayload } from "@deveye/shared";
 import { api, describeApiError } from "./api/axios";
 import { setToken } from "./api/token-storage";
 import type { TApiEnvelope } from "./api/types";

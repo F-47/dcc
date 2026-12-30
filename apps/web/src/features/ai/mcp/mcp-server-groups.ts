@@ -1,4 +1,4 @@
-import type { TAiToolId, TMcpServer } from "@dcc/shared";
+import type { TAiToolId, TMcpServer } from "@deveye/shared";
 
 export type TMcpSetup = {
   server: TMcpServer;

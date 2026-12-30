@@ -1,4 +1,4 @@
-import type { TGitBranch, TGitCommit, TGitFile } from '@dcc/shared';
+import type { TGitBranch, TGitCommit, TGitFile } from '@deveye/shared';
 
 // Looking inside a submodule would run the programs its own config names.
 export const STATUS_ARGS = [

@@ -1,6 +1,6 @@
 import { FileKey2 } from "lucide-react";
 import { Link } from "react-router";
-import type { TEnvFile } from "@dcc/shared";
+import type { TEnvFile } from "@deveye/shared";
 import { toCodeUrl } from "@/utils/code-url";
 import { pluralize } from "@/utils/pluralize";
 import EnvKeyRow from "./env-key-row";

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, type ReactNode } from "react";
-import type { TUiConfig } from "@dcc/shared";
+import type { TUiConfig } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { UiConfigContext } from "@/hooks/use-ui-config";
 import { useLiveUiConfig } from "@/services/ui-config";

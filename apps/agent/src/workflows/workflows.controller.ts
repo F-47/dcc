@@ -1,4 +1,4 @@
-import { workflowPayloadSchema, type TWorkflowPayload } from '@dcc/shared';
+import { workflowPayloadSchema, type TWorkflowPayload } from '@deveye/shared';
 import {
   Controller,
   Delete,

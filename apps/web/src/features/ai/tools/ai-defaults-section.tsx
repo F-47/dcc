@@ -1,4 +1,4 @@
-import { AI_TOOL_NAMES, type TAiChoice, type TAiTask } from "@dcc/shared";
+import { AI_TOOL_NAMES, type TAiChoice, type TAiTask } from "@deveye/shared";
 import SectionError from "@/components/states/section-error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";

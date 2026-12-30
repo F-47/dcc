@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { X } from "lucide-react";
-import { TERMINAL_TOOL_NAMES, type TTerminalSession } from "@dcc/shared";
+import { TERMINAL_TOOL_NAMES, type TTerminalSession } from "@deveye/shared";
 import { terminalPlace } from "./terminal-place";
 import TerminalStatus from "./terminal-status";
 import TerminalToolIcon from "./terminal-tool-icon";

@@ -11,11 +11,11 @@ import { PtySessions } from './sessions.js';
 
 const FIRST_CONNECT_TIMEOUT_MS = 30_000;
 
-const address = process.env.DCC_PTY_HOST_ADDRESS;
-const token = process.env.DCC_PTY_HOST_TOKEN;
+const address = process.env.DEVEYE_PTY_HOST_ADDRESS;
+const token = process.env.DEVEYE_PTY_HOST_TOKEN;
 // Terminals inherit this process's environment and must not see the token.
-delete process.env.DCC_PTY_HOST_TOKEN;
-delete process.env.DCC_PTY_HOST_ADDRESS;
+delete process.env.DEVEYE_PTY_HOST_TOKEN;
+delete process.env.DEVEYE_PTY_HOST_ADDRESS;
 
 if (!address || !token) process.exit(1);
 

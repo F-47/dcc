@@ -4,7 +4,7 @@ import {
   type TWorkflowRunIn,
   type TWorkflowPayload,
   type TWorkflowStepPayload,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   BadRequestException,
   ConflictException,

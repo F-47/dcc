@@ -8,7 +8,7 @@ import type {
   TManualGitAccountPayload,
   TRemoveGitLoginQuery,
   TSetGitAccountIdentityPayload,
-} from "@dcc/shared";
+} from "@deveye/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
 import { projectKeys } from "../projects/projects";

@@ -5,7 +5,7 @@ import {
   type TTerminalSession,
   type TUiConfig,
   type TUiConfigState,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   ConflictException,
   Injectable,

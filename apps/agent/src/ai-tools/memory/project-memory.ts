@@ -1,4 +1,4 @@
-import type { TMemoryEntry, TProjectMemory } from '@dcc/shared';
+import type { TMemoryEntry, TProjectMemory } from '@deveye/shared';
 import { NotFoundException } from '@nestjs/common';
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';

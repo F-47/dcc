@@ -6,7 +6,7 @@ import {
   type TAiToolId,
   type TInstructionsCopy,
   type TMemoryUpdate,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   Controller,
   Delete,

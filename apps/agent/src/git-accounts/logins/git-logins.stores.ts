@@ -3,7 +3,7 @@ import {
   JETBRAINS_GIT_SOURCE,
   type TGitAccountKey,
   type TGitAccountSource,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';

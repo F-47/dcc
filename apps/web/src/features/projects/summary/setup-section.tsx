@@ -1,6 +1,6 @@
 import { Wrench } from "lucide-react";
 import type { ReactNode } from "react";
-import type { TSetup } from "@dcc/shared";
+import type { TSetup } from "@deveye/shared";
 import { Badge } from "@/components/ui/badge";
 import SummarySection from "./summary-section";
 

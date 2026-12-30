@@ -1,5 +1,5 @@
 import { CircleCheck, PlugZap, TriangleAlert } from "lucide-react";
-import type { TGitAccount, TSshKeyCheck } from "@dcc/shared";
+import type { TGitAccount, TSshKeyCheck } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { describeApiError } from "@/services/api/axios";
 import { useCheckSshKey, useForgetSshHost, useTrustSshHost } from "@/services/git/git-ssh-keys";

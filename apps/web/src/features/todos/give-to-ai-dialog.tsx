@@ -3,7 +3,7 @@ import { Bot, Loader2 } from "lucide-react";
 import { useRef, type RefObject } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Link } from "react-router";
-import { AI_TOOL_NAMES, giveTodosToAiSchema, type TAiChoice, type TGetTodo, type TGiveTodosToAi } from "@dcc/shared";
+import { AI_TOOL_NAMES, giveTodosToAiSchema, type TAiChoice, type TGetTodo, type TGiveTodosToAi } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/field";

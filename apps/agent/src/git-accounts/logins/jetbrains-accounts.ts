@@ -1,4 +1,4 @@
-import type { TGitAccountKey } from '@dcc/shared';
+import type { TGitAccountKey } from '@deveye/shared';
 import { readdir, readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';

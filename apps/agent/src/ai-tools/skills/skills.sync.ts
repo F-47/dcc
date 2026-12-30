@@ -4,7 +4,7 @@ import {
   type TSkill,
   type TSkillLink,
   type TSkillSyncPlan,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { lstat, mkdir, symlink } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import type { TSkillFolder } from './skill-folders.js';

@@ -6,7 +6,7 @@ import {
   type TGitAccount,
   type TGitCommitIdentity,
   type TGitIdentityOption,
-} from "@dcc/shared";
+} from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

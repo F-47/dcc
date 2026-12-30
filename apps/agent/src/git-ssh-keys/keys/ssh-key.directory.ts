@@ -1,4 +1,4 @@
-import type { TGitAccountKey } from '@dcc/shared';
+import type { TGitAccountKey } from '@deveye/shared';
 import { chmod, mkdir, rmdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -12,7 +12,7 @@ export function sshDirectory() {
 }
 
 // DevEye's own keys live apart from the user's, so it never has to change those.
-export function dccKeyDirectory() {
+export function devEyeKeyDirectory() {
   return join(sshDirectory(), 'dcc');
 }
 
@@ -23,7 +23,7 @@ export function keyFileName({ host, username }: TGitAccountKey) {
 
 // Only the current user may read what is created in here.
 export async function createKeyDirectory(): Promise<string> {
-  const directory = dccKeyDirectory();
+  const directory = devEyeKeyDirectory();
 
   await mkdir(sshDirectory(), { recursive: true, mode: 0o700 });
 

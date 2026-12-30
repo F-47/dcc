@@ -1,4 +1,4 @@
-import type { TRegistryRepo, TRegistrySkill } from '@dcc/shared';
+import type { TRegistryRepo, TRegistrySkill } from '@deveye/shared';
 import { BadGatewayException } from '@nestjs/common';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -76,7 +76,7 @@ function listRepoSkills(source: string): Promise<Set<string> | null> {
 }
 
 async function readRepoSkills(source: string): Promise<Set<string> | null> {
-  const folder = await mkdtemp(join(tmpdir(), 'dcc-skills-'));
+  const folder = await mkdtemp(join(tmpdir(), 'deveye-skills-'));
 
   try {
     await runTool(

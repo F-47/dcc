@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { Check, ChevronDown, CircleUser, Loader2, TriangleAlert } from "lucide-react";
 import { useState } from "react";
-import type { TGitAccount, TGitGlobalDefault, TRepositoryAccount, TRepositoryRemote } from "@dcc/shared";
+import type { TGitAccount, TGitGlobalDefault, TRepositoryAccount, TRepositoryRemote } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

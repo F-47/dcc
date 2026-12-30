@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { memoryUpdateSchema, type TMemoryEntry, type TMemoryUpdate } from "@dcc/shared";
+import { memoryUpdateSchema, type TMemoryEntry, type TMemoryUpdate } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldError } from "@/components/ui/field";

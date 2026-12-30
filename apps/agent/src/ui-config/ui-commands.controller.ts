@@ -2,7 +2,7 @@ import {
   runUiCommandSchema,
   uiCommandIdSchema,
   type TRunUiCommand,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Controller, Param, Post } from '@nestjs/common';
 import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';

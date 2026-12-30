@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { TSkill, TSkillLink } from "@dcc/shared";
+import type { TSkill, TSkillLink } from "@deveye/shared";
 import { describeSyncResult, missingTools, toolNames } from "./skill-sync-label";
 
 const skillIn = (tools: TSkill["tools"], synced = false) => ({ tools, synced }) as TSkill;

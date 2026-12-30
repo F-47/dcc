@@ -1,4 +1,4 @@
-import type { TSkill } from '@dcc/shared';
+import type { TSkill } from '@deveye/shared';
 import { BadRequestException } from '@nestjs/common';
 import {
   lstat,

@@ -9,7 +9,7 @@ import {
   aiWorkflowCreateSchema,
   type TAiWorkflow,
   type TAiWorkflowCreate,
-} from "@dcc/shared";
+} from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";

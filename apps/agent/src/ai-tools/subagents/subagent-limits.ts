@@ -1,4 +1,4 @@
-import type { TSubagentLimit, TSubagentLimitTool } from '@dcc/shared';
+import type { TSubagentLimit, TSubagentLimitTool } from '@deveye/shared';
 import { BadRequestException } from '@nestjs/common';
 import { applyEdits, modify } from 'jsonc-parser';
 import { homedir } from 'node:os';

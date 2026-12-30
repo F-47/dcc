@@ -1,4 +1,4 @@
-import { toSshHost, type TGitAccountKey } from '@dcc/shared';
+import { toSshHost, type TGitAccountKey } from '@deveye/shared';
 import { randomUUID } from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -6,7 +6,7 @@ import { errorCodeOf } from '../common/file-checks.js';
 import { runSsh } from './ssh-client.js';
 import {
   createKeyDirectory,
-  dccKeyDirectory,
+  devEyeKeyDirectory,
   keyFileName,
 } from './keys/ssh-key.directory.js';
 
@@ -29,11 +29,11 @@ const USER_AND_SYSTEM_CONFIGS = [
 export type TSshConnection = { hostname: string; port: string };
 
 export function accountConfigPath(account: TGitAccountKey) {
-  return join(dccKeyDirectory(), `${keyFileName(account)}.config`);
+  return join(devEyeKeyDirectory(), `${keyFileName(account)}.config`);
 }
 
 export function knownHostsPath() {
-  return join(dccKeyDirectory(), 'known_hosts');
+  return join(devEyeKeyDirectory(), 'known_hosts');
 }
 
 export async function findConnection(

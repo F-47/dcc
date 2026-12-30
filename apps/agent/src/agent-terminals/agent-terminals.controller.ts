@@ -5,7 +5,7 @@ import {
   type TAlertHooksInstall,
   type TAiToolId,
   type TTerminalStart,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   BadRequestException,
   Controller,
@@ -84,8 +84,8 @@ export class AgentTerminalsController {
   @Post('ai/terminals/alerts')
   @HttpCode(204)
   alert(
-    @Headers('x-dcc-terminal') sessionId: string | undefined,
-    @Headers('x-dcc-terminal-token') token: string | undefined,
+    @Headers('x-deveye-terminal') sessionId: string | undefined,
+    @Headers('x-deveye-terminal-token') token: string | undefined,
     @ZodBody(hookEventSchema) hook: THookEvent,
   ) {
     this.alertsService.receive({ sessionId, token }, hook);

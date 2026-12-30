@@ -1,4 +1,4 @@
-import { uiConfigSchema, type TUiConfig } from '@dcc/shared';
+import { uiConfigSchema, type TUiConfig } from '@deveye/shared';
 import { parse, printParseErrorCode, type ParseError } from 'jsonc-parser';
 import { z } from 'zod';
 

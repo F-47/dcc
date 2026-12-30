@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent } from "react";
 import { useMatch, useNavigate } from "react-router";
-import type { TShortcutAction } from "@dcc/shared";
+import type { TShortcutAction } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { useCommandRunner } from "@/hooks/use-command-runner";
 import { useTerminalDrawer } from "@/hooks/use-terminal-drawer";

@@ -3,7 +3,7 @@ import {
   type TSwitchRemoteProtocolPayload,
   selectGitAccountSchema,
   switchRemoteProtocolSchema,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   Controller,
   Delete,

@@ -1,7 +1,7 @@
 import {
   setDefaultEditorSchema,
   type TSetDefaultEditorPayload,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Controller, Get, Put } from '@nestjs/common';
 import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
 import { DefaultEditorService } from './default-editor.service.js';

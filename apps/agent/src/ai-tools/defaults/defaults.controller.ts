@@ -3,7 +3,7 @@ import {
   aiTaskSchema,
   type TAiChoice,
   type TAiTask,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Controller, Delete, Get, Param, Put } from '@nestjs/common';
 import { ZodBody } from '../../common/decorators/zod-validation.decorator.js';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';

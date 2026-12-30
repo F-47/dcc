@@ -7,7 +7,7 @@ import {
   type TAiWorkflowCreate,
   type TAiWorkflowTool,
   type TAiWorkflowUpdate,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   Controller,
   Delete,

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { TDailyTokens } from "@dcc/shared";
+import type { TDailyTokens } from "@deveye/shared";
 
 type Props = {
   daily: TDailyTokens[];

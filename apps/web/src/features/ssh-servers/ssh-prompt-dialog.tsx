@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { sshPromptAnswerSchema, type TSshPrompt, type TSshPromptAnswer } from "@dcc/shared";
+import { sshPromptAnswerSchema, type TSshPrompt, type TSshPromptAnswer } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

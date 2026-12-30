@@ -1,4 +1,4 @@
-import type { TArchitecture, TDataModel, TFlow } from "@dcc/shared";
+import type { TArchitecture, TDataModel, TFlow } from "@deveye/shared";
 
 const PART_SHAPES: Record<TArchitecture["parts"][number]["kind"], [open: string, close: string]> = {
   app: ["[", "]"],

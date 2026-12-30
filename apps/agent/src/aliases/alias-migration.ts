@@ -1,4 +1,4 @@
-import type { TAlias, TAliasOriginal } from '@dcc/shared';
+import type { TAlias, TAliasOriginal } from '@deveye/shared';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import {
   constants,

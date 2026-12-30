@@ -1,7 +1,7 @@
 import { ChevronRight, CopyPlus, Pencil, Plus, Trash2, Workflow } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router";
-import { AI_TOOL_NAMES, AI_WORKFLOW_TOOLS, type TAiWorkflow } from "@dcc/shared";
+import { AI_TOOL_NAMES, AI_WORKFLOW_TOOLS, type TAiWorkflow } from "@deveye/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import CopyTextButton from "@/components/copy-text-button";
 import PageIntro from "@/components/page-intro";

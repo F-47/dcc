@@ -11,7 +11,7 @@ vi.mock('node:os', async (importOriginal) => ({
 }));
 
 beforeEach(async () => {
-  home = await mkdtemp(join(tmpdir(), 'dcc-ui-config-'));
+  home = await mkdtemp(join(tmpdir(), 'deveye-ui-config-'));
 });
 
 afterEach(() => rm(home, { recursive: true, force: true }));

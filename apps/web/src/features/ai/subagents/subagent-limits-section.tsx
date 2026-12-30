@@ -1,4 +1,4 @@
-import { AI_TOOL_NAMES, type TSubagentLimit } from "@dcc/shared";
+import { AI_TOOL_NAMES, type TSubagentLimit } from "@deveye/shared";
 import SectionError from "@/components/states/section-error";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";

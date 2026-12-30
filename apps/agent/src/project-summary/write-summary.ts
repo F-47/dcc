@@ -7,7 +7,7 @@ import {
   type TStartHere,
   type TSummaryUsage,
   type TWriteSummary,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { stat } from 'node:fs/promises';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { runAiTool } from '../ai-tools/installed/installed-ai-tools.js';

@@ -1,4 +1,4 @@
-import type { TProjectWorkspace } from "@dcc/shared";
+import type { TProjectWorkspace } from "@deveye/shared";
 
 export type TTestScript = {
   workspacePath: string;

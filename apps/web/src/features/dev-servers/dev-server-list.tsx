@@ -1,7 +1,7 @@
 import { AlertCircle, ExternalLink, Loader2, Play, RotateCw, ScrollText, Square, Trash2, Workflow } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
-import { devServerCommandLine, devServerLabel, type TDevServer } from "@dcc/shared";
+import { devServerCommandLine, devServerLabel, type TDevServer } from "@deveye/shared";
 import ConfirmRemoveDialog from "@/components/confirm-remove-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

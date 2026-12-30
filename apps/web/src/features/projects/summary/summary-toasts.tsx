@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
-import type { TSummaryInProgress } from "@dcc/shared";
+import type { TSummaryInProgress } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { projectSummaryQuery, useGetSummariesInProgress } from "@/services/projects/project-summary";
 

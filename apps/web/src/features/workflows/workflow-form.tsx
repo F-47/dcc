@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Plus, Save } from "lucide-react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
-import { WORKFLOW_STEPS_MAX, type TWorkflow, type TWorkflowMode, type TWorkflowPayload } from "@dcc/shared";
+import { WORKFLOW_STEPS_MAX, type TWorkflow, type TWorkflowMode, type TWorkflowPayload } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

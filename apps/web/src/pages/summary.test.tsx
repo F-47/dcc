@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it, vi } from "vitest";
-import type { TProjectSummaryState } from "@dcc/shared";
+import type { TProjectSummaryState } from "@deveye/shared";
 import { api } from "@/services/api/axios";
 import { projectSummaryQuery } from "@/services/projects/project-summary";
 import SummaryPage from "./summary";

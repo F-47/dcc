@@ -1,5 +1,5 @@
 import { Coins } from "lucide-react";
-import type { TSummaryUsage } from "@dcc/shared";
+import type { TSummaryUsage } from "@deveye/shared";
 
 const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
 const dollars = new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" });

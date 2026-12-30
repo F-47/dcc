@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { TMcpServers } from "@dcc/shared";
+import type { TMcpServers } from "@deveye/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
 

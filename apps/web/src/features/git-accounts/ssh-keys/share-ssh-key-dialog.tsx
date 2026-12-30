@@ -1,4 +1,4 @@
-import type { TGitAccount, TSshKeyFile } from "@dcc/shared";
+import type { TGitAccount, TSshKeyFile } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

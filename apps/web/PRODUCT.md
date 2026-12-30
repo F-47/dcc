@@ -35,7 +35,7 @@ A single local dashboard for the developer's own machine: the web UI pairs with 
 - Docker: Compose services, their status and port conflicts, read-only.
 - Backend health endpoint reporting uptime.
 - Non-goals: remote servers, cloud deployment, starting or stopping Docker containers, CI pipelines, team collaboration, hosted accounts.
-- Stack (existing): React 19 + Vite + TypeScript, Tailwind CSS 4, shadcn/Base UI, TanStack Query, react-hook-form; NestJS agent with Prisma on SQLite; shared `@dcc/shared` types package.
+- Stack (existing): React 19 + Vite + TypeScript, Tailwind CSS 4, shadcn/Base UI, TanStack Query, react-hook-form; NestJS agent with Prisma on SQLite; shared `@deveye/shared` types package.
 
 ## Brand Commitments
 

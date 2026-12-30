@@ -20,7 +20,7 @@ describe('global Git identity', { timeout: 30_000 }, () => {
   const readConfig = () => readFile(configFile, 'utf8');
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dcc-global-'));
+    directory = await mkdtemp(join(tmpdir(), 'deveye-global-'));
     configFile = join(directory, 'gitconfig');
     process.env.GIT_CONFIG_GLOBAL = configFile;
     await writeConfig(

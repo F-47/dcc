@@ -3,7 +3,7 @@ import {
   type TAiToolId,
   type TGlobalInstructions,
   type TProjectMemory,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { stat } from 'node:fs/promises';
 import { resolve } from 'node:path';

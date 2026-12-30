@@ -6,7 +6,7 @@ import {
   type TGitAccount,
   type TGitGlobalIdentity,
   type TGitLoginSource,
-} from "@dcc/shared";
+} from "@deveye/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {

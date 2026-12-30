@@ -1,4 +1,4 @@
-import { AI_USAGE_DAYS } from "@dcc/shared";
+import { AI_USAGE_DAYS } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 
 type Props = {

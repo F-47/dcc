@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type Query } from "@tanstack/react-query";
-import type { TDevServer, TStartDevServerRequest } from "@dcc/shared";
+import type { TDevServer, TStartDevServerRequest } from "@deveye/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
 

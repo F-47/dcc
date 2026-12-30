@@ -5,7 +5,7 @@ import {
   type TCreateBookmarkPayload,
   type TRecentBookmarksQuery,
   type TUpdateBookmarkPayload,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   Controller,
   Delete,

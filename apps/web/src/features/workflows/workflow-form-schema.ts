@@ -8,7 +8,7 @@ import {
   type TWorkflow,
   type TWorkflowPayload,
   type TWorkflowStepPayload,
-} from "@dcc/shared";
+} from "@deveye/shared";
 
 export const NO_PROJECT = "none";
 export const CUSTOM_COMMAND = "custom";

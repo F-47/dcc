@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TSubagent } from "@dcc/shared";
+import type { TSubagent } from "@deveye/shared";
 import { useGetSubagents } from "@/services/ai/ai";
 import { useToolSubagentNames } from "./use-tool-subagents";
 

@@ -1,4 +1,4 @@
-import type { TSshKeyFile } from '@dcc/shared';
+import type { TSshKeyFile } from '@deveye/shared';
 import { createHash } from 'node:crypto';
 
 const PUBLIC_KEY =

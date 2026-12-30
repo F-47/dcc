@@ -1,5 +1,5 @@
 import { Cable, SquareTerminal } from "lucide-react";
-import { isShell, TERMINAL_TOOL_NAMES, type TTerminalTool } from "@dcc/shared";
+import { isShell, TERMINAL_TOOL_NAMES, type TTerminalTool } from "@deveye/shared";
 import AiToolIcon from "../tools/ai-tool-icon";
 
 type Props = {

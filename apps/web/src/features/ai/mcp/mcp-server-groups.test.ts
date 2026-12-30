@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { TMcpServer } from "@dcc/shared";
+import type { TMcpServer } from "@deveye/shared";
 import { groupMcpServers } from "./mcp-server-groups";
 
 function createServer(overrides: Partial<TMcpServer> = {}): TMcpServer {

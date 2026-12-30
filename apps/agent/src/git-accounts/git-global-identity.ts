@@ -1,4 +1,4 @@
-import type { TGitCommitIdentity, TGitGlobalIdentity } from '@dcc/shared';
+import type { TGitCommitIdentity, TGitGlobalIdentity } from '@deveye/shared';
 import { ConflictException } from '@nestjs/common';
 import { errorCodeOf } from '../common/file-checks.js';
 import { runTool } from '../common/run-tool.js';

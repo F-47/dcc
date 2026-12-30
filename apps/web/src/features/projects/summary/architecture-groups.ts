@@ -1,4 +1,4 @@
-import type { TArchitecture } from "@dcc/shared";
+import type { TArchitecture } from "@deveye/shared";
 
 type TPart = TArchitecture["parts"][number];
 

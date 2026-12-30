@@ -5,7 +5,7 @@ import {
   type TTerminalAttachReply,
   type TTerminalExit,
   type TTerminalOutput,
-} from "@dcc/shared";
+} from "@deveye/shared";
 import { openAgentStream } from "../api/agent-stream";
 import type { createAgentSocket } from "../api/socket";
 

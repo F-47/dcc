@@ -4,7 +4,7 @@ import {
   TOKEN_ENV,
 } from '../agent-terminals/alerts/alert-tokens.js';
 
-const url = process.env.DCC_SSH_PROMPT_URL;
+const url = process.env.DEVEYE_SSH_PROMPT_URL;
 
 // ssh starts Node by its full path, with its question as the only argument. The server writes part of
 // that question, so it must never be left for Node to run, even when it names a file. A proxy command
@@ -25,8 +25,8 @@ async function answerSsh(promptUrl: string): Promise<void> {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      'x-dcc-terminal': process.env[SESSION_ENV] ?? '',
-      'x-dcc-terminal-token': process.env[TOKEN_ENV] ?? '',
+      'x-deveye-terminal': process.env[SESSION_ENV] ?? '',
+      'x-deveye-terminal-token': process.env[TOKEN_ENV] ?? '',
     },
     body: JSON.stringify({
       text: text.slice(0, 4_000),

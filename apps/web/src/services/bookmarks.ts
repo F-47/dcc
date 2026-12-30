@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TBookmark, TCreateBookmarkPayload, TRecentBookmarks, TUpdateBookmarkPayload } from "@dcc/shared";
+import type { TBookmark, TCreateBookmarkPayload, TRecentBookmarks, TUpdateBookmarkPayload } from "@deveye/shared";
 import { api } from "./api/axios";
 import type { TApiEnvelope } from "./api/types";
 

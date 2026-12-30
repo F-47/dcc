@@ -10,7 +10,7 @@ pnpm monorepo:
 - `apps/agent`: NestJS REST + Socket.IO, Prisma on SQLite (better-sqlite3), zod.
 - `apps/desktop`: Tauri app that runs the agent and shows the web app. `bundle-agent.ts` bundles each agent process into one file, so it starts fast, and adds Node and the native modules. A new process or worker file must be added to its `ENTRY_FILES`.
 - `apps/site`: the public website. Astro, React, TypeScript and Tailwind 4. It builds to plain files; `components/magicui/` holds copied Magic UI components.
-- `packages/shared` (`@dcc/shared`): zod schemas and types used by both apps. The agent imports its built `dist`, so run `pnpm build:shared` after changing it.
+- `packages/shared` (`@deveye/shared`): zod schemas and types used by both apps. The agent imports its built `dist`, so run `pnpm build:shared` after changing it.
 
 ## Commands
 

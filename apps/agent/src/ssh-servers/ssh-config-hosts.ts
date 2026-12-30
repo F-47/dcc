@@ -1,4 +1,4 @@
-import { sshServerPayloadSchema } from '@dcc/shared';
+import { sshServerPayloadSchema } from '@deveye/shared';
 import { glob, readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';

@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TBookmark } from "@dcc/shared";
+import type { TBookmark } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { useCreateBookmark, useDeleteBookmark, useGetProjectBookmarks, useUpdateBookmark } from "@/services/bookmarks";
 import { useBookmarkToggle } from "./use-bookmark-toggle";

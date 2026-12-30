@@ -1,4 +1,4 @@
-import type { TGitAccountKey } from '@dcc/shared';
+import type { TGitAccountKey } from '@deveye/shared';
 import { NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { GitLoginsService } from './git-logins.service.js';
 import { GIT_LOGIN_STORES, type TGitLoginStore } from './git-logins.stores.js';

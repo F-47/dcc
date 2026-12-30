@@ -1,5 +1,5 @@
 import { Info } from "lucide-react";
-import type { TGitAccount, TGitGlobalIdentity } from "@dcc/shared";
+import type { TGitAccount, TGitGlobalIdentity } from "@deveye/shared";
 import { isGlobalDefault } from "./account-status";
 
 type Props = {

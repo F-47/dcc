@@ -1,4 +1,4 @@
-import type { TEditorId } from "@dcc/shared";
+import type { TEditorId } from "@deveye/shared";
 import SectionError from "@/components/states/section-error";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TEnvFile, TEnvFileText, TEnvValue, TSetEnvValuePayload } from "@dcc/shared";
+import type { TEnvFile, TEnvFileText, TEnvValue, TSetEnvValuePayload } from "@deveye/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
 

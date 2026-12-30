@@ -1,9 +1,9 @@
-import type { TDesktopAlert } from "@dcc/shared";
+import type { TDesktopAlert } from "@deveye/shared";
 import { api } from "@/services/api/axios";
 import type { TApiEnvelope } from "@/services/api/types";
 
 // The desktop app sends this after a click on an alert, with the terminal's id.
-export const OPEN_TERMINAL_EVENT = "dcc:open-terminal";
+export const OPEN_TERMINAL_EVENT = "deveye:open-terminal";
 
 export function askNotificationPermission() {
   if ("Notification" in window && Notification.permission === "default") void Notification.requestPermission();

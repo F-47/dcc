@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { TBookmark } from "@dcc/shared";
+import type { TBookmark } from "@deveye/shared";
 import { bookmarkRange, bookmarkUrl, describeLines, isSameTarget } from "./bookmark-url";
 
 function createBookmark(overrides: Partial<TBookmark> = {}): TBookmark {
   return {
     id: 1,
     projectId: 4,
-    projectName: "dcc",
+    projectName: "deveye",
     path: "src/app.ts",
     startLine: null,
     endLine: null,

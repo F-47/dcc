@@ -45,7 +45,7 @@ describe('Terminal host reconnection (integration)', () => {
     }
     const address =
       process.platform === 'win32'
-        ? `\\\\.\\pipe\\dcc-integration-${randomUUID()}`
+        ? `\\\\.\\pipe\\deveye-integration-${randomUUID()}`
         : join(directory, 'host.sock');
     const token = randomBytes(32).toString('hex');
     let child: ChildProcess | undefined;
@@ -92,8 +92,8 @@ describe('Terminal host reconnection (integration)', () => {
         cwd: directory,
         env: {
           ...process.env,
-          DCC_PTY_HOST_ADDRESS: address,
-          DCC_PTY_HOST_TOKEN: token,
+          DEVEYE_PTY_HOST_ADDRESS: address,
+          DEVEYE_PTY_HOST_TOKEN: token,
         },
         stdio: 'ignore',
         windowsHide: true,

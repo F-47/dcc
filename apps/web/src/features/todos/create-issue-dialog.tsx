@@ -1,4 +1,4 @@
-import type { TGetTodo } from "@dcc/shared";
+import type { TGetTodo } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

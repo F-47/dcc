@@ -1,5 +1,5 @@
 import { Bot } from "lucide-react";
-import type { TSkill } from "@dcc/shared";
+import type { TSkill } from "@deveye/shared";
 import EmptyState from "@/components/states/empty-state";
 import { useGetSkillUsage } from "@/services/ai/ai";
 import SkillsTable from "./skills-table";

@@ -1,6 +1,6 @@
 import { Tabs } from "@base-ui/react/tabs";
 import { startTransition, useState } from "react";
-import type { TFlow } from "@dcc/shared";
+import type { TFlow } from "@deveye/shared";
 import { toFlowDiagram } from "./diagram-source";
 import MermaidDiagram from "./mermaid-diagram";
 

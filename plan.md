@@ -16,18 +16,18 @@
 
 The sections below describe the plan, not always the result. Where they differ, this table is right.
 
-| Topic              | Planned                                | Built                                                                                    |
-| ------------------ | -------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Database           | PostgreSQL                             | SQLite through Prisma, so no database server is needed                                   |
-| Docker             | Out of scope                           | Shows Compose services, status and port conflicts; doesn't manage containers             |
-| Running commands   | Approved process types only            | Users can also run their own commands in dev servers, workflows and terminals            |
-| Access protection  | To be decided                          | Pairing code and session token, plus host and origin checks                              |
-| Process history    | `ProcessSession` table                 | Kept in memory while the agent runs                                                      |
-| API prefix         | `/api/v1`                              | `/api`, with different routes from section 8.1; section 8.1.1 lists the Git account ones |
-| WebSocket events   | `process.*`                            | Log events for dev servers, and events for terminals and alerts                          |
-| Health check       | Includes the database                  | Reports uptime only                                                                      |
-| Backend folders    | `modules/` and `infrastructure/`       | One folder per feature in `apps/agent/src`                                               |
-| Added later        | Not planned                            | Git accounts per project, workflows, terminals, AI tools, code viewer, bookmarks, stats  |
+| Topic             | Planned                          | Built                                                                                    |
+| ----------------- | -------------------------------- | ---------------------------------------------------------------------------------------- |
+| Database          | PostgreSQL                       | SQLite through Prisma, so no database server is needed                                   |
+| Docker            | Out of scope                     | Shows Compose services, status and port conflicts; doesn't manage containers             |
+| Running commands  | Approved process types only      | Users can also run their own commands in dev servers, workflows and terminals            |
+| Access protection | To be decided                    | Pairing code and session token, plus host and origin checks                              |
+| Process history   | `ProcessSession` table           | Kept in memory while the agent runs                                                      |
+| API prefix        | `/api/v1`                        | `/api`, with different routes from section 8.1; section 8.1.1 lists the Git account ones |
+| WebSocket events  | `process.*`                      | Log events for dev servers, and events for terminals and alerts                          |
+| Health check      | Includes the database            | Reports uptime only                                                                      |
+| Backend folders   | `modules/` and `infrastructure/` | One folder per feature in `apps/agent/src`                                               |
+| Added later       | Not planned                      | Git accounts per project, workflows, terminals, AI tools, code viewer, bookmarks, stats  |
 
 ---
 
@@ -35,7 +35,7 @@ The sections below describe the plan, not always the result. Where they differ, 
 
 ### 1.1 Purpose
 
-Developer Command Center (dcc) is a centralized dashboard that helps developers manage their development projects and common development operations from one interface.
+DevEye is a centralized dashboard that helps developers manage their development projects and common development operations from one interface.
 
 Instead of switching between project folders, terminals, Git tools, and browser tabs, developers can use a single dashboard to inspect their projects, check Git status, control development processes, and monitor logs.
 
@@ -359,17 +359,17 @@ PostgreSQL will store application metadata and configuration. It will not store 
 
 **GitAccount**
 
-| Field     | Purpose                                |
-| --------- | -------------------------------------- |
-| id        | Unique identifier                      |
-| host      | Site of the login, such as github.com  |
-| username  | Username on that site, unique per host |
-| name      | Commit name, if set                    |
-| email     | Commit email, if set                   |
-| isManual  | Added by the user, not detected        |
-| sshKeyPath | Path of its SSH key, if any           |
-| createdAt | Creation timestamp                     |
-| updatedAt | Last update                            |
+| Field      | Purpose                                |
+| ---------- | -------------------------------------- |
+| id         | Unique identifier                      |
+| host       | Site of the login, such as github.com  |
+| username   | Username on that site, unique per host |
+| name       | Commit name, if set                    |
+| email      | Commit email, if set                   |
+| isManual   | Added by the user, not detected        |
+| sshKeyPath | Path of its SSH key, if any            |
+| createdAt  | Creation timestamp                     |
+| updatedAt  | Last update                            |
 
 A project refers to its selected account through `gitAccountId`. No passwords or tokens are stored.
 
@@ -439,41 +439,41 @@ Stop and other terminal lifecycle actions use POST action endpoints rather than 
 
 One repository has one selected Git account, used for its commits and for its HTTPS authentication. An account is a `host` and `username` that is signed in on this device or was added manually. Every response uses the standard `data` envelope.
 
-| Method | Endpoint                                     | Input                                 | `data`                       | Errors             |
-| ------ | -------------------------------------------- | ------------------------------------- | ---------------------------- | ------------------ |
-| GET    | `/api/git-accounts`                          | -                                     | `TGitAccount[]`              | -                  |
-| POST   | `/api/git-accounts`                          | `host`, `username`, `name`, `email`   | `TGitAccount`                | 400, 409           |
-| PUT    | `/api/git-accounts`                          | query: `host`, `username`; body as POST | `TGitAccount`                | 400, 404, 409      |
-| DELETE | `/api/git-accounts`                          | query: `host`, `username`             | null                         | 400, 404, 409      |
-| GET    | `/api/git-accounts/identity-options`         | query: `host`, `username`             | `TGitIdentityOption[]`       | 400, 404           |
-| PUT    | `/api/git-accounts/identity`                 | `host`, `username`, `name`, `email`   | `TGitAccount`                | 400, 404           |
-| GET    | `/api/git-accounts/global`                   | -                                     | `TGitGlobalDefault`          | 500                |
-| PUT    | `/api/git-accounts/global`                   | `host`, `username`                    | `TGitGlobalIdentity`         | 400, 404, 409, 503 |
-| DELETE | `/api/git-accounts/login`                    | query: `host`, `username`, `source`   | null                         | 400, 404, 503      |
-| GET    | `/api/projects/:projectId/git/account`       | -                                     | `TRepositoryAccount` or null | 404                |
-| PUT    | `/api/projects/:projectId/git/account`       | `host`, `username`, `replaceExisting` | `TRepositoryAccount`         | 400, 404, 409      |
-| DELETE | `/api/projects/:projectId/git/account`       | -                                     | `TRepositoryAccount`         | 404, 409           |
-| POST   | `/api/projects/:projectId/git/account/check` | -                                     | `TGitConnectionCheck`        | 404, 409           |
-| PUT    | `/api/projects/:projectId/git/account/remote` | `remote`, `protocol`                 | `TRepositoryAccount`         | 400, 404, 409      |
-| GET    | `/api/git-ssh-keys`                          | -                                     | `TSshKeyFile[]`              | -                  |
-| DELETE | `/api/git-ssh-keys`                          | query: `path`                         | null                         | 400, 403, 404      |
-| GET    | `/api/git-ssh-keys/account`                  | query: `host`, `username`             | `TGitSshKey` or null         | 400, 404, 503      |
-| POST   | `/api/git-ssh-keys/account`                  | `host`, `username`                    | `TGitSshKey`                 | 400, 404, 409, 503 |
-| PUT    | `/api/git-ssh-keys/account`                  | `host`, `username`, `path`            | `TGitSshKey`                 | 400, 404, 409, 503 |
-| POST   | `/api/git-ssh-keys/account/check`            | `host`, `username`                    | `TSshKeyCheck`               | 400, 404, 409, 503 |
-| POST   | `/api/git-ssh-keys/account/trust-host`       | `host`, `username`, `hostFingerprint` | `TSshKeyCheck`               | 400, 404, 409, 503 |
-| POST   | `/api/git-ssh-keys/account/forget-host`      | `host`, `username`                    | `TSshKeyCheck`               | 400, 404, 409, 503 |
-| GET    | `/api/git-ssh-keys/account/usage`            | query: `host`, `username`             | `TSshKeyUsage`               | 400, 404, 409      |
-| DELETE | `/api/git-ssh-keys/account`                  | query: `host`, `username`             | null                         | 400, 404           |
+| Method | Endpoint                                      | Input                                   | `data`                       | Errors             |
+| ------ | --------------------------------------------- | --------------------------------------- | ---------------------------- | ------------------ |
+| GET    | `/api/git-accounts`                           | -                                       | `TGitAccount[]`              | -                  |
+| POST   | `/api/git-accounts`                           | `host`, `username`, `name`, `email`     | `TGitAccount`                | 400, 409           |
+| PUT    | `/api/git-accounts`                           | query: `host`, `username`; body as POST | `TGitAccount`                | 400, 404, 409      |
+| DELETE | `/api/git-accounts`                           | query: `host`, `username`               | null                         | 400, 404, 409      |
+| GET    | `/api/git-accounts/identity-options`          | query: `host`, `username`               | `TGitIdentityOption[]`       | 400, 404           |
+| PUT    | `/api/git-accounts/identity`                  | `host`, `username`, `name`, `email`     | `TGitAccount`                | 400, 404           |
+| GET    | `/api/git-accounts/global`                    | -                                       | `TGitGlobalDefault`          | 500                |
+| PUT    | `/api/git-accounts/global`                    | `host`, `username`                      | `TGitGlobalIdentity`         | 400, 404, 409, 503 |
+| DELETE | `/api/git-accounts/login`                     | query: `host`, `username`, `source`     | null                         | 400, 404, 503      |
+| GET    | `/api/projects/:projectId/git/account`        | -                                       | `TRepositoryAccount` or null | 404                |
+| PUT    | `/api/projects/:projectId/git/account`        | `host`, `username`, `replaceExisting`   | `TRepositoryAccount`         | 400, 404, 409      |
+| DELETE | `/api/projects/:projectId/git/account`        | -                                       | `TRepositoryAccount`         | 404, 409           |
+| POST   | `/api/projects/:projectId/git/account/check`  | -                                       | `TGitConnectionCheck`        | 404, 409           |
+| PUT    | `/api/projects/:projectId/git/account/remote` | `remote`, `protocol`                    | `TRepositoryAccount`         | 400, 404, 409      |
+| GET    | `/api/git-ssh-keys`                           | -                                       | `TSshKeyFile[]`              | -                  |
+| DELETE | `/api/git-ssh-keys`                           | query: `path`                           | null                         | 400, 403, 404      |
+| GET    | `/api/git-ssh-keys/account`                   | query: `host`, `username`               | `TGitSshKey` or null         | 400, 404, 503      |
+| POST   | `/api/git-ssh-keys/account`                   | `host`, `username`                      | `TGitSshKey`                 | 400, 404, 409, 503 |
+| PUT    | `/api/git-ssh-keys/account`                   | `host`, `username`, `path`              | `TGitSshKey`                 | 400, 404, 409, 503 |
+| POST   | `/api/git-ssh-keys/account/check`             | `host`, `username`                      | `TSshKeyCheck`               | 400, 404, 409, 503 |
+| POST   | `/api/git-ssh-keys/account/trust-host`        | `host`, `username`, `hostFingerprint`   | `TSshKeyCheck`               | 400, 404, 409, 503 |
+| POST   | `/api/git-ssh-keys/account/forget-host`       | `host`, `username`                      | `TSshKeyCheck`               | 400, 404, 409, 503 |
+| GET    | `/api/git-ssh-keys/account/usage`             | query: `host`, `username`               | `TSshKeyUsage`               | 400, 404, 409      |
+| DELETE | `/api/git-ssh-keys/account`                   | query: `host`, `username`               | null                         | 400, 404           |
 
 - Detection is read-only and returns host, username, and source, never a token. A missing tool is skipped.
-- A manual account covers a login DCC cannot detect, on any OS. No helper is written for it, so Git uses the helpers of the machine, and DCC cannot know if it is signed in. A detected login takes precedence.
-- PUT and DELETE `/api/git-accounts` change a manual account in DCC only. Both return 409 for a detected account. While a project uses the account, it cannot be removed and its host and username cannot change.
-- SSH keys stay in their files. The database keeps only a path, and no response contains a private key. POST generates an Ed25519 key without a passphrase in `~/.ssh/dcc`, which only the user can read, under a free name, so it never replaces a file. PUT accepts only a listed key. DELETE of an account's key makes the account forget it and keeps the files. DELETE of a key deletes its files, only if DCC generated it, and makes every account forget it.
+- A manual account covers a login DevEye cannot detect, on any OS. No helper is written for it, so Git uses the helpers of the machine, and DevEye cannot know if it is signed in. A detected login takes precedence.
+- PUT and DELETE `/api/git-accounts` change a manual account in DevEye only. Both return 409 for a detected account. While a project uses the account, it cannot be removed and its host and username cannot change.
+- SSH keys stay in their files. The database keeps only a path, and no response contains a private key. POST generates an Ed25519 key without a passphrase in `~/.ssh/dcc`, which only the user can read, under a free name, so it never replaces a file. PUT accepts only a listed key. DELETE of an account's key makes the account forget it and keeps the files. DELETE of a key deletes its files, only if DevEye generated it, and makes every account forget it.
 - `check` signs in to the site with the account's key only and tells who the site takes it for. GitHub.com and GitLab.com are compared with the fingerprints they publish. Another unknown server is trusted only after the user confirms its fingerprint, in `~/.ssh/dcc/known_hosts`. `forget-host` removes a replaced server from there. Each account has an SSH config in `~/.ssh/dcc`; `~/.ssh/config` and `~/.ssh/known_hosts` are never changed.
 - `identity-options` asks the provider through its CLI. When it reports nothing, the global Git identity is returned with `isFallback`. Neither is assumed; the user chooses.
 - Selecting writes only the repository's local Git config: `user.name`, `user.email`, and `credential.<origin>.helper` and `.username` for its HTTP(S) remotes on the account's host. No token is stored. Selecting never changes global config or remote URLs.
-- Values DCC replaces are kept in `dcc.previousconfig` in the same local config and are put back by DELETE, and when the project is deleted from DCC. Only keys DCC writes are put back.
+- Values DevEye replaces are kept in `dcc.previousconfig` in the same local config and are put back by DELETE, and when the project is deleted from DevEye. Only keys DevEye writes are put back.
 - While an account is selected, its login settings follow its SSH key and the project's remotes: they are applied again when the key changes or the project is read. A new commit identity still waits until the account is selected again.
 - PUT `remote` is the only operation that changes a remote URL, and only on request: it switches one remote of the selected account between HTTPS and SSH and applies the account. Switching to SSH first signs in with the account's key. Nothing changes when a check fails, and the URL is put back when the account cannot be applied. It returns 409 for a remote with several URLs or a push URL.
 - PUT returns 409 when the account is signed out, has no commit email, has no matching remote, or would replace the repository's own config without `replaceExisting`.
@@ -656,7 +656,7 @@ Feature descriptions live in the repository README rather than in this document;
 Proposed monorepo structure:
 
 ```text
-dcc/
+deveye/
 ├── apps/
 │   ├── web/                    # React + Vite frontend
 │   └── agent/                  # NestJS local backend

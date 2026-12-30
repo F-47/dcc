@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { TAiChoice, TAiToolId, TSubagentModelOption } from "@dcc/shared";
+import type { TAiChoice, TAiToolId, TSubagentModelOption } from "@deveye/shared";
 import {
   Combobox,
   ComboboxContent,

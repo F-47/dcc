@@ -4,7 +4,7 @@ import {
   type TGitAccount,
   type TGitGlobalIdentity,
   type TGitLoginSource,
-} from "@dcc/shared";
+} from "@deveye/shared";
 
 export function isGlobalDefault({ name, email }: TGitAccount, globalIdentity?: TGitGlobalIdentity) {
   return Boolean(name && email) && name === globalIdentity?.name && email === globalIdentity?.email?.toLowerCase();

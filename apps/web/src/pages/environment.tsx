@@ -1,7 +1,7 @@
 import { Copy, FileKey2 } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router";
-import type { TEnvFile } from "@dcc/shared";
+import type { TEnvFile } from "@deveye/shared";
 import PageIntro from "@/components/page-intro";
 import EmptyState from "@/components/states/empty-state";
 import QueryFallback from "@/components/states/query-fallback";

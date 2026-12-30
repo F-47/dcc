@@ -3,7 +3,7 @@ import {
   aliasShellPayloadSchema,
   type TAlias,
   type TAliasShellPayload,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
 import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
 import { AliasesService } from './aliases.service.js';

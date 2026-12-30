@@ -1,7 +1,7 @@
 import { Bot, CopyPlus, ExternalLink, Plus } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import type { TAiToolId, TSubagent } from "@dcc/shared";
+import type { TAiToolId, TSubagent } from "@deveye/shared";
 import PageIntro from "@/components/page-intro";
 import EmptyState from "@/components/states/empty-state";
 import SectionError from "@/components/states/section-error";

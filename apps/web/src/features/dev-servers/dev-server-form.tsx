@@ -7,7 +7,7 @@ import {
   type TProjectWorkspace,
   type TStartDevServerFormValues,
   type TStartDevServerPayload,
-} from "@dcc/shared";
+} from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

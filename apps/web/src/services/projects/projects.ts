@@ -7,7 +7,7 @@ import type {
   TProjectScripts,
   TProjectsQuery,
   TUpdateProjectPayload,
-} from "@dcc/shared";
+} from "@deveye/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
 

@@ -4,7 +4,7 @@ import type {
   TPermissionRule,
   TPermissionScope,
   TPermissionSetting,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { claudeProjectEntry } from '../config-files/claude-json.js';

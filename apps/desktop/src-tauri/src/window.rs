@@ -98,7 +98,7 @@ pub fn open_terminal(app: &AppHandle, session_id: &str) {
     if let Some(window) = app.get_webview_window(LABEL) {
         let detail = serde_json::json!({ "detail": session_id });
         let _ = window.eval(format!(
-            "dispatchEvent(new CustomEvent('dcc:open-terminal', {detail}))"
+            "dispatchEvent(new CustomEvent('deveye:open-terminal', {detail}))"
         ));
     }
 }

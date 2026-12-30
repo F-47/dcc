@@ -1,4 +1,4 @@
-import type { TDesktopAlert } from '@dcc/shared';
+import type { TDesktopAlert } from '@deveye/shared';
 import { createInterface } from 'node:readline';
 
 type TDesktopMessage =
@@ -12,7 +12,7 @@ type TDesktopReply = 'quit' | { folder: string | null };
 
 // The desktop app reads these lines from the agent's output and keeps them out of its log.
 export function tellDesktop(message: TDesktopMessage): void {
-  process.stdout.write(`DCC_DESKTOP ${JSON.stringify(message)}\n`);
+  process.stdout.write(`DEVEYE_DESKTOP ${JSON.stringify(message)}\n`);
 }
 
 export function listenToDesktop(

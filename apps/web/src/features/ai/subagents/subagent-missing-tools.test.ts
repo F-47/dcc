@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { TSubagent } from "@dcc/shared";
+import type { TSubagent } from "@deveye/shared";
 import { missingToolsOf } from "./subagent-missing-tools";
 
 const subagentFor = (tools: TSubagent["tools"]) => ({ tools }) as TSubagent;

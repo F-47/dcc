@@ -1,6 +1,6 @@
 import { Info } from "lucide-react";
 import { Link } from "react-router";
-import { AI_TOOL_NAMES, type TAiToolId } from "@dcc/shared";
+import { AI_TOOL_NAMES, type TAiToolId } from "@deveye/shared";
 import { useAiChoice } from "@/hooks/use-ai-choice";
 
 type Props = {

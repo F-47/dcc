@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Bot, Loader2 } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { useLocation } from "react-router";
-import { AI_TOOL_NAMES, changeUiWithAiSchema, type TAiChoice } from "@dcc/shared";
+import { AI_TOOL_NAMES, changeUiWithAiSchema, type TAiChoice } from "@deveye/shared";
 import CopyTextButton from "@/components/copy-text-button";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";

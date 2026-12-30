@@ -1,6 +1,6 @@
 import { ArrowDown } from "lucide-react";
 import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import type { TDevServerLog } from "@dcc/shared";
+import type { TDevServerLog } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/utils/date";
 

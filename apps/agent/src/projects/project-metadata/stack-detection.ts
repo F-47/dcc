@@ -1,4 +1,4 @@
-import { parsePackageManager, type TPackageManager } from '@dcc/shared';
+import { parsePackageManager, type TPackageManager } from '@deveye/shared';
 import type { TPackageJson } from '../../common/package-json.js';
 import {
   BUILD_TOOLS,

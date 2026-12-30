@@ -3,7 +3,7 @@ import {
   type TAiToolId,
   type TAlertHooks,
   type TTerminalTool,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { antigravityAlerts } from './antigravity.js';
 import { claudeCodeAlerts } from './claude-code.js';
 import { codexAlerts } from './codex.js';

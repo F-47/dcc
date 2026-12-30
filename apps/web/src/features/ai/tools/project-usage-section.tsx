@@ -1,4 +1,4 @@
-import { AI_TOOL_IDS, AI_TOOL_NAMES } from "@dcc/shared";
+import { AI_TOOL_IDS, AI_TOOL_NAMES } from "@deveye/shared";
 import SectionError from "@/components/states/section-error";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";

@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import type { TAlias, TFoundAlias } from "@dcc/shared";
+import type { TAlias, TFoundAlias } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useAddAliases } from "@/services/aliases";

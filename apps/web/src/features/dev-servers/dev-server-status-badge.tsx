@@ -1,4 +1,4 @@
-import type { TDevServer } from "@dcc/shared";
+import type { TDevServer } from "@deveye/shared";
 import { Badge } from "@/components/ui/badge";
 
 const STATUS_STYLES: Record<TDevServer["status"], string> = {

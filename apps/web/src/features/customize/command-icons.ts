@@ -19,7 +19,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import type { TUiCommandIcon } from "@dcc/shared";
+import type { TUiCommandIcon } from "@deveye/shared";
 
 export const COMMAND_ICONS: Record<TUiCommandIcon, LucideIcon> = {
   play: Play,

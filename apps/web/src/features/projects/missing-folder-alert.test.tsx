@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { TGetProject } from "@dcc/shared";
+import type { TGetProject } from "@deveye/shared";
 import { selectProjectFolder, useDeleteProject, useUpdateProject } from "@/services/projects/projects";
 import MissingFolderAlert from "./missing-folder-alert";
 

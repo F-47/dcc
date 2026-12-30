@@ -9,7 +9,7 @@ import {
   removeTodoQuerySchema,
   setTodoCompletionSchema,
   updateTodoPayloadSchema,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   Controller,
   Delete,

@@ -1,4 +1,4 @@
-import type { TAiToolId } from "@dcc/shared";
+import type { TAiToolId } from "@deveye/shared";
 
 export type TSettingRow = {
   setting: string;

@@ -1,4 +1,4 @@
-import type { TSshConfigHost } from "@dcc/shared";
+import type { TSshConfigHost } from "@deveye/shared";
 import {
   Combobox,
   ComboboxContent,

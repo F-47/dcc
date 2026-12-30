@@ -19,7 +19,7 @@ const git = (...args: string[]) =>
   execFileSync('git', args, { cwd: folder, stdio: 'pipe' }).toString();
 
 beforeEach(async () => {
-  folder = await mkdtemp(join(tmpdir(), 'dcc-safe-git-'));
+  folder = await mkdtemp(join(tmpdir(), 'deveye-safe-git-'));
   git('init', '-q');
   await writeFile(join(folder, '.gitattributes'), '*.txt filter=a=b\n');
   await writeFile(join(folder, 'notes.txt'), 'one\n');

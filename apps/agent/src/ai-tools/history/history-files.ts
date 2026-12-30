@@ -1,4 +1,4 @@
-import type { TAiToolId } from '@dcc/shared';
+import type { TAiToolId } from '@deveye/shared';
 import { createReadStream } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';

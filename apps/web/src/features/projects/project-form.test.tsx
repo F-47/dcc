@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TGetProject } from "@dcc/shared";
+import type { TGetProject } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { selectProjectFolder, useCreateProject, useUpdateProject } from "@/services/projects/projects";
 import ProjectForm from "./project-form";
@@ -28,11 +28,14 @@ describe("ProjectForm when creating", () => {
   it("sends the name and path", async () => {
     render(<ProjectForm setIsOpen={setIsOpen} />);
 
-    await userEvent.type(screen.getByLabelText("Project name"), "dcc");
-    await userEvent.type(screen.getByLabelText("Project path"), "C:\\code\\dcc");
+    await userEvent.type(screen.getByLabelText("Project name"), "deveye");
+    await userEvent.type(screen.getByLabelText("Project path"), "C:\\code\\deveye");
     await userEvent.click(screen.getByRole("button", { name: "Create project" }));
 
-    expect(createProject).toHaveBeenCalledWith({ name: "dcc", path: "C:\\code\\dcc", group: "" }, expect.anything());
+    expect(createProject).toHaveBeenCalledWith(
+      { name: "deveye", path: "C:\\code\\deveye", group: "" },
+      expect.anything(),
+    );
   });
 
   it("shows what is missing", async () => {
@@ -49,8 +52,8 @@ describe("ProjectForm when creating", () => {
     createProject.mockImplementation((_payload, options) => options.onSuccess());
     render(<ProjectForm setIsOpen={setIsOpen} />);
 
-    await userEvent.type(screen.getByLabelText("Project name"), "dcc");
-    await userEvent.type(screen.getByLabelText("Project path"), "/code/dcc");
+    await userEvent.type(screen.getByLabelText("Project name"), "deveye");
+    await userEvent.type(screen.getByLabelText("Project path"), "/code/deveye");
     await userEvent.click(screen.getByRole("button", { name: "Create project" }));
 
     expect(setIsOpen).toHaveBeenCalledWith(false);
@@ -59,18 +62,21 @@ describe("ProjectForm when creating", () => {
 });
 
 describe("ProjectForm when editing", () => {
-  const project = { id: 3, name: "dcc", path: "/code/dcc" } as TGetProject;
+  const project = { id: 3, name: "deveye", path: "/code/deveye" } as TGetProject;
 
   it("fills in the project and updates it", async () => {
     render(<ProjectForm project={project} setIsOpen={setIsOpen} />);
 
-    expect(screen.getByLabelText("Project name")).toHaveValue("dcc");
+    expect(screen.getByLabelText("Project name")).toHaveValue("deveye");
 
     await userEvent.type(screen.getByLabelText("Project name"), "-web");
     await userEvent.click(screen.getByRole("button", { name: "Update project" }));
 
     expect(useUpdateProject).toHaveBeenCalledWith("3");
-    expect(updateProject).toHaveBeenCalledWith({ name: "dcc-web", path: "/code/dcc", group: "" }, expect.anything());
+    expect(updateProject).toHaveBeenCalledWith(
+      { name: "deveye-web", path: "/code/deveye", group: "" },
+      expect.anything(),
+    );
     expect(createProject).not.toHaveBeenCalled();
   });
 

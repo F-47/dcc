@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { TGetProject } from "@dcc/shared";
+import type { TGetProject } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";
 import { selectProjectFolder, useUpdateProject } from "@/services/projects/projects";

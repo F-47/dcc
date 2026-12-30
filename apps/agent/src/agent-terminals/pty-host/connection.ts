@@ -68,7 +68,7 @@ function newAddress(): string {
   const id = randomBytes(8).toString('hex');
 
   return process.platform === 'win32'
-    ? `\\\\.\\pipe\\dcc-pty-host-${id}`
+    ? `\\\\.\\pipe\\deveye-pty-host-${id}`
     : join(STATE_FOLDER, `pty-host-${id}.sock`);
 }
 
@@ -97,8 +97,8 @@ function launchHost({ address, token }: TPtyHostAddress): void {
     windowsHide: true,
     env: {
       ...process.env,
-      DCC_PTY_HOST_ADDRESS: address,
-      DCC_PTY_HOST_TOKEN: token,
+      DEVEYE_PTY_HOST_ADDRESS: address,
+      DEVEYE_PTY_HOST_TOKEN: token,
     },
   }).on('error', () => {});
 }

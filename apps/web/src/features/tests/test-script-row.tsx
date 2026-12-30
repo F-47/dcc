@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { Loader2, Play, Square } from "lucide-react";
-import type { TDevServer } from "@dcc/shared";
+import type { TDevServer } from "@deveye/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { testOutcome, type TTestOutcome } from "@/services/test-runs";

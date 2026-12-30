@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { TTerminalAlertKind } from "@dcc/shared";
+import type { TTerminalAlertKind } from "@deveye/shared";
 
 export const TERMINAL_SNAP_POINTS = { lowered: "40px", half: 0.45, full: 1 } as const;
 

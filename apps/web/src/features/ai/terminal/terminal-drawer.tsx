@@ -2,7 +2,12 @@ import { cn } from "cn";
 import { ChevronDown, ChevronUp, Columns2, Maximize2, Minimize2, Square, SquareTerminal } from "lucide-react";
 import { Fragment, lazy, Suspense, useEffect, useEffectEvent, useState } from "react";
 import { useMatch } from "react-router";
-import { TERMINAL_TOOL_NAMES, type TTerminalAlert, type TTerminalAlertKind, type TTerminalSession } from "@dcc/shared";
+import {
+  TERMINAL_TOOL_NAMES,
+  type TTerminalAlert,
+  type TTerminalAlertKind,
+  type TTerminalSession,
+} from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TProjectWorkspace } from "@dcc/shared";
+import type { TProjectWorkspace } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { useStartDevServer } from "@/services/dev-servers/dev-servers";
 import { useGetProjectScripts } from "@/services/projects/projects";

@@ -3,7 +3,7 @@ import type {
   TPermissionEffect,
   TPermissionRule,
   TPermissionScope,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { join } from 'node:path';
 import {
   isRecord,

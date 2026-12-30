@@ -1,4 +1,4 @@
-import type { TShellId } from '@dcc/shared';
+import type { TShellId } from '@deveye/shared';
 import { findCommand } from '../ai-tools/installed/installed-ai-tools.js';
 
 const isWindows = process.platform === 'win32';

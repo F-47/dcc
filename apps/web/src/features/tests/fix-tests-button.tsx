@@ -1,5 +1,5 @@
 import { Bot, Loader2 } from "lucide-react";
-import { AI_TOOL_NAMES, type TAiChoice } from "@dcc/shared";
+import { AI_TOOL_NAMES, type TAiChoice } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useAiChoice } from "@/hooks/use-ai-choice";

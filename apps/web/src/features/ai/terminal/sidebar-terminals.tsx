@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { useMatch } from "react-router";
-import { TERMINAL_TOOL_NAMES } from "@dcc/shared";
+import { TERMINAL_TOOL_NAMES } from "@deveye/shared";
 import { useTerminalDrawer } from "@/hooks/use-terminal-drawer";
 import { useGetTerminals } from "@/services/ai/ai-terminals";
 import StartTerminal from "./start-terminal";

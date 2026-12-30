@@ -1,4 +1,4 @@
-import { AI_TOOL_IDS, type TAiToolId } from "@dcc/shared";
+import { AI_TOOL_IDS, type TAiToolId } from "@deveye/shared";
 import SectionError from "@/components/states/section-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetAiTools, useGetAiUsage } from "@/services/ai/ai";

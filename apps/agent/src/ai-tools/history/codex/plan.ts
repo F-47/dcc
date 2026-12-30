@@ -1,4 +1,4 @@
-import type { TAiPlan } from '@dcc/shared';
+import type { TAiPlan } from '@deveye/shared';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { codexHome } from './skill-uses.js';

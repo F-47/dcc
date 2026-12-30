@@ -1,4 +1,4 @@
-import type { TDevServer } from "@dcc/shared";
+import type { TDevServer } from "@deveye/shared";
 
 export function devServerLogsUrl(server: Pick<TDevServer, "id" | "projectId">) {
   return server.projectId === null

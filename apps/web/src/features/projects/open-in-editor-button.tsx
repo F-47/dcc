@@ -1,6 +1,6 @@
 import { ChevronDown, Loader2, SquareCode, SquareTerminal } from "lucide-react";
 import { Fragment, useRef } from "react";
-import type { TEditor } from "@dcc/shared";
+import type { TEditor } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

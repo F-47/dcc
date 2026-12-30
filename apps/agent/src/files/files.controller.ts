@@ -3,7 +3,7 @@ import {
   folderQuerySchema,
   type TFileQuery,
   type TFolderQuery,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   Controller,
   Get,

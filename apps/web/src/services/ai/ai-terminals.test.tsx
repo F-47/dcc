@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { TERMINAL_EVENTS, type TTerminalAlert, type TTerminalSession } from "@dcc/shared";
+import { TERMINAL_EVENTS, type TTerminalAlert, type TTerminalSession } from "@deveye/shared";
 import { createQueryWrapper } from "@/query-test-wrapper";
 import { askNotificationPermission } from "@/utils/alerts/terminal-notifications";
 import { asAgentSocket, createFakeSocket, type TFakeSocket } from "../api/agent-socket.test-data";

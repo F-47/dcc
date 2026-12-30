@@ -1,4 +1,4 @@
-import type { TDockerService } from "@dcc/shared";
+import type { TDockerService } from "@deveye/shared";
 import { Badge } from "@/components/ui/badge";
 
 const RUNNING = "border-emerald-500/20 bg-emerald-500/10 text-emerald-600";

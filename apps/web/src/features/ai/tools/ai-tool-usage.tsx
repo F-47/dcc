@@ -1,4 +1,4 @@
-import { AI_TOOL_NAMES, type TAiToolUsage } from "@dcc/shared";
+import { AI_TOOL_NAMES, type TAiToolUsage } from "@deveye/shared";
 import { formatDate } from "@/utils/date";
 import { pluralize } from "@/utils/pluralize";
 import DailyTokensChart from "./daily-tokens-chart";

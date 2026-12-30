@@ -1,4 +1,4 @@
-import { skillUsageName, type TSkill, type TSkillUsage, type TSkillUsageReport } from "@dcc/shared";
+import { skillUsageName, type TSkill, type TSkillUsage, type TSkillUsageReport } from "@deveye/shared";
 import { formatRelativeTime } from "@/utils/date";
 import { pluralize } from "@/utils/pluralize";
 

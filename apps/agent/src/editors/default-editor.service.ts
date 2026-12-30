@@ -2,7 +2,7 @@ import {
   editorIdSchema,
   type TEditorId,
   type TEditorSettings,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { findInstalledEditors } from './installed-editors.js';

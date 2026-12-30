@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useMatch } from "react-router";
-import type { TUiCommand } from "@dcc/shared";
+import type { TUiCommand } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import ApproveCommandDialog from "@/features/customize/approve-command-dialog";
 import { CommandRunnerContext } from "@/hooks/use-command-runner";

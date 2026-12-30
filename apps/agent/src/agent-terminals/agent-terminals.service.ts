@@ -10,7 +10,7 @@ import {
   type TTerminalSession,
   type TTerminalStart,
   type TTerminalTool,
-} from '@dcc/shared';
+} from '@deveye/shared';
 import {
   BadRequestException,
   Injectable,
