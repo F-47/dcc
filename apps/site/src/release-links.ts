@@ -8,7 +8,7 @@ const ENDINGS: Record<string, string> = {
 type TRelease = { tag_name: string; assets: { name: string; browser_download_url: string }[] };
 
 async function linkLatestFiles() {
-  const response = await fetch("https://api.github.com/repos/F-47/dcc/releases/latest");
+  const response = await fetch("https://api.github.com/repos/F-47/deveye/releases/latest");
   if (!response.ok) return;
   const { tag_name: tag, assets }: TRelease = await response.json();
 
