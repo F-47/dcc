@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { ChevronDown, Menu, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
+import Logo from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -13,7 +14,7 @@ function SidebarLogo() {
   return (
     <div data-tauri-drag-region="deep" className="border-border flex h-14 shrink-0 items-center border-b px-5">
       <Link to="/" className="text-foreground flex items-center gap-2 font-semibold">
-        <img src="/favicon.svg" alt="" className="size-6" />
+        <Logo className="size-7" />
         DCC
       </Link>
     </div>
