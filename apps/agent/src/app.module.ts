@@ -23,6 +23,7 @@ import { DevServersModule } from './dev-servers/dev-servers.module.js';
 import { DockerModule } from './docker/docker.module.js';
 import { AuthGuard } from './auth/auth.guard.js';
 import { HealthModule } from './health/health.module.js';
+import { McpServerModule } from './mcp-server/mcp-server.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProjectGitAccountModule } from './project-git-account/project-git-account.module.js';
 import { ProjectSummaryModule } from './project-summary/project-summary.module.js';
@@ -60,6 +61,7 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     DesktopModule,
     DevServersModule,
     DockerModule,
+    McpServerModule,
     SshServersModule,
     StatsModule,
     FilesModule,

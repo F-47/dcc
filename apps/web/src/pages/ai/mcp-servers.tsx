@@ -7,6 +7,7 @@ import EmptyState from "@/components/states/empty-state";
 import SectionError from "@/components/states/section-error";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import DeveyeMcpCard from "@/features/ai/mcp/deveye-mcp-card";
 import { groupMcpServers, type TMcpSetup } from "@/features/ai/mcp/mcp-server-groups";
 import AiToolIcon from "@/features/ai/tools/ai-tool-icon";
 import { useGetMcpServers } from "@/services/ai/ai-mcp";
@@ -42,6 +43,8 @@ function McpServersPage() {
             : "Servers that give your AI tools extra abilities in every project, and which tools have each one. Env vars and headers show by name only."
         }
       />
+
+      {!projectId && <DeveyeMcpCard />}
 
       {serversQuery.isPending ? (
         <Skeleton className="h-24 rounded-xl" />
