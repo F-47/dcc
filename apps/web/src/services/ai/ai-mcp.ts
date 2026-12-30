@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TMcpAccess, TMcpServers } from "@deveye/shared";
+import type { TAiToolId, TMcpAccess, TMcpServers } from "@deveye/shared";
 import { api } from "../api/axios";
 import type { TApiEnvelope } from "../api/types";
 
@@ -29,20 +29,29 @@ async function getMcpAccess() {
 }
 
 export function useGetMcpAccess() {
-  return useQuery({ queryKey: mcpKeys.access, queryFn: getMcpAccess });
+  return useQuery({ queryKey: mcpKeys.access, queryFn: getMcpAccess, refetchOnWindowFocus: true });
 }
 
-async function setMcpAccess(isOn: boolean) {
+type TMcpChange = { kind: "access"; isOn: boolean } | { kind: "connection"; tool: TAiToolId; isOn: boolean };
+
+async function changeMcpAccess(change: TMcpChange) {
   const url = "/ai/deveye-mcp";
-  const response = await (isOn ? api.put<TApiEnvelope<TMcpAccess>>(url) : api.delete<TApiEnvelope<TMcpAccess>>(url));
-  return response.data.data;
+  const send = () => {
+    const path = change.kind === "connection" ? `${url}/connections/${change.tool}` : url;
+    return change.isOn ? api.put<TApiEnvelope<TMcpAccess>>(path) : api.delete<TApiEnvelope<TMcpAccess>>(path);
+  };
+
+  return (await send()).data.data;
 }
 
-export function useSetMcpAccess() {
+export function useChangeMcpAccess() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: setMcpAccess,
-    onSuccess: (access) => queryClient.setQueryData(mcpKeys.access, access),
+    mutationFn: changeMcpAccess,
+    onSuccess: (access) => {
+      queryClient.setQueryData(mcpKeys.access, access);
+      return queryClient.invalidateQueries({ queryKey: mcpKeys.servers() });
+    },
   });
 }

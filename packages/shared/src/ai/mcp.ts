@@ -19,6 +19,7 @@ export type TMcpServer = {
 export type TMcpAccess = {
   url: string;
   token: string | null;
+  connectedTools: TAiToolId[];
 };
 
 export type TMcpServers = {

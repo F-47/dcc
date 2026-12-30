@@ -17,7 +17,7 @@ DevEye runs entirely on the developer's own machine: a React web app talks to a 
 - **Terminals:** run AI tools and shells inside DevEye, with alerts when a tool finishes or needs input.
 - **AI tools:** skills, subagents, workflows, memory, MCP servers, permissions and token usage. Claude Code, Codex, OpenCode and Antigravity are supported, but not every feature covers every tool.
 - **Your own look:** change colors, the sidebars and the status bar, or add your own command buttons and keyboard shortcuts, in `~/.deveye/ui/ui.json`, by hand or by asking an AI tool to read the `AGENTS.md` next to it. You can save several looks and switch between them in Settings. Changes show right away.
-- **MCP server:** let AI tools see your projects, Git status, dev servers and todos, and start or stop dev servers. It is off until you turn it on in the MCP servers page, which also shows how to connect each tool.
+- **MCP server:** let AI tools see your projects, Git status, dev servers and todos, and start or stop dev servers. It is off until you turn it on in the MCP servers page, where you can connect each tool in one click.
 - **Docker:** view a project's Compose services, their status and port conflicts. DevEye doesn't start or stop containers.
 - **Code viewer, bookmarks, todos and stats.**
 
