@@ -31,7 +31,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDA0Mjk2N0MwMTY0RDNGNUYKUldSZlAwMFd3R2NwQkxGTzlPOEROM3hGRkFWazBLMlZ3RkR4a2JISXFGNkpscW9xL3BhMXFoRkgK",
       "requireSignedVersion": true,
-      "endpoints": ["https://github.com/F-47/dcc/releases/latest/download/latest.json"]
+      "endpoints": ["https://github.com/F-47/deveye/releases/latest/download/latest.json"]
     }
   }
 }

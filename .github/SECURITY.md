@@ -2,11 +2,11 @@
 
 ## Supported versions
 
-Only the [latest release](https://github.com/F-47/dcc/releases/latest) gets security fixes.
+Only the [latest release](https://github.com/F-47/deveye/releases/latest) gets security fixes.
 
 ## Reporting a vulnerability
 
-Please don't open a public issue. [Report it privately on GitHub](https://github.com/F-47/dcc/security/advisories/new) with:
+Please don't open a public issue. [Report it privately on GitHub](https://github.com/F-47/deveye/security/advisories/new) with:
 
 - the DevEye version and operating system
 - the steps to reproduce it
