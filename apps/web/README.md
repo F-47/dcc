@@ -9,4 +9,4 @@ The React app of [DevEye](../../README.md), which has the setup steps and comman
 
 In development, Vite forwards `/api` to the agent (see `vite.config.ts`). `pnpm build` writes to `dist`, which the agent serves.
 
-The folder rules are in [AGENTS.md](../../AGENTS.md), the design in [DESIGN.md](DESIGN.md) and the product goals in [PRODUCT.md](PRODUCT.md).
+The folder rules are in [AGENTS.md](../../AGENTS.md) and the design in [DESIGN.md](DESIGN.md).
