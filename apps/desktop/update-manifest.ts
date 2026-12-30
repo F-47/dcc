@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const RELEASES = "https://github.com/F-47/dcc/releases/download";
+const RELEASES = "https://github.com/F-47/deveye/releases/download";
 const PLATFORMS = [
   { platform: "windows-x86_64", ending: "-setup.exe" },
   { platform: "linux-x86_64-appimage", ending: ".AppImage" },
