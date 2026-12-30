@@ -23,8 +23,16 @@ type TCargoMetadata = {
 };
 
 // Most licenses ask for their text to come with every copy of the software.
-export async function writeThirdPartyLicenses(output: string): Promise<void> {
-  const [node, npmPackages, crates] = await Promise.all([nodeLicense(), findNpmPackages(), findCrates()]);
+export async function writeThirdPartyLicenses(
+  output: string,
+  { hasDesktopApp }: { hasDesktopApp: boolean },
+): Promise<void> {
+  // Only the desktop app ships Node and Rust code.
+  const [node, npmPackages, crates] = await Promise.all([
+    hasDesktopApp ? nodeLicense() : null,
+    findNpmPackages(),
+    hasDesktopApp ? findCrates() : [],
+  ]);
   const packagesByText = Map.groupBy(
     await Promise.all(
       [...npmPackages, ...crates].map(async (item) => ({ ...item, text: await readLicense(item.folder) })),
@@ -40,7 +48,7 @@ export async function writeThirdPartyLicenses(output: string): Promise<void> {
     output,
     [
       "DevEye includes the software below. The links lead to its source code.",
-      `Node.js ${process.version} https://github.com/nodejs/node\n\n${node}`,
+      ...(node ? [`Node.js ${process.version} https://github.com/nodejs/node\n\n${node}`] : []),
       ...sections.sort(),
     ].join(SEPARATOR) + "\n",
   );
