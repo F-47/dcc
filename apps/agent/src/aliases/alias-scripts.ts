@@ -16,7 +16,7 @@ export function toAliasScript(
       : toPosix;
 
   return [
-    `${isPowerShell ? BYTE_ORDER_MARK : ''}# Written by DCC. Change these on its Aliases page.`,
+    `${isPowerShell ? BYTE_ORDER_MARK : ''}# Written by DCC. Change these on its Commands page.`,
     ...aliases.map(toLine),
     '',
   ].join('\n');

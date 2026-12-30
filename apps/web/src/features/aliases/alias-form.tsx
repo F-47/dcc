@@ -1,10 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { aliasSchema, type TAlias } from "@dcc/shared";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import { useSaveAlias } from "@/services/aliases";
 import { describeApiError } from "@/services/api/axios";
@@ -18,8 +19,9 @@ function AliasForm({ alias, onClose }: Props) {
   const saveMutation = useSaveAlias();
   const form = useForm<TAlias>({
     resolver: zodResolver(aliasSchema),
-    defaultValues: { name: alias?.name ?? "", command: alias?.command ?? "" },
+    defaultValues: { name: alias?.name ?? "", command: alias?.command ?? "", isScript: alias?.isScript },
   });
+  const isScript = useWatch({ control: form.control, name: "isScript" });
 
   const onSubmit = (data: TAlias) =>
     saveMutation.mutate(
@@ -27,7 +29,7 @@ function AliasForm({ alias, onClose }: Props) {
       {
         onSuccess: () => {
           toast.add({
-            title: alias ? "Alias updated" : "Alias added",
+            title: alias ? "Command updated" : "Command added",
             description: `Open a new terminal to use ${data.name}.`,
             type: "success",
           });
@@ -35,7 +37,7 @@ function AliasForm({ alias, onClose }: Props) {
         },
         onError: (error) =>
           toast.add({
-            title: "Couldn't save the alias",
+            title: "Couldn't save the command",
             description: describeApiError(error, "Something went wrong"),
             type: "error",
           }),
@@ -45,6 +47,30 @@ function AliasForm({ alias, onClose }: Props) {
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
       <FieldGroup className="gap-4">
+        <Controller
+          name="isScript"
+          control={form.control}
+          render={({ field }) => (
+            <Field>
+              <FieldLabel htmlFor="alias-type">Type</FieldLabel>
+              <Select
+                value={field.value ? "script" : "alias"}
+                onValueChange={(type) => field.onChange(type === "script" ? true : undefined)}
+              >
+                <SelectTrigger id="alias-type" className="w-full">
+                  <SelectValue>{(type: string) => (type === "script" ? "Script" : "Alias")}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="alias">Alias</SelectItem>
+                  <SelectItem value="script">Script</SelectItem>
+                </SelectContent>
+              </Select>
+              <FieldDescription className="text-xs">
+                {field.value ? "Runs a script file you already have." : "A short name for one command."}
+              </FieldDescription>
+            </Field>
+          )}
+        />
         <Controller
           name="name"
           control={form.control}
@@ -70,11 +96,11 @@ function AliasForm({ alias, onClose }: Props) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="alias-command">Command</FieldLabel>
+              <FieldLabel htmlFor="alias-command">{isScript ? "Script path" : "Command"}</FieldLabel>
               <Input
                 {...field}
                 id="alias-command"
-                placeholder="git status -sb"
+                placeholder={isScript ? "The full path of the file" : "git status -sb"}
                 autoCapitalize="none"
                 autoComplete="off"
                 spellCheck={false}
@@ -83,8 +109,9 @@ function AliasForm({ alias, onClose }: Props) {
                 aria-describedby="alias-command-description"
               />
               <FieldDescription id="alias-command-description" className="text-xs">
-                Anything you type after the alias is added to the end. Every shell gets the same text, so use a command
-                that works in all of yours.
+                {isScript
+                  ? "DCC runs the file from where it is, so keep it there."
+                  : "Anything you type after the name is added to the end. Every shell gets the same text, so use a command that works in all of yours."}
               </FieldDescription>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
@@ -98,7 +125,7 @@ function AliasForm({ alias, onClose }: Props) {
         </Button>
         <Button type="submit" disabled={saveMutation.isPending}>
           {saveMutation.isPending && <Loader2 className="size-4 animate-spin" />}
-          {saveMutation.isPending ? "Saving..." : alias ? "Save changes" : "Add alias"}
+          {saveMutation.isPending ? "Saving..." : alias ? "Save changes" : "Add command"}
         </Button>
       </div>
     </form>

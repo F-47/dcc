@@ -9,21 +9,27 @@ const RESERVED_WORDS = new Set(
   ).split(" "),
 );
 
-export const aliasSchema = z.strictObject({
-  name: z
-    .string()
-    .trim()
-    .min(1, "Name is required")
-    .max(40, "Name cannot exceed 40 characters")
-    .regex(/^[A-Za-z_][A-Za-z0-9_-]*$/, "Start with a letter, then use letters, numbers, - and _")
-    .refine((name) => !RESERVED_WORDS.has(name.toLowerCase()), "Shells use this word themselves. Pick another name"),
-  command: z
-    .string()
-    .trim()
-    .min(1, "Command is required")
-    .max(1000, "Command cannot exceed 1000 characters")
-    .regex(/^\P{Cc}*$/u, "Use one line, without tabs"),
-});
+export const aliasSchema = z
+  .strictObject({
+    name: z
+      .string()
+      .trim()
+      .min(1, "Name is required")
+      .max(40, "Name cannot exceed 40 characters")
+      .regex(/^[A-Za-z_][A-Za-z0-9_-]*$/, "Start with a letter, then use letters, numbers, - and _")
+      .refine((name) => !RESERVED_WORDS.has(name.toLowerCase()), "Shells use this word themselves. Pick another name"),
+    command: z
+      .string()
+      .trim()
+      .min(1, "Command is required")
+      .max(1000, "Command cannot exceed 1000 characters")
+      .regex(/^\P{Cc}*$/u, "Use one line, without tabs"),
+    isScript: z.literal(true).optional(),
+  })
+  .refine(({ command, isScript }) => !isScript || /^(?:[A-Za-z]:[\\/]|\/)[^"]+$/.test(command), {
+    path: ["command"],
+    message: "Enter the full path of the script, without quotes",
+  });
 
 export const aliasesSchema = z.array(aliasSchema);
 
@@ -41,7 +47,7 @@ export type TAliasShell = {
   isBlocked: boolean;
 };
 
-export type TFoundAlias = { name: string; command: string | null; source: string };
+export type TFoundAlias = Omit<TAlias, "command"> & { command: string | null; source: string };
 
 export type TAliases = { aliases: TAlias[]; shells: TAliasShell[] };
 

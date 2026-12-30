@@ -158,7 +158,7 @@ export const router = createBrowserRouter([
                 path: "/aliases",
                 lazy: lazyPage(() => import("./pages/aliases")),
                 handle: {
-                  title: "Aliases",
+                  title: "Commands",
                 },
               },
               {
