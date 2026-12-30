@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
+import { useAiChoice } from "@/hooks/use-ai-choice";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useInstallSkill, useLiveRegistrySources, useSearchSkillRegistry, useSyncSkills } from "@/services/ai/ai";
 import { describeApiError, type ApiError } from "@/services/api/axios";
@@ -28,6 +29,7 @@ function SkillInstallDialog({ installed, projectId }: Props) {
   const allGone = results.length > 0 && liveQueries.every((live) => live.data === null);
   const installMutation = useInstallSkill(projectId);
   const syncMutation = useSyncSkills(projectId);
+  const { installedTools } = useAiChoice("general");
   const busy = installMutation.isPending || syncMutation.isPending;
 
   const findInstalled = (name: string) => installed.find((skill) => skill.name.toLowerCase() === name.toLowerCase());
@@ -44,29 +46,43 @@ function SkillInstallDialog({ installed, projectId }: Props) {
         }),
     });
 
-  const install = (name: string, source: TRegistrySource) =>
-    installMutation.mutate(
-      { source: source.source, skill: name },
-      {
-        onSuccess: (result) =>
-          toast.add({
-            title: `Installed ${result.name}`,
-            description: result.securityWarning ?? "All your AI tools can use it now.",
-            type: result.securityWarning ? "warning" : "success",
-          }),
-        onError: (error) => {
-          if ((error as Partial<ApiError>).status === 404) {
-            setGone((ids) => new Set(ids).add(source.id));
-          }
+  // Awaited, because mutate's own callbacks are skipped when the user leaves the page.
+  const install = async (name: string, source: TRegistrySource) => {
+    const id = `install-skill-${name}`;
 
-          toast.add({
-            title: `Couldn't install ${name}`,
-            description: describeApiError(error, "Something went wrong"),
-            type: "error",
-          });
-        },
-      },
-    );
+    toast.add({
+      id,
+      title: `Installing ${name}`,
+      description: "You can close this window. You'll get a message here when it's done.",
+      type: "loading",
+    });
+
+    try {
+      const result = await installMutation.mutateAsync({ source: source.source, skill: name });
+
+      toast.add({
+        id,
+        title: `Installed ${result.name}`,
+        description:
+          result.securityWarning ??
+          (installedTools.length > 0
+            ? "All your AI tools can use it now."
+            : "It's ready for when you install an AI tool."),
+        type: result.securityWarning ? "warning" : "success",
+      });
+    } catch (error) {
+      if ((error as Partial<ApiError>).status === 404) {
+        setGone((ids) => new Set(ids).add(source.id));
+      }
+
+      toast.add({
+        id,
+        title: `Couldn't install ${name}`,
+        description: describeApiError(error, "Something went wrong"),
+        type: "error",
+      });
+    }
+  };
 
   return (
     <>
@@ -125,7 +141,7 @@ function SkillInstallDialog({ installed, projectId }: Props) {
                       installing={installMutation.isPending && installMutation.variables.skill === skill.name}
                       linking={syncMutation.isPending && syncMutation.variables === local?.id}
                       gone={live.data ? gone.has(live.data.id) : false}
-                      onInstall={(source) => install(skill.name, source)}
+                      onInstall={(source) => void install(skill.name, source)}
                       onLink={link}
                     />
                   );

@@ -292,8 +292,13 @@ async function findLiveSource(
   return null;
 }
 
+// The agent stops an install after 3 minutes, so its own answer always comes first.
+const INSTALL_TIMEOUT_MS = 200_000;
+
 async function installSkill(request: TSkillInstall, projectId?: string) {
-  const response = await api.post<TApiEnvelope<TSkillInstallResult>>(`${skillsUrl(projectId)}/install`, request);
+  const response = await api.post<TApiEnvelope<TSkillInstallResult>>(`${skillsUrl(projectId)}/install`, request, {
+    timeout: INSTALL_TIMEOUT_MS,
+  });
   return response.data.data;
 }
 

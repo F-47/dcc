@@ -2,6 +2,7 @@ import type { TSkillInstall, TSkillInstallResult } from '@dcc/shared';
 import {
   BadGatewayException,
   BadRequestException,
+  GatewayTimeoutException,
   NotFoundException,
 } from '@nestjs/common';
 import { exec } from 'node:child_process';
@@ -95,6 +96,12 @@ async function runSkillsCli(
     const entry = parseEntries(stdout)[0];
 
     if (entry) return entry;
+
+    if ((error as { killed?: boolean }).killed) {
+      throw new GatewayTimeoutException(
+        'The install took more than 3 minutes. Check your internet connection and try again.',
+      );
+    }
 
     throw new BadGatewayException(
       "Couldn't run npx skills. Check that Node.js is installed.",
