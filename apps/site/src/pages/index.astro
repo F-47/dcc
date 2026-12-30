@@ -13,10 +13,10 @@ const TITLE = "DevEye: one window for all your dev projects";
 const DESCRIPTION = "Dev servers, Git, terminals and AI coding tools in one free desktop app for Windows and Linux.";
 
 const FILES = [
-  { kind: "windows", system: "Windows", ending: "-setup.exe" },
-  { kind: "deb", system: "Ubuntu, Debian", ending: ".deb" },
-  { kind: "rpm", system: "Fedora", ending: ".rpm" },
-  { kind: "appimage", system: "Other Linux", ending: ".AppImage" },
+  { kind: "windows", system: "Windows", file: "Installer (.exe)" },
+  { kind: "deb", system: "Ubuntu, Debian", file: ".deb package" },
+  { kind: "rpm", system: "Fedora", file: ".rpm package" },
+  { kind: "appimage", system: "Other Linux", file: "AppImage" },
 ];
 
 const QUESTIONS = [
@@ -147,7 +147,7 @@ const heading = "text-center text-4xl leading-[1.05] sm:text-5xl";
         <p class="text-dim mt-5 text-lg"><span data-version></span>Free and open source</p>
         <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {
-            FILES.map(({ kind, system, ending }) => (
+            FILES.map(({ kind, system, file }) => (
               <li>
                 <a
                   data-download={kind}
@@ -155,7 +155,7 @@ const heading = "text-center text-4xl leading-[1.05] sm:text-5xl";
                   class="border-line bg-panel hover:bg-accent hover:text-page group block rounded-xl border px-5 py-7 transition-colors"
                 >
                   <span class="block text-xl font-medium tracking-tight">{system}</span>
-                  <span class="text-dim group-hover:text-page mt-1 block font-mono text-sm">{ending}</span>
+                  <span class="text-dim group-hover:text-page mt-1 block text-sm">{file}</span>
                 </a>
               </li>
             ))
