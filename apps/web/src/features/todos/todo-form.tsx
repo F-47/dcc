@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { Loader2, TriangleAlert } from "lucide-react";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -157,10 +157,20 @@ function TodoForm({ todo, projectId, setIsOpen }: Props) {
                   />
                   Also create an issue
                 </FieldLabel>
-                <FieldDescription id="createIssue-description" className="text-xs">
-                  {issueTarget?.reason ??
-                    `Adds it to ${issueTarget?.repository ?? "the project's repository"}, where everyone with access can see it.`}
-                </FieldDescription>
+                {issueTarget?.reason ? (
+                  <p
+                    id="createIssue-description"
+                    className="flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-sm text-amber-700 dark:text-amber-400"
+                  >
+                    <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+                    {issueTarget.reason}
+                  </p>
+                ) : (
+                  <FieldDescription id="createIssue-description" className="text-xs">
+                    Adds it to {issueTarget?.repository ?? "the project's repository"}, where everyone with access can
+                    see it.
+                  </FieldDescription>
+                )}
               </Field>
             )}
           />

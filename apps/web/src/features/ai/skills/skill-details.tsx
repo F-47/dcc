@@ -2,6 +2,7 @@ import { FolderOpen } from "lucide-react";
 import { AI_TOOL_NAMES, type TAiToolId, type TSkill, type TSkillUsageReport } from "@dcc/shared";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/toast";
+import { useAiChoice } from "@/hooks/use-ai-choice";
 import { useOpenSkillFolder } from "@/services/ai/ai";
 import { describeApiError } from "@/services/api/axios";
 import { describeSkillUsage, findSkillUsage } from "./skill-usage-label";
@@ -13,6 +14,7 @@ type Props = {
 };
 
 function SkillDetails({ skill, projectId, usage }: Props) {
+  const { installedTools } = useAiChoice("general");
   const openFolderMutation = useOpenSkillFolder(projectId);
   const skillUsage = findSkillUsage(skill, usage);
   const links = skill.locations.filter((location) => location !== skill.path);
@@ -43,11 +45,14 @@ function SkillDetails({ skill, projectId, usage }: Props) {
       <div className="space-y-1">
         <dt className="text-muted-foreground text-xs">Tools</dt>
         <dd className="flex flex-wrap gap-1">
-          {skill.tools.map((id) => (
-            <Badge key={id} variant="outline">
-              {AI_TOOL_NAMES[id]}
-            </Badge>
-          ))}
+          {installedTools.length === 0 && !skill.synced && "No AI tool installed"}
+          {skill.tools
+            .filter((id) => installedTools.includes(id))
+            .map((id) => (
+              <Badge key={id} variant="outline">
+                {AI_TOOL_NAMES[id]}
+              </Badge>
+            ))}
           {skill.synced && <Badge variant="outline">claude.ai</Badge>}
         </dd>
       </div>

@@ -5,6 +5,7 @@ import { AI_TOOL_IDS, AI_TOOL_NAMES, type TAiToolId, type TSkill, type TSkillUsa
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useAiChoice } from "@/hooks/use-ai-choice";
 import AiToolIcon from "../tools/ai-tool-icon";
 import { skillPageUrl } from "./skill-url";
 import { describeSkillUsage, findSkillUsage } from "./skill-usage-label";
@@ -23,6 +24,7 @@ const TOOL_OPTIONS = [
 ];
 
 function SkillsTable({ skills, projectId, usage }: Props) {
+  const { installedTools } = useAiChoice("general");
   const [search, setSearch] = useState("");
   const [tool, setTool] = useState<TAiToolId | typeof ALL_TOOLS>(ALL_TOOLS);
   const [unusedOnly, setUnusedOnly] = useState(false);
@@ -98,9 +100,11 @@ function SkillsTable({ skills, projectId, usage }: Props) {
                     )}
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
-                    {skill.tools.map((id) => (
-                      <AiToolIcon key={id} tool={id} />
-                    ))}
+                    {skill.tools
+                      .filter((id) => installedTools.includes(id))
+                      .map((id) => (
+                        <AiToolIcon key={id} tool={id} />
+                      ))}
                   </div>
                   <span className="text-muted-foreground shrink-0 text-xs sm:w-40 sm:text-right">
                     {usage ? describeSkillUsage(skillUsage) : "Counting…"}

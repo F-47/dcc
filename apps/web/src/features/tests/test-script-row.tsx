@@ -49,9 +49,11 @@ function TestScriptRow({ testScript, run, isSelected, isPending, onRun, onStop, 
           <Badge variant="outline" className={OUTCOME_TONES[outcome]}>
             {outcome}
           </Badge>
-          <Button size="sm" variant="ghost" aria-pressed={isSelected} onClick={() => onSelect(run.id)}>
-            Output
-          </Button>
+          {!isSelected && (
+            <Button size="sm" variant="ghost" onClick={() => onSelect(run.id)}>
+              Show output
+            </Button>
+          )}
         </div>
       )}
 
