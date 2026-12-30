@@ -6,7 +6,11 @@ import {
   type TPackageJson,
 } from '../../common/package-json.js';
 import { isLocalAbsolutePath } from '../project-path.js';
-import { countLanguageFiles, findWorkspacePackages } from './folder-scan.js';
+import {
+  countLanguageFiles,
+  findSeparateApps,
+  findWorkspacePackages,
+} from './folder-scan.js';
 import {
   detectBuildTool,
   detectFramework,
@@ -90,7 +94,12 @@ export class ProjectMetadataService {
     const packageManager = detectPackageManager(packageJson, files);
     const framework = detectFramework(dependencies);
 
-    if (!isMonorepo(files, packageJson)) {
+    const hasWorkspaces = isMonorepo(files, packageJson);
+    const directories = hasWorkspaces
+      ? await findWorkspacePackages(projectPath)
+      : await findSeparateApps(projectPath, files);
+
+    if (!hasWorkspaces && directories.length === 0) {
       return {
         packageManager,
         framework,
@@ -105,7 +114,6 @@ export class ProjectMetadataService {
       };
     }
 
-    const directories = await findWorkspacePackages(projectPath);
     const packages = await Promise.all(
       directories.map(({ dir, relPath }) =>
         this.detectWorkspacePackage(dir, relPath, packageManager),
@@ -121,7 +129,12 @@ export class ProjectMetadataService {
     );
 
     return {
-      packageManager,
+      packageManager: hasWorkspaces
+        ? packageManager
+        : joinUnique([
+            packageManager,
+            ...packages.map((pkg) => pkg.packageManager),
+          ]),
       framework: joinUnique([
         framework,
         ...packages.map((pkg) => pkg.framework),
@@ -134,7 +147,7 @@ export class ProjectMetadataService {
         detectBuildTool(dependencies, framework),
         ...packages.map((pkg) => pkg.buildTool),
       ]),
-      isMonorepo: true,
+      isMonorepo: hasWorkspaces,
       packages,
     };
   }
@@ -145,7 +158,8 @@ export class ProjectMetadataService {
     rootPackageManager: string | null,
   ): Promise<TDetectedPackage> {
     const files = new Set(await readdir(dir).catch((): string[] => []));
-    const packageJson = await this.readPackageJson(dir);
+    // One broken app must not stop the whole folder from being added.
+    const packageJson = await readPackageJson(dir).catch(() => null);
     const dependencies = {
       ...packageJson?.dependencies,
       ...packageJson?.devDependencies,

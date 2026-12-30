@@ -36,7 +36,7 @@ describe('Docker overview', () => {
 
     await expect(service.overview(1)).resolves.toEqual({
       composeFile: 'compose.yaml',
-      hasDockerfile: false,
+      dockerfiles: [],
       pendingEnvTemplate: '.env.example',
       engine: 'missing',
       configError: null,

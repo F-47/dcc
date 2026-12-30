@@ -12,6 +12,7 @@ import DockerPanel from "@/features/docker/docker-panel";
 import { describeApiError } from "@/services/api/axios";
 import { useGetProjectById, useScanProject } from "@/services/projects/projects";
 import { formatDate } from "@/utils/date";
+import { pluralize } from "@/utils/pluralize";
 import { TONES } from "@/utils/tone";
 
 function ProjectPage() {
@@ -95,12 +96,16 @@ function ProjectPage() {
             </div>
           </section>
 
-          {metadata.isMonorepo && (
+          {(metadata.isMonorepo || packages.length > 0) && (
             <section className="space-y-4">
               <div>
-                <h2 className="text-foreground text-lg font-semibold">Workspace packages</h2>
+                <h2 className="text-foreground text-lg font-semibold">
+                  {metadata.isMonorepo ? "Workspace packages" : "Apps in this folder"}
+                </h2>
                 <p className="text-muted-foreground text-sm">
-                  {packages.length} {packages.length === 1 ? "package" : "packages"} detected in this monorepo.
+                  {metadata.isMonorepo
+                    ? `${pluralize(packages.length, "package")} detected in this monorepo.`
+                    : `${pluralize(packages.length, "app")} found. Scripts in a package.json also show on Dev Servers and Tests.`}
                 </p>
               </div>
 
@@ -120,7 +125,7 @@ function ProjectPage() {
                       <div className="min-w-0 space-y-1">
                         <p className="text-foreground truncate font-medium">
                           <code className="bg-muted/50 mr-2 rounded px-1.5 py-0.5 text-xs">{pkg.path}</code>
-                          {pkg.name ?? <span className="text-muted-foreground text-xs">unnamed package</span>}
+                          {pkg.name}
                         </p>
                       </div>
 

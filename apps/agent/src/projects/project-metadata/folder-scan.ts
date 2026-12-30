@@ -1,14 +1,21 @@
 import type { Dirent } from 'node:fs';
-import { readdir } from 'node:fs/promises';
-import { extname, join, relative, sep } from 'node:path';
+import { extname, join } from 'node:path';
 import {
-  IGNORED_DIRS,
+  isIgnoredFolder,
+  readEntries,
+  walkFolders,
+  type TWalkedFolder,
+} from '../../common/walk-folders.js';
+import {
+  APP_FILES,
   LANGUAGE_BY_EXTENSION,
+  SAMPLE_DIRS,
 } from './project-metadata.constants.js';
 
 const MAX_LANGUAGE_SCAN_DEPTH = 12;
 const MAX_LANGUAGE_SCAN_FILES = 4000;
 const MAX_PACKAGE_DEPTH = 4;
+const MAX_APP_DEPTH = 3;
 const MAX_PACKAGES = 50;
 const MAX_PACKAGE_SCAN_DIRS = 500;
 
@@ -35,7 +42,7 @@ export async function countLanguageFiles(
         const childRel = rel === '' ? entry.name : `${rel}/${entry.name}`;
         const isSkipped =
           depth >= MAX_LANGUAGE_SCAN_DEPTH ||
-          isIgnoredDir(entry.name) ||
+          isIgnoredFolder(entry.name) ||
           skipDirPaths.has(childRel);
 
         if (!isSkipped) {
@@ -65,47 +72,54 @@ export async function countLanguageFiles(
 export async function findWorkspacePackages(
   rootDir: string,
 ): Promise<TWorkspacePackageDirectory[]> {
+  return collectPackages(
+    walkFolders(rootDir, {
+      maxDepth: MAX_PACKAGE_DEPTH,
+      maxFolders: MAX_PACKAGE_SCAN_DIRS,
+    }),
+    ({ entries }) => hasFile(entries, ['package.json']),
+  );
+}
+
+// Apps that only share a folder, such as a frontend next to its services, with no workspace file.
+export async function findSeparateApps(
+  rootDir: string,
+  rootFiles: Set<string>,
+): Promise<TWorkspacePackageDirectory[]> {
+  const isApp = ({ entries, relativePath }: TWalkedFolder) =>
+    relativePath !== '' && hasFile(entries, APP_FILES);
+
+  const apps = await collectPackages(
+    walkFolders(rootDir, {
+      maxDepth: MAX_APP_DEPTH,
+      maxFolders: MAX_PACKAGE_SCAN_DIRS,
+      skip: (name) => isIgnoredFolder(name) || SAMPLE_DIRS.has(name),
+      stopAt: isApp,
+    }),
+    isApp,
+  );
+  const rootIsApp = APP_FILES.some((file) => rootFiles.has(file));
+
+  // One app inside another is usually a helper, like a functions folder.
+  return rootIsApp && apps.length < 2 ? [] : apps;
+}
+
+async function collectPackages(
+  folders: AsyncGenerator<TWalkedFolder>,
+  isPackage: (folder: TWalkedFolder) => boolean,
+): Promise<TWorkspacePackageDirectory[]> {
   const packages: TWorkspacePackageDirectory[] = [];
-  const queue = [{ dir: rootDir, depth: 0 }];
-  let dirsScanned = 0;
 
-  while (
-    queue.length > 0 &&
-    dirsScanned < MAX_PACKAGE_SCAN_DIRS &&
-    packages.length < MAX_PACKAGES
-  ) {
-    const { dir, depth } = queue.shift()!;
-    const entries = await readEntries(dir);
-    dirsScanned++;
+  for await (const folder of folders) {
+    if (folder.relativePath === '' || !isPackage(folder)) continue;
 
-    const isPackage =
-      dir !== rootDir &&
-      entries.some((entry) => entry.isFile() && entry.name === 'package.json');
-
-    if (isPackage) {
-      packages.push({
-        dir,
-        relPath: relative(rootDir, dir).split(sep).join('/'),
-      });
-    }
-
-    if (depth >= MAX_PACKAGE_DEPTH) continue;
-
-    for (const entry of entries) {
-      if (entry.isDirectory() && !isIgnoredDir(entry.name)) {
-        queue.push({ dir: join(dir, entry.name), depth: depth + 1 });
-      }
-    }
+    packages.push({ dir: folder.path, relPath: folder.relativePath });
+    if (packages.length >= MAX_PACKAGES) break;
   }
 
   return packages;
 }
 
-// Dot folders hold tool settings, caches and even whole copies of the project, such as .claude/worktrees.
-function isIgnoredDir(name: string) {
-  return name.startsWith('.') || IGNORED_DIRS.has(name);
-}
-
-function readEntries(dir: string): Promise<Dirent[]> {
-  return readdir(dir, { withFileTypes: true }).catch(() => []);
+function hasFile(entries: Dirent[], names: readonly string[]) {
+  return entries.some((entry) => entry.isFile() && names.includes(entry.name));
 }

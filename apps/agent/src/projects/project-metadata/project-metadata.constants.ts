@@ -71,14 +71,28 @@ export const LANGUAGE_BY_EXTENSION: Record<string, string> = {
   '.scala': 'Scala',
 };
 
-export const IGNORED_DIRS = new Set([
-  'node_modules',
-  'dist',
-  'build',
-  'out',
-  'coverage',
-  'target',
-  'vendor',
-  '__pycache__',
-  'venv',
+export const APP_FILES: readonly string[] = [
+  'package.json',
+  'pyproject.toml',
+  'requirements.txt',
+  'go.mod',
+  'Cargo.toml',
+  'pom.xml',
+  'build.gradle',
+  'build.gradle.kts',
+  'composer.json',
+  'Gemfile',
+];
+
+export const SAMPLE_DIRS = new Set([
+  'example',
+  'examples',
+  'demo',
+  'demos',
+  'fixtures',
+  '__fixtures__',
+  'test',
+  'tests',
+  '__tests__',
+  'templates',
 ]);

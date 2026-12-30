@@ -6,6 +6,7 @@ import RefreshButton from "@/components/refresh-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { describeApiError } from "@/services/api/axios";
 import { useGetDockerOverview } from "@/services/docker";
+import { pluralize } from "@/utils/pluralize";
 import DockerStateBadge from "./docker-state-badge";
 
 const ENGINE_NOTICES: Record<"missing" | "stopped", string> = {
@@ -44,7 +45,7 @@ function DockerPanel({ projectId }: Props) {
 
   const docker = query.data;
 
-  if (!docker.composeFile && !docker.hasDockerfile) return null;
+  if (!docker.composeFile && docker.dockerfiles.length === 0) return null;
 
   return (
     <section className="space-y-4">
@@ -56,6 +57,16 @@ function DockerPanel({ projectId }: Props) {
 
         <RefreshButton size="sm" isRefreshing={query.isFetching} onRefresh={() => query.refetch()} />
       </div>
+
+      {docker.dockerfiles.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {docker.dockerfiles.map((file) => (
+            <li key={file}>
+              <code className="bg-muted rounded px-1.5 py-0.5 text-xs">{file}</code>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {docker.composeFile && (
         <div className="flex flex-wrap gap-2">
@@ -96,12 +107,12 @@ function DockerPanel({ projectId }: Props) {
   );
 }
 
-function describeSource({ composeFile, hasDockerfile, services }: TDockerOverview) {
-  if (!composeFile) return "A Dockerfile was found, but no compose file.";
+function describeSource({ composeFile, dockerfiles, services }: TDockerOverview) {
+  const found = pluralize(dockerfiles.length, "Dockerfile");
 
-  const count = `${services.length} ${services.length === 1 ? "service" : "services"}`;
+  if (!composeFile) return `${found} found, but no compose file.`;
 
-  return `${count} in ${composeFile}${hasDockerfile ? ", plus a Dockerfile" : ""}.`;
+  return `${pluralize(services.length, "service")} in ${composeFile}${dockerfiles.length > 0 ? `, plus ${found}` : ""}.`;
 }
 
 type ServiceRowProps = {

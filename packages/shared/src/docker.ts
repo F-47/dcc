@@ -23,7 +23,7 @@ export type TDockerService = {
 
 export type TDockerOverview = {
   composeFile: string | null;
-  hasDockerfile: boolean;
+  dockerfiles: string[];
   pendingEnvTemplate: string | null;
   engine: TDockerEngine | null;
   configError: string | null;
