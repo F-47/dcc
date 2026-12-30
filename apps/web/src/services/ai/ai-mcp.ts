@@ -32,11 +32,17 @@ export function useGetMcpAccess() {
   return useQuery({ queryKey: mcpKeys.access, queryFn: getMcpAccess, refetchOnWindowFocus: true });
 }
 
-type TMcpChange = { kind: "access"; isOn: boolean } | { kind: "connection"; tool: TAiToolId; isOn: boolean };
+type TMcpChange =
+  | { kind: "access"; isOn: boolean }
+  | { kind: "look-only"; isOn: boolean }
+  | { kind: "connection"; tool: TAiToolId; isOn: boolean };
 
 async function changeMcpAccess(change: TMcpChange) {
   const url = "/ai/deveye-mcp";
   const send = () => {
+    if (change.kind === "look-only") {
+      return api.put<TApiEnvelope<TMcpAccess>>(`${url}/look-only`, { isLookOnly: change.isOn });
+    }
     const path = change.kind === "connection" ? `${url}/connections/${change.tool}` : url;
     return change.isOn ? api.put<TApiEnvelope<TMcpAccess>>(path) : api.delete<TApiEnvelope<TMcpAccess>>(path);
   };

@@ -3,18 +3,27 @@ import {
   DEV_SERVER_LOG_LIMIT,
   projectsQuerySchema,
   startDevServerPayloadSchema,
+  startTestRunSchema,
 } from '@deveye/shared';
 import { McpServer } from '@modelcontextprotocol/server';
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { DevServersService } from '../dev-servers/dev-servers.service.js';
+import { DockerService } from '../docker/docker.service.js';
 import { GitService } from '../git/git.service.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { IssueSyncService } from '../todos/issue-sync.service.js';
 import { TodosService } from '../todos/todos.service.js';
+import { WorkflowsService } from '../workflows/workflows.service.js';
 
 const projectId = z.int().positive().describe('Project id from list_projects');
-const serverId = z.uuid().describe('Dev server id from list_dev_servers');
+const serverId = z
+  .uuid()
+  .describe('Id from list_dev_servers, start_dev_server or run_tests');
+const workflowId = z
+  .int()
+  .positive()
+  .describe('Workflow id from list_workflows');
 
 const READS = { readOnlyHint: true, openWorldHint: false };
 const CHANGES = { destructiveHint: false, openWorldHint: false };
@@ -31,9 +40,11 @@ export class McpToolsService {
     private readonly devServers: DevServersService,
     private readonly todos: TodosService,
     private readonly issueSync: IssueSyncService,
+    private readonly workflows: WorkflowsService,
+    private readonly docker: DockerService,
   ) {}
 
-  createServer(): McpServer {
+  createServer(isLookOnly: boolean): McpServer {
     const server = new McpServer(
       { name: 'deveye', title: 'DevEye', version: '1.0.0' },
       {
@@ -43,8 +54,11 @@ export class McpToolsService {
     );
 
     this.addProjectTools(server);
-    this.addDevServerTools(server);
-    this.addTodoTools(server);
+    this.addRunningTools(server);
+    if (!isLookOnly) {
+      this.addRunTools(server);
+      this.addTodoChanges(server);
+    }
 
     return server;
   }
@@ -99,9 +113,41 @@ export class McpToolsService {
       },
       async ({ projectId }) => reply(await this.git.overview(projectId)),
     );
+
+    server.registerTool(
+      'list_todos',
+      {
+        description: "List a project's todos, open ones first.",
+        inputSchema: z.strictObject({ projectId }),
+        annotations: READS,
+      },
+      async ({ projectId }) => reply(await this.todos.findAll(projectId)),
+    );
+
+    server.registerTool(
+      'get_docker_status',
+      {
+        description:
+          "Get a project's Docker Compose services, their state and ports, and which ports are taken by something else.",
+        inputSchema: z.strictObject({ projectId }),
+        annotations: READS,
+      },
+      async ({ projectId }) => {
+        const { services, ...overview } = await this.docker.overview(projectId);
+
+        return reply({
+          ...overview,
+          // The connection URL holds the database password.
+          services: services.map((service) => ({
+            ...service,
+            connectionUrl: undefined,
+          })),
+        });
+      },
+    );
   }
 
-  private addDevServerTools(server: McpServer): void {
+  private addRunningTools(server: McpServer): void {
     server.registerTool(
       'list_dev_servers',
       {
@@ -115,23 +161,40 @@ export class McpToolsService {
     server.registerTool(
       'get_dev_server_logs',
       {
-        description: 'Get the newest log lines of a dev server, oldest first.',
+        description:
+          'Get the status, exit code and newest log lines of a dev server or test run, oldest line first.',
         inputSchema: z.strictObject({
           serverId,
           lines: z.int().min(1).max(DEV_SERVER_LOG_LIMIT).default(100),
         }),
         annotations: READS,
       },
-      ({ serverId, lines }) =>
-        reply({
-          status: this.devServers.findOne(serverId).status,
+      ({ serverId, lines }) => {
+        const { status, exitCode } = this.devServers.findOne(serverId);
+
+        return reply({
+          status,
+          exitCode,
           logs: this.devServers
             .getLogs(serverId)
             .slice(-lines)
             .map(({ stream, text }) => ({ stream, text })),
-        }),
+        });
+      },
     );
 
+    server.registerTool(
+      'list_workflows',
+      {
+        description:
+          'List the saved workflows, which start several servers and commands together, with their last run.',
+        annotations: READS,
+      },
+      async () => reply(await this.workflows.findAll()),
+    );
+  }
+
+  private addRunTools(server: McpServer): void {
     server.registerTool(
       'start_dev_server',
       {
@@ -157,25 +220,48 @@ export class McpToolsService {
     server.registerTool(
       'stop_dev_server',
       {
-        description: 'Stop a dev server.',
+        description: 'Stop a dev server or test run.',
         inputSchema: z.strictObject({ serverId }),
         annotations: { ...CHANGES, idempotentHint: true },
       },
       async ({ serverId }) => reply(await this.devServers.stop(serverId)),
     );
-  }
 
-  private addTodoTools(server: McpServer): void {
     server.registerTool(
-      'list_todos',
+      'run_tests',
       {
-        description: "List a project's todos, open ones first.",
-        inputSchema: z.strictObject({ projectId }),
-        annotations: READS,
+        description:
+          'Run a test script from package.json, shown on the Tests page in DevEye. It returns before the tests finish: read get_dev_server_logs until the status is STOPPED (passed) or CRASHED (failed). Do not use watch scripts, which never finish.',
+        inputSchema: startTestRunSchema.extend({ projectId }),
+        annotations: CHANGES,
       },
-      async ({ projectId }) => reply(await this.todos.findAll(projectId)),
+      async ({ projectId, ...options }) =>
+        reply(await this.devServers.startTestRun(projectId, options)),
     );
 
+    server.registerTool(
+      'run_workflow',
+      {
+        description:
+          'Start a saved workflow. It returns before every step is ready: call list_workflows to follow it.',
+        inputSchema: z.strictObject({ workflowId }),
+        annotations: CHANGES,
+      },
+      async ({ workflowId }) => reply(await this.workflows.run(workflowId)),
+    );
+
+    server.registerTool(
+      'stop_workflow',
+      {
+        description: 'Stop a workflow and the servers it started.',
+        inputSchema: z.strictObject({ workflowId }),
+        annotations: { ...CHANGES, idempotentHint: true },
+      },
+      async ({ workflowId }) => reply(await this.workflows.stop(workflowId)),
+    );
+  }
+
+  private addTodoChanges(server: McpServer): void {
     server.registerTool(
       'add_todo',
       {

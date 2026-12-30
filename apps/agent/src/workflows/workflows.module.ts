@@ -10,5 +10,6 @@ import { WorkflowsService } from './workflows.service.js';
   imports: [AgentTerminalsModule, DevServersModule, ProjectsModule],
   controllers: [WorkflowsController],
   providers: [WorkflowsService, WorkflowRunner],
+  exports: [WorkflowsService],
 })
 export class WorkflowsModule {}

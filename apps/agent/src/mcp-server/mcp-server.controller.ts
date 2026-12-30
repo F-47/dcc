@@ -1,4 +1,9 @@
-import { aiToolIdSchema, type TAiToolId } from '@deveye/shared';
+import {
+  aiToolIdSchema,
+  mcpLookOnlySchema,
+  type TAiToolId,
+  type TMcpLookOnly,
+} from '@deveye/shared';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import {
@@ -13,6 +18,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { Public } from '../common/decorators/public.decorator.js';
+import { ZodBody } from '../common/decorators/zod-validation.decorator.js';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { McpAccessService } from './mcp-access.service.js';
 import { McpToolsService } from './mcp-tools.service.js';
@@ -20,7 +26,9 @@ import { McpToolsService } from './mcp-tools.service.js';
 @Controller()
 export class McpServerController {
   private readonly handle = toNodeHandler(
-    createMcpHandler(() => this.tools.createServer()),
+    createMcpHandler(async () =>
+      this.tools.createServer(await this.access.isLookOnly()),
+    ),
   );
 
   constructor(
@@ -49,6 +57,11 @@ export class McpServerController {
   @Delete('ai/deveye-mcp')
   turnOff() {
     return this.access.turnOff();
+  }
+
+  @Put('ai/deveye-mcp/look-only')
+  setLookOnly(@ZodBody(mcpLookOnlySchema) { isLookOnly }: TMcpLookOnly) {
+    return this.access.setLookOnly(isLookOnly);
   }
 
   @Put('ai/deveye-mcp/connections/:tool')
