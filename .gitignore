@@ -26,3 +26,6 @@ coverage/
 **/.windsurf/
 **/.cursor/
 **/.devin/
+
+# Private notes
+.private/

@@ -8,6 +8,11 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 
 - Discover SSH accounts: find the GitHub, GitLab and other Git accounts your SSH keys belong to, and add them with their key
 
+**Changed**
+
+- Smaller downloads, most of all on Linux
+- The Linux install command only refreshes the package lists when it has to
+
 ## 0.3.0 - 2026-12-30
 
 **Added**

@@ -21,8 +21,6 @@ DevEye runs entirely on the developer's own machine: a React web app talks to a 
 - **Docker:** view a project's Compose services, their status and port conflicts. DevEye doesn't start or stop containers.
 - **Code viewer, bookmarks, todos and stats.**
 
-Planned work is in [UPCOMING-FEATURES.md](UPCOMING-FEATURES.md).
-
 ### Out of scope
 
 Remote servers, cloud deployment, team accounts and hosted use.
@@ -165,7 +163,6 @@ The agent can run commands with the user's own permissions, so access to it is r
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to report a bug or send a change
 - [AGENTS.md](AGENTS.md): commands, folder structure and Git conventions
 - [GLOSSARY.md](GLOSSARY.md): terms used in the code
-- [plan.md](plan.md): the original MVP plan and what changed since
 
 ## License
 
