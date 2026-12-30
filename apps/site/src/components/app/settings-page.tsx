@@ -3,7 +3,7 @@ import { Bot, Trash2 } from "lucide-react";
 import { SmallButton } from "./pieces";
 
 export const LOOKS = [
-  { name: "DCC default", color: "#6db8ff" },
+  { name: "DevEye default", color: "#6db8ff" },
   { name: "Blossom", color: "#ff9db0" },
   { name: "Sunset", color: "#ffc27a" },
   { name: "Mint", color: "#9be3b4" },
@@ -18,7 +18,7 @@ type Props = { activeLook: number };
 function SettingsPage({ activeLook }: Props) {
   return (
     <div className="space-y-3 font-[Inter_Variable] text-sm">
-      <p className="text-lg font-semibold">Make DCC yours</p>
+      <p className="text-lg font-semibold">Make DevEye yours</p>
       <div className={cn(card, "space-y-4")}>
         <div className="space-y-1">
           <p className="text-base font-semibold">Ask your AI tool</p>
@@ -71,7 +71,7 @@ function SettingsPage({ activeLook }: Props) {
       <div className={cn(card, "space-y-3")}>
         <div className="space-y-1">
           <p className="text-base font-semibold">Keyboard shortcuts</p>
-          <p className="text-dim">They work everywhere in DCC, also in the terminal.</p>
+          <p className="text-dim">They work everywhere in DevEye, also in the terminal.</p>
         </div>
         <p className="flex items-center gap-4">
           <kbd className="bg-raised rounded px-1.5 py-0.5 font-mono text-xs">Ctrl+1</kbd> Open Projects

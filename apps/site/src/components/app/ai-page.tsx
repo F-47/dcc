@@ -8,7 +8,7 @@ type TTool = (typeof TOOLS)[number];
 
 function Usage({ tool }: { tool: TTool }) {
   if (!("tokens" in tool)) {
-    return <p className="text-dim">{tool.name} doesn't save usage in a format dcc can read yet.</p>;
+    return <p className="text-dim">{tool.name} doesn't save usage in a format DevEye can read yet.</p>;
   }
 
   return (
@@ -132,7 +132,7 @@ function AiPage() {
         <div>
           <p className="text-lg font-semibold">Global rules</p>
           <p className="text-dim">
-            Instructions each tool reads in every project. Copies are marked, so dcc never replaces a file you wrote.
+            Instructions each tool reads in every project. Copies are marked, so DevEye never replaces a file you wrote.
           </p>
         </div>
         <ul className="divide-line border-line divide-y rounded-xl border">

@@ -51,7 +51,7 @@ function DayDemo() {
         }}
         className="grid grid-cols-[minmax(0,1fr)] gap-5 text-left lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12"
       >
-        <Tabs.List aria-label="A day with DCC" className="grid grid-cols-5 lg:grid-cols-1">
+        <Tabs.List aria-label="A day with DevEye" className="grid grid-cols-5 lg:grid-cols-1">
           {MOMENTS.map((moment, index) => (
             <Tabs.Tab
               key={moment.time}

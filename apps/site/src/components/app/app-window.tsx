@@ -96,7 +96,7 @@ function AppWindow({ children }: Props) {
         <div className="flex min-h-0 flex-1">
           <aside className="border-line hidden w-64 shrink-0 flex-col border-r bg-[#0e162b] lg:flex">
             <p className="border-line flex h-14 shrink-0 items-center gap-2 border-b px-5 text-base font-semibold">
-              <img src="/logo.svg" alt="" className="size-7" /> DCC
+              <img src="/logo.svg" alt="" className="size-7" /> DevEye
             </p>
             <ul className="min-h-0 flex-1 space-y-1 overflow-hidden p-3">
               {ABOVE_AI.map((item) => (
