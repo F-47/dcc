@@ -1,4 +1,8 @@
-import { type TGitAccount, MANUAL_GIT_SOURCE } from '@dcc/shared';
+import {
+  type TGitAccount,
+  JETBRAINS_GIT_SOURCE,
+  MANUAL_GIT_SOURCE,
+} from '@dcc/shared';
 import { shellQuote } from '../common/run-tool.js';
 import type { TGitConfig } from '../git/git-config.service.js';
 import { loginKeys } from '../git/account-config-keys.js';
@@ -34,13 +38,16 @@ function buildCredentialHelpers(
   account: TGitAccount,
   tools: TToolPaths,
 ): string[] | null {
-  // Without a value of its own, the project uses the helpers set for the whole machine.
-  if (account.sources.includes(MANUAL_GIT_SOURCE)) return [];
-
   const helper = buildCredentialHelper(account, tools);
 
   // The empty value stops Git from also asking helpers set for the whole machine.
-  return helper ? ['', helper] : null;
+  if (helper) return ['', helper];
+
+  // Without a value of its own, the project uses the helpers set for the whole machine.
+  return account.sources.includes(MANUAL_GIT_SOURCE) ||
+    account.sources.includes(JETBRAINS_GIT_SOURCE)
+    ? []
+    : null;
 }
 
 // No helper stores a token: each asks the tool that owns the login when Git needs it.
