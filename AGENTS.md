@@ -53,6 +53,10 @@ Agent (`apps/agent/src`): one Nest module per feature folder. `common/` holds sh
 - GitHub Actions run the `web`, `agent` and `browser` jobs on every PR, and the `rust` job when `apps/desktop/src-tauri` changes.
 - Keep each PR small enough to review in one sitting: about 200–400 changed lines, never over 500. One feature per PR, sliced by feature (its api, shared and web code together), not by layer. Moves and renames go in their own PR.
 
+## Changelog
+
+`CHANGELOG.md` lists what users notice in each release. Add a line under "Unreleased" with each feature or fix, and give that section its version and date before tagging.
+
 ## Known issues
 
 `KNOWN-ISSUES.md` lists problems noticed but skipped or left for later. Add to it whenever something is found and not fixed, and remove the entry once it is.
