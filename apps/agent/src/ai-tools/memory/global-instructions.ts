@@ -21,7 +21,7 @@ function claudeRulesPath(): string {
   return join(homedir(), '.claude', 'CLAUDE.md');
 }
 
-export function candidatePaths(tool: TCopyTool): string[] {
+function candidatePaths(tool: TCopyTool): string[] {
   const gemini = join(homedir(), '.gemini');
 
   switch (tool) {

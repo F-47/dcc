@@ -2,7 +2,6 @@
 
 mod agent;
 mod alert;
-mod old_folders;
 mod tray;
 mod updater;
 mod window;
@@ -38,7 +37,6 @@ fn main() {
             }
         })
         .setup(|app| {
-            old_folders::rename(app.handle());
             window::open(app.handle())?;
             tray::add(app.handle())?;
             #[cfg(windows)]

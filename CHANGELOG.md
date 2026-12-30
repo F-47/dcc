@@ -4,13 +4,13 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 
 ## Unreleased
 
-**Changed**
-
-- The message about data that can't be moved yet also names editors like VS Code
-
 **Fixed**
 
 - Updating or removing the Windows app no longer leaves old files behind
+
+**Removed**
+
+- Moving data from before 0.5.0. Coming from an older version? Install 0.5.0 and open it once first
 
 ## 0.5.0 - 2026-12-30
 

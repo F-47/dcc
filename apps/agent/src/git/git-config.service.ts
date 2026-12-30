@@ -3,7 +3,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import { errorCodeOf } from '../common/file-checks.js';
 import { GitCommands } from './git.commands.js';
-import { isAccountConfigKey, SSH_COMMAND } from './account-config-keys.js';
+import { isAccountConfigKey } from './account-config-keys.js';
 
 export type TGitConfig = Record<string, string[]>;
 
@@ -20,8 +20,6 @@ const KEY_NOT_FOUND = 1;
 const NOTHING_TO_UNSET = 5;
 
 const BACKUP_KEY = 'deveye.previousconfig';
-
-const OLD_BACKUP_KEY = 'dcc.previousconfig';
 
 const LOCAL_SCOPES = ['local', 'worktree'];
 
@@ -78,25 +76,6 @@ export class GitConfigService {
 
   async isManaged(path: string): Promise<boolean> {
     return (await this.readBackup(path)) !== null;
-  }
-
-  async renameOldSettings(
-    path: string,
-    rename: (value: string) => string,
-  ): Promise<void> {
-    const { [OLD_BACKUP_KEY]: backup, [SSH_COMMAND]: commands } =
-      await this.readLocal(path, [OLD_BACKUP_KEY, SSH_COMMAND]);
-    const renamed = commands.map(rename);
-
-    if (!isSameValues(commands, renamed)) {
-      await this.writeValues(path, SSH_COMMAND, renamed);
-    }
-    if (backup.length > 0) {
-      await this.gitCommands.run(
-        ['config', '--local', '--rename-section', 'dcc', 'deveye'],
-        path,
-      );
-    }
   }
 
   async readLocal(path: string, keys: string[]): Promise<TGitConfig> {

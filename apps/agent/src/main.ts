@@ -10,8 +10,6 @@ import { LocalSocketAdapter } from './common/local-host/local-socket.adapter.js'
 import { IS_APP, IS_DESKTOP } from './config/app-mode.js';
 import { tellDesktop } from './desktop/desktop-messages.js';
 import { describeStartError, followDesktop } from './desktop/follow-desktop.js';
-import { moveOldFolders } from './move-old-data/move-folders.js';
-import { moveOldProjects } from './move-old-data/move-projects.js';
 import { serveWebApp } from './web-app.js';
 
 process.env.NoDefaultCurrentDirectoryInExePath = '1';
@@ -20,13 +18,6 @@ process.env.NoDefaultCurrentDirectoryInExePath = '1';
 if (IS_DESKTOP) fixPath();
 
 async function bootstrap() {
-  try {
-    await moveOldFolders();
-  } catch (error) {
-    if (IS_DESKTOP) tellDesktop({ error: (error as Error).message });
-    throw error;
-  }
-
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     routeConflictPolicy: { duplicate: 'error', shadow: 'warn' },
   });
@@ -55,8 +46,6 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
   app.enableShutdownHooks();
   serveWebApp(app);
-
-  await moveOldProjects(app);
 
   const port = app.get(ConfigService).getOrThrow<number>('port');
   try {
