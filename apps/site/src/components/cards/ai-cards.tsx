@@ -49,7 +49,7 @@ function AiCards() {
             </Arrive>
           </Row>
         ))}
-        <Arrive at={1.6} className="bg-ink text-page justify-self-end rounded-md px-3 py-1.5 font-medium">
+        <Arrive at={1.6} className="bg-accent text-page justify-self-end rounded-md px-3 py-1.5 font-medium">
           Give todos to AI
         </Arrive>
       </FeatureCard>

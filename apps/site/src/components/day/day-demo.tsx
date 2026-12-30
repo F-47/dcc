@@ -1,17 +1,21 @@
 import { Tabs } from "@base-ui/react/tabs";
 import { motion, MotionConfig, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import AiPage from "@/components/app/ai-page";
+import { NeedsYouToast } from "@/components/app/pieces";
+import ServersPage from "@/components/app/servers-page";
+import SettingsPage, { LOOKS } from "@/components/app/settings-page";
+import StatsPage from "@/components/app/stats-page";
+import TestsPage from "@/components/app/tests-page";
 import { BorderBeam } from "@/components/magicui/border-beam";
-import { AiScreen, GitScreen, LooksScreen, ServersScreen, TestsScreen } from "./screens";
 
 const SECONDS_PER_MOMENT = 7;
-const ACCENTS = ["#ff9db0", "#8fc7ff", "#ffc27a", "#9be3b4"];
 
 const MOMENTS = [
   { time: "09:00", label: "Start your servers" },
-  { time: "10:30", label: "Your AI needs an answer" },
-  { time: "13:15", label: "Hand over a failed test" },
-  { time: "16:45", label: "Push what you forgot" },
+  { time: "10:30", label: "See all your AI tools" },
+  { time: "13:15", label: "Fix failed tests with AI" },
+  { time: "16:45", label: "Look back at your work" },
   { time: "18:00", label: "Make it yours" },
 ];
 
@@ -26,12 +30,12 @@ function DayDemo() {
 
   const { time, label } = MOMENTS[momentIndex]!;
   const isLastMoment = momentIndex === MOMENTS.length - 1;
-  const accent = ACCENTS[accentIndex]!;
+  const accent = LOOKS[accentIndex]!.color;
   const isPlaying = isInView && !isHovered;
 
   useEffect(() => {
     if (!isLastMoment || prefersStill) return;
-    const timer = setInterval(() => setAccentIndex((index) => (index + 1) % ACCENTS.length), 1600);
+    const timer = setInterval(() => setAccentIndex((index) => (index + 1) % LOOKS.length), 1600);
     return () => clearInterval(timer);
   }, [isLastMoment, prefersStill]);
 
@@ -68,7 +72,7 @@ function DayDemo() {
                     animationPlayState: isPlaying ? "running" : "paused",
                     animationName: isPicked || prefersStill ? "none" : undefined,
                   }}
-                  className="bg-ink absolute -top-0.5 left-0 h-0.5 w-full origin-top-left animate-[fill-across_linear_both] lg:top-0 lg:-left-0.5 lg:h-full lg:w-0.5 lg:animate-[fill-down_linear_both]"
+                  className="bg-accent absolute -top-0.5 left-0 h-0.5 w-full origin-top-left animate-[fill-across_linear_both] lg:top-0 lg:-left-0.5 lg:h-full lg:w-0.5 lg:animate-[fill-down_linear_both]"
                 />
               )}
             </Tabs.Tab>
@@ -81,19 +85,28 @@ function DayDemo() {
           <Tabs.Panel
             key={time}
             value={time}
-            style={{ "--accent": isLastMoment ? accent : "#f2f4f4" } as CSSProperties}
-            className="border-line bg-panel relative flex h-[29rem] flex-col overflow-hidden rounded-2xl border p-5 text-sm sm:h-[33rem] sm:p-8"
+            style={{ "--accent": isLastMoment ? accent : "#6db8ff" } as CSSProperties}
+            className="border-line bg-page relative flex h-[29rem] flex-col overflow-hidden rounded-2xl border text-sm sm:h-[33rem]"
           >
-            <motion.div className="flex flex-1 flex-col" initial="hidden" animate={isInView ? "shown" : "hidden"}>
-              {momentIndex === 0 && <ServersScreen />}
-              {momentIndex === 1 && <AiScreen />}
-              {momentIndex === 2 && <TestsScreen />}
-              {momentIndex === 3 && <GitScreen />}
-              {momentIndex === 4 && <LooksScreen accent={accent} />}
+            <motion.div
+              className="h-full [zoom:0.8] p-4 sm:p-8"
+              initial="hidden"
+              animate={isInView ? "shown" : "hidden"}
+            >
+              {momentIndex === 0 && <ServersPage />}
+              {momentIndex === 1 && (
+                <>
+                  <AiPage />
+                  <NeedsYouToast at={1.6} className="bottom-4" />
+                </>
+              )}
+              {momentIndex === 2 && <TestsPage />}
+              {momentIndex === 3 && <StatsPage />}
+              {momentIndex === 4 && <SettingsPage activeLook={accentIndex} />}
             </motion.div>
           </Tabs.Panel>
           <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
-            <BorderBeam size={220} duration={9} colorFrom="#f2f4f4" colorTo="#74b9ff" />
+            <BorderBeam size={220} duration={9} colorFrom="#eef3ff" colorTo="#6db8ff" />
           </div>
         </div>
       </Tabs.Root>

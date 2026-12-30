@@ -1,20 +1,22 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/inter";
 
 @theme {
   --font-sans: "Geist Variable", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, Consolas, monospace;
-  --color-page: #0a0b0c;
-  --color-panel: #111314;
-  --color-raised: #1a1d1e;
-  --color-line: #272b2d;
-  --color-ink: #f2f4f4;
-  --color-dim: #9ba3a5;
-  --color-good: #63d6a0;
+  --color-page: #0b1224;
+  --color-panel: #121b33;
+  --color-raised: #1c2745;
+  --color-line: #2b385c;
+  --color-ink: #eef3ff;
+  --color-dim: #9dabc9;
+  --color-accent: #6db8ff;
+  --color-good: #6fd39b;
   --color-wait: #f0b75e;
-  --color-bad: #ff8790;
-  --color-done: #74b9ff;
+  --color-bad: #ff8a8a;
+  --color-done: #a9b4ff;
 }
 
 @layer base {
@@ -32,7 +34,7 @@
     @apply font-medium tracking-[-0.04em] text-balance;
   }
   :focus-visible {
-    @apply outline-ink outline-2 outline-offset-2;
+    @apply outline-accent outline-2 outline-offset-2;
   }
   summary::-webkit-details-marker {
     display: none;
@@ -42,11 +44,6 @@
       scroll-behavior: auto;
     }
   }
-}
-
-@utility logo {
-  background: currentColor;
-  mask: url("/logo-mask.svg") center / contain no-repeat;
 }
 
 @utility wrap {
@@ -63,5 +60,11 @@
 @keyframes fill-down {
   from {
     scale: 1 0;
+  }
+}
+
+@keyframes scroll-to-unsaved {
+  to {
+    translate: 0 -6rem;
   }
 }

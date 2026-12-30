@@ -3,8 +3,8 @@ import { ChevronDown, Download } from "lucide-react";
 import AiBeams from "@/components/ai-beams";
 import AiCards from "@/components/cards/ai-cards";
 import WorkCards from "@/components/cards/work-cards";
-import CompareSlider from "@/components/compare/compare-slider";
 import DayDemo from "@/components/day/day-demo";
+import Hero from "@/components/hero/hero";
 import "@/styles/global.css";
 
 const REPO = "https://github.com/F-47/dcc";
@@ -43,9 +43,7 @@ const QUESTIONS = [
 ];
 
 const primary =
-  "bg-ink text-page inline-flex items-center gap-2.5 rounded-lg px-5 py-3 font-medium transition-colors hover:bg-white/85";
-const secondary =
-  "border-line hover:bg-raised inline-flex items-center gap-2.5 rounded-lg border px-5 py-3 font-medium transition-colors";
+  "bg-accent text-page inline-flex items-center gap-2.5 rounded-lg px-5 py-3 font-medium transition-colors hover:bg-accent/85";
 const heading = "text-center text-4xl leading-[1.05] sm:text-5xl";
 ---
 
@@ -59,17 +57,17 @@ const heading = "text-center text-4xl leading-[1.05] sm:text-5xl";
     <meta property="og:title" content={TITLE} />
     <meta property="og:description" content={DESCRIPTION} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#0a0b0c" />
+    <meta name="theme-color" content="#0b1224" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <a href="#main" class="bg-ink text-page sr-only z-20 rounded-lg px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+    <a href="#main" class="bg-accent text-page sr-only z-20 rounded-lg px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
       Skip to the content
     </a>
     <header class="bg-page/80 border-line sticky top-0 z-10 border-b backdrop-blur-lg">
       <div class="wrap flex h-16 items-center gap-8">
-        <a href="/" class="flex items-center gap-2.5 text-lg font-medium">
-          <i class="logo size-5.5"></i>DCC
+        <a href="#top" class="flex items-center gap-2.5 text-lg font-medium">
+          <img src="/logo.svg" alt="" class="size-7" />DCC
         </a>
         <nav aria-label="Main" class="text-dim flex gap-6 text-sm font-medium max-sm:hidden">
           <a class="hover:text-ink" href="#ai">AI tools</a>
@@ -77,47 +75,47 @@ const heading = "text-center text-4xl leading-[1.05] sm:text-5xl";
           <a class="hover:text-ink" href="#questions">Questions</a>
         </nav>
         <div class="ml-auto flex items-center gap-5 text-sm font-medium">
-          <a class="text-dim hover:text-ink" href={REPO}>GitHub</a>
-          <a class="bg-ink text-page rounded-lg px-3.5 py-2 hover:bg-white/85" href="#download">Download</a>
+          <a class="text-dim hover:text-ink" href={REPO} aria-label="DCC on GitHub" title="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-5.5"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+          </a>
+          <a class="bg-accent text-page rounded-lg px-3.5 py-2 hover:bg-accent/85" href="#download">Download</a>
         </div>
       </div>
     </header>
 
     <main id="main">
-      <section class="wrap pt-20 text-center sm:pt-28">
-        <h1 class="mx-auto max-w-4xl text-5xl leading-none sm:text-7xl">One window for all your dev projects</h1>
-        <p class="text-dim mx-auto mt-6 max-w-xl text-lg text-balance sm:text-xl">
-          Dev servers, Git, terminals and AI tools. Free, and it runs on your own computer.
-        </p>
-        <div class="mt-9 flex flex-wrap justify-center gap-3">
-          <a class={primary} data-download="windows" href={LATEST}><Download className="size-4.5" />Download for Windows</a>
-          <a class={secondary} href="#download">Get it for Linux</a>
+      <Hero client:load>
+        <div class="wrap">
+          <h1 class="max-w-5xl text-5xl leading-[0.95] sm:text-7xl lg:text-8xl">One window for all your dev projects</h1>
+          <div class="mt-7 flex flex-wrap items-center gap-x-8 gap-y-5">
+            <a class={primary} data-download="windows" href={LATEST}><Download className="size-4.5" />Download for Windows</a>
+            <a class="hover:text-accent font-medium underline underline-offset-4" href="#download">Get it for Linux</a>
+            <div class="lg:ml-auto lg:text-right">
+              <p><span class="text-accent font-mono">127.0.0.1</span> · It stays on your computer</p>
+              <p class="text-dim mt-1 text-sm">No account · No tracking · No upload</p>
+            </div>
+          </div>
         </div>
-        </section>
+      </Hero>
 
-      <section class="wrap pt-24 sm:pt-32">
-        <h2 class={heading}>Drag the mess away</h2>
-        <div class="mt-12"><CompareSlider client:visible /></div>
-      </section>
-
-      <section class="wrap pt-32 sm:pt-44">
+      <section class="wrap pt-10 sm:pt-12">
         <h2 class={heading}>A day with DCC</h2>
         <div class="mt-12"><DayDemo client:load /></div>
       </section>
 
-      <section class="wrap pt-32 sm:pt-44" id="ai">
+      <section class="wrap pt-20 sm:pt-28" id="ai">
         <h2 class={heading}>All your AI tools, one place</h2>
         <div class="mt-14"><AiBeams client:visible /></div>
         <div class="mt-16"><AiCards client:visible /></div>
       </section>
 
-      <section class="wrap pt-32 sm:pt-44" id="work">
+      <section class="wrap pt-20 sm:pt-28" id="work">
         <h2 class={heading}>And the rest of your day</h2>
         <div class="mt-14"><WorkCards client:visible /></div>
         <p class="text-dim mt-8 text-center text-lg">Plus .env files, todos, bookmarks, stats and a code viewer.</p>
       </section>
 
-      <section class="wrap pt-32 text-center sm:pt-44">
+      <section class="wrap pt-20 text-center sm:pt-28">
         <p class="font-mono text-5xl tracking-tighter sm:text-8xl">127.0.0.1</p>
         <h2 class="mt-6 text-2xl sm:text-3xl">It stays on your computer</h2>
         <ul class="text-dim mt-6 flex flex-wrap justify-center gap-x-10 gap-y-2 text-lg">
@@ -127,7 +125,7 @@ const heading = "text-center text-4xl leading-[1.05] sm:text-5xl";
         </ul>
       </section>
 
-      <section class="mx-auto max-w-3xl px-5 pt-32 sm:pt-44" id="questions">
+      <section class="mx-auto max-w-3xl px-5 pt-20 sm:pt-28" id="questions">
         <h2 class={heading}>Questions</h2>
         <div class="divide-line border-line mt-12 divide-y border-y">
           {
@@ -144,7 +142,7 @@ const heading = "text-center text-4xl leading-[1.05] sm:text-5xl";
         </div>
       </section>
 
-      <section class="wrap py-32 text-center sm:py-44" id="download">
+      <section class="wrap py-20 text-center sm:py-28" id="download">
         <h2 class="text-5xl leading-none sm:text-7xl">Get DCC</h2>
         <p class="text-dim mt-5 text-lg"><span data-version></span>Free and open source</p>
         <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -154,7 +152,7 @@ const heading = "text-center text-4xl leading-[1.05] sm:text-5xl";
                 <a
                   data-download={kind}
                   href={LATEST}
-                  class="border-line bg-panel hover:bg-ink hover:text-page group block rounded-xl border px-5 py-7 transition-colors"
+                  class="border-line bg-panel hover:bg-accent hover:text-page group block rounded-xl border px-5 py-7 transition-colors"
                 >
                   <span class="block text-xl font-medium tracking-tight">{system}</span>
                   <span class="text-dim group-hover:text-page mt-1 block font-mono text-sm">{ending}</span>

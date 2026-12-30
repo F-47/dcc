@@ -44,9 +44,9 @@ function AiBeams() {
       <Chips labels={TOOLS} refs={toolRefs} className="items-start" />
       <div
         ref={center}
-        className="bg-ink text-page z-1 grid size-18 place-items-center self-center rounded-2xl sm:size-24"
+        className="bg-raised border-accent/40 z-1 grid size-18 place-items-center self-center rounded-2xl border sm:size-24"
       >
-        <i className="logo size-10 sm:size-14" />
+        <img src="/logo.svg" alt="" className="size-10 sm:size-14" />
       </div>
       <Chips labels={GIVES} refs={giveRefs} className="items-end" />
       {CURVES.map((curvature, index) => (
@@ -58,9 +58,9 @@ function AiBeams() {
             curvature={curvature}
             duration={4}
             delay={index * 0.4}
-            pathColor="#9ba3a5"
-            gradientStartColor="#74b9ff"
-            gradientStopColor="#f2f4f4"
+            pathColor="#9dabc9"
+            gradientStartColor="#6db8ff"
+            gradientStopColor="#eef3ff"
           />
           <AnimatedBeam
             containerRef={container}
@@ -69,9 +69,9 @@ function AiBeams() {
             curvature={curvature}
             duration={4}
             delay={index * 0.4 + 0.8}
-            pathColor="#9ba3a5"
-            gradientStartColor="#f2f4f4"
-            gradientStopColor="#63d6a0"
+            pathColor="#9dabc9"
+            gradientStartColor="#eef3ff"
+            gradientStopColor="#6db8ff"
           />
         </Fragment>
       ))}
