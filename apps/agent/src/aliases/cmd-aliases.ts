@@ -41,7 +41,7 @@ export async function isCmdOn(folder: string): Promise<boolean> {
     '/v',
     'Path',
   ]).catch(() => '');
-  return path.toLowerCase().includes('\\.dcc\\aliases\\bin');
+  return path.toLowerCase().includes('\\.deveye\\aliases\\bin');
 }
 
 export async function isCmdCurrent(
@@ -100,7 +100,10 @@ function listFiles(folder: string): Promise<string[] | null> {
   return readdir(folder).catch(nullIfMissing);
 }
 
-async function changePath(folder: string, isAdded: boolean): Promise<void> {
+export async function changePath(
+  folder: string,
+  isAdded: boolean,
+): Promise<void> {
   await runTool(
     'powershell',
     ['-NoProfile', '-NonInteractive', '-Command', CHANGE_PATH],

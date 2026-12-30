@@ -4,7 +4,7 @@ import { UI_CONFIG_EVENT, uiConfigSchema, type TUiConfigState } from "@deveye/sh
 import { api } from "./api/axios";
 import { createAgentSocket } from "./api/socket";
 
-const STORAGE_KEY = "dcc.ui-config";
+const STORAGE_KEY = "deveye.ui-config";
 
 // The last look, so DevEye doesn't start with its own look and then jump.
 function readSavedConfig() {

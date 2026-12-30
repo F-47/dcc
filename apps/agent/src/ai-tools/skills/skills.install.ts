@@ -8,7 +8,7 @@ import {
 import { exec } from 'node:child_process';
 import { homedir } from 'node:os';
 import { promisify } from 'node:util';
-import { DEVEYE_FOLDER } from '../../agent-terminals/alerts/hook-files.js';
+import { DATA_FOLDER } from '../../common/data-folder.js';
 
 const execAsync = promisify(exec);
 
@@ -84,7 +84,7 @@ async function runSkillsCli(
   try {
     // Runs through a shell so Windows finds the npx.cmd shim; safe only because skillInstallSchema allows no shell characters.
     // Without its own prefix, npx would use the project's .npmrc and its own copy of "skills".
-    const npx = `npx --prefix "${DEVEYE_FOLDER}"`;
+    const npx = `npx --prefix "${DATA_FOLDER}"`;
     const { stdout } = await execAsync([npx, ...args].join(' '), {
       cwd,
       encoding: 'utf8',

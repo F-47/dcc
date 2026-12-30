@@ -1,15 +1,12 @@
 import { access, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { TAlertTool } from './alert-tools.js';
+import { DATA_FOLDER } from '../../common/data-folder.js';
 import { writeText } from '../../common/text-file.js';
-import {
-  DEVEYE_FOLDER,
-  posixHookCommand,
-  writeHookScripts,
-} from './hook-files.js';
+import { posixHookCommand, writeHookScripts } from './hook-files.js';
 
-const ALERTS_OFF = join(DEVEYE_FOLDER, 'claude-alerts-off');
-const SETTINGS = join(DEVEYE_FOLDER, 'claude-alert-hooks.json');
+const ALERTS_OFF = join(DATA_FOLDER, 'claude-alerts-off');
+const SETTINGS = join(DATA_FOLDER, 'claude-alert-hooks.json');
 
 export const claudeCodeAlerts: TAlertTool = {
   isOn: () =>

@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { TStartPrompt } from '../ai-tools/installed/known-ai-tools.js';
-import { DEVEYE_FOLDER } from './alerts/hook-files.js';
+import { DATA_FOLDER } from '../common/data-folder.js';
 
-const TASKS_FOLDER = join(DEVEYE_FOLDER, 'ai-tasks');
+const TASKS_FOLDER = join(DATA_FOLDER, 'ai-tasks');
 const KEEP_TASKS_MS = 24 * 60 * 60 * 1000;
 
 // Issue text and test output aren't trusted. On Windows some tools start through cmd.exe, which

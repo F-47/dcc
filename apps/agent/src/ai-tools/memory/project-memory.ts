@@ -112,7 +112,7 @@ export async function trashMemory(
 ): Promise<void> {
   const path = await existingMemoryFile(projectPath, fileName);
   const folder = projectMemoryFolder(projectPath);
-  const trash = join(folder, '..', '.dcc-trash', 'memory');
+  const trash = join(folder, '..', '.deveye-trash', 'memory');
 
   await mkdir(trash, { recursive: true });
   await rename(path, join(trash, `${Date.now()}-${fileName}`));

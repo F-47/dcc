@@ -13,7 +13,7 @@ export function sshDirectory() {
 
 // DevEye's own keys live apart from the user's, so it never has to change those.
 export function devEyeKeyDirectory() {
-  return join(sshDirectory(), 'dcc');
+  return join(sshDirectory(), 'deveye');
 }
 
 // A prefix for the files of one account.

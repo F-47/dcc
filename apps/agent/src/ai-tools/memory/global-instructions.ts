@@ -13,7 +13,7 @@ import { configHome } from '../config-files/config-home.js';
 import { codexHome } from '../history/codex/skill-uses.js';
 
 const COPY_MARKER =
-  '<!-- Copied by dcc from ~/.claude/CLAUDE.md. Edit that file, then update this copy from dcc. -->';
+  '<!-- Copied by DevEye from ~/.claude/CLAUDE.md. Edit that file, then update this copy from DevEye. -->';
 
 type TCopyTool = Exclude<TAiToolId, 'claude-code'>;
 
@@ -21,7 +21,7 @@ function claudeRulesPath(): string {
   return join(homedir(), '.claude', 'CLAUDE.md');
 }
 
-function candidatePaths(tool: TCopyTool): string[] {
+export function candidatePaths(tool: TCopyTool): string[] {
   const gemini = join(homedir(), '.gemini');
 
   switch (tool) {

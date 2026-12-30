@@ -763,7 +763,7 @@ describe('ProjectGitAccountService (integration)', { timeout: 60_000 }, () => {
           'core.fsmonitor': ['planted'],
         });
 
-        await git(PROJECT_A, 'config', 'dcc.previousconfig', planted);
+        await git(PROJECT_A, 'config', 'deveye.previousconfig', planted);
         await service.reset(PROJECT_A);
 
         await expect(

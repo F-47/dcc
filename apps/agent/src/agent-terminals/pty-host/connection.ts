@@ -2,16 +2,15 @@ import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { createConnection, type Socket } from 'node:net';
-import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { DATA_FOLDER } from '../../common/data-folder.js';
 import { sendMessage } from './protocol.js';
 
 type TPtyHostAddress = { address: string; token: string; version?: string };
 
-const STATE_FOLDER = join(homedir(), '.dcc');
-const STATE_FILE = join(STATE_FOLDER, 'pty-host.json');
+const STATE_FILE = join(DATA_FOLDER, 'pty-host.json');
 const HOST_SCRIPT = fileURLToPath(new URL('./host.js', import.meta.url));
 const LAUNCH_TIMEOUT_MS = 5_000;
 const RETRY_MS = 100;
@@ -69,7 +68,7 @@ function newAddress(): string {
 
   return process.platform === 'win32'
     ? `\\\\.\\pipe\\deveye-pty-host-${id}`
-    : join(STATE_FOLDER, `pty-host-${id}.sock`);
+    : join(DATA_FOLDER, `pty-host-${id}.sock`);
 }
 
 async function readSavedHost(): Promise<TPtyHostAddress | null> {
@@ -87,7 +86,7 @@ async function readSavedHost(): Promise<TPtyHostAddress | null> {
 }
 
 async function saveHost(host: TPtyHostAddress): Promise<void> {
-  await mkdir(STATE_FOLDER, { recursive: true, mode: 0o700 });
+  await mkdir(DATA_FOLDER, { recursive: true, mode: 0o700 });
   await writeFile(STATE_FILE, JSON.stringify(host), { mode: 0o600 });
 }
 

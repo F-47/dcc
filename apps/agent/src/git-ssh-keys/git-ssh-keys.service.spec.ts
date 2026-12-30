@@ -46,10 +46,10 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
   const find = ({ host, username }: Omit<TRow, 'sshKeyPath'>) =>
     rows.find((row) => row.host === host && row.username === username);
 
-  const dcc = (...names: string[]) => join(home, '.ssh', 'dcc', ...names);
+  const own = (...names: string[]) => join(home, '.ssh', 'deveye', ...names);
 
   const keyFiles = async () =>
-    (await readdir(dcc())).filter((name) => name.includes('_ed25519'));
+    (await readdir(own())).filter((name) => name.includes('_ed25519'));
 
   const createUserKey = async (name: string, passphrase = '') => {
     await mkdir(join(home, '.ssh'), { recursive: true, mode: 0o700 });
@@ -141,7 +141,7 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
     const gitlab = await service.generate(ALICE_ON_GITLAB);
 
     expect(alice).toMatchObject({
-      path: dcc('github.com-alice_ed25519'),
+      path: own('github.com-alice_ed25519'),
       state: 'ready',
     });
     expect(alice.publicKey).toMatch(/^ssh-ed25519 \S+ alice@github\.com$/);
@@ -158,7 +158,7 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
       await service.findForAccount(ALICE),
       await service.findFiles(),
     ];
-    const secret = (await readFile(dcc('github.com-alice_ed25519'), 'utf8'))
+    const secret = (await readFile(own('github.com-alice_ed25519'), 'utf8'))
       .split('\n')
       .slice(1, 3);
 
@@ -175,14 +175,14 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
     if (isWindows) {
       const { stdout } = await run(
         join(process.env.SystemRoot ?? '', 'System32', 'icacls.exe'),
-        [dcc('github.com-alice_ed25519')],
+        [own('github.com-alice_ed25519')],
       );
 
       expect(stdout).not.toMatch(/Everyone|Users:|Authenticated Users/);
       expect(stdout.match(/:\(/g)?.length).toBeLessThanOrEqual(3);
     } else {
-      expect((await stat(dcc())).mode & 0o077).toBe(0);
-      expect((await stat(dcc('github.com-alice_ed25519'))).mode & 0o077).toBe(
+      expect((await stat(own())).mode & 0o077).toBe(0);
+      expect((await stat(own('github.com-alice_ed25519'))).mode & 0o077).toBe(
         0,
       );
     }
@@ -191,14 +191,14 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
   it.each(['github.com-alice_ed25519', 'github.com-alice_ed25519.pub'])(
     'never replaces an existing %s',
     async (name) => {
-      await mkdir(dcc(), { recursive: true });
-      await writeFile(dcc(name), 'precious');
+      await mkdir(own(), { recursive: true });
+      await writeFile(own(name), 'precious');
 
       expect(await service.generate(ALICE)).toMatchObject({
-        path: dcc('github.com-alice_ed25519_2'),
+        path: own('github.com-alice_ed25519_2'),
         state: 'ready',
       });
-      expect(await readFile(dcc(name), 'utf8')).toBe('precious');
+      expect(await readFile(own(name), 'utf8')).toBe('precious');
       expect(await keyFiles()).toEqual([
         name,
         'github.com-alice_ed25519_2',
@@ -337,9 +337,9 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
   });
 
   it.each([
-    ['the config of an account', () => dcc('github.com-alice.config')],
-    ['the public half', () => dcc('github.com-alice_ed25519.pub')],
-    ['a file through its parent', () => dcc() + '/../id_work'],
+    ['the config of an account', () => own('github.com-alice.config')],
+    ['the public half', () => own('github.com-alice_ed25519.pub')],
+    ['a file through its parent', () => own() + '/../id_work'],
     ['a file elsewhere', () => join(home, 'secret')],
   ])('does not delete %s', async (_case, path) => {
     await service.generate(ALICE);

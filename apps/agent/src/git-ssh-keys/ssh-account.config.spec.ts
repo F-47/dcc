@@ -79,7 +79,7 @@ describe('SSH config of an account', { timeout: 60_000 }, () => {
     vi.stubEnv('GIT_CONFIG_GLOBAL', gitConfig);
     vi.stubEnv('GIT_SSH_COMMAND', undefined);
     vi.stubEnv('GIT_SSH', undefined);
-    keyPath = join(home, '.ssh', 'dcc', 'alice key');
+    keyPath = join(home, '.ssh', 'deveye', 'alice key');
     userConfig = join(home, '.ssh', 'config');
     await mkdir(join(home, '.ssh'));
     await writeFile(gitConfig, '');

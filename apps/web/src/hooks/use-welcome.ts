@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 
-const SEEN_KEY = "dcc.welcome_seen";
+const SEEN_KEY = "deveye.welcome_seen";
 const SHOW_PARAM = "welcome";
 
 export const SHOW_WELCOME_LINK = `/?${SHOW_PARAM}`;

@@ -63,7 +63,7 @@ function SubagentPage() {
       onSuccess: () => {
         toast.add({
           title: `Deleted ${agent.name}`,
-          description: "Its files moved to .dcc-trash folders.",
+          description: "Its files moved to .deveye-trash folders.",
           type: "success",
         });
         navigate(backUrl);
@@ -139,7 +139,7 @@ function SubagentPage() {
         open={confirming}
         onOpenChange={setConfirming}
         title={`Delete ${agent.name}?`}
-        body="Your AI tools stop seeing it. Each file moves to a .dcc-trash folder next to its agents folder, so you can restore it by hand."
+        body="Your AI tools stop seeing it. Each file moves to a .deveye-trash folder next to its agents folder, so you can restore it by hand."
         confirmLabel="Delete"
         pending={removeMutation.isPending}
         onConfirm={remove}

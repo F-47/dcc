@@ -60,7 +60,7 @@ async function buildSshConfig(
   const options = await readConnectionOptions(account);
 
   return [
-    '# Written by DCC. Changes are replaced.',
+    '# Written by DevEye. Changes are replaced.',
     `Match originalhost "${host}"`,
     ...options.map(({ name, value }) => `  ${name} ${value}`),
     `  IdentityFile ${toSshConfigPath(keyPath)}`,

@@ -42,7 +42,7 @@ async function findInProfiles(target: TShellTarget): Promise<TDefinition[]> {
   const isPowerShell = target.id === 'pwsh' || target.id === 'powershell';
   const parse = isPowerShell ? parsePowerShell : parsePosix;
   // Only ":" keeps an if or a function valid in bash when this was its only line.
-  const prefix = `${isPowerShell || target.id === 'fish' ? '' : ': '}# Moved to DCC: `;
+  const prefix = `${isPowerShell || target.id === 'fish' ? '' : ': '}# Moved to DevEye: `;
 
   const found = await Promise.all(
     files.map(async (file) =>

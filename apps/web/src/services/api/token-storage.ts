@@ -1,4 +1,4 @@
-const TOKEN_STORAGE_KEY = "dcc.agent_token";
+const TOKEN_STORAGE_KEY = "deveye.agent_token";
 
 export function getToken(): string | null {
   try {

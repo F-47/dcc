@@ -1,10 +1,11 @@
 import type { TAliasShell, TAliasShellId } from '@deveye/shared';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { DATA_FOLDER } from '../common/data-folder.js';
 import { pathExists } from '../common/file-checks.js';
 import { findExecutable, runTool } from '../common/run-tool.js';
 
-export const ALIASES_FOLDER = join(homedir(), '.dcc', 'aliases');
+export const ALIASES_FOLDER = join(DATA_FOLDER, 'aliases');
 
 export type TShellTarget = Omit<TAliasShell, 'isOn' | 'isCurrent'>;
 
@@ -116,7 +117,7 @@ async function findFish(): Promise<TShellTarget | null> {
     id: 'fish',
     name: 'fish',
     profile: null,
-    script: join(config, 'fish', 'conf.d', 'dcc-aliases.fish'),
+    script: join(config, 'fish', 'conf.d', 'deveye-aliases.fish'),
     isBlocked: false,
   };
 }

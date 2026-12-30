@@ -16,11 +16,11 @@ import {
 } from '@nestjs/common';
 import { watch, type FSWatcher } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { BehaviorSubject } from 'rxjs';
 import { z } from 'zod';
 import { AgentTerminalsService } from '../agent-terminals/agent-terminals.service.js';
+import { DATA_FOLDER } from '../common/data-folder.js';
 import { errorCodeOf } from '../common/file-checks.js';
 import { readText, writeText } from '../common/text-file.js';
 import { describeUiTask, UI_GUIDE } from './ui-config.guide.js';
@@ -34,7 +34,7 @@ import {
   writeLook,
 } from './ui-looks.js';
 
-const FOLDER = join(homedir(), '.dcc', 'ui');
+const FOLDER = join(DATA_FOLDER, 'ui');
 const CONFIG_NAME = 'ui.json';
 const CONFIG_FILE = join(FOLDER, CONFIG_NAME);
 const ERROR_FILE = join(FOLDER, 'ui.error');

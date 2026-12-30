@@ -4,7 +4,7 @@ import { basename, dirname, join } from 'node:path';
 import type { TSubagentFolder } from './subagent-folders.js';
 
 // Outside the agents folder: Claude Code also loads agents from its subfolders, so a trash folder inside would keep them active.
-const TRASH_FOLDER = '.dcc-trash';
+const TRASH_FOLDER = '.deveye-trash';
 
 export async function trashSubagentFile(
   file: TSubagentFile,

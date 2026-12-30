@@ -54,7 +54,7 @@ Each folder in `src/` is one feature.
 | `env-files`                   | Lists the project's `.env` files and changes their values           |
 | `project-summary`             | Asks an AI tool to describe a project                               |
 | `ssh-servers`                 | Saved SSH servers and the questions ssh asks while connecting       |
-| `ui-config`                   | Colors, layout and command buttons from `~/.dcc/ui/ui.json`         |
+| `ui-config`                   | Colors, layout and command buttons from `~/.deveye/ui/ui.json`      |
 | `desktop`                     | Messages to and from the desktop app                                |
 | `stats`                       | Commit activity, unsaved work, todos and languages across projects  |
 | `health`                      | Uptime check; it doesn't test the database                          |
