@@ -71,7 +71,7 @@ impl Agent {
             .stdout(Stdio::piped())
             .stderr(log.try_clone()?);
 
-        // Settings meant for the user's own projects must not reach DCC.
+        // Settings meant for the user's own projects must not reach DevEye.
         if !cfg!(debug_assertions) {
             for name in ["DATABASE_URL", "PORT", "CORS_ORIGINS"] {
                 command.env_remove(name);
@@ -199,7 +199,7 @@ fn follow_output(app: &AppHandle, stdout: ChildStdout, mut log: File) {
     if !has_reported_error && !IS_STOPPING.load(Ordering::Relaxed) {
         window::show_error(
             app,
-            "DCC stopped unexpectedly. Close this window and start it again.",
+            "DevEye stopped unexpectedly. Close this window and start it again.",
         );
     }
 }

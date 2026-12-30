@@ -44,7 +44,7 @@ export class GitAccountsService {
     private readonly gitLoginsService: GitLoginsService,
   ) {}
 
-  // Detected logins plus accounts DCC already knows, so a signed-out account stays visible.
+  // Detected logins plus accounts DevEye already knows, so a signed-out account stays visible.
   async findAll(): Promise<TGitAccount[]> {
     const [logins, stored] = await Promise.all([
       this.gitLoginsService.findAll(),
@@ -104,7 +104,7 @@ export class GitAccountsService {
     return account;
   }
 
-  // For a login DCC cannot detect. It only describes the account, so it signs nobody in.
+  // For a login DevEye cannot detect. It only describes the account, so it signs nobody in.
   async add({
     name,
     email,

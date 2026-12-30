@@ -31,7 +31,7 @@ function MigrateAliasDialog({ alias: { name, isScript }, shells, onClose }: Prop
     migrateMutation.mutate(name, {
       onSuccess: () => {
         toast.add({
-          title: `DCC now manages ${name}`,
+          title: `DevEye now manages ${name}`,
           description: "Terminals that are already open don't change.",
           type: "success",
         });
@@ -49,9 +49,9 @@ function MigrateAliasDialog({ alias: { name, isScript }, shells, onClose }: Prop
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Migrate {name} to DCC?</DialogTitle>
+          <DialogTitle>Migrate {name} to DevEye?</DialogTitle>
           <DialogDescription>
-            DCC backs up your original, then takes it out of these places. You can restore it at any time.
+            DevEye backs up your original, then takes it out of these places. You can restore it at any time.
           </DialogDescription>
         </DialogHeader>
         {originalsQuery.isPending && (
@@ -72,7 +72,7 @@ function MigrateAliasDialog({ alias: { name, isScript }, shells, onClose }: Prop
         </ul>
         {isScript && (
           <p className="text-muted-foreground text-sm">
-            DCC keeps the script in its own folder and runs it from there. Anything that uses the old path stops
+            DevEye keeps the script in its own folder and runs it from there. Anything that uses the old path stops
             working.
           </p>
         )}

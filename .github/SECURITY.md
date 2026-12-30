@@ -8,8 +8,8 @@ Only the [latest release](https://github.com/F-47/dcc/releases/latest) gets secu
 
 Please don't open a public issue. [Report it privately on GitHub](https://github.com/F-47/dcc/security/advisories/new) with:
 
-- the DCC version and operating system
+- the DevEye version and operating system
 - the steps to reproduce it
 - what an attacker could do with it
 
-How DCC protects the machine it runs on is described under [Security](../README.md#security) in the README.
+How DevEye protects the machine it runs on is described under [Security](../README.md#security) in the README.

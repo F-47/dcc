@@ -1,10 +1,10 @@
-# Contributing to DCC
+# Contributing to DevEye
 
 Bug reports, ideas and pull requests are welcome.
 
 ## Before you start
 
-- **Bug or idea:** [open an issue](https://github.com/F-47/dcc/issues). For a bug, add your DCC version, your operating system and the steps to reproduce it. Check [KNOWN-ISSUES.md](KNOWN-ISSUES.md) first.
+- **Bug or idea:** [open an issue](https://github.com/F-47/dcc/issues). For a bug, add your DevEye version, your operating system and the steps to reproduce it. Check [KNOWN-ISSUES.md](KNOWN-ISSUES.md) first.
 - **Security problem:** don't open an issue. Follow the [security policy](.github/SECURITY.md).
 - **Larger change:** open an issue before writing code, so we can agree on it first. Some things are [out of scope](README.md#out-of-scope).
 

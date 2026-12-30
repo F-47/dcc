@@ -49,13 +49,13 @@ export async function migrateAlias(alias: TAlias, save: TSave): Promise<void> {
   const { name } = alias;
   if (await pathExists(backupFolder(name))) {
     throw new ConflictException(
-      `DCC already has a backup of ${name}. Remove the new one outside DCC yourself.`,
+      `DevEye already has a backup of ${name}. Remove the new one outside DevEye yourself.`,
     );
   }
 
   const definitions = await definitionsOf(name);
   if (definitions.length === 0) {
-    throw new NotFoundException(`DCC didn't find ${name} outside DCC.`);
+    throw new NotFoundException(`DevEye didn't find ${name} outside DevEye.`);
   }
   definitions.forEach(requireOwnLine);
 
@@ -65,7 +65,7 @@ export async function migrateAlias(alias: TAlias, save: TSave): Promise<void> {
     files.some(({ source }) => isSamePath(source, alias.command));
   if (isOwnScript && OWN_LOCATION.test((await readText(alias.command)) ?? '')) {
     throw new ConflictException(
-      `${alias.command} uses its own location, so it could break if DCC moves it.`,
+      `${alias.command} uses its own location, so it could break if DevEye moves it.`,
     );
   }
   const script = isOwnScript
@@ -99,7 +99,7 @@ export async function migrateAlias(alias: TAlias, save: TSave): Promise<void> {
   } catch (error) {
     await restoreAlias(alias, save);
     throw new ConflictException(
-      `DCC couldn't change your files, so it put everything back. ${String(error)}`,
+      `DevEye couldn't change your files, so it put everything back. ${String(error)}`,
     );
   }
 }
@@ -108,7 +108,7 @@ export async function restoreAlias(alias: TAlias, save: TSave): Promise<void> {
   const folder = backupFolder(alias.name);
   const text = await readText(join(folder, 'backup.json'));
   if (text === null) {
-    throw new NotFoundException(`DCC has no backup of ${alias.name}.`);
+    throw new NotFoundException(`DevEye has no backup of ${alias.name}.`);
   }
   const { files, lines, script } = backupSchema.parse(JSON.parse(text));
 

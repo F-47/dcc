@@ -21,7 +21,7 @@ function AliasShellList({ shells }: Props) {
           toast.add({
             title: isOn ? `${name} now has your commands` : `${name} no longer has your commands`,
             description: shells.some(({ id }) => id === "cmd")
-              ? "Open a new terminal window. Apps that are already open, like VS Code and DCC, need a restart first."
+              ? "Open a new terminal window. Apps that are already open, like VS Code and DevEye, need a restart first."
               : "Terminals that are already open don't change.",
             type: "success",
           }),
@@ -41,7 +41,7 @@ function AliasShellList({ shells }: Props) {
           Shell integration
         </h2>
         <p className="text-muted-foreground text-xs">
-          Choose where your DCC commands work. Commands you set up outside DCC keep working either way.
+          Choose where your DevEye commands work. Commands you set up outside DevEye keep working either way.
         </p>
       </div>
       <ul className="border-border divide-border divide-y rounded-xl border">
@@ -84,7 +84,7 @@ function AliasShellList({ shells }: Props) {
                 )}
               </div>
               <Switch
-                aria-label={`DCC commands in ${name}`}
+                aria-label={`DevEye commands in ${name}`}
                 checked={isChanging ? setShellsMutation.variables.isOn : isOn}
                 disabled={setShellsMutation.isPending}
                 onCheckedChange={(checked) => setGroup(group, checked)}

@@ -16,7 +16,7 @@ let globalCommand: {
   readAt: number;
 } | null = null;
 
-// Nothing but a program called ssh, which is what understands the options DCC adds.
+// Nothing but a program called ssh, which is what understands the options DevEye adds.
 const PLAIN_SSH =
   /^(?:"(?:[^"]*[\\/])?ssh(?:\.exe)?"|'(?:[^']*[\\/])?ssh(?:\.exe)?'|(?:[^\s"']*[\\/])?ssh(?:\.exe)?)$/i;
 
@@ -32,7 +32,7 @@ export async function findSshCommand(): Promise<string> {
 
   if (!PLAIN_SSH.test(configured)) {
     throw new ConflictException(
-      'Git on this computer uses its own SSH command, so DCC cannot choose the SSH key.',
+      'Git on this computer uses its own SSH command, so DevEye cannot choose the SSH key.',
     );
   }
 

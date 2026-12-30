@@ -80,7 +80,7 @@ export class GitSshKeysService {
 
     if (!file.isGenerated) {
       throw new ForbiddenException(
-        'Only keys that DCC generated can be deleted.',
+        'Only keys that DevEye generated can be deleted.',
       );
     }
 
@@ -141,7 +141,7 @@ export class GitSshKeysService {
     const account = await this.gitAccountsService.findOne(key);
     const files = await findKeyFiles();
 
-    // Only listed files, so a request cannot point DCC at any other file.
+    // Only listed files, so a request cannot point DevEye at any other file.
     if (!files.some((file) => file.path === path)) {
       throw new NotFoundException('This SSH key was not found.');
     }

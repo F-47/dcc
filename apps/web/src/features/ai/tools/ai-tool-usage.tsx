@@ -19,7 +19,7 @@ function AiToolUsage({ usage, days, since }: Props) {
   const historyIsShorter = usage.historySince !== null && usage.historySince > since;
 
   if (!usage.readable) {
-    return <p className="text-muted-foreground text-sm">{name} doesn't save usage in a format dcc can read yet.</p>;
+    return <p className="text-muted-foreground text-sm">{name} doesn't save usage in a format DevEye can read yet.</p>;
   }
 
   if (usage.sessions === 0) {

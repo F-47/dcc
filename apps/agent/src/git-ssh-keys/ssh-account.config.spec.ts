@@ -72,7 +72,7 @@ describe('SSH config of an account', { timeout: 60_000 }, () => {
   };
 
   beforeEach(async () => {
-    home = await mkdtemp(join(tmpdir(), 'dcc ssh '));
+    home = await mkdtemp(join(tmpdir(), 'DevEye ssh '));
     const gitConfig = join(home, 'gitconfig');
     vi.stubEnv('HOME', home);
     vi.stubEnv('USERPROFILE', home);

@@ -1,8 +1,8 @@
-# Developer Command Center (dcc)
+# DevEye
 
 A local-first dashboard for managing development projects. It brings Git, dev servers, terminals, Docker status, AI coding tools and todos into one interface.
 
-dcc runs entirely on the developer's own machine: a React web app talks to a local NestJS **agent**, which reads project folders, runs Git and starts processes. Projects stay where they are; dcc only stores their path and its own data.
+DevEye runs entirely on the developer's own machine: a React web app talks to a local NestJS **agent**, which reads project folders, runs Git and starts processes. Projects stay where they are; DevEye only stores their path and its own data.
 
 **Status:** in active development. Open problems are listed in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
@@ -10,14 +10,14 @@ dcc runs entirely on the developer's own machine: a React web app talks to a loc
 
 - **Projects:** register local folders and detect their framework, language, package manager and monorepo packages. Removing a project never deletes its files.
 - **Git:** branch, changed files, branches and commit history.
-- **Git accounts:** choose which account a project commits and signs in with, including SSH keys. dcc stores no Git tokens; Git gets them from GitHub CLI, GitLab CLI or the credential manager.
-- **Commands:** add a short name for a command or script once and use it in PowerShell, cmd, bash, zsh and fish. dcc detects the ones you already have, so you can add them in one click.
+- **Git accounts:** choose which account a project commits and signs in with, including SSH keys. DevEye stores no Git tokens; Git gets them from GitHub CLI, GitLab CLI or the credential manager.
+- **Commands:** add a short name for a command or script once and use it in PowerShell, cmd, bash, zsh and fish. DevEye detects the ones you already have, so you can add them in one click.
 - **Dev servers:** start, stop and restart package scripts or commands, with live logs and port checks.
 - **Workflows:** start several servers and commands together, in order or in parallel.
-- **Terminals:** run AI tools and shells inside dcc, with alerts when a tool finishes or needs input.
+- **Terminals:** run AI tools and shells inside DevEye, with alerts when a tool finishes or needs input.
 - **AI tools:** skills, subagents, workflows, memory, MCP servers, permissions and token usage. Claude Code, Codex, OpenCode and Antigravity are supported, but not every feature covers every tool.
 - **Your own look:** change colors, the sidebars and the status bar, or add your own command buttons and keyboard shortcuts, in `~/.dcc/ui/ui.json`, by hand or by asking an AI tool to read the `AGENTS.md` next to it. You can save several looks and switch between them in Settings. Changes show right away.
-- **Docker:** view a project's Compose services, their status and port conflicts. dcc doesn't start or stop containers.
+- **Docker:** view a project's Compose services, their status and port conflicts. DevEye doesn't start or stop containers.
 - **Code viewer, bookmarks, todos and stats.**
 
 Planned work is in [UPCOMING-FEATURES.md](UPCOMING-FEATURES.md).
@@ -36,7 +36,7 @@ You need Git, Node.js 26 (the version CI uses) and pnpm. The exact pnpm version 
    pnpm install
    ```
 
-2. Create `apps/agent/.env`, so development doesn't use your real DCC database:
+2. Create `apps/agent/.env`, so development doesn't use your real DevEye database:
 
    ```dotenv
    DATABASE_URL="file:./dev.db"
@@ -104,17 +104,17 @@ The Linux files need x64 and at least Ubuntu 22.04 or a distribution of similar 
 
 These builds have version `0.0.0`. To publish a real version, push a tag from `main`: `git tag v0.1.0`, then `git push origin v0.1.0`. GitHub Actions builds the Windows and Linux installers and adds them to a new GitHub release.
 
-Installed apps look for the newest release when they start, and from **Check for updates** in the tray menu. They only install updates signed with DCC's own key, which is the `TAURI_SIGNING_PRIVATE_KEY` secret on GitHub. Without that key, installed apps can't be updated anymore, so keep a backup of it.
+Installed apps look for the newest release when they start, and from **Check for updates** in the tray menu. They only install updates signed with DevEye's own key, which is the `TAURI_SIGNING_PRIVATE_KEY` secret on GitHub. Without that key, installed apps can't be updated anymore, so keep a backup of it.
 
 The installers aren't signed, so Windows may warn about an unknown publisher. Choose **More info**, then **Run anyway**.
 
-Closing the window keeps dcc running in the tray. **Quit DCC** in the tray menu stops the agent, its dev servers and all terminals, and asks first if terminals are still running. On a Linux desktop without a tray, such as plain GNOME, closing the window quits instead.
+Closing the window keeps DevEye running in the tray. **Quit DevEye** in the tray menu stops the agent, its dev servers and all terminals, and asks first if terminals are still running. On a Linux desktop without a tray, such as plain GNOME, closing the window quits instead.
 
 In development, the app uses `PORT` and `DATABASE_URL` from the terminal, so it can run next to `pnpm dev:agent`. The agent's log is `agent.log` in the app's log folder, which is `%LOCALAPPDATA%\dev.dcc.desktop\logs` on Windows and `~/.local/share/dev.dcc.desktop/logs` on Linux.
 
 ### Platform support
 
-dcc is developed mainly on Windows. The desktop app also runs on Linux; there is no macOS version. Opening a workflow step in a separate terminal window works only there.
+DevEye is developed mainly on Windows. The desktop app also runs on Linux; there is no macOS version. Opening a workflow step in a separate terminal window works only there.
 
 ## Architecture
 
@@ -137,7 +137,7 @@ The agent can run commands with the user's own permissions, so access to it is r
 - Session tokens last 30 days in development and until the agent stops in the built app. The database stores only their hash.
 - The sign-in link's secret is passed through a private file in `~/.dcc`, or a pipe in the desktop app, never on a command line or in a request's address. The desktop app creates no pairing code, because its log is a file.
 - Command buttons from `ui.json` run only after the user approves the exact name, command and folder. Approvals are kept in the database, not in that file.
-- The desktop window loads only dcc's own pages. They can move, resize and close the window through Tauri, and nothing else. Other links open in the browser.
+- The desktop window loads only DevEye's own pages. They can move, resize and close the window through Tauri, and nothing else. Other links open in the browser.
 
 ## Documentation
 

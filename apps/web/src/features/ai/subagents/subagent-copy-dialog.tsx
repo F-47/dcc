@@ -31,7 +31,8 @@ function SubagentCopyDialog({ agent, projectId, isOpen, onClose }: Props) {
         <DialogHeader>
           <DialogTitle>Add {agent.name} to another tool</DialogTitle>
           <DialogDescription>
-            dcc copies its description and instructions into the other tool's format. Only the model and effort are new.
+            DevEye copies its description and instructions into the other tool's format. Only the model and effort are
+            new.
           </DialogDescription>
         </DialogHeader>
 

@@ -119,7 +119,7 @@ export async function copyClaudeRules(tool: TAiToolId): Promise<void> {
   const { path, content } = await findRulesFile(tool);
   if (statusOf(tool, content, claudeRules) === 'own') {
     throw new ConflictException(
-      `${path} has rules of its own, so dcc won't replace it`,
+      `${path} has rules of its own, so DevEye won't replace it`,
     );
   }
 

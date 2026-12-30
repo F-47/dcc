@@ -57,7 +57,7 @@ function GitAccountsPage() {
         <EmptyState
           icon={CircleUser}
           title="No Git accounts found"
-          description="Sign in with GitHub CLI, GitLab CLI, or your credential manager, then come back, or add an account yourself. DCC never asks for a password or token."
+          description="Sign in with GitHub CLI, GitLab CLI, or your credential manager, then come back, or add an account yourself. DevEye never asks for a password or token."
         />
       ) : (
         <ul className="border-border divide-border divide-y rounded-xl border">

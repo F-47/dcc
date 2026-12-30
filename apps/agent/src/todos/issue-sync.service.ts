@@ -234,7 +234,7 @@ export class IssueSyncService {
         isPending: false,
         warning:
           refused.length > 0
-            ? `The ${refused.join(' and ')} wasn't changed, because the issue has more text than DCC can hold. Edit it on the issue's page instead.`
+            ? `The ${refused.join(' and ')} wasn't changed, because the issue has more text than DevEye can hold. Edit it on the issue's page instead.`
             : null,
       };
     } catch (error) {
@@ -244,7 +244,7 @@ export class IssueSyncService {
         changes,
         isPending: true,
         warning:
-          "Saved in DCC, but its issue couldn't be updated. DCC will try again at the next sync.",
+          "Saved in DevEye, but its issue couldn't be updated. DevEye will try again at the next sync.",
       };
     }
   }

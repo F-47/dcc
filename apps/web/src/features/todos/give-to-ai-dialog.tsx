@@ -31,8 +31,8 @@ function GiveToAiDialog({ projectId, openTodos, selectedIds, onClose }: Props) {
         <DialogHeader>
           <DialogTitle>Give todos to AI</DialogTitle>
           <DialogDescription>
-            Opens {choice ? AI_TOOL_NAMES[choice.tool] : "your AI tool"} in DCC's terminal, in this project, and starts
-            it on the todos you pick. You can change the tool in <Link to="/settings">Settings</Link>.
+            Opens {choice ? AI_TOOL_NAMES[choice.tool] : "your AI tool"} in DevEye's terminal, in this project, and
+            starts it on the todos you pick. You can change the tool in <Link to="/settings">Settings</Link>.
           </DialogDescription>
         </DialogHeader>
 

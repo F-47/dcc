@@ -7,7 +7,7 @@ export const CUSTOMIZE_IDEAS = [
   {
     label: "Retro terminal",
     request:
-      "Make DCC look like an old green terminal: near-black background, green text and borders, square corners. Give the light theme a matching paper-and-ink look. Keep all text easy to read.",
+      "Make DevEye look like an old green terminal: near-black background, green text and borders, square corners. Give the light theme a matching paper-and-ink look. Keep all text easy to read.",
   },
   {
     label: "Git toolbar",

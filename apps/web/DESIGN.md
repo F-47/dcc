@@ -1,5 +1,5 @@
 ---
-name: dcc (Developer Command Center)
+name: DevEye
 description: Dark-first navy operator console with one sky blue signal voice
 colors:
   signal-blue: "oklch(0.763 0.127 249)"
@@ -71,13 +71,13 @@ components:
     height: "32px"
 ---
 
-# Design System: dcc (Developer Command Center)
+# Design System: DevEye
 
 ## Overview
 
 **Creative North Star: "The Midnight Console"**
 
-dcc is the developer's instrument panel for their own machine: a dark-first operator surface meant to stay open all day. The ground is deep navy; surfaces lift one step at a time (ground → raised card → popover). A single saturated voice — sky blue — is a **signal**, never a wash: it marks primary actions, the active navigation item, and keyboard focus, and nothing else. Everything is separated by 1px hairlines rather than shadows; hierarchy comes from lightness steps and type weight, not decoration.
+DevEye is the developer's instrument panel for their own machine: a dark-first operator surface meant to stay open all day. The ground is deep navy; surfaces lift one step at a time (ground → raised card → popover). A single saturated voice — sky blue — is a **signal**, never a wash: it marks primary actions, the active navigation item, and keyboard focus, and nothing else. Everything is separated by 1px hairlines rather than shadows; hierarchy comes from lightness steps and type weight, not decoration.
 
 Light mode exists as a secondary variant (blue-tinted paper ground, deeper blue for the same roles) and follows the identical role map.
 
@@ -200,7 +200,7 @@ Rounded-lg (10px) is the control radius (buttons, inputs, nav items); rounded-xl
 ### EmptyState / QueryErrorState (signature patterns)
 
 - **EmptyState:** dashed hairline rounded-xl void, muted icon, 1.25rem/700 title, 52ch description, single blue action
-- **QueryErrorState:** full-screen radial destructive-tinted ground, ghosted 4.5rem mono `ERROR` wordmark at 30% opacity behind a card-tile alert icon, API-derived message, Retry (outline) + contextual Back actions, `dcc · DEVELOPER COMMAND CENTER` footer
+- **QueryErrorState:** full-screen radial destructive-tinted ground, ghosted 4.5rem mono `ERROR` wordmark at 30% opacity behind a card-tile alert icon, API-derived message, Retry (outline) + contextual Back actions, `DevEye · DEVELOPER COMMAND CENTER` footer
 
 ## Do's and Don'ts
 

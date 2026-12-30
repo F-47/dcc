@@ -24,7 +24,7 @@ pub fn open(app: &AppHandle) -> tauri::Result<()> {
     let link_app = app.clone();
 
     let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::default())
-        .title("DCC")
+        .title("DevEye")
         .inner_size(1280.0, 800.0)
         .min_inner_size(640.0, 400.0)
         .decorations(false)

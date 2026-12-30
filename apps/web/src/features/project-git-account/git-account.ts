@@ -174,7 +174,7 @@ function describeRemote(remote: TRepositoryRemote, account: TGitAccount | undefi
   }
 
   if (auth === "url") return `The URL of ${name} contains its own login, which Git uses instead of an account.`;
-  if (auth === "insecure") return `${name} uses plain http, so DCC doesn't send a login over it. Use https instead.`;
+  if (auth === "insecure") return `${name} uses plain http, so DevEye doesn't send a login over it. Use https instead.`;
   if (account && auth === "default") return `${name} is on ${host}, so ${account.username} isn't used for it.`;
 
   return null;

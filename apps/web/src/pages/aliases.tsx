@@ -81,19 +81,19 @@ function AliasesPage() {
                       ? isConflict
                         ? `A different ${own.name} in ${own.source} may run instead of this one.`
                         : `${own.source} has it too, so it can work even in a shell you turn off here.`
-                      : isMigrated && "Only DCC runs this one. Your original is backed up."}
+                      : isMigrated && "Only DevEye runs this one. Your original is backed up."}
                   </AliasSummary>
                   <div className="flex shrink-0 items-center gap-1">
                     {own && (
                       <Badge variant={isConflict ? "destructive" : "secondary"} className="mr-2">
-                        {isConflict ? "Conflict" : "Also outside DCC"}
+                        {isConflict ? "Conflict" : "Also outside DevEye"}
                       </Badge>
                     )}
                     {own && !isMigrated && (
                       <Button
                         variant="outline"
                         size="sm"
-                        aria-label={`Migrate ${alias.name} to DCC`}
+                        aria-label={`Migrate ${alias.name} to DevEye`}
                         onClick={() => setAliasToMigrate(alias)}
                       >
                         Migrate
@@ -171,11 +171,11 @@ function AliasesPage() {
         title="Remove command?"
         body={
           aliasToRemove && migrated.includes(aliasToRemove.name) ? (
-            "DCC puts your original back first, so it works like it did before DCC."
+            "DevEye puts your original back first, so it works like it did before DevEye."
           ) : (
             <>
-              DCC won't add <span className="text-foreground font-medium">{aliasToRemove?.name}</span> to new terminals
-              anymore.
+              DevEye won't add <span className="text-foreground font-medium">{aliasToRemove?.name}</span> to new
+              terminals anymore.
             </>
           )
         }

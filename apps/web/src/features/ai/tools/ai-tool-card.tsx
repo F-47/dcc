@@ -88,7 +88,7 @@ function AiToolCard({ tool, plan, installing, onInstall, children }: Props) {
               title={
                 tool.uninstallCommand
                   ? `Uninstall ${tool.name}`
-                  : `dcc can't tell how ${tool.name} was installed. Check its docs to uninstall it.`
+                  : `DevEye can't tell how ${tool.name} was installed. Check its docs to uninstall it.`
               }
             >
               <Button
@@ -111,7 +111,7 @@ function AiToolCard({ tool, plan, installing, onInstall, children }: Props) {
         title={`Uninstall ${tool.name}?`}
         body={
           <>
-            dcc opens a terminal window and runs <code className="font-mono text-xs">{tool.uninstallCommand}</code>.
+            DevEye opens a terminal window and runs <code className="font-mono text-xs">{tool.uninstallCommand}</code>.
             Your settings and history stay.{" "}
             {openTerminals > 0
               ? `Close your ${pluralize(openTerminals, `open ${tool.name} terminal`)} first.`

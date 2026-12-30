@@ -1,6 +1,6 @@
-# DCC web
+# DevEye web
 
-The React app of [Developer Command Center](../../README.md), which has the setup steps and commands.
+The React app of [DevEye](../../README.md), which has the setup steps and commands.
 
 - `src/pages/`: one file per page; routes are in `src/router.tsx`
 - `src/features/`: components and helpers, one folder per feature

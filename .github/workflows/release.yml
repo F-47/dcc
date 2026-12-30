@@ -76,6 +76,6 @@ jobs:
           path: installers
           merge-multiple: true
       - run: node apps/desktop/update-manifest.ts "$VERSION" installers
-      - run: gh release create "$VERSION" installers/* --repo "$GITHUB_REPOSITORY" --title "DCC ${VERSION#v}" --generate-notes
+      - run: gh release create "$VERSION" installers/* --repo "$GITHUB_REPOSITORY" --title "DevEye ${VERSION#v}" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

@@ -103,11 +103,11 @@ function ChangedFileRow({ projectId, file, code, fileActions }: Props) {
       <span className="flex shrink-0 items-center">
         {canView && fileActions}
         {canView && (
-          <RowAction label="View in dcc">
+          <RowAction label="View in DevEye">
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={`View ${file.path} in dcc`}
+              aria-label={`View ${file.path} in DevEye`}
               nativeButton={false}
               render={<Link to={toCodeUrl(projectId, file.path)} />}
             >

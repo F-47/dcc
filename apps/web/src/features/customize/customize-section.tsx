@@ -44,7 +44,7 @@ function CustomizeSection() {
               want.
             </p>
             <CopyTextButton
-              text={`Read ${folder.replaceAll("\\", "/")}/AGENTS.md, then change DCC like this: `}
+              text={`Read ${folder.replaceAll("\\", "/")}/AGENTS.md, then change DevEye like this: `}
               copiedTitle="Prompt copied"
             />
           </div>

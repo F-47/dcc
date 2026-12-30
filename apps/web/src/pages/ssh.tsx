@@ -58,7 +58,7 @@ function SshPage() {
           icon={Cable}
           category="Workspace"
           title="SSH servers"
-          description="Save your servers once, then connect to them in DCC's terminal."
+          description="Save your servers once, then connect to them in DevEye's terminal."
         />
         <Button onClick={() => setFormFor("new")}>
           <Plus className="size-4" />
@@ -155,7 +155,7 @@ function SshPage() {
         title="Remove server?"
         body={
           <>
-            This removes <span className="text-foreground font-medium">{serverToRemove?.name}</span> from DCC. The
+            This removes <span className="text-foreground font-medium">{serverToRemove?.name}</span> from DevEye. The
             server and your key file aren't touched.
           </>
         }

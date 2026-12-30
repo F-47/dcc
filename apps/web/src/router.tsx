@@ -18,7 +18,7 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     hydrateFallbackElement: <></>,
     handle: {
-      title: "DCC",
+      title: "DevEye",
     },
     children: [
       {

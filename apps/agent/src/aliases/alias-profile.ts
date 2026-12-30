@@ -25,12 +25,12 @@ export async function addProfileLine({
   const path = `"$HOME/.dcc/aliases/${basename(script)}"`;
   const line =
     id === 'pwsh' || id === 'powershell'
-      ? `if (Test-Path ${path}) { . ${path} } # Aliases from DCC`
-      : `if [ -f ${path} ]; then . ${path}; fi # Aliases from DCC`;
+      ? `if (Test-Path ${path}) { . ${path} } # Aliases from DevEye`
+      : `if [ -f ${path} ]; then . ${path}; fi # Aliases from DevEye`;
 
   if (/^(\xff\xfe|\xfe\xff)/.test(text)) {
     throw new ConflictException(
-      `${profile} is saved as UTF-16, which DCC can't add to. Save it as UTF-8, or add this line yourself: ${line}`,
+      `${profile} is saved as UTF-16, which DevEye can't add to. Save it as UTF-8, or add this line yourself: ${line}`,
     );
   }
 

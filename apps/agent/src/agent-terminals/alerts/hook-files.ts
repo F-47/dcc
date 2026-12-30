@@ -125,7 +125,9 @@ export function parseJson<T>(
 
   const result = schema.safeParse(value);
   if (!result.success) {
-    throw new AlertHookConfigError(`${file} isn't in the shape dcc expects.`);
+    throw new AlertHookConfigError(
+      `${file} isn't in the shape DevEye expects.`,
+    );
   }
   return result.data;
 }

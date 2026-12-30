@@ -189,7 +189,7 @@ describe("describeRepository", () => {
 
     expect(describeRepository(repository, bob)).toEqual([
       "The URL of origin contains its own login, which Git uses instead of an account.",
-      "mirror uses plain http, so DCC doesn't send a login over it. Use https instead.",
+      "mirror uses plain http, so DevEye doesn't send a login over it. Use https instead.",
       "gitlab is on gitlab.com, so bob isn't used for it.",
     ]);
   });

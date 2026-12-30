@@ -32,14 +32,14 @@ function SavedLooks() {
         <h3 className="font-semibold">Saved looks</h3>
         <p className="text-muted-foreground text-sm">
           Switch between looks with one click. Your command buttons and shortcuts stay the same.
-          {isUnsaved && ` The look you have now isn't saved. If you switch, DCC keeps it as “${PREVIOUS_LOOK}”.`}
+          {isUnsaved && ` The look you have now isn't saved. If you switch, DevEye keeps it as “${PREVIOUS_LOOK}”.`}
         </p>
       </div>
 
       <ul className="flex flex-wrap gap-2">
         <li>
           <LookButton
-            name="DCC default"
+            name="DevEye default"
             color={null}
             isActive={isDefault}
             disabled={applyMutation.isPending}
@@ -74,7 +74,7 @@ function SavedLooks() {
         open={removing !== null}
         onOpenChange={(open) => !open && setRemoving(null)}
         title={`Delete ${removing}?`}
-        body="DCC keeps looking the way it does now. Only the saved look is deleted."
+        body="DevEye keeps looking the way it does now. Only the saved look is deleted."
         confirmLabel="Delete"
         pending={removeMutation.isPending}
         onConfirm={() =>

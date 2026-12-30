@@ -45,7 +45,7 @@ function SshServerForm({ server, onClose }: Props) {
     if (command.ignored.length > 0) {
       toast.add({
         title: "Part of the command was left out",
-        description: `DCC doesn't save: ${command.ignored.join(", ")}`,
+        description: `DevEye doesn't save: ${command.ignored.join(", ")}`,
         type: "warning",
       });
     }
@@ -175,8 +175,8 @@ function SshServerForm({ server, onClose }: Props) {
                 ))}
               </datalist>
               <FieldDescription id="ssh-key-description" className="text-xs">
-                DCC saves only the path, never the key. Without one, SSH tries your usual keys, then DCC asks for a
-                password.
+                DevEye saves only the path, never the key. Without one, SSH tries your usual keys, then DevEye asks for
+                a password.
               </FieldDescription>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>

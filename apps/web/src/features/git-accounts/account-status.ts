@@ -8,7 +8,7 @@ export function isAddedManually({ sources }: TGitAccount) {
   return sources.includes(MANUAL_GIT_SOURCE);
 }
 
-// The tools DCC can sign the account out of.
+// The tools DevEye can sign the account out of.
 export function findLoginSources({ sources }: TGitAccount) {
   return sources.filter((source): source is TGitLoginSource => source !== MANUAL_GIT_SOURCE);
 }

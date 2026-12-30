@@ -20,7 +20,7 @@ function RemoveAccountDialog({ account: { host, username }, isOpen, onClose }: P
         onSuccess: () => {
           toast.add({
             title: "Account removed",
-            description: `${username} on ${host} was removed from DCC.`,
+            description: `${username} on ${host} was removed from DevEye.`,
             type: "success",
           });
 
@@ -43,10 +43,10 @@ function RemoveAccountDialog({ account: { host, username }, isOpen, onClose }: P
       onOpenChange={(open) => {
         if (!open && !isPending) onClose();
       }}
-      title="Remove this account from DCC?"
+      title="Remove this account from DevEye?"
       body={
         <>
-          <strong>{username}</strong> on {host} will be removed from DCC. Its login on this device isn't changed.
+          <strong>{username}</strong> on {host} will be removed from DevEye. Its login on this device isn't changed.
         </>
       }
       confirmLabel="Remove account"

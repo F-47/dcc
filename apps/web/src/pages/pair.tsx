@@ -41,7 +41,7 @@ function PairPage() {
           <Logo className="text-foreground mx-auto mb-4 size-16" />
 
           <h1 className="text-foreground text-2xl font-semibold">
-            {IS_DESKTOP_APP ? "You're signed out" : "Connect your dcc Agent"}
+            {IS_DESKTOP_APP ? "You're signed out" : "Connect your DevEye Agent"}
           </h1>
 
           <p className="text-muted-foreground mt-2 text-sm">
@@ -53,11 +53,11 @@ function PairPage() {
 
         {IS_DESKTOP_APP ? (
           <div className="bg-muted rounded-lg p-4">
-            <p className="text-foreground text-sm font-medium">Restart DCC to sign in again</p>
+            <p className="text-foreground text-sm font-medium">Restart DevEye to sign in again</p>
             <ol className="text-muted-foreground mt-3 list-inside list-decimal space-y-2 text-sm">
-              <li>Right-click the DCC icon in the system tray.</li>
-              <li>Choose Quit DCC.</li>
-              <li>Open DCC again. It signs you in by itself.</li>
+              <li>Right-click the DevEye icon in the system tray.</li>
+              <li>Choose Quit DevEye.</li>
+              <li>Open DevEye again. It signs you in by itself.</li>
             </ol>
           </div>
         ) : (
@@ -72,7 +72,7 @@ function PairPage() {
               <p className="text-foreground text-sm font-medium">Where can I find my pairing code?</p>
 
               <ol className="text-muted-foreground mt-3 list-inside list-decimal space-y-2 text-sm">
-                <li>Start the dcc Agent on your computer.</li>
+                <li>Start the DevEye Agent on your computer.</li>
                 <li>Open its terminal output.</li>
                 <li>Find the six-digit pairing code.</li>
               </ol>

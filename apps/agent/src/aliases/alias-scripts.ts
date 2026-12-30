@@ -16,7 +16,7 @@ export function toAliasScript(
       : toPosix;
 
   return [
-    `${isPowerShell ? BYTE_ORDER_MARK : ''}# Written by DCC. Change these on its Commands page.`,
+    `${isPowerShell ? BYTE_ORDER_MARK : ''}# Written by DevEye. Change these on its Commands page.`,
     ...aliases.map(toLine),
     '',
   ].join('\n');
@@ -42,7 +42,7 @@ function toPowerShell({ name, command }: TAlias): string {
   return [
     `try { Set-Item function:global:${name} ([scriptblock]::Create(${powerShellQuote(`${body} @args`)})) -ErrorAction Stop;`,
     `Remove-Item alias:${name} -Force -ErrorAction Ignore }`,
-    `catch { Write-Warning "DCC couldn't add the alias ${name}: $_" }`,
+    `catch { Write-Warning "DevEye couldn't add the alias ${name}: $_" }`,
   ].join(' ');
 }
 

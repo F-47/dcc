@@ -35,9 +35,9 @@ function ManualAccountDialog({ mode, account, isOpen, onClose }: Props) {
         <DialogHeader>
           <DialogTitle>{mode === "edit" ? "Edit Git account" : "Add Git account"}</DialogTitle>
           <DialogDescription>
-            For an account DCC can't detect. Its commit name and email are applied when you select it for a project.
-            This doesn't sign you in: Git asks the credential helper on this computer, so DCC never needs your password
-            or token.
+            For an account DevEye can't detect. Its commit name and email are applied when you select it for a project.
+            This doesn't sign you in: Git asks the credential helper on this computer, so DevEye never needs your
+            password or token.
           </DialogDescription>
         </DialogHeader>
 

@@ -22,7 +22,7 @@ describe('Authentication (integration)', () => {
       .mockImplementation((message: unknown) => {
         if (typeof message === 'string') {
           pairingCode =
-            /^dcc pairing code: (\d{6})$/.exec(message)?.[1] ?? pairingCode;
+            /^DevEye pairing code: (\d{6})$/.exec(message)?.[1] ?? pairingCode;
         }
       });
     try {

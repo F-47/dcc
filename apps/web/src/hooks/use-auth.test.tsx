@@ -44,7 +44,7 @@ describe("useAuth", () => {
 
   it("is offline when the agent cannot be reached, keeping the token", async () => {
     setToken("abc");
-    vi.mocked(me).mockRejectedValue({ status: 0, message: "Can't reach the dcc agent." });
+    vi.mocked(me).mockRejectedValue({ status: 0, message: "Can't reach the DevEye agent." });
 
     const auth = renderAuth();
 

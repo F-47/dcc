@@ -17,7 +17,7 @@ describe('AuthService', () => {
     try {
       service.onModuleInit();
       const message: unknown = log.mock.calls[0]?.[0];
-      code = /^dcc pairing code: (\d{6})$/.exec(String(message))?.[1] ?? '';
+      code = /^DevEye pairing code: (\d{6})$/.exec(String(message))?.[1] ?? '';
       expect(code).toMatch(/^\d{6}$/);
     } finally {
       log.mockRestore();

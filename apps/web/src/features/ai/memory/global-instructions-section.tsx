@@ -31,7 +31,7 @@ function GlobalInstructionsSection() {
       <div>
         <h2 className="text-lg font-semibold">Global rules</h2>
         <p className="text-muted-foreground text-sm">
-          Instructions each tool reads in every project. Copies are marked, so dcc never replaces a file you wrote.
+          Instructions each tool reads in every project. Copies are marked, so DevEye never replaces a file you wrote.
         </p>
       </div>
 

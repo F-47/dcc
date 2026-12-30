@@ -2,7 +2,7 @@ import type { TAliasShell } from "@dcc/shared";
 
 export type TShellGroup = { name: string; shells: TAliasShell[]; isOn: boolean; isCurrent: boolean };
 
-// PowerShell also runs the .cmd files that DCC puts on PATH for cmd, so separate switches wouldn't be true.
+// PowerShell also runs the .cmd files that DevEye puts on PATH for cmd, so separate switches wouldn't be true.
 export function groupShells(shells: TAliasShell[]): TShellGroup[] {
   const hasCmd = shells.some(({ id }) => id === "cmd");
   const isShared = ({ id }: TAliasShell) => hasCmd && ["cmd", "pwsh", "powershell"].includes(id);
