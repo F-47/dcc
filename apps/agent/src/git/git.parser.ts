@@ -1,5 +1,14 @@
 import type { TGitBranch, TGitCommit, TGitFile } from '@dcc/shared';
 
+// Looking inside a submodule would run the programs its own config names.
+export const STATUS_ARGS = [
+  'status',
+  '--porcelain=v1',
+  '-z',
+  '--branch',
+  '--ignore-submodules=dirty',
+];
+
 export function parseGitStatus(output: string) {
   const records = output.split('\0').filter(Boolean);
 

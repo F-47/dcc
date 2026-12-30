@@ -154,6 +154,7 @@ export class EditorsService {
           '-U0',
           '--no-color',
           '--no-ext-diff',
+          '--no-textconv',
           'HEAD',
           '--',
           `:(literal)${file.relative}`,

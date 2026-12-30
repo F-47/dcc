@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { homedir } from 'node:os';
 import { GitCommands } from '../git/git.commands.js';
-import { parseGitStatus } from '../git/git.parser.js';
+import { parseGitStatus, STATUS_ARGS } from '../git/git.parser.js';
 import { GitService } from '../git/git.service.js';
 
 export type TAuthoredCommit = {
@@ -73,10 +73,7 @@ export class RepositoryActivityReader {
   }
 
   private async countChangedFiles(path: string): Promise<number> {
-    const output = await this.gitCommands.run(
-      ['status', '--porcelain=v1', '-z', '--branch'],
-      path,
-    );
+    const output = await this.gitCommands.run(STATUS_ARGS, path);
 
     return parseGitStatus(output).files.length;
   }
