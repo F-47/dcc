@@ -37,7 +37,7 @@ function AliasShellList({ shells }: Props) {
   return (
     <section aria-labelledby="alias-shells" className="space-y-2">
       <h2 id="alias-shells" className="text-sm font-medium">
-        Shells
+        Where your aliases work
       </h2>
       <ul className="border-border divide-border divide-y rounded-xl border">
         {shells.map((shell) => {

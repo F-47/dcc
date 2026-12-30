@@ -2,6 +2,7 @@ import {
   aliasesSchema,
   type TAlias,
   type TAliases,
+  type TFoundAlias,
 } from '@dcc/shared';
 import {
   ConflictException,
@@ -18,6 +19,7 @@ import {
   updateShell,
 } from './alias-install.js';
 import { ALIASES_FOLDER, findShellTargets } from './alias-shells.js';
+import { findExistingAliases } from './found-aliases.js';
 
 const ALIASES_FILE = join(ALIASES_FOLDER, 'aliases.json');
 
@@ -36,6 +38,10 @@ export class AliasesService {
     );
 
     return { aliases, shells };
+  }
+
+  findExisting(): Promise<TFoundAlias[]> {
+    return findExistingAliases();
   }
 
   create(alias: TAlias): Promise<void> {

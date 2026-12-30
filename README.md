@@ -11,7 +11,7 @@ dcc runs entirely on the developer's own machine: a React web app talks to a loc
 - **Projects:** register local folders and detect their framework, language, package manager and monorepo packages. Removing a project never deletes its files.
 - **Git:** branch, changed files, branches and commit history.
 - **Git accounts:** choose which account a project commits and signs in with, including SSH keys. dcc stores no Git tokens; Git gets them from GitHub CLI, GitLab CLI or the credential manager.
-- **Aliases:** add a command alias once and use it in PowerShell, cmd, bash, zsh and fish.
+- **Aliases:** add a command alias once and use it in PowerShell, cmd, bash, zsh and fish. dcc detects the ones you already have, so you can add them in one click.
 - **Dev servers:** start, stop and restart package scripts or commands, with live logs and port checks.
 - **Workflows:** start several servers and commands together, in order or in parallel.
 - **Terminals:** run AI tools and shells inside dcc, with alerts when a tool finishes or needs input.
