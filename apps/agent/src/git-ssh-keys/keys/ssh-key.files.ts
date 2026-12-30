@@ -10,6 +10,7 @@ import {
   sshDirectory,
 } from './ssh-key.directory.js';
 import { runSshKeygen } from './ssh-keygen.js';
+import { readUserSshConfig } from '../ssh-user.config.js';
 import { parsePublicKey } from './ssh-public-key.js';
 
 export type TKeyFile = Omit<TSshKeyFile, 'usedBy'>;
@@ -17,12 +18,18 @@ export type TKeyFile = Omit<TSshKeyFile, 'usedBy'>;
 const PUBLIC_SUFFIX = '.pub';
 const MAX_KEYS = 20;
 
-// The keys a user can choose from: those next to their public half in the usual places.
+// The keys a user can choose from: those next to their public half in the usual places, or named in the SSH config.
 export async function findKeyFiles(): Promise<TKeyFile[]> {
   const directories = [sshDirectory(), devEyeKeyDirectory()];
-  const found = await Promise.all(directories.map(findInDirectory));
+  const found = (await Promise.all(directories.map(findInDirectory))).flat();
+  const configured = new Set(
+    (await readUserSshConfig()).flatMap(({ keyPaths }) => keyPaths),
+  );
+  const elsewhere = [...configured].filter(
+    (path) => !found.some((file) => file.path === path),
+  );
 
-  return found.flat();
+  return [...found, ...(await Promise.all(elsewhere.map(findKeyFile))).flat()];
 }
 
 // Never replaces a file: the pair is made aside and then linked under the first free name.
@@ -104,17 +111,20 @@ async function findInDirectory(directory: string): Promise<TKeyFile[]> {
   const keys = await Promise.all(
     names
       .filter((name) => name.endsWith(PUBLIC_SUFFIX))
-      .map(async (name): Promise<TKeyFile[]> => {
-        const path = join(directory, name.slice(0, -PUBLIC_SUFFIX.length));
-        const key = await readPublicKey(path);
-
-        return key && (await pathExists(path))
-          ? [{ path, ...key, isGenerated: isGenerated(path) }]
-          : [];
-      }),
+      .map((name) =>
+        findKeyFile(join(directory, name.slice(0, -PUBLIC_SUFFIX.length))),
+      ),
   );
 
   return keys.flat();
+}
+
+async function findKeyFile(path: string): Promise<TKeyFile[]> {
+  const key = await readPublicKey(path);
+
+  return key && (await pathExists(path))
+    ? [{ path, ...key, isGenerated: isGenerated(path) }]
+    : [];
 }
 
 // Returns false when either name is taken.

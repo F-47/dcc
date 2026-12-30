@@ -48,6 +48,29 @@ export type TSshKeyCheck = {
   canForgetHost: boolean;
 };
 
+// An account that a site named when a key of the user signed in.
+export type TSshAccount = TGitAccountKey & {
+  // DevEye already lists it, with or without a key.
+  isAdded: boolean;
+  keys: { path: string; isUsed: boolean }[];
+};
+
+// Why a key led to no account. "hardware" needs a touch, "repository" is a deploy key and
+// "unnamed" was accepted by a site that does not say who signed in.
+export type TSshKeyWithoutAccount = {
+  path: string;
+  reason: "passphrase" | "unprotected" | "invalid" | "hardware" | "repository" | "unnamed" | "unknown";
+  host: string | null;
+};
+
+export type TSshDiscovery = {
+  keyCount: number;
+  hosts: string[];
+  accounts: TSshAccount[];
+  otherKeys: TSshKeyWithoutAccount[];
+  failedHosts: { host: string; state: "unknown-host" | "changed-host" | "unreachable" }[];
+};
+
 export type TSshKeyUsage = {
   // Projects that sign in with the key, not only those that selected the account.
   projects: string[];

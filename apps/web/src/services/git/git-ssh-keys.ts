@@ -3,6 +3,7 @@ import type {
   TChooseSshKeyPayload,
   TGitAccountKey,
   TGitSshKey,
+  TSshDiscovery,
   TSshKeyCheck,
   TSshKeyFile,
   TSshKeyUsage,
@@ -143,6 +144,20 @@ export function useDeleteSshKey() {
     mutationFn: deleteSshKey,
     onSuccess: invalidateSshKeys,
   });
+}
+
+// Each key is tried on each site in turn.
+const DISCOVERY_TIMEOUT_MS = 5 * 60_000;
+
+async function discoverSshAccounts() {
+  const response = await api.post<TApiEnvelope<TSshDiscovery>>("/git-ssh-keys/discover", undefined, {
+    timeout: DISCOVERY_TIMEOUT_MS,
+  });
+  return response.data.data;
+}
+
+export function useDiscoverSshAccounts() {
+  return useMutation({ mutationFn: discoverSshAccounts });
 }
 
 // Signing in can take longer than other requests, for example when a server does not answer.
