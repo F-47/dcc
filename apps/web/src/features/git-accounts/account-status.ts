@@ -1,5 +1,5 @@
 import {
-  JETBRAINS_GIT_SOURCE,
+  isOutsideGitSource,
   MANUAL_GIT_SOURCE,
   type TGitAccount,
   type TGitGlobalIdentity,
@@ -16,7 +16,5 @@ export function isAddedManually({ sources }: TGitAccount) {
 
 // The tools DevEye can sign the account out of.
 export function findLoginSources({ sources }: TGitAccount) {
-  return sources.filter(
-    (source): source is TGitLoginSource => source !== MANUAL_GIT_SOURCE && source !== JETBRAINS_GIT_SOURCE,
-  );
+  return sources.filter((source): source is TGitLoginSource => !isOutsideGitSource(source));
 }

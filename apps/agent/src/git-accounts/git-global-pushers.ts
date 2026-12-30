@@ -1,8 +1,7 @@
 import {
   type TGitAccount,
   type TGitAccountKey,
-  JETBRAINS_GIT_SOURCE,
-  MANUAL_GIT_SOURCE,
+  isOutsideGitSource,
 } from '@dcc/shared';
 import { errorCodeOf } from '../common/file-checks.js';
 import { runTool } from '../common/run-tool.js';
@@ -25,14 +24,7 @@ export async function findGlobalPushers(
 
   return signedIn
     .filter(({ host, username, sources }) => {
-      if (
-        sources.every(
-          (source) =>
-            source === MANUAL_GIT_SOURCE || source === JETBRAINS_GIT_SOURCE,
-        )
-      ) {
-        return false;
-      }
+      if (sources.every(isOutsideGitSource)) return false;
 
       return GITHUB_CLI_HELPER.test(findFirstHelper(settings, host) ?? '')
         ? activeUsers.get(host)?.toLowerCase() === username.toLowerCase()

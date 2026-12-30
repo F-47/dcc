@@ -5,13 +5,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { parse } from 'dotenv';
-import { glob, readdir, readFile, writeFile } from 'node:fs/promises';
+import { glob, readdir, readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { isMissingPath, nullIfMissing } from '../common/file-checks.js';
 import {
   resolveRepositoryFile,
   type TRepositoryFile,
 } from '../common/repository-file.js';
+import { writeText } from '../common/text-file.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import {
   ENV_EXAMPLE_NAMES,
@@ -70,7 +71,7 @@ export class EnvFilesService {
     const { path: root } = await this.projectsService.findOne(projectId);
     const file = await resolveEnvFile(root, path);
     const text = await readFile(file.absolute, 'utf8');
-    await writeFile(file.absolute, setEnvValue(text, key, value));
+    await writeText(file.absolute, setEnvValue(text, key, value));
 
     const folder = posix.dirname(file.relative);
     const files = await this.readFolder(root, folder);

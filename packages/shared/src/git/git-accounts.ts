@@ -59,7 +59,19 @@ export const MANUAL_GIT_SOURCE = "Git credential helper";
 // Its token only works inside the IDE, so Git asks its own helper here too.
 export const JETBRAINS_GIT_SOURCE = "JetBrains IDE";
 
-export type TGitAccountSource = TGitLoginSource | typeof MANUAL_GIT_SOURCE | typeof JETBRAINS_GIT_SOURCE;
+// Git's own "store" helper keeps its logins in this file.
+export const CREDENTIALS_FILE_SOURCE = "Git credentials file";
+
+const OUTSIDE_SOURCES = [MANUAL_GIT_SOURCE, JETBRAINS_GIT_SOURCE, CREDENTIALS_FILE_SOURCE] as const;
+
+type TOutsideGitSource = (typeof OUTSIDE_SOURCES)[number];
+
+export type TGitAccountSource = TGitLoginSource | TOutsideGitSource;
+
+// DevEye can't sign these out or fetch their login, so Git asks its own helper.
+export function isOutsideGitSource(source: TGitAccountSource): source is TOutsideGitSource {
+  return OUTSIDE_SOURCES.some((outside) => outside === source);
+}
 
 export const removeGitLoginQuerySchema = gitAccountKeySchema.extend({ source: gitLoginSourceSchema });
 

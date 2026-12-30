@@ -17,10 +17,11 @@ import {
 import { watch, type FSWatcher } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join, sep } from 'node:path';
+import { join } from 'node:path';
 import { BehaviorSubject } from 'rxjs';
 import { z } from 'zod';
 import { AgentTerminalsService } from '../agent-terminals/agent-terminals.service.js';
+import { errorCodeOf } from '../common/file-checks.js';
 import { readText, writeText } from '../common/text-file.js';
 import { describeUiTask, UI_GUIDE } from './ui-config.guide.js';
 import { parseUiConfig } from './ui-config.parse.js';
@@ -53,6 +54,7 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
 
   private readonly logger = new Logger(UiConfigService.name);
   private watcher?: FSWatcher;
+  private looksWatcher?: FSWatcher;
   private reloadTimer?: NodeJS.Timeout;
 
   constructor(private readonly terminals: AgentTerminalsService) {}
@@ -112,12 +114,14 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
       await mkdir(LOOKS_FOLDER, { recursive: true });
       await createConfigFile();
 
-      this.watcher = watch(FOLDER, { recursive: true }, (_, name) => {
-        const [top] = name?.split(sep) ?? [];
-        if (!top || top === CONFIG_NAME || top === LOOKS_NAME) {
+      // Two watchers, because Node's recursive one can crash the process on Linux.
+      this.watcher = watch(FOLDER, (_, name) => {
+        if (!name || name === LOOKS_NAME) this.watchLooks();
+        if (!name || name === CONFIG_NAME || name === LOOKS_NAME) {
           this.scheduleReload();
         }
       }).on('error', (error) => this.logger.warn(error));
+      this.watchLooks();
 
       // After the watcher, so a ui.json that can't be read now is picked up once it can.
       await this.reload();
@@ -129,6 +133,22 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
   onModuleDestroy(): void {
     clearTimeout(this.reloadTimer);
     this.watcher?.close();
+    this.looksWatcher?.close();
+  }
+
+  // A deleted folder that comes back needs a new watcher.
+  private watchLooks(): void {
+    this.looksWatcher?.close();
+
+    try {
+      this.looksWatcher = watch(LOOKS_FOLDER, () => this.scheduleReload()).on(
+        'error',
+        (error) => this.logger.warn(error),
+      );
+    } catch (error) {
+      this.looksWatcher = undefined;
+      if (errorCodeOf(error) !== 'ENOENT') this.logger.warn(error);
+    }
   }
 
   // One save can fire several events, some while the file is still half written.

@@ -99,6 +99,20 @@ export function parseCredentialManagerAccounts(
     .flatMap((line) => toLogin('github.com', line.trim()));
 }
 
+export function parseCredentialsFile(content: string): TGitAccountKey[] {
+  return content.split(/\r?\n/).flatMap((line) => {
+    if (!/^https?:/.test(line) || !URL.canParse(line)) return [];
+
+    const { host, username } = new URL(line);
+
+    try {
+      return toLogin(host, decodeURIComponent(username));
+    } catch {
+      return [];
+    }
+  });
+}
+
 export function parseCmdkeyList(output: string): TWindowsCredential[] {
   return output.split(/\r?\n\s*\r?\n/).flatMap((block) => {
     const lines = block
