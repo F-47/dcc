@@ -14,7 +14,7 @@ const START_PAGE: &str = if cfg!(windows) {
     "tauri://localhost"
 };
 
-const BACKGROUND: Color = Color(13, 14, 20, 255);
+const BACKGROUND: Color = Color(11, 18, 36, 255);
 
 static AGENT: OnceLock<Url> = OnceLock::new();
 static FIRST_PAGE: Once = Once::new();

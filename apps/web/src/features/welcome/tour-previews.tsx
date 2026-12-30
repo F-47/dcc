@@ -26,7 +26,7 @@ export function ProjectPreview() {
 export function TerminalsPreview() {
   const terminals = [
     { name: "Claude Code", status: "Working", dot: "bg-amber-500" },
-    { name: "Codex", status: "Needs you", dot: "bg-primary ring-primary/30 ring-3" },
+    { name: "Codex", status: "Needs you", dot: "bg-destructive ring-destructive/30 ring-3" },
     { name: "OpenCode", status: "Finished", dot: "bg-sky-500 ring-3 ring-sky-500/30" },
   ];
 

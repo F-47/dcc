@@ -29,7 +29,7 @@ const KINDS = {
   rust: { icon: FileCode, color: "text-orange-700 dark:text-orange-300" },
   go: { icon: FileCode, color: "text-cyan-600 dark:text-cyan-400" },
   json: { icon: FileJson, color: "text-amber-600 dark:text-amber-400" },
-  config: { icon: FileCog, color: "text-violet-600 dark:text-violet-400" },
+  config: { icon: FileCog, color: "text-slate-600 dark:text-slate-400" },
   style: { icon: FileType, color: "text-pink-600 dark:text-pink-400" },
   docs: { icon: FileText, color: "text-sky-700 dark:text-sky-300" },
   image: { icon: FileImage, color: "text-emerald-600 dark:text-emerald-400" },

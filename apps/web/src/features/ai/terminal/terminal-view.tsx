@@ -47,6 +47,7 @@ function TerminalView({ sessionId, isFocused, onExit }: Props) {
       fontFamily: "ui-monospace, 'Cascadia Code', Consolas, monospace",
       fontSize: 13,
       scrollback: 5_000,
+      theme: { background: "#070c19", foreground: "#eef3ff", cursor: "#6db8ff", selectionBackground: "#2b4a7c" },
     });
     const fit = new FitAddon();
     terminal.loadAddon(fit);
@@ -93,7 +94,7 @@ function TerminalView({ sessionId, isFocused, onExit }: Props) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       {status && <p className="text-muted-foreground text-xs">{status}</p>}
-      <div className="min-h-0 flex-1 rounded-lg bg-black p-2">
+      <div className="min-h-0 flex-1 rounded-lg bg-[#070c19] p-2">
         <div ref={containerRef} className="size-full overflow-hidden" />
       </div>
     </div>

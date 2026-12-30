@@ -8,7 +8,7 @@ type Props = {
 
 const STATUSES = {
   failed: { label: "Failed", className: "bg-destructive ring-3 ring-destructive/30" },
-  needsYou: { label: "Needs you", className: "bg-primary ring-primary/30 ring-3" },
+  needsYou: { label: "Needs you", className: "bg-destructive ring-destructive/30 ring-3" },
   finished: { label: "Finished", className: "bg-sky-500 ring-3 ring-sky-500/30" },
   working: { label: "Working", className: "animate-pulse bg-amber-500" },
   ready: { label: "Waiting for you", className: "bg-emerald-500" },
