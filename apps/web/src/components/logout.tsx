@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { LoaderCircle, LogOut } from "lucide-react";
+import { LoaderCircle, Unplug } from "lucide-react";
 import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
@@ -20,8 +20,8 @@ function Logout() {
     },
     onError: (error) => {
       toast.add({
-        title: "Logout failed",
-        description: describeApiError(error, "Couldn't sign out. Please try again."),
+        title: "Couldn't disconnect",
+        description: describeApiError(error, "Please try again."),
         type: "error",
       });
     },
@@ -31,8 +31,8 @@ function Logout() {
 
   return (
     <Button variant="outline" onClick={() => logoutMutation.mutate()} disabled={isLoggingOut}>
-      {isLoggingOut ? <LoaderCircle className="animate-spin" /> : <LogOut />}
-      {isLoggingOut ? "Logging out..." : "Log out"}
+      {isLoggingOut ? <LoaderCircle className="animate-spin" /> : <Unplug />}
+      {isLoggingOut ? "Disconnecting..." : "Disconnect"}
     </Button>
   );
 }
