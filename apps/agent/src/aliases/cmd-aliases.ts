@@ -100,7 +100,7 @@ function listFiles(folder: string): Promise<string[] | null> {
   return readdir(folder).catch(nullIfMissing);
 }
 
-export async function changePath(
+async function changePath(
   folder: string,
   isAdded: boolean,
 ): Promise<void> {

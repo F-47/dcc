@@ -5,7 +5,7 @@ primary_target: "apps/web/src/pages/protected"
 related_targets: ["apps/web/src/pages/protected/projects","apps/web/src/pages/protected/git","apps/web/src/pages/protected/todos"]
 ---
 
-# Surface brief — dcc authenticated app (apps/web)
+# Surface brief — DevEye authenticated app (apps/web)
 
 ## Scope and visitor mode
 
