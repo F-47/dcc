@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { Fragment, useRef, type RefObject } from "react";
 import { AnimatedBeam } from "@/components/magicui/animated-beam";
+import LookingEye from "./looking-eye";
 
 const TOOLS = ["Claude Code", "Codex", "OpenCode", "Antigravity"];
 const GIVES = ["Skills", "MCP servers", "Usage", "Alerts"];
@@ -46,7 +47,7 @@ function AiBeams() {
         ref={center}
         className="bg-raised border-accent/40 z-1 grid size-18 place-items-center self-center rounded-2xl border sm:size-24"
       >
-        <img src="/logo.svg" alt="" className="size-10 sm:size-14" />
+        <LookingEye className="size-12 sm:size-16" />
       </div>
       <Chips labels={GIVES} refs={giveRefs} className="items-end" />
       {CURVES.map((curvature, index) => (
