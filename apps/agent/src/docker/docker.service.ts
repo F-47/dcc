@@ -10,6 +10,7 @@ import { readdir } from 'node:fs/promises';
 import { join, posix } from 'node:path';
 import { leadsToNetwork } from '../common/network-links.js';
 import { runTool } from '../common/run-tool.js';
+import { isIgnoredFolder, walkFolders } from '../common/walk-folders.js';
 import { isPortInUse } from '../dev-servers/port.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import {
@@ -25,9 +26,14 @@ const COMPOSE_FILES = [
   'docker-compose.yml',
 ];
 
-const DOCKER_FOLDERS = ['', 'docker', '.docker', 'deploy'];
+const DOCKER_FOLDERS = ['.', 'docker', '.docker', 'deploy'];
 
-const DOCKERFILES = ['Dockerfile', 'Containerfile'];
+// Dockerfile, Dockerfile.dev and web.Dockerfile, but not Dockerfile.dockerignore.
+const DOCKERFILE_NAME =
+  /^(?:Dockerfile|Containerfile)(?!\.dockerignore$)(?:\.[\w.-]+)?$|\.(?:Dockerfile|Containerfile)$/i;
+
+const MAX_DOCKER_DEPTH = 3;
+const MAX_DOCKER_FOLDERS = 500;
 
 const ENV_TEMPLATES = ['.env.example', '.env.sample', '.env.template'];
 
@@ -47,16 +53,13 @@ export class DockerService {
     const { path } = await this.projectsService.findOne(projectId);
     const files = await this.listFiles(path);
 
-    const { composeFile, hasDockerfile } = await this.findDockerFiles(
-      path,
-      files,
-    );
+    const { composeFile, dockerfiles } = await this.findDockerFiles(path);
     const pendingEnvTemplate = files.has('.env')
       ? null
       : (ENV_TEMPLATES.find((file) => files.has(file)) ?? null);
-    const detected = { composeFile, hasDockerfile, pendingEnvTemplate };
+    const detected = { composeFile, dockerfiles, pendingEnvTemplate };
 
-    if (!composeFile && !hasDockerfile) {
+    if (!composeFile && dockerfiles.length === 0) {
       return { ...detected, engine: null, configError: null, services: [] };
     }
 
@@ -200,36 +203,38 @@ export class DockerService {
     });
   }
 
-  private async findDockerFiles(path: string, rootFiles: Set<string>) {
-    let composeFile: string | null = null;
-    let hasDockerfile = false;
+  private async findDockerFiles(root: string) {
+    const composeFiles: string[] = [];
+    const dockerfiles: string[] = [];
+    const folders = walkFolders(root, {
+      maxDepth: MAX_DOCKER_DEPTH,
+      maxFolders: MAX_DOCKER_FOLDERS,
+      skip: (name) => name !== '.docker' && isIgnoredFolder(name),
+    });
 
-    for (const folder of DOCKER_FOLDERS) {
-      const files = folder
-        ? await this.listDockerFolder(path, folder)
-        : rootFiles;
-      const compose = COMPOSE_FILES.find((file) => files.has(file));
+    for await (const { path, relativePath, entries } of folders) {
+      const names = entries.filter((e) => !e.isDirectory()).map((e) => e.name);
+      const compose = COMPOSE_FILES.find((file) => names.includes(file));
 
-      if (
-        compose &&
-        !(await leadsToNetwork(join(path, folder, compose), path))
-      ) {
-        composeFile ??= posix.join(folder, compose);
+      if (compose && !(await leadsToNetwork(join(path, compose), root))) {
+        composeFiles.push(posix.join(relativePath, compose));
       }
-      hasDockerfile ||= DOCKERFILES.some((file) => files.has(file));
+      dockerfiles.push(
+        ...names
+          .filter((name) => DOCKERFILE_NAME.test(name))
+          .map((name) => posix.join(relativePath, name)),
+      );
     }
 
-    return { composeFile, hasDockerfile };
-  }
+    const composeFile =
+      DOCKER_FOLDERS.flatMap(
+        (folder) =>
+          composeFiles.find((file) => posix.dirname(file) === folder) ?? [],
+      ).at(0) ??
+      composeFiles.at(0) ??
+      null;
 
-  private async listDockerFolder(
-    path: string,
-    folder: string,
-  ): Promise<Set<string>> {
-    const location = join(path, folder);
-    if (await leadsToNetwork(location, path)) return new Set();
-
-    return new Set(await readdir(location).catch(() => []));
+    return { composeFile, dockerfiles };
   }
 
   private async listFiles(path: string): Promise<Set<string>> {
