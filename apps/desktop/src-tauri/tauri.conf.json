@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "DCC",
-  "identifier": "dev.dcc.desktop",
+  "productName": "DevEye",
+  "identifier": "dev.deveye.desktop",
   "build": {
     "frontendDist": "../start-page",
     "beforeBuildCommand": "pnpm build:agent"
@@ -16,9 +16,14 @@
     "active": true,
     "targets": ["nsis", "deb", "rpm", "appimage"],
     "category": "DeveloperTool",
-    "shortDescription": "Developer Command Center",
+    "publisher": "DevEye",
+    "shortDescription": "One window for all your dev projects",
     "icon": ["icons/icon.ico", "icons/icon.png"],
     "resources": { "../build/agent/": "agent/" },
+    "linux": {
+      "deb": { "conflicts": ["dcc"], "replaces": ["dcc"] },
+      "rpm": { "obsoletes": ["dcc"] }
+    },
     "windows": {
       "nsis": {
         "installerIcon": "icons/icon.ico",

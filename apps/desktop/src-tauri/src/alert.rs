@@ -39,7 +39,7 @@ pub fn show(app: &AppHandle, alert: Alert) {
     std::thread::spawn(move || {
         let shown = Notification::new()
             .appname("DevEye")
-            .icon("dcc")
+            .icon("deveye")
             .summary(&alert.title)
             .body(&alert.body)
             .action("default", "Open")
