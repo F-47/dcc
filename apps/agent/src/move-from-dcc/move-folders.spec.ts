@@ -32,7 +32,34 @@ async function write(path: string, text: string) {
   await writeFile(join(home, path), text);
 }
 
+beforeEach(async () => {
+  await rm(home, { recursive: true, force: true });
+  await mkdir(home);
+});
 afterAll(() => rm(home, { recursive: true, force: true }));
+
+it('moves the data when a new folder without a database is in the way', async () => {
+  await write('.dcc/dcc.db', 'data');
+  await write('.deveye/ui/ui.json', '{}');
+
+  await moveOldFolders();
+
+  expect(await read('.deveye/deveye.db')).toBe('data');
+  const setAside = (await readdir(home)).find((name) =>
+    name.startsWith('.deveye-unused-'),
+  );
+  expect(await read(`${setAside}/ui/ui.json`)).toBe('{}');
+});
+
+it('leaves the old folder alone when the new one has a database', async () => {
+  await write('.dcc/dcc.db', 'old');
+  await write('.deveye/deveye.db', 'new');
+
+  await moveOldFolders();
+
+  expect(await read('.dcc/dcc.db')).toBe('old');
+  expect(await read('.deveye/deveye.db')).toBe('new');
+});
 
 it('moves the data of DCC and everything that points to it, once', async () => {
   const old = join(home, '.dcc', 'aliases', 'scripts', 'go.sh');

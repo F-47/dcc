@@ -14,11 +14,13 @@ import { MOVING_FILE, OLD_DATA_FOLDER, OLD_KEY_FOLDER } from './old-names.js';
 import { renameInFiles } from './rename-in-files.js';
 import { moveCmdAliases } from './move-cmd-aliases.js';
 
+const DATABASE = 'deveye.db';
 const OLD_DATABASE = 'dcc.db';
 const RENAME_TRIES = 10;
 
 // DevEye was called DCC until 0.4.0. Runs before anything opens the old files.
 export async function moveOldFolders(): Promise<void> {
+  await setAsideFolderWithoutData();
   if (await canMove(OLD_DATA_FOLDER, DATA_FOLDER)) {
     await writeFile(join(OLD_DATA_FOLDER, 'moving-from-dcc'), '');
     await moveFolder(OLD_DATA_FOLDER, DATA_FOLDER);
@@ -32,6 +34,19 @@ export async function moveOldFolders(): Promise<void> {
   await moveToolFiles();
   await renameInFiles();
   await moveCmdAliases();
+}
+
+// Without this, a new folder that something else made would hide the user's data.
+async function setAsideFolderWithoutData(): Promise<void> {
+  const isHidingData =
+    (await pathExists(join(OLD_DATA_FOLDER, OLD_DATABASE))) &&
+    (await pathExists(DATA_FOLDER)) &&
+    !(await pathExists(join(DATA_FOLDER, DATABASE))) &&
+    !(await pathExists(MOVING_FILE));
+
+  if (isHidingData) {
+    await moveFolder(DATA_FOLDER, `${DATA_FOLDER}-unused-${Date.now()}`);
+  }
 }
 
 async function canMove(from: string, to: string): Promise<boolean> {
@@ -69,7 +84,7 @@ async function renameDatabase(): Promise<void> {
   for (const name of names) {
     await moveFile(
       join(DATA_FOLDER, name),
-      join(DATA_FOLDER, `deveye.db${name.slice(OLD_DATABASE.length)}`),
+      join(DATA_FOLDER, `${DATABASE}${name.slice(OLD_DATABASE.length)}`),
     );
   }
 }
