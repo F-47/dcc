@@ -43,7 +43,7 @@ describe("isAddedManually", () => {
 });
 
 describe("findLoginSources", () => {
-  it("lists only the logins DCC can sign out of", () => {
+  it("lists only the logins DevEye can sign out of", () => {
     const account = createAccount({ sources: ["GitHub CLI", MANUAL_GIT_SOURCE, "Git Credential Manager"] });
 
     expect(findLoginSources(account)).toEqual(["GitHub CLI", "Git Credential Manager"]);

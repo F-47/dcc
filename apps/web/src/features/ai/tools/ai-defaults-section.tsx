@@ -41,7 +41,7 @@ function AiDefaultsSection() {
       <div className="space-y-1">
         <h3 className="font-semibold">Default AI tool</h3>
         <p className="text-muted-foreground text-sm">
-          The tool and model DCC uses everywhere. Changes are saved right away.
+          The tool and model DevEye uses everywhere. Changes are saved right away.
         </p>
       </div>
 

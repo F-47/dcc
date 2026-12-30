@@ -39,8 +39,8 @@ export function describeCheck({ state, username, canForgetHost }: TSshKeyCheck, 
       return `This is the first SSH connection to ${host}. Compare this fingerprint with the one it publishes:`;
     case "changed-host":
       return canForgetHost
-        ? `${host} shows another identity than the one you trusted, so DCC didn't connect. Someone may be posing as it. Continue only if whoever runs it confirms that it was replaced.`
-        : `${host} shows an unexpected identity, so DCC didn't connect. Someone may be posing as it.`;
+        ? `${host} shows another identity than the one you trusted, so DevEye didn't connect. Someone may be posing as it. Continue only if whoever runs it confirms that it was replaced.`
+        : `${host} shows an unexpected identity, so DevEye didn't connect. Someone may be posing as it.`;
     case "unreachable":
       return `Couldn't reach ${host} over SSH.`;
   }

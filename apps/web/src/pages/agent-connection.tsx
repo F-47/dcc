@@ -14,7 +14,7 @@ function AgentConnection({ onRetry, isRetrying }: Props) {
           <Unplug className="text-warning size-7" aria-hidden />
         </div>
 
-        <h1 className="text-foreground text-xl font-semibold">Can't reach your dcc Agent</h1>
+        <h1 className="text-foreground text-xl font-semibold">Can't reach your DevEye Agent</h1>
         <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
           Make sure the agent is running on your computer, then try again.
         </p>

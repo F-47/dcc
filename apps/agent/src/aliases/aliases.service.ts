@@ -162,7 +162,7 @@ async function readAliases(): Promise<TAlias[]> {
     return aliasesSchema.parse(JSON.parse(text));
   } catch {
     throw new ConflictException(
-      `Fix the mistake in ${ALIASES_FILE} first. DCC can't read it.`,
+      `Fix the mistake in ${ALIASES_FILE} first. DevEye can't read it.`,
     );
   }
 }

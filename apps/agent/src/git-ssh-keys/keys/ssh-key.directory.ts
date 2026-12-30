@@ -11,7 +11,7 @@ export function sshDirectory() {
   return join(homedir(), '.ssh');
 }
 
-// DCC's own keys live apart from the user's, so it never has to change those.
+// DevEye's own keys live apart from the user's, so it never has to change those.
 export function dccKeyDirectory() {
   return join(sshDirectory(), 'dcc');
 }

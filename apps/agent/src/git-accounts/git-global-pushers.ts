@@ -12,8 +12,8 @@ const HELPER_KEYS = '^credential\\.(.*\\.)?helper$';
 
 type THelperSetting = { key: string; helper: string };
 
-// The accounts that projects without a login of their own push as, as far as DCC can tell. Git only
-// says who a helper answers for together with the password, so a login DCC cannot detect is missed.
+// The accounts that projects without a login of their own push as, as far as DevEye can tell. Git only
+// says who a helper answers for together with the password, so a login DevEye cannot detect is missed.
 export async function findGlobalPushers(
   signedIn: TGitAccount[],
 ): Promise<TGitAccountKey[]> {

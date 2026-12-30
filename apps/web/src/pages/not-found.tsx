@@ -39,7 +39,7 @@ function NotFound() {
           />
         </div>
 
-        <p className="text-muted-foreground/60 mt-12 font-mono text-xs">dcc · DEVELOPER COMMAND CENTER</p>
+        <p className="text-muted-foreground/60 mt-12 font-mono text-xs">DevEye</p>
       </div>
     </main>
   );

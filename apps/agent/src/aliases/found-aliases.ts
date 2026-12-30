@@ -217,7 +217,7 @@ function toFound(
   return [{ name, command: isUsable ? command : null, source }];
 }
 
-// DCC adds what you type after an alias itself, so only arguments used elsewhere in a command are a problem.
+// DevEye adds what you type after an alias itself, so only arguments used elsewhere in a command are a problem.
 function toPlainCommand(text: string): string | null {
   const command = text
     .trim()

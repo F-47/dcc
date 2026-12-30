@@ -43,7 +43,7 @@ export class AiToolsService {
 
     if (!uninstall) {
       throw new ConflictException(
-        `dcc can't tell how ${tool.name} was installed. Check its docs to uninstall it.`,
+        `DevEye can't tell how ${tool.name} was installed. Check its docs to uninstall it.`,
       );
     }
 

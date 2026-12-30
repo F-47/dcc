@@ -87,7 +87,7 @@ function SshKeySetup({ account, sshKey: { path, state, publicKey, isGenerated },
             Delete key
           </Button>
         ) : (
-          <p className="text-muted-foreground text-xs">DCC keeps the files of this key.</p>
+          <p className="text-muted-foreground text-xs">DevEye keeps the files of this key.</p>
         )}
         <Button variant="ghost" disabled={forgetMutation.isPending} onClick={handleForget}>
           {forgetMutation.isPending ? "Changing..." : "Use another key"}

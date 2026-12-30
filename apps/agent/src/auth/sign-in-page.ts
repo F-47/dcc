@@ -17,7 +17,7 @@ export async function openSignedIn(url: string, secret: string) {
   await rm(page, { force: true });
   await writeFile(
     page,
-    `<!doctype html><title>DCC</title><meta http-equiv="refresh" content="0;url=${signInUrl(url, secret)}">`,
+    `<!doctype html><title>DevEye</title><meta http-equiv="refresh" content="0;url=${signInUrl(url, secret)}">`,
     { flag: 'wx', mode: 0o600 },
   );
   setTimeout(

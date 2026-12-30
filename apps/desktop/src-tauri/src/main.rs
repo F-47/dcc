@@ -50,14 +50,17 @@ fn main() {
                     app.manage(agent);
                 }
                 Err(error) => {
-                    window::show_error(&app, &format!("DCC couldn't start its agent: {error:#}"));
+                    window::show_error(
+                        &app,
+                        &format!("DevEye couldn't start its agent: {error:#}"),
+                    );
                 }
             });
 
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("DCC couldn't start")
+        .expect("DevEye couldn't start")
         .run(|app, event| {
             if let RunEvent::Exit = event {
                 agent::stop(app);

@@ -6,7 +6,7 @@ import { createAgentSocket } from "./api/socket";
 
 const STORAGE_KEY = "dcc.ui-config";
 
-// The last look, so DCC doesn't start with its own look and then jump.
+// The last look, so DevEye doesn't start with its own look and then jump.
 function readSavedConfig() {
   try {
     return uiConfigSchema.safeParse(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}")).data ?? {};

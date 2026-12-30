@@ -27,11 +27,11 @@ pub fn check(app: &AppHandle, is_requested: bool) {
         match find_update(&app) {
             Ok(Some(update)) => offer(&app, &update),
             Ok(None) if is_requested => {
-                tell(&app, "DCC is up to date.", MessageDialogKind::Info);
+                tell(&app, "DevEye is up to date.", MessageDialogKind::Info);
             }
             Err(error) if is_requested => tell(
                 &app,
-                &format!("DCC couldn't check for updates: {error}"),
+                &format!("DevEye couldn't check for updates: {error}"),
                 MessageDialogKind::Error,
             ),
             _ => {}
@@ -58,10 +58,10 @@ fn offer(app: &AppHandle, update: &Update) {
     let is_accepted = app
         .dialog()
         .message(format!(
-            "DCC {} is available. You have {}.\n\nDCC downloads it, then restarts. That closes all terminals and dev servers started from DCC.",
+            "DevEye {} is available. You have {}.\n\nDevEye downloads it, then restarts. That closes all terminals and dev servers started from DevEye.",
             update.version, update.current_version
         ))
-        .title("Update DCC?")
+        .title("Update DevEye?")
         .buttons(MessageDialogButtons::OkCancelCustom(
             "Update".to_owned(),
             "Later".to_owned(),
@@ -74,7 +74,7 @@ fn offer(app: &AppHandle, update: &Update) {
     if let Err(error) = block_on(update.download_and_install(|_, _| {}, || {})) {
         tell(
             app,
-            &format!("DCC couldn't install the update: {error}"),
+            &format!("DevEye couldn't install the update: {error}"),
             MessageDialogKind::Error,
         );
         if agent::is_running() {
@@ -87,7 +87,7 @@ fn offer(app: &AppHandle, update: &Update) {
 fn tell(app: &AppHandle, message: &str, kind: MessageDialogKind) {
     app.dialog()
         .message(message)
-        .title("DCC")
+        .title("DevEye")
         .kind(kind)
         .blocking_show();
 }

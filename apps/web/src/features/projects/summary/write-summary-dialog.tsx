@@ -49,7 +49,7 @@ function WriteSummaryDialog({ choice, hasSummary, isPending, onWrite, onClose }:
         <DialogHeader>
           <DialogTitle>Write the summary?</DialogTitle>
           <DialogDescription>
-            DCC will use{" "}
+            DevEye will use{" "}
             <span className="text-primary font-medium">
               {AI_TOOL_NAMES[choice.tool]}
               {choice.model && ` (${choice.model})`}
@@ -95,7 +95,7 @@ function WriteSummaryDialog({ choice, hasSummary, isPending, onWrite, onClose }:
           <div className="space-y-2 border-t p-3">
             <div className="flex items-start justify-between gap-3">
               <p className="text-muted-foreground text-xs">
-                Read-only. It changes with the sections you pick. DCC also sends the format the answer must have and,
+                Read-only. It changes with the sections you pick. DevEye also sends the format the answer must have and,
                 for some tools, extra limits on what they may read.
               </p>
               <Button variant="outline" size="sm" onClick={() => copyText(prompt, "Prompt copied")}>

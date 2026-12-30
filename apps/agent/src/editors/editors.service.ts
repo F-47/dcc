@@ -55,7 +55,7 @@ export class EditorsService {
     };
   }
 
-  // Only the path DCC saved for the project is opened, never one from the request.
+  // Only the path DevEye saved for the project is opened, never one from the request.
   async open(
     projectId: number,
     { editor }: TOpenInEditorPayload,

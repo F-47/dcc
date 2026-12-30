@@ -1,6 +1,6 @@
-# dcc agent
+# DevEye agent
 
-The local NestJS backend of dcc. It reads project folders, runs Git and other tools, starts processes, and serves the web app over REST and Socket.IO. To set it up, follow the [main README](../../README.md#getting-started).
+The local NestJS backend of DevEye. It reads project folders, runs Git and other tools, starts processes, and serves the web app over REST and Socket.IO. To set it up, follow the [main README](../../README.md#getting-started).
 
 ## Commands
 

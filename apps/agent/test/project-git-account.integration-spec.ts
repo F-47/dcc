@@ -452,7 +452,7 @@ describe('ProjectGitAccountService (integration)', { timeout: 60_000 }, () => {
     });
   });
 
-  it('reports a repository whose config was changed outside DCC', async () => {
+  it('reports a repository whose config was changed outside DevEye', async () => {
     addAccount('alice');
     await select(PROJECT_A, 'alice');
 
@@ -750,7 +750,7 @@ describe('ProjectGitAccountService (integration)', { timeout: 60_000 }, () => {
         });
       });
 
-      it('puts back only the settings DCC writes', async () => {
+      it('puts back only the settings DevEye writes', async () => {
         await selectAlice();
         const planted = JSON.stringify({
           'core.sshCommand': [],

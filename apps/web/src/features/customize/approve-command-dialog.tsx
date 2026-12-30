@@ -32,8 +32,8 @@ function ApproveCommandDialog({ command, unapproved, isOpen, isStarting, onOpenC
             {hasOthers ? `Allow your ${unapproved.length} new buttons?` : `Allow “${command.label}” to run?`}
           </DialogTitle>
           <DialogDescription>
-            {hasOthers ? "These commands come" : "This command comes"} from ui.json. DCC asks again only if a button's
-            name, command or folder changes.
+            {hasOthers ? "These commands come" : "This command comes"} from ui.json. DevEye asks again only if a
+            button's name, command or folder changes.
           </DialogDescription>
         </DialogHeader>
         <ul className="max-h-80 space-y-3 overflow-y-auto">

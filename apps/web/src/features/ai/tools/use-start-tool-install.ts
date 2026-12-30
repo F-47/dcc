@@ -11,7 +11,7 @@ export function useStartToolInstall() {
       onSuccess: () =>
         toast.add({
           title: "Install started in a terminal window",
-          description: "When it finishes, come back here and DCC finds it.",
+          description: "When it finishes, come back here and DevEye finds it.",
           type: "success",
         }),
       onError: (error) =>

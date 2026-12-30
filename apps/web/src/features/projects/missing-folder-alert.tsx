@@ -67,7 +67,7 @@ function MissingFolderAlert({ project }: Props) {
         title="Remove project?"
         body={
           <>
-            <strong>{project.name}</strong> is removed from DCC with its todos and bookmarks. No files are deleted.
+            <strong>{project.name}</strong> is removed from DevEye with its todos and bookmarks. No files are deleted.
           </>
         }
         confirmLabel="Remove project"

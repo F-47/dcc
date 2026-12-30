@@ -20,7 +20,7 @@ function AliasSummary({ alias: { name, command, isScript }, children }: Props) {
         {command ? (
           <p className="text-muted-foreground font-mono break-all">{command}</p>
         ) : (
-          <p className="text-muted-foreground">DCC can't add this one. It keeps working as it does now.</p>
+          <p className="text-muted-foreground">DevEye can't add this one. It keeps working as it does now.</p>
         )}
       </div>
       {children && <p className="text-muted-foreground text-xs wrap-anywhere sm:pl-54">{children}</p>}

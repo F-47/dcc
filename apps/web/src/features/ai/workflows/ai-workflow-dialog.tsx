@@ -49,7 +49,7 @@ function AiWorkflowDialog({ workflow, projectId, isOpen, onClose }: Props) {
           <DialogDescription>
             {workflow
               ? `Changes apply to ${AI_TOOL_NAMES[workflow.tool]} only. Copies in other tools stay as they are.`
-              : `Steps run in order, each handed to one of the tool's subagents. dcc saves it as a command for that tool ${projectId ? "inside this project" : "in your home folder"}.`}
+              : `Steps run in order, each handed to one of the tool's subagents. DevEye saves it as a command for that tool ${projectId ? "inside this project" : "in your home folder"}.`}
           </DialogDescription>
         </DialogHeader>
 

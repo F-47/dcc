@@ -14,7 +14,7 @@ import { serveWebApp } from './web-app.js';
 
 process.env.NoDefaultCurrentDirectoryInExePath = '1';
 
-// Started from the Linux app menu, DCC would miss tools that ~/.bashrc adds to PATH, like nvm's Node.
+// Started from the Linux app menu, DevEye would miss tools that ~/.bashrc adds to PATH, like nvm's Node.
 if (IS_DESKTOP) fixPath();
 
 async function bootstrap() {
@@ -22,7 +22,7 @@ async function bootstrap() {
     routeConflictPolicy: { duplicate: 'error', shadow: 'warn' },
   });
 
-  // ConfigService keeps its own copy. Left here, projects opened from DCC would inherit DCC's database.
+  // ConfigService keeps its own copy. Left here, projects opened from DevEye would inherit DevEye's database.
   delete process.env.DATABASE_URL;
   delete process.env.CORS_ORIGINS;
   delete process.env.PORT;

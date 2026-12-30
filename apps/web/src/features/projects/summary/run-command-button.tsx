@@ -20,7 +20,7 @@ type Props = {
   command: string;
 };
 
-// Asks first, because an AI tool wrote the command after reading files DCC can't vouch for.
+// Asks first, because an AI tool wrote the command after reading files DevEye can't vouch for.
 function RunCommandButton({ projectId, command }: Props) {
   const navigate = useNavigate();
   const startMutation = useStartDevServer(projectId);

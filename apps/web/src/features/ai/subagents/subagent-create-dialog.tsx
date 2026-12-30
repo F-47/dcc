@@ -32,8 +32,8 @@ function SubagentCreateDialog({ projectId, isOpen, onClose }: Props) {
         <DialogHeader>
           <DialogTitle>New subagent</DialogTitle>
           <DialogDescription>
-            dcc writes it in each tool's own format{projectId ? " inside this project" : " in your home folder"}. Pick
-            the tool first; the rest of the form follows its options.
+            DevEye writes it in each tool's own format{projectId ? " inside this project" : " in your home folder"}.
+            Pick the tool first; the rest of the form follows its options.
           </DialogDescription>
         </DialogHeader>
 

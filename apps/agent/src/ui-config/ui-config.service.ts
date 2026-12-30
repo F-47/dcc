@@ -63,7 +63,7 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
   }: TChangeUiWithAi): Promise<TTerminalSession> {
     return this.terminals.startWithTaskInFolder(
       FOLDER,
-      'Make DCC yours',
+      'Make DevEye yours',
       choice,
       describeUiTask(request),
     );

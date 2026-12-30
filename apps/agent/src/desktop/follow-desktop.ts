@@ -26,7 +26,7 @@ export function followDesktop(app: INestApplication): void {
 
 export function describeStartError(error: unknown, port: number): string {
   if (error instanceof Error && 'code' in error && error.code === 'EADDRINUSE')
-    return `Port ${port} is already in use. Close the other program or DCC copy that uses it, then start DCC again.`;
+    return `Port ${port} is already in use. Close the other program or DevEye copy that uses it, then start DevEye again.`;
 
   return error instanceof Error ? error.message : String(error);
 }

@@ -297,7 +297,7 @@ describe('Project todos (integration)', () => {
     expect(edited.body).toMatchObject({
       title: 'Local edit',
       issueSyncPending: true,
-      issueWarning: expect.stringContaining('DCC will try again') as string,
+      issueWarning: expect.stringContaining('DevEye will try again') as string,
     });
 
     await http.post(`${url}/sync-issues`).expect(201, { added: 0, updated: 1 });

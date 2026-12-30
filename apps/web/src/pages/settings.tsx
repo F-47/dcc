@@ -26,7 +26,7 @@ function SettingsPage() {
         icon={Settings}
         category="Workspace"
         title="Settings"
-        description="Choose how DCC works and looks on this computer."
+        description="Choose how DevEye works and looks on this computer."
       />
 
       <SettingsGroup title="General">
@@ -54,7 +54,7 @@ function SettingsPage() {
         <AiDefaultsSection />
       </SettingsGroup>
 
-      <SettingsGroup title="Make DCC yours">
+      <SettingsGroup title="Make DevEye yours">
         <CustomizeSection />
       </SettingsGroup>
 
@@ -62,7 +62,7 @@ function SettingsPage() {
         <section className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5">
           <div className="space-y-1">
             <h3 className="font-semibold">Welcome tour</h3>
-            <p className="text-muted-foreground text-sm">A short tour of what DCC can do, one step at a time.</p>
+            <p className="text-muted-foreground text-sm">A short tour of what DevEye can do, one step at a time.</p>
           </div>
           <Button variant="outline" nativeButton={false} render={<Link to={SHOW_WELCOME_LINK} />}>
             Start the tour
@@ -74,8 +74,8 @@ function SettingsPage() {
             <div className="space-y-1">
               <h3 className="font-semibold">Disconnect this browser</h3>
               <p className="text-muted-foreground text-sm">
-                DCC has no account, so this only unpairs this browser. Your projects and Git accounts stay as they are.
-                Connecting again needs a new pairing code.
+                DevEye has no account, so this only unpairs this browser. Your projects and Git accounts stay as they
+                are. Connecting again needs a new pairing code.
               </p>
             </div>
             <Logout />

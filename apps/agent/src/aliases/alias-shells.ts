@@ -56,7 +56,7 @@ async function findPowerShell(
       '-Command',
       '[Console]::OutputEncoding = [Text.Encoding]::UTF8; $PROFILE.CurrentUserAllHosts; Get-ExecutionPolicy',
     ],
-    // Started from another PowerShell, DCC inherits its modules and policy, which break or change the answer.
+    // Started from another PowerShell, DevEye inherits its modules and policy, which break or change the answer.
     {
       timeout: 20_000,
       env: { PSModulePath: undefined, PSExecutionPolicyPreference: undefined },

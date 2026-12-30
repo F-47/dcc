@@ -73,7 +73,7 @@ describe("api errors", () => {
   it("say when the agent cannot be reached", async () => {
     failWith("ERR_NETWORK");
 
-    await expect(api.get("/projects")).rejects.toEqual({ status: 0, message: "Can't reach the dcc agent." });
+    await expect(api.get("/projects")).rejects.toEqual({ status: 0, message: "Can't reach the DevEye agent." });
   });
 
   it("say when the agent is too slow", async () => {

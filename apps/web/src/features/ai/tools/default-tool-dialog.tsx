@@ -52,7 +52,7 @@ function DefaultToolDialog() {
         <DialogHeader>
           <DialogTitle>Select your default AI tool</DialogTitle>
           <DialogDescription>
-            DCC uses it for summaries, todos and failing tests. You can change it later in Settings.
+            DevEye uses it for summaries, todos and failing tests. You can change it later in Settings.
           </DialogDescription>
         </DialogHeader>
         <AiChoicePicker

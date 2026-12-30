@@ -110,7 +110,7 @@ function AliasForm({ alias, onClose }: Props) {
               />
               <FieldDescription id="alias-command-description" className="text-xs">
                 {isScript
-                  ? "DCC runs the file from where it is, so keep it there."
+                  ? "DevEye runs the file from where it is, so keep it there."
                   : "Anything you type after the name is added to the end. Every shell gets the same text, so use a command that works in all of yours."}
               </FieldDescription>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}

@@ -8,12 +8,12 @@ use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 static IS_ASKING: AtomicBool = AtomicBool::new(false);
 
 pub fn add(app: &AppHandle) -> tauri::Result<()> {
-    let open = MenuItem::with_id(app, "open", "Open DCC", true, None::<&str>)?;
+    let open = MenuItem::with_id(app, "open", "Open DevEye", true, None::<&str>)?;
     let update = MenuItem::with_id(app, "update", "Check for updates", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit DCC", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit DevEye", true, None::<&str>)?;
 
     let mut tray = TrayIconBuilder::new()
-        .tooltip("DCC")
+        .tooltip("DevEye")
         .menu(&Menu::with_items(app, &[&open, &update, &quit])?)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
@@ -75,9 +75,9 @@ pub fn ask_to_quit(app: &AppHandle) {
     let handle = app.clone();
     app.dialog()
         .message(format!(
-            "{running} still running. Quitting closes all terminals and dev servers started from DCC."
+            "{running} still running. Quitting closes all terminals and dev servers started from DevEye."
         ))
-        .title("Quit DCC?")
+        .title("Quit DevEye?")
         .kind(MessageDialogKind::Warning)
         .buttons(MessageDialogButtons::OkCancelCustom(
             "Quit".to_owned(),

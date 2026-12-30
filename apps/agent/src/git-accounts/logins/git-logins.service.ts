@@ -15,7 +15,7 @@ import { GIT_LOGIN_STORES, type TGitLoginStore } from './git-logins.stores.js';
 
 export type TGitLogin = TGitAccountKey & Pick<TGitAccount, 'sources'>;
 
-// Logins also change outside DCC, so a search is only reused for the steps of one user action.
+// Logins also change outside DevEye, so a search is only reused for the steps of one user action.
 const SEARCH_REUSE_MS = 5_000;
 
 type TSearch = { logins: Promise<TGitLogin[]>; finishedAt: number | null };

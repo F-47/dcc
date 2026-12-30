@@ -16,24 +16,24 @@ export function describeUiTask(request: string): string {
     ? `Then do what the user asks:\n\n${request}`
     : 'Then ask the user what they want to change, with two or three short examples, and do it.';
 
-  return `Read AGENTS.md in the current folder. It explains how to change DCC, the app this terminal runs in. ${task}\n`;
+  return `Read AGENTS.md in the current folder. It explains how to change DevEye, the app this terminal runs in. ${task}\n`;
 }
 
-export const UI_GUIDE = `# Changing DCC
+export const UI_GUIDE = `# Changing DevEye
 
-DCC reads \`ui.json\` in this folder and applies it as soon as it is saved. Nothing needs a rebuild or a restart.
+DevEye reads \`ui.json\` in this folder and applies it as soon as it is saved. Nothing needs a rebuild or a restart.
 
-- Edit only \`ui.json\`. DCC rewrites this guide and \`ui.schema.json\` when it starts.
+- Edit only \`ui.json\`. DevEye rewrites this guide and \`ui.schema.json\` when it starts.
 - Read \`ui.json\` first and keep the settings that are already there.
-- After saving, wait a second and look for \`ui.error\`. If it exists, DCC refused the file, kept the last good look, and wrote the reason there. Fix it until \`ui.error\` is gone.
-- Every setting is optional. Remove one to get DCC's own value back. Delete \`ui.json\` to reset everything.
+- After saving, wait a second and look for \`ui.error\`. If it exists, DevEye refused the file, kept the last good look, and wrote the reason there. Fix it until \`ui.error\` is gone.
+- Every setting is optional. Remove one to get DevEye's own value back. Delete \`ui.json\` to reset everything.
 
 ## Settings
 
 | Setting | What it does |
 | --- | --- |
 | \`colors.dark\`, \`colors.light\` | Colors for each theme. Hex, \`rgb()\`, \`hsl()\` or \`oklch()\` only. |
-| \`radius\` | Corner roundness in rem, from 0 to 1.5. DCC uses 0.625. |
+| \`radius\` | Corner roundness in rem, from 0 to 1.5. DevEye uses 0.625. |
 | \`sidebar.order\` | Pages of the main sidebar, first to last. Pages left out follow in their usual order. |
 | \`sidebar.hidden\` | Pages to hide from the main sidebar. \`settings\` can't be hidden. |
 | \`projectSidebar.order\`, \`projectSidebar.hidden\` | The same for the sidebar inside a project. |
@@ -48,7 +48,7 @@ DCC reads \`ui.json\` in this folder and applies it as soon as it is saved. Noth
 
 ## Command buttons
 
-Each entry of \`commands\` adds a button to the status bar, up to ${UI_COMMANDS_MAX}. The command runs in a DCC terminal.
+Each entry of \`commands\` adds a button to the status bar, up to ${UI_COMMANDS_MAX}. The command runs in a DevEye terminal.
 
 - \`id\`: lowercase letters, digits and dashes. Each command needs its own.
 - \`label\`: the button's name, up to 24 characters.
@@ -58,26 +58,26 @@ Each entry of \`commands\` adds a button to the status bar, up to ${UI_COMMANDS_
 
 If \`statusBar\` is set, add \`commands\` to one of its sides, or the buttons stay hidden.
 
-Add only commands the user asked for. DCC shows the user the exact commands of all new buttons and asks once before the first run, and again when a button's name, command or folder changes. Tell the user what each command does, and never put passwords or keys in one: this file is plain text.
+Add only commands the user asked for. DevEye shows the user the exact commands of all new buttons and asks once before the first run, and again when a button's name, command or folder changes. Tell the user what each command does, and never put passwords or keys in one: this file is plain text.
 
 ## Keyboard shortcuts
 
-\`shortcuts\` maps keys to an action, like \`{ "Ctrl+1": "home:projects", "Ctrl+Shift+T": "command:run-tests" }\`. They work everywhere in DCC, also while typing in a terminal.
+\`shortcuts\` maps keys to an action, like \`{ "Ctrl+1": "home:projects", "Ctrl+Shift+T": "command:run-tests" }\`. They work everywhere in DevEye, also while typing in a terminal.
 
 - Keys: \`Ctrl\` with a digit, \`Ctrl+Shift\` with a letter or digit, \`Alt\` with a letter or digit, or \`F1\` to \`F10\`. Write them exactly like that, with capital letters. Not allowed: \`Ctrl\` with only a letter, \`Ctrl+Shift+C\`, \`Ctrl+Shift+V\` and \`F5\`.
 - Actions: ${list(SHORTCUT_ACTIONS)}, or \`command:\` followed by the \`id\` of a command button.
 - \`terminal\` opens or lowers the terminal. \`next-waiting\` opens a terminal that waits for the user. \`project:\` actions need an open project.
 - \`Alt\` with a letter can hide a shortcut of the AI tool in the terminal, so prefer \`Ctrl+Shift\` or digits.
-- When DCC runs in a browser, the browser keeps some keys for itself, such as \`Ctrl+Shift+T\` and \`Ctrl+1\`.
+- When DevEye runs in a browser, the browser keeps some keys for itself, such as \`Ctrl+Shift+T\` and \`Ctrl+1\`.
 
 ## Saved looks
 
-The \`looks\` folder holds looks the user can switch between in DCC's Settings, one file each, like \`looks/Ocean.json\`. The file name is the name the user sees: letters, numbers, spaces and dashes, up to 40 characters.
+The \`looks\` folder holds looks the user can switch between in DevEye's Settings, one file each, like \`looks/Ocean.json\`. The file name is the name the user sees: letters, numbers, spaces and dashes, up to 40 characters.
 
-- A look uses the same settings as \`ui.json\`, without \`commands\` and \`shortcuts\`. DCC ignores those in a look, and the user's buttons and keys stay when they switch.
+- A look uses the same settings as \`ui.json\`, without \`commands\` and \`shortcuts\`. DevEye ignores those in a look, and the user's buttons and keys stay when they switch.
 - To switch to a look, copy its settings into \`ui.json\` and keep \`commands\` and \`shortcuts\`.
 - Before replacing a look the user may want back, save it as a look first.
-- After saving a look, wait a second and check \`looks.error\`. If it exists, it lists the looks DCC refused and why.
+- After saving a look, wait a second and check \`looks.error\`. If it exists, it lists the looks DevEye refused and why.
 
 ## Choosing colors
 

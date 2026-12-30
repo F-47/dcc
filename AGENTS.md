@@ -1,4 +1,4 @@
-# dcc — Developer Command Center
+# DevEye — Developer Command Center
 
 Local-first dashboard for managing dev projects: Git status, dev servers with live logs, Docker, Git accounts, todos.
 

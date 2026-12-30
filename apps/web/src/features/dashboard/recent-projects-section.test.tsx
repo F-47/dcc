@@ -47,10 +47,10 @@ describe("RecentProjectsSection", () => {
   });
 
   it("shows the error and retries", async () => {
-    mockProjects({ error: { status: 0, message: "Can't reach the dcc agent." } });
+    mockProjects({ error: { status: 0, message: "Can't reach the DevEye agent." } });
     renderSection();
 
-    expect(screen.getByText("Can't reach the dcc agent.")).toBeInTheDocument();
+    expect(screen.getByText("Can't reach the DevEye agent.")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 

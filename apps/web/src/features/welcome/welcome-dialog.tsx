@@ -66,7 +66,7 @@ function Tour({ onClose, onLeave }: Omit<Props, "isOpen">) {
     <>
       <div className="flex min-h-7 items-center justify-between gap-4">
         <p className="text-muted-foreground text-xs">
-          Welcome to DCC · {index + 1} of {TOUR_STEPS.length}
+          Welcome to DevEye · {index + 1} of {TOUR_STEPS.length}
         </p>
         {!isLast && (
           <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={onClose}>

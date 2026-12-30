@@ -11,7 +11,7 @@ function ShortcutList() {
         <h3 className="font-semibold">Keyboard shortcuts</h3>
         <p className="text-muted-foreground text-sm">
           {entries.length > 0
-            ? "They work everywhere in DCC, also in the terminal."
+            ? "They work everywhere in DevEye, also in the terminal."
             : "You have none yet. Ask for some above, like “open Projects with Ctrl+1”."}
         </p>
       </div>

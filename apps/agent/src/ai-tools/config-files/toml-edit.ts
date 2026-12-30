@@ -24,7 +24,7 @@ export function setTomlValue(text: string, setting: TTomlSetting): string {
   }
 
   throw new BadRequestException(
-    `dcc can't change ${setting.key} in this file safely. Edit it by hand.`,
+    `DevEye can't change ${setting.key} in this file safely. Edit it by hand.`,
   );
 }
 

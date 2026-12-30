@@ -53,7 +53,7 @@ const gitLoginSourceSchema = z.enum([
 
 export type TGitLoginSource = z.infer<typeof gitLoginSourceSchema>;
 
-// Added by the user because no login was detected. Git asks its own helper, so DCC cannot know if it is signed in.
+// Added by the user because no login was detected. Git asks its own helper, so DevEye cannot know if it is signed in.
 export const MANUAL_GIT_SOURCE = "Git credential helper";
 
 export type TGitAccountSource = TGitLoginSource | typeof MANUAL_GIT_SOURCE;
@@ -68,7 +68,7 @@ export const selectGitAccountSchema = gitAccountKeySchema.extend({
 
 export type TSelectGitAccountPayload = z.infer<typeof selectGitAccountSchema>;
 
-// `sources` is empty when DCC knows the account but it is no longer signed in on this device.
+// `sources` is empty when DevEye knows the account but it is no longer signed in on this device.
 export type TGitAccount = TGitAccountKey & {
   name: string | null;
   email: string | null;
@@ -81,7 +81,7 @@ export type TGitGlobalIdentity = {
   email: string | null;
 };
 
-// `pushers` holds the accounts that projects without a login of their own push as, as far as DCC can tell.
+// `pushers` holds the accounts that projects without a login of their own push as, as far as DevEye can tell.
 export type TGitGlobalDefault = TGitGlobalIdentity & {
   pushers: TGitAccountKey[];
 };

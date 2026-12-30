@@ -152,7 +152,7 @@ export class ProjectGitAccountService implements OnModuleInit {
 
     if (!isManaged) {
       throw new ConflictException(
-        `Select ${account.username} again first, so DCC manages this project's Git settings.`,
+        `Select ${account.username} again first, so DevEye manages this project's Git settings.`,
       );
     }
 
@@ -529,7 +529,7 @@ function buildSwitchedUrl(
 
 function fixedUrlError(name: string) {
   return new ConflictException(
-    `${name} has a URL that DCC can't change. Change it with git remote set-url.`,
+    `${name} has a URL that DevEye can't change. Change it with git remote set-url.`,
   );
 }
 
@@ -579,7 +579,7 @@ function toRepositoryRemote(
   };
 }
 
-// Whether the SSH command in the repository is the one DCC wrote, not what it replaced.
+// Whether the SSH command in the repository is the one DevEye wrote, not what it replaced.
 function hasSshKeyApplied({ backup, sshCommand }: TGitConfigSnapshot) {
   return (
     backup !== null &&

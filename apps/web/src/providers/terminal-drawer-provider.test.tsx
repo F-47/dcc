@@ -21,7 +21,7 @@ function renderDrawer() {
 }
 
 beforeEach(() => {
-  document.title = "DCC";
+  document.title = "DevEye";
   vi.mocked(useGetTerminalAlerts).mockReturnValue({ data: undefined } as never);
   vi.mocked(useClearTerminalAlert).mockReturnValue(vi.fn());
 });
@@ -87,10 +87,10 @@ describe("TerminalDrawerProvider", () => {
 
     const { unmount } = renderDrawer();
 
-    expect(document.title).toBe("(2) DCC");
+    expect(document.title).toBe("(2) DevEye");
 
     unmount();
 
-    expect(document.title).toBe("DCC");
+    expect(document.title).toBe("DevEye");
   });
 });

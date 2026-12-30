@@ -28,7 +28,8 @@ function attachToken(config: InternalAxiosRequestConfig) {
 }
 
 function normalizeError(error: AxiosError<TApiErrorBody>): Promise<never> {
-  const fallback = error.code === "ECONNABORTED" ? "The agent took too long to respond." : "Can't reach the dcc agent.";
+  const fallback =
+    error.code === "ECONNABORTED" ? "The agent took too long to respond." : "Can't reach the DevEye agent.";
 
   const apiError: ApiError = {
     status: error.response?.status ?? 0,

@@ -42,24 +42,24 @@ describe("usePageTitle", () => {
   it("shows only the app name without a route title", () => {
     renderAt("/");
 
-    expect(document.title).toBe("DCC");
+    expect(document.title).toBe("DevEye");
   });
 
   it("uses the route's title", () => {
     renderAt("/projects");
 
-    expect(document.title).toBe("Projects | DCC");
+    expect(document.title).toBe("Projects | DevEye");
   });
 
   it("prefers the deepest route's title", () => {
     renderAt("/projects/7");
 
-    expect(document.title).toBe("Project | DCC");
+    expect(document.title).toBe("Project | DevEye");
   });
 
   it("falls back to a parent's title", () => {
     renderAt("/projects/7/settings");
 
-    expect(document.title).toBe("Projects | DCC");
+    expect(document.title).toBe("Projects | DevEye");
   });
 });

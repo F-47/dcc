@@ -17,7 +17,7 @@ export function listedAccountKeys(origins: string[], hasSshRemote: boolean) {
 }
 
 // The repository's own config holds the backup, so a copied repository could plant any key in it.
-// Only the keys DCC writes are put back.
+// Only the keys DevEye writes are put back.
 export function isAccountConfigKey(key: string) {
   const name = key.toLowerCase();
 

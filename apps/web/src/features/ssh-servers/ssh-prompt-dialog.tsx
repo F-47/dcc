@@ -83,7 +83,7 @@ function SshPromptDialog({ prompt }: Props) {
                     prompt.isRetry && <FieldError>That didn't work. Try again.</FieldError>
                   )}
                   <FieldDescription id="ssh-answer-description" className="text-xs">
-                    DCC remembers passwords until it closes and never saves them to disk.
+                    DevEye remembers passwords until it closes and never saves them to disk.
                   </FieldDescription>
                 </Field>
               )}

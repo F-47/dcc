@@ -8,19 +8,19 @@ web
 
 ## Users
 
-Individual developers working on their own machine. dcc is aimed at a single developer running local development projects who currently juggles project folders, terminals, Git tools, and browser tabs. There is no team, multi-user, or hosted scenario in scope.
+Individual developers working on their own machine. DevEye is aimed at a single developer running local development projects who currently juggles project folders, terminals, Git tools, and browser tabs. There is no team, multi-user, or hosted scenario in scope.
 
 ## Product Purpose
 
-Developer Command Center (dcc) is a local-first dashboard that centralizes common development operations for registered local projects: inspecting projects, checking Git status and history, managing todos, running dev servers, workflows and terminals with live output, and managing AI coding tools. Success means the developer stays in one interface instead of context-switching between tools.
+DevEye is a local-first dashboard that centralizes common development operations for registered local projects: inspecting projects, checking Git status and history, managing todos, running dev servers, workflows and terminals with live output, and managing AI coding tools. Success means the developer stays in one interface instead of context-switching between tools.
 
 ## Positioning
 
-A single local dashboard for the developer's own machine: the web UI pairs with a dcc Agent (NestJS backend) running locally via a 6-digit pairing code, and all machine access (Git, processes, filesystem) goes through a controlled, validated backend. A neighboring tool could not truthfully copy the pairing + local-agent security model combined with per-project Git/process/todo views in one place.
+A single local dashboard for the developer's own machine: the web UI pairs with a DevEye Agent (NestJS backend) running locally via a 6-digit pairing code, and all machine access (Git, processes, filesystem) goes through a controlled, validated backend. A neighboring tool could not truthfully copy the pairing + local-agent security model combined with per-project Git/process/todo views in one place.
 
 ## Operating Context
 
-- The web app runs in a desktop browser; the dcc Agent runs locally on the same machine (in development Vite proxies API/WebSocket to the agent; the built app is served by the agent on one loopback port).
+- The web app runs in a desktop browser; the DevEye Agent runs locally on the same machine (in development Vite proxies API/WebSocket to the agent; the built app is served by the agent on one loopback port).
 - Sign-in: the built app opens the browser already signed in through a one-time link. In development, or if that fails, the user reads a 6-digit pairing code from its terminal output (expires after 5 minutes), and pairs the browser at `/pair`.
 - Source code lives in GitLab; GitLab is also the work tracker (no external tool). Repository platform for MVP: GitLab only.
 - Key surfaces: Dashboard (`/`), Projects (`/projects`), Stats, Dev servers, Workflows, AI (`/ai`) and Git accounts; per project: Overview, Summary, Git, Code, AI, Todos, Environment, Tests and Dev servers; plus the Pair page (`/pair`, public).
@@ -39,7 +39,7 @@ A single local dashboard for the developer's own machine: the web UI pairs with 
 
 ## Brand Commitments
 
-- The name "dcc" (Developer Command Center) is settled.
+- The name "DevEye" is settled (it was "dcc", Developer Command Center, until 2026-12-30).
 - The current "D" monogram is a simple placeholder logo, not a binding mark; visual identity is otherwise open.
 
 ## Evidence on Hand

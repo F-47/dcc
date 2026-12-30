@@ -6,7 +6,7 @@ type TRouteHandle = {
   title?: string;
 };
 
-const APP_NAME = "DCC";
+const APP_NAME = "DevEye";
 
 export function usePageTitle() {
   const matches = useMatches();

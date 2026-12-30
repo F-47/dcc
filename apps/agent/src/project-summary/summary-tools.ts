@@ -161,7 +161,7 @@ export const SUMMARY_TOOLS: Record<TAiToolId, TSummaryTool> = {
       if (reply.subtype === 'error_max_budget_usd') {
         return {
           error:
-            'this summary used more than DCC allows for one run. Try a smaller model, such as Sonnet.',
+            'this summary used more than DevEye allows for one run. Try a smaller model, such as Sonnet.',
         };
       }
 

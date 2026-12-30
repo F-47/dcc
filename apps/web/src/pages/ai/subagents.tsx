@@ -62,7 +62,7 @@ function SubagentsPage() {
             <EmptyState
               icon={Bot}
               title="No subagents of your own yet"
-              description="Create one and dcc writes it in each tool's own format."
+              description="Create one and DevEye writes it in each tool's own format."
             />
           ) : (
             <ul className="divide-y rounded-xl border">

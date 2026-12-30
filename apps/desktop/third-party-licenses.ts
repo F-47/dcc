@@ -39,7 +39,7 @@ export async function writeThirdPartyLicenses(output: string): Promise<void> {
   await writeFile(
     output,
     [
-      "DCC includes the software below. The links lead to its source code.",
+      "DevEye includes the software below. The links lead to its source code.",
       `Node.js ${process.version} https://github.com/nodejs/node\n\n${node}`,
       ...sections.sort(),
     ].join(SEPARATOR) + "\n",

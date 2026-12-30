@@ -22,7 +22,7 @@ Warnings on the AI page for skills that are likely broken or forgotten, with a c
 
 ## 4. AI agent runs
 
-Use the AI agent CLI the user already has installed (Claude Code, Codex, Gemini CLI, …) from inside dcc, with their own login and subscription. dcc stores no API keys.
+Use the AI agent CLI the user already has installed (Claude Code, Codex, Gemini CLI, …) from inside DevEye, with their own login and subscription. DevEye stores no API keys.
 
 Decisions:
 
@@ -79,10 +79,10 @@ Ideas left open by features that are done, for when one becomes worth doing.
 - **AI tools and skills:** Gemini CLI, Copilot CLI and other tools; Claude Code plugin skills and nested project skills (`apps/web/.claude/skills`).
 - **AI usage:** a card ranking projects by usage; plan rate-limit progress isn't stored locally, so not for now.
 - **Install skills:** update installed skills (`npx skills update`) and mark which came from the registry; show the skills.sh leaderboard when search is empty; use a GitHub token from Git accounts for repo checks.
-- **Subagents:** edit existing subagents from dcc (today: delete and create again); "write it with AI" once AI agent runs (#4) exist.
+- **Subagents:** edit existing subagents from DevEye (today: delete and create again); "write it with AI" once AI agent runs (#4) exist.
 - **Memory and global rules:** `@imports` in `CLAUDE.md` are copied as plain text; memory folders of deleted projects can't be mapped back to a path; `autoMemoryDirectory` and `CLAUDE_CODE_PROJECT_DIR_NAME` overrides aren't read.
 - **MCP servers:** a "Check connections" button that runs `claude mcp list` and shows ✔ or ✘ per server (on demand: it starts every stdio server); syncing servers between tools, like skills; servers from Antigravity and Claude Code plugins aren't read; removed claude.ai connectors still show (`claudeAiMcpEverConnected`).
-- **AI workflows:** Antigravity (headless runs stop after step 1; its docs want a `/run-workflow` Python script, so test once in its window first); in a project Codex and Antigravity share `.agents/skills/`, so names can't differ there; dcc runs a workflow itself and shows each step live (needs #4).
+- **AI workflows:** Antigravity (headless runs stop after step 1; its docs want a `/run-workflow` Python script, so test once in its window first); in a project Codex and Antigravity share `.agents/skills/`, so names can't differ there; DevEye runs a workflow itself and shows each step live (needs #4).
 
 ## Done
 

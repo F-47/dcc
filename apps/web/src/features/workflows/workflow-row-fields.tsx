@@ -30,7 +30,7 @@ type TOption = { value: string; label: string };
 
 const RUN_IN_OPTIONS: TOption[] = [
   { value: "BACKGROUND", label: "Run in the background, like a dev server" },
-  { value: "TERMINAL", label: "Open in a dcc terminal, for interactive tools" },
+  { value: "TERMINAL", label: "Open in a DevEye terminal, for interactive tools" },
   { value: "WINDOW", label: "Open in a terminal window" },
 ];
 

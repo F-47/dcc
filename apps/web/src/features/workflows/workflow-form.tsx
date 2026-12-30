@@ -68,7 +68,7 @@ function WorkflowForm({ workflow }: Props) {
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="workflow-name">Name</FieldLabel>
-              <Input {...field} id="workflow-name" placeholder="e.g. Start dcc" aria-invalid={fieldState.invalid} />
+              <Input {...field} id="workflow-name" placeholder="e.g. Start my shop" aria-invalid={fieldState.invalid} />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}

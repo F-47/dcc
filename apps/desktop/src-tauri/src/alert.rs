@@ -38,7 +38,7 @@ pub fn show(app: &AppHandle, alert: Alert) {
     let app = app.clone();
     std::thread::spawn(move || {
         let shown = Notification::new()
-            .appname("DCC")
+            .appname("DevEye")
             .icon("dcc")
             .summary(&alert.title)
             .body(&alert.body)
@@ -66,5 +66,5 @@ pub fn register(app: &AppHandle) -> windows_registry::Result<()> {
             r"Software\Classes\AppUserModelId\{}",
             app.config().identifier
         ))?
-        .set_string("DisplayName", "DCC")
+        .set_string("DisplayName", "DevEye")
 }
