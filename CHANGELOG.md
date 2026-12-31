@@ -8,7 +8,7 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 
 - Ask your AI tool for a new layout, not only new colors: the menu along the top, only icons, or hidden behind a button, another font, and see-through "glass" backgrounds
 - Your AI tool can write its own styles in `ui.css`, so it can change any part of DevEye's look. Saved looks keep them
-- Mods: your AI tool can add its own pages to the menu and panels to the dashboard. A mod runs in a closed frame without internet access, and only presses command buttons you approved
+- Mods: your AI tool can add its own pages, panels and small widgets to the menu, dashboard, projects, sidebar and bottom bar, or replace a DevEye page with its own. A mod runs in a closed frame without internet access, and only presses command buttons you approved
 - Ctrl+Alt+Shift+R brings DevEye's own look back if a change goes wrong
 - "Copy prompt" on the MCP servers page, to paste into the chat of any AI tool
 

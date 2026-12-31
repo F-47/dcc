@@ -9,6 +9,7 @@ import { useUiConfig } from "@/hooks/use-ui-config";
 import { describeApiError } from "@/services/api/axios";
 import { useRemoveMod } from "@/services/ui-config";
 import { forgetModValue } from "./mod-data";
+import { MOD_PLACE_LABELS } from "./mod-places";
 
 function ModList() {
   const { mods } = useUiConfig();
@@ -33,7 +34,7 @@ function ModList() {
         <h3 className="font-semibold">Mods</h3>
         <p className="text-muted-foreground text-sm">
           {mods.length > 0
-            ? "Pages and panels your AI tool made. They can't use the internet or change your projects."
+            ? "Pages, panels and widgets your AI tool made. They can't use the internet or change your projects. Delete one that replaces a page to get DevEye's own back."
             : "Your AI tool can add its own pages and panels. Ask for one above, like “a panel with my unpushed work”."}
         </p>
       </div>
@@ -49,7 +50,7 @@ function ModList() {
                   <Icon className="size-4 shrink-0" />
                   <span className="truncate font-medium">{mod.title}</span>
                   <span className="text-muted-foreground shrink-0">
-                    {mod.place === "page" ? "In the menu" : "On the dashboard"}
+                    {mod.replaces ? "Replaces a DevEye page" : MOD_PLACE_LABELS[mod.place]}
                   </span>
                 </span>
                 <Button

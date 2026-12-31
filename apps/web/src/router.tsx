@@ -297,6 +297,13 @@ export const router = createBrowserRouter([
                 },
               },
               {
+                path: "mods/:modId",
+                lazy: lazyPage(() => import("./pages/mod")),
+                handle: {
+                  title: "Mod",
+                },
+              },
+              {
                 path: "environment",
                 lazy: lazyPage(() => import("./pages/environment")),
                 handle: {

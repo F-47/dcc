@@ -1,5 +1,6 @@
+import { cn } from "cn";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useMatch, useNavigate } from "react-router";
 import { UI_COLORS, type TUiMod } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
 import { useCommandRunner } from "@/hooks/use-command-runner";
@@ -35,6 +36,8 @@ function ModFrame({ mod, className }: Props) {
   const { theme } = useTheme();
   const { run } = useCommandRunner();
   const navigate = useNavigate();
+  const projectId = useMatch({ path: "/projects/:projectId", end: false })?.params.projectId;
+  const isInStatusBar = mod.place === "status-bar";
   const [failure, setFailure] = useState<{ version: string; message: string } | null>(null);
   const [reloads, setReloads] = useState(0);
 
@@ -49,6 +52,7 @@ function ModFrame({ mod, className }: Props) {
 
   const answer = async (method: string, [first, second]: unknown[]): Promise<unknown> => {
     if (method === "get") return readModData(first, second, mod.reads);
+    if (method === "project") return projectId ? Number(projectId) : null;
     if (method === "load") return loadModValue(mod.id);
     if (method === "save") return saveModValue(mod.id, first);
 
@@ -97,12 +101,19 @@ function ModFrame({ mod, className }: Props) {
   return (
     <>
       {failure?.version === mod.version && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-sm">
-          <p className="text-destructive min-w-0 break-words">
-            {mod.title} has a mistake: {failure.message}
+        <div
+          role="alert"
+          title={failure.message}
+          className={cn(
+            "flex items-center justify-between gap-2",
+            isInStatusBar ? "text-xs" : "flex-wrap border-b px-4 py-2 text-sm",
+          )}
+        >
+          <p className={cn("text-destructive min-w-0", isInStatusBar ? "truncate" : "break-words")}>
+            {mod.title} has a mistake{!isInStatusBar && `: ${failure.message}`}
           </p>
           <Button
-            size="sm"
+            size={isInStatusBar ? "xs" : "sm"}
             variant="outline"
             onClick={() => {
               setFailure(null);
@@ -114,7 +125,7 @@ function ModFrame({ mod, className }: Props) {
         </div>
       )}
       <iframe
-        key={`${mod.version}-${reloads}`}
+        key={`${mod.version}-${reloads}-${projectId}`}
         ref={frame}
         title={mod.title}
         src={`/api/ui-mods/${mod.id}/page?v=${mod.version}`}
