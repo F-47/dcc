@@ -44,6 +44,8 @@ DevEye runs entirely on the developer's own machine: a React web app talks to a 
 - **Docker:** view a project's Compose services, their status and port conflicts. DevEye doesn't start or stop containers.
 - **Code viewer, bookmarks, todos and stats.**
 
+![The AI overview with token usage for Claude Code, OpenCode and Codex](apps/site/public/screenshots/ai-overview.png)
+
 ![The dev servers page with three running servers](apps/site/public/screenshots/dev-servers.png)
 
 ### Out of scope
