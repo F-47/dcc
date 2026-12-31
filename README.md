@@ -119,7 +119,7 @@ To build the installers:
 
 The Linux files need x64 and at least Ubuntu 22.04 or a distribution of similar age.
 
-These builds have version `0.0.0`. To publish a real version, push a tag from `main`: `git tag v0.1.0`, then `git push origin v0.1.0`. GitHub Actions builds the Windows and Linux installers and adds them to a new GitHub release.
+These builds have version `0.0.0`. To publish a real version, push a tag from `main`: `git tag v0.1.0`, then `git push origin v0.1.0`. GitHub Actions builds the Windows and Linux installers, adds them to a new GitHub release and then publishes the [npm package](#npm-package).
 
 Installed apps look for the newest release when they start, and from **Check for updates** in the tray menu. They only install updates signed with DevEye's own key, which is the `TAURI_SIGNING_PRIVATE_KEY` secret on GitHub. Without that key, installed apps can't be updated anymore, so keep a backup of it.
 
@@ -139,6 +139,13 @@ npm install -g ./apps/npm/build/package
 ```
 
 It works with Node.js 24 and 26. A package to publish has to be built on Linux x64, because the terminals there need a file that only Linux can compile. GitHub Actions builds one and tries it on Windows, macOS and Linux.
+
+A version tag publishes the package without a stored token, but only once npm knows the package and trusts the workflow. That takes these steps, one time:
+
+1. Build the first version on GitHub: `gh workflow run npm.yml -f version=0.4.0`. When it's done, `gh run download <run id> -n npm-package`.
+2. Publish it: `npm login`, then `npm publish ./deveye-0.4.0.tgz --access public`.
+3. Push the tag of the same version. The workflow sees that it is on npm already and skips it.
+4. Shortly before the next release, trust the workflow: `npm trust github deveye --file release.yml --repo F-47/deveye --allow-publish`. It needs npm 11.15 or newer and two-factor sign-in, and npm drops it if nothing is published within 2 days.
 
 ### Platform support
 

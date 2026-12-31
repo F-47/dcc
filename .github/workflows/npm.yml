@@ -2,6 +2,15 @@ name: npm package
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version of the package, such as 1.2.3
+        default: 0.0.0
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
   pull_request:
     paths:
       - apps/npm/**
@@ -11,6 +20,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  VERSION: ${{ inputs.version || '0.0.0' }}
 
 jobs:
   build:
@@ -23,7 +35,7 @@ jobs:
       - run: pnpm rebuild node-pty
       - run: pnpm -C apps/agent exec prisma generate
       - run: pnpm -C apps/npm exec tsc
-      - run: pnpm -C apps/npm build
+      - run: pnpm -C apps/npm build "$VERSION"
       - run: npm pack ./apps/npm/build/package
       - uses: actions/upload-artifact@v7
         with:
