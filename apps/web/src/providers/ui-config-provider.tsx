@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, type ReactNode } from "react";
 import type { TNavigationStyle, TUiConfig, TUiFont } from "@deveye/shared";
 import { toast } from "@/components/ui/toast";
 import { UiConfigContext } from "@/hooks/use-ui-config";
-import { useLiveUiConfig } from "@/services/ui-config";
+import { describeApiError } from "@/services/api/axios";
+import { useApplyLook, useLiveUiConfig } from "@/services/ui-config";
 
 const FONTS: Record<TUiFont, string> = {
   sans: '"Inter Variable", sans-serif',
@@ -19,7 +20,8 @@ const NAVIGATION_WIDTHS: Record<TNavigationStyle, string> = {
 
 export function UiConfigProvider({ children }: { children: ReactNode }) {
   const state = useLiveUiConfig();
-  const { config, error } = state;
+  const { config, css, error } = state;
+  const { mutate: applyLook } = useApplyLook();
 
   useLayoutEffect(() => {
     const styles = new CSSStyleSheet();
@@ -31,11 +33,47 @@ export function UiConfigProvider({ children }: { children: ReactNode }) {
     };
   }, [config]);
 
+  useLayoutEffect(() => {
+    if (!css) return;
+    const styles = new CSSStyleSheet();
+    styles.replaceSync(css);
+    // After the sheet above, also when only the config changes.
+    document.adoptedStyleSheets.push(styles);
+
+    return () => {
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== styles);
+    };
+  }, [config, css]);
+
+  const resetLook = useEffectEvent((event: KeyboardEvent) => {
+    if (!(event.ctrlKey && event.altKey && event.shiftKey && event.code === "KeyR")) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    document.adoptedStyleSheets = [];
+    applyLook(null, {
+      onSuccess: () => toast.add({ title: "DevEye's own look is back", type: "success" }),
+      onError: (failure) =>
+        toast.add({
+          title: "Couldn't reset the look",
+          description: describeApiError(failure, "Something went wrong"),
+          type: "error",
+        }),
+    });
+  });
+
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => resetLook(event);
+    // Capturing, so the terminal doesn't get the key first.
+    window.addEventListener("keydown", listener, { capture: true });
+    return () => window.removeEventListener("keydown", listener, { capture: true });
+  }, []);
+
   useEffect(() => {
     if (!error) return;
 
     const id = toast.add({
-      title: "ui.json has a mistake, so your last look was kept",
+      title: "Your look has a mistake, so the last one was kept",
       description: error,
       type: "error",
     });

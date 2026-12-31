@@ -25,6 +25,7 @@ function StatusBar() {
 
   return (
     <footer
+      data-ui="status-bar"
       aria-label="Status bar"
       className="bg-sidebar text-foreground @container fixed inset-x-0 bottom-0 z-40 flex h-(--status-bar-height) items-center justify-between gap-2 border-t px-2 backdrop-blur-xl"
     >

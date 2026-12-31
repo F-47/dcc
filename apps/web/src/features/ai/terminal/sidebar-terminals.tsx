@@ -14,7 +14,7 @@ function SidebarTerminals() {
   const sessions = useGetTerminals().data ?? [];
 
   return (
-    <div className="border-border shrink-0 border-t p-3">
+    <div data-ui="terminals" className="border-border shrink-0 border-t p-3">
       <div className="flex items-center justify-between pr-1 pb-1 pl-3">
         <p className="text-muted-foreground text-xs font-medium tracking-widest uppercase">Terminals</p>
         <StartTerminal projectId={projectId} onStarted={drawer.show} />

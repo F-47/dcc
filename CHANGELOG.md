@@ -7,10 +7,13 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 **Added**
 
 - Ask your AI tool for a new layout, not only new colors: the menu along the top, only icons, or hidden behind a button, another font, and see-through "glass" backgrounds
+- Your AI tool can write its own styles in `ui.css`, so it can change any part of DevEye's look. Saved looks keep them
+- Ctrl+Alt+Shift+R brings DevEye's own look back if a change goes wrong
+- "Copy prompt" on the MCP servers page, to paste into the chat of any AI tool
 
 **Fixed**
 
-- "Copy setup" on the MCP servers page copies one line, so places that take a single line no longer paste only `{`
+- "Copy setup" on the MCP servers page copies one line, so places that take a single line no longer paste only `{`. It also works in Claude Code's settings file now
 
 ## 0.4.4 - 2026-12-31
 

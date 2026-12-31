@@ -5,6 +5,7 @@ import { api } from "./api/axios";
 import { createAgentSocket } from "./api/socket";
 
 const STORAGE_KEY = "deveye.ui-config";
+const CSS_STORAGE_KEY = "deveye.ui-css";
 
 // The last look, so DevEye doesn't start with its own look and then jump.
 function readSavedConfig() {
@@ -15,9 +16,18 @@ function readSavedConfig() {
   }
 }
 
+function readSavedCss() {
+  try {
+    return localStorage.getItem(CSS_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
 export function useLiveUiConfig() {
   const [state, setState] = useState<TUiConfigState>(() => ({
     config: readSavedConfig(),
+    css: readSavedCss(),
     error: null,
     folder: "",
     looks: [],
@@ -29,6 +39,7 @@ export function useLiveUiConfig() {
       setState(next);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next.config));
+        localStorage.setItem(CSS_STORAGE_KEY, next.css);
       } catch {}
     });
 

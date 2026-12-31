@@ -52,7 +52,8 @@ function CustomizeSection() {
 
         {error && (
           <p role="alert" className="text-destructive text-sm whitespace-pre-wrap">
-            ui.json has a mistake, so your last look was kept. {error}
+            Your look has a mistake, so the last one was kept.{"\n"}
+            {error}
           </p>
         )}
       </section>

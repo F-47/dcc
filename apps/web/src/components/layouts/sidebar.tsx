@@ -23,7 +23,10 @@ function SidebarLogo() {
 
 function Sidebar({ children }: Props) {
   return (
-    <aside className="border-border bg-sidebar sticky top-0 hidden h-[calc(100dvh-var(--status-bar-height))] w-64 shrink-0 flex-col overflow-y-auto border-r lg:flex">
+    <aside
+      data-ui="sidebar"
+      className="border-border bg-sidebar sticky top-0 hidden h-[calc(100dvh-var(--status-bar-height))] w-64 shrink-0 flex-col overflow-y-auto border-r lg:flex"
+    >
       <SidebarLogo />
       {children}
     </aside>
@@ -74,6 +77,7 @@ type SidebarNavLinkProps = {
 export function SidebarNavLink({ label, href, icon: Icon, end = true }: SidebarNavLinkProps) {
   return (
     <NavLink
+      data-ui="menu-item"
       to={href}
       end={end}
       className={({ isActive }) =>
@@ -122,6 +126,7 @@ export function SidebarNavItem({ item }: { item: TNavItem }) {
     <div>
       <button
         type="button"
+        data-ui="menu-item"
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         className={cn(
