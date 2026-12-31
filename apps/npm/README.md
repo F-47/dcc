@@ -23,15 +23,17 @@
   <a href="https://github.com/F-47/deveye/blob/main/CHANGELOG.md">Changelog</a>
 </p>
 
-DevEye runs on your own computer, with no account and no tracking.
-
 ```bash
 npx @f47/deveye
 ```
 
-DevEye opens in your browser, already signed in. Press Ctrl+C to stop it and its dev servers.
-
 ![The DevEye dashboard with four projects and three running dev servers](https://deveye.vercel.app/screenshots/dashboard.png)
+
+## What is DevEye?
+
+DevEye is a dashboard for the projects on your computer. Instead of switching between terminals, your editor, Git and Docker, you see everything in one window: what's running, what changed and which AI tool needs you.
+
+It runs on your own computer, with no account and no tracking. The command above opens it in your browser, already signed in. Press Ctrl+C to stop it and its dev servers.
 
 ## Features
 
