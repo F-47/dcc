@@ -154,8 +154,7 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
         join(FOLDER, 'ui.schema.json'),
         `${JSON.stringify(z.toJSONSchema(uiConfigSchema), null, 2)}\n`,
       );
-      await mkdir(LOOKS_FOLDER, { recursive: true });
-      await mkdir(MODS_FOLDER, { recursive: true });
+      await createFolders();
       await createConfigFile();
 
       // One watcher for each folder, because Node's recursive one can crash the process on Linux.
@@ -250,6 +249,7 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async reload(): Promise<void> {
+    await createFolders();
     const last = this.state$.value;
     const parsed = parseUiConfig((await readText(CONFIG_FILE)) ?? '{}');
     const config = parsed.config ?? last.config;
@@ -307,6 +307,12 @@ function writeMistakes(file: string, mistakes: string[]): Promise<void> {
   return mistakes.length > 0
     ? writeText(file, `${mistakes.join('\n')}\n`)
     : rm(file, { force: true });
+}
+
+// Also after the user deleted one, because reading it would fail.
+async function createFolders(): Promise<void> {
+  await mkdir(LOOKS_FOLDER, { recursive: true });
+  await mkdir(MODS_FOLDER, { recursive: true });
 }
 
 async function createConfigFile(): Promise<void> {
