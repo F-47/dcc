@@ -27,7 +27,13 @@
 
 ## What is DevEye?
 
-DevEye is a dashboard for the projects on your computer. Instead of switching between terminals, your editor, Git and Docker, you see everything in one window: what's running, what changed and which AI tool needs you.
+DevEye is the home for all your dev projects and the AI tools you build them with. It helps you:
+
+- **Understand a project fast:** your AI tool writes a summary with where to start, how to set it up, and diagrams of its architecture, data and main flows.
+- **Keep track of everything:** Git changes, running servers, todos, bookmarks and stats for every project, in one place.
+- **Get more from AI:** create subagents, chain them into workflows, and manage skills, rules and MCP servers for Claude Code, Codex, OpenCode and Antigravity.
+- **See what your AI uses:** tokens per day, model and project, with the cost where the tool records it.
+- **Hand work over:** let AI finish your todos and fix failing tests, and get an alert when it needs you.
 
 It runs entirely on your own machine: a React web app talks to a local NestJS **agent**, which reads project folders, runs Git and starts processes. Projects stay where they are; DevEye only stores their path and its own data.
 
@@ -36,6 +42,7 @@ It runs entirely on your own machine: a React web app talks to a local NestJS **
 ## Features
 
 - **Projects:** register local folders and detect their framework, language, package manager and monorepo packages. Removing a project never deletes its files.
+- **Project summary:** your AI tool explains a project: where to start, setup, architecture, data model, main flows and security.
 - **Git:** branch, changed files, branches and commit history.
 - **Git accounts:** choose which account a project commits and signs in with, including SSH keys. DevEye stores no Git tokens; Git gets them from GitHub CLI, GitLab CLI or the credential manager.
 - **Commands:** add a short name for a command or script once and use it in PowerShell, cmd, bash, zsh and fish. DevEye detects the ones you already have, so you can add them in one click.

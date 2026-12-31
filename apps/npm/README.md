@@ -31,13 +31,20 @@ npx @f47/deveye
 
 ## What is DevEye?
 
-DevEye is a dashboard for the projects on your computer. Instead of switching between terminals, your editor, Git and Docker, you see everything in one window: what's running, what changed and which AI tool needs you.
+DevEye is the home for all your dev projects and the AI tools you build them with. It helps you:
+
+- **Understand a project fast:** your AI tool writes a summary with where to start, how to set it up, and diagrams of its architecture, data and main flows.
+- **Keep track of everything:** Git changes, running servers, todos, bookmarks and stats for every project, in one place.
+- **Get more from AI:** create subagents, chain them into workflows, and manage skills, rules and MCP servers for Claude Code, Codex, OpenCode and Antigravity.
+- **See what your AI uses:** tokens per day, model and project, with the cost where the tool records it.
+- **Hand work over:** let AI finish your todos and fix failing tests, and get an alert when it needs you.
 
 It runs on your own computer, with no account and no tracking. The command above opens it in your browser, already signed in. Press Ctrl+C to stop it and its dev servers.
 
 ## Features
 
 - **Projects:** all your project folders in one list, with their language, framework and packages.
+- **Project summary:** your AI tool explains a project, with diagrams of its architecture, data and main flows.
 - **Dev servers:** start, stop and restart them, with live logs and port checks.
 - **Git:** see the branch, changed files and history, and choose which account each project uses.
 - **Terminals:** run AI tools and shells side by side, and get an alert when one needs you.
