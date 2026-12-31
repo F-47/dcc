@@ -25,7 +25,11 @@
 
 ![The DevEye dashboard with four projects and three running dev servers](apps/site/public/screenshots/dashboard.png)
 
-DevEye runs entirely on the developer's own machine: a React web app talks to a local NestJS **agent**, which reads project folders, runs Git and starts processes. Projects stay where they are; DevEye only stores their path and its own data.
+## What is DevEye?
+
+DevEye is a dashboard for the projects on your computer. Instead of switching between terminals, your editor, Git and Docker, you see everything in one window: what's running, what changed and which AI tool needs you.
+
+It runs entirely on your own machine: a React web app talks to a local NestJS **agent**, which reads project folders, runs Git and starts processes. Projects stay where they are; DevEye only stores their path and its own data.
 
 **Status:** in active development. Open problems are listed in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
