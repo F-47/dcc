@@ -113,8 +113,8 @@ jobs:
           name: npm-package
       # The first version is published by hand, because npm only trusts a workflow for a package that exists.
       - run: |
-          if [ "$(npm view "deveye@$NUMBER" version 2>/dev/null)" = "$NUMBER" ]; then
-            echo "deveye@$NUMBER is already on npm."
+          if [ "$(npm view "@f47/deveye@$NUMBER" version 2>/dev/null)" = "$NUMBER" ]; then
+            echo "@f47/deveye@$NUMBER is already on npm."
           else
-            npm publish "./deveye-$NUMBER.tgz" --access public
+            npm publish "./f47-deveye-$NUMBER.tgz" --access public
           fi

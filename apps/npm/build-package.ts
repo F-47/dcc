@@ -40,7 +40,7 @@ async function writePackageJson(): Promise<void> {
   const dependencies = Object.fromEntries(bundled.map(({ name, version }) => [name, version]));
 
   await writeJson(join(OUTPUT, "package.json"), {
-    name: "deveye",
+    name: "@f47/deveye",
     version,
     description: "A local dashboard for your dev projects: Git, dev servers, Docker, terminals and AI coding tools",
     keywords: ["dashboard", "developer-tools", "dev-server", "git", "docker", "terminal", "ai", "mcp"],
