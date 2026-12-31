@@ -3,6 +3,7 @@ import {
   toSshHost,
   type TChooseSshKeyPayload,
   type TDeleteSshKeyQuery,
+  type TDiscoverSsh,
   type TGitAccountKey,
   type TGitSshKey,
   type TSshDiscovery,
@@ -38,7 +39,7 @@ import {
   trustHostKey,
 } from './ssh-host-keys.js';
 import { checkKey } from './keys/ssh-key.check.js';
-import { discoverAccounts } from './keys/ssh-key.discovery.js';
+import { discoverAccounts, findSites } from './keys/ssh-key.discovery.js';
 import {
   deleteKey,
   findKeyFiles,
@@ -80,17 +81,26 @@ export class GitSshKeysService {
     }));
   }
 
-  async discover(host?: string): Promise<TSshDiscovery> {
-    const [files, known, projectHosts] = await Promise.all([
+  // Only reads this computer's own settings. No site is contacted.
+  async findSites(): Promise<string[]> {
+    return (await this.findKnownSites()).map(({ host }) => host);
+  }
+
+  async discover({ path, host }: TDiscoverSsh): Promise<TSshDiscovery> {
+    const [allFiles, known, sites] = await Promise.all([
       this.findFiles(),
       this.gitAccountsService.findAll(),
-      this.findProjectHosts(),
+      host
+        ? [{ host: toSshHost({ host }), keyPaths: null }]
+        : this.findKnownSites(),
     ]);
-    const { accounts, ...discovery } = await discoverAccounts(
-      files,
-      [...known.map((account) => account.host), ...(host ? [host] : [])],
-      projectHosts,
-    );
+    const files = allFiles.filter((file) => file.path === path);
+
+    if (files.length === 0) {
+      throw new NotFoundException('This SSH key was not found.');
+    }
+
+    const { accounts, ...discovery } = await discoverAccounts(files, sites);
 
     return {
       ...discovery,
@@ -120,6 +130,18 @@ export class GitSshKeysService {
         };
       }),
     };
+  }
+
+  private async findKnownSites() {
+    const [known, projectHosts] = await Promise.all([
+      this.gitAccountsService.findAll(),
+      this.findProjectHosts(),
+    ]);
+
+    return findSites(
+      known.map(({ host }) => host),
+      projectHosts,
+    );
   }
 
   private async findProjectHosts(): Promise<string[]> {

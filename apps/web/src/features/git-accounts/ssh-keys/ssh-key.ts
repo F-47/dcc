@@ -53,7 +53,7 @@ export function describeCheck({ state, username, canForgetHost }: TSshKeyCheck, 
   }
 }
 
-export function describeKeyWithoutAccount({ path, reason, host }: TSshKeyWithoutAccount) {
+export function describeKeyWithoutAccount({ path, reason, host }: TSshKeyWithoutAccount, triedHosts: string[]) {
   switch (reason) {
     case "passphrase":
       return `Needs its passphrase. Run "ssh-add ${path}" in a terminal, then try again.`;
@@ -67,7 +67,9 @@ export function describeKeyWithoutAccount({ path, reason, host }: TSshKeyWithout
     case "unnamed":
       return `${host} accepts this key but doesn't say whose it is. Add its account yourself.`;
     case "unknown":
-      return "None of the sites tried accepts this key. If it belongs to another one, enter that site above and try again.";
+      return triedHosts.length === 1
+        ? `${triedHosts[0]} doesn't accept this key. Choose another site, or add the key to your account there first.`
+        : `None of these sites accepts this key: ${triedHosts.join(", ")}. Choose "Another site" if it belongs somewhere else.`;
   }
 }
 

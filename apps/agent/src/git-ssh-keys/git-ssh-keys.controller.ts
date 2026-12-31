@@ -34,8 +34,13 @@ export class GitSshKeysController {
   // Contacts the sites, so it only runs when the user asks for it.
   @Post('discover')
   @HttpCode(200)
-  discover(@ZodBody(discoverSshSchema) { host }: TDiscoverSsh) {
-    return this.gitSshKeysService.discover(host);
+  discover(@ZodBody(discoverSshSchema) data: TDiscoverSsh) {
+    return this.gitSshKeysService.discover(data);
+  }
+
+  @Get('sites')
+  findSites() {
+    return this.gitSshKeysService.findSites();
   }
 
   @Get('account')

@@ -10,13 +10,13 @@ import GitAccountRow from "@/features/git-accounts/git-account-row";
 import GitGlobalNotice from "@/features/git-accounts/git-global-notice";
 import GitIdentityDialog from "@/features/git-accounts/git-identity-dialog";
 import ManualAccountDialog from "@/features/git-accounts/manual-account-dialog";
-import DiscoverSshDialog from "@/features/git-accounts/ssh-keys/discover-ssh-dialog";
+import ConnectSshKeyDialog from "@/features/git-accounts/ssh-keys/connect-ssh-key-dialog";
 import { useGetGitAccounts, useGetGlobalGitDefault } from "@/services/git/git-accounts";
 
 function GitAccountsPage() {
   const [accountToEdit, setAccountToEdit] = useState<TGitAccount | null>(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [isDiscoverOpen, setIsDiscoverOpen] = useState(false);
+  const [isConnectOpen, setIsConnectOpen] = useState(false);
 
   const accountsQuery = useGetGitAccounts();
   const globalQuery = useGetGlobalGitDefault();
@@ -46,9 +46,9 @@ function GitAccountsPage() {
         />
 
         <div className="flex shrink-0 flex-wrap gap-2">
-          <Button variant="outline" onClick={() => setIsDiscoverOpen(true)}>
+          <Button variant="outline" onClick={() => setIsConnectOpen(true)}>
             <KeyRound className="size-4" />
-            Discover SSH accounts
+            Connect SSH key
           </Button>
           <Button onClick={() => setIsAddOpen(true)}>
             <Plus className="size-4" />
@@ -65,7 +65,7 @@ function GitAccountsPage() {
         <EmptyState
           icon={CircleUser}
           title="No Git accounts found"
-          description="Sign in with GitHub CLI, GitLab CLI, or your credential manager, then come back. If you use SSH keys, discover their accounts, or add an account yourself. DevEye never asks for a password or token."
+          description="Sign in with GitHub CLI, GitLab CLI, or your credential manager, then come back. If you use SSH keys, connect one here, or add an account yourself. DevEye never asks for a password or token."
         />
       ) : (
         <ul className="border-border divide-border divide-y rounded-xl border">
@@ -81,7 +81,7 @@ function GitAccountsPage() {
       )}
 
       <GitIdentityDialog account={isEditingManual ? null : accountToEdit} onClose={() => setAccountToEdit(null)} />
-      <DiscoverSshDialog identity={globalQuery.data} isOpen={isDiscoverOpen} onClose={() => setIsDiscoverOpen(false)} />
+      <ConnectSshKeyDialog identity={globalQuery.data} isOpen={isConnectOpen} onClose={() => setIsConnectOpen(false)} />
       <ManualAccountDialog mode="add" account={null} isOpen={isAddOpen} onClose={() => setIsAddOpen(false)} />
       <ManualAccountDialog
         mode="edit"

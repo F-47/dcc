@@ -35,8 +35,7 @@ type TFailedHost = TSshDiscovery['failedHosts'][number];
 /** Signs in with each key on its own, because SSH would otherwise pick one of the user's keys itself. */
 export async function discoverAccounts(
   files: TKeyFile[],
-  knownHosts: string[],
-  projectHosts: string[],
+  knownSites: TSite[],
 ): Promise<Omit<TSshDiscovery, 'accounts'> & { accounts: TFoundAccount[] }> {
   // Says why when the user's SSH command can't be given a key.
   await findSshCommand();
@@ -53,14 +52,12 @@ export async function discoverAccounts(
   const usable = keys
     .filter(({ state }) => state === 'ready' || state === 'passphrase')
     .map(({ path }) => path);
-  const sites =
-    usable.length > 0 ? await findSites(knownHosts, projectHosts) : [];
+  const sites = usable.length > 0 ? knownSites : [];
   const tried = await Promise.all(sites.map((site) => trySite(site, usable)));
   const attempts = tried.flatMap((site) => site.attempts);
   const accounts = groupByAccount(attempts);
 
   return {
-    keyCount: files.length,
     hosts: sites.map(({ host }) => host),
     accounts,
     otherKeys: keys
@@ -72,7 +69,7 @@ export async function discoverAccounts(
   };
 }
 
-async function findSites(
+export async function findSites(
   knownHosts: string[],
   projectHosts: string[],
 ): Promise<TSite[]> {
