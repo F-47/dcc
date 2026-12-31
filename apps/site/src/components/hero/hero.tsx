@@ -1,6 +1,5 @@
 import { motion, MotionConfig, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef, useState, type ReactNode } from "react";
-import AiPage from "@/components/app/ai-page";
 import AppWindow from "@/components/app/app-window";
 import MessyWindows from "./messy-windows";
 
@@ -23,14 +22,8 @@ function Hero({ children }: Props) {
   useMotionValueEvent(scrollYProgress, "change", (progress) => setIsTidy(progress > 0.55));
 
   const tidyWindow = (
-    <motion.div
-      className="h-full [--accent:var(--color-accent)]"
-      initial="hidden"
-      animate={isTidy || prefersStill ? "shown" : "hidden"}
-    >
-      <AppWindow>
-        <AiPage />
-      </AppWindow>
+    <motion.div className="h-full" initial="hidden" animate={isTidy || prefersStill ? "shown" : "hidden"}>
+      <AppWindow />
     </motion.div>
   );
 
@@ -50,7 +43,6 @@ function Hero({ children }: Props) {
           </motion.div>
           {!prefersStill && (
             <motion.div
-              aria-hidden="true"
               style={{ scale: windowScale, opacity: windowOpacity, visibility: windowVisibility }}
               className="wrap absolute inset-0 m-auto h-[min(44rem,90%)]"
             >
@@ -58,11 +50,7 @@ function Hero({ children }: Props) {
             </motion.div>
           )}
         </div>
-        {prefersStill && (
-          <div aria-hidden="true" className="wrap mt-16 h-[38rem]">
-            {tidyWindow}
-          </div>
-        )}
+        {prefersStill && <div className="wrap mt-16 h-[38rem]">{tidyWindow}</div>}
       </section>
     </MotionConfig>
   );

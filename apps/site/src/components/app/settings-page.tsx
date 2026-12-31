@@ -13,9 +13,9 @@ const IDEAS = ["Focus mode", "Retro terminal", "Git toolbar", "Shortcuts", "Matc
 
 const card = "border-line bg-panel rounded-xl border p-5";
 
-type Props = { activeLook: number };
+type Props = { activeLook: number; onPickLook?: (index: number) => void };
 
-function SettingsPage({ activeLook }: Props) {
+function SettingsPage({ activeLook, onPickLook }: Props) {
   return (
     <div className="space-y-3 font-[Inter_Variable] text-sm">
       <p className="text-lg font-semibold">Make DevEye yours</p>
@@ -54,6 +54,7 @@ function SettingsPage({ activeLook }: Props) {
           {LOOKS.map(({ name, color }, index) => (
             <li key={name} className="flex items-center">
               <SmallButton
+                onClick={onPickLook && (() => onPickLook(index))}
                 className={cn("transition-colors duration-700", index === activeLook && "border-(--accent)")}
               >
                 {index > 0 && <i className="size-3 rounded-full" style={{ backgroundColor: color }} />}
