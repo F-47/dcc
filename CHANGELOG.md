@@ -7,7 +7,7 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 **Added**
 
 - Discover SSH accounts: find the GitHub, GitLab and other Git accounts your SSH keys belong to, and add them with their key
-- DevEye in the browser: `npx deveye` runs it without installing the app, also on macOS. It needs Node.js 24 or 26
+- DevEye in the browser: `npx @f47/deveye` runs it without installing the app, also on macOS. It needs Node.js 24 or 26
 
 **Changed**
 

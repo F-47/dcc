@@ -3,7 +3,7 @@
 A dashboard for your development projects that runs on your own machine: Git status, dev servers with live logs, Docker, terminals, todos and AI coding tools in one place.
 
 ```bash
-npx deveye
+npx @f47/deveye
 ```
 
 This starts DevEye and opens it in your browser, already signed in. Press Ctrl+C to stop it and its dev servers.
@@ -11,7 +11,7 @@ This starts DevEye and opens it in your browser, already signed in. Press Ctrl+C
 To keep it installed:
 
 ```bash
-npm install -g deveye
+npm install -g @f47/deveye
 deveye
 ```
 

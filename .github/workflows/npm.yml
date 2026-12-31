@@ -40,7 +40,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: npm-package
-          path: deveye-*.tgz
+          path: f47-deveye-*.tgz
           if-no-files-found: error
 
   try:
@@ -64,5 +64,5 @@ jobs:
         with:
           name: npm-package
       # npm 12 doesn't run install scripts, so older versions shouldn't here either.
-      - run: npm install --global --ignore-scripts ./deveye-*.tgz
+      - run: npm install --global --ignore-scripts ./f47-deveye-*.tgz
       - run: node apps/npm/test-package.ts
