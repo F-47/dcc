@@ -1,5 +1,11 @@
 import {
+  BAR_SIZES,
+  FLOATING_CORNERS,
   HOME_PAGES,
+  LAYOUT_BARS_MAX,
+  LAYOUT_HEIGHT_MAX,
+  LAYOUT_ITEMS,
+  LAYOUT_WIDTH_MAX,
   NAVIGATION_STYLES,
   PREVIOUS_LOOK,
   PROJECT_PAGES,
@@ -49,6 +55,8 @@ They see the change the moment you save, and many of them don't write code. Writ
 | \`colors.dark\`, \`colors.light\` | Colors for each theme. Hex, \`rgb()\`, \`hsl()\` or \`oklch()\` only. |
 | \`radius\` | Corner roundness in rem, from 0 to 1.5. DevEye uses 0.625. |
 | \`navigation\` | Where the menu is. See below. |
+| \`layout\` | The whole window, bar by bar. See below. |
+| \`floating\` | Mods that float above a corner of the page. See below. |
 | \`font\` | Font of the whole app: ${list(UI_FONTS)}. |
 | \`glass.dark\`, \`glass.light\` | Two to four colors that blend across the window background. Cards and bars become see-through on top of it. |
 | \`sidebar.order\` | Pages of the main sidebar, first to last. Pages left out follow in their usual order. |
@@ -74,6 +82,38 @@ They see the change the moment you save, and many of them don't write code. Writ
 
 \`sidebar\` and \`projectSidebar\` set the pages and their order in every style. Small windows always use the button.
 
+## Your own layout
+
+\`navigation\` is enough for a simple change of the menu. For anything else, like two sidebars, the bottom bar at the top or a panel on the right, use \`layout\`. It replaces the sidebar, the top bar and the bottom bar with your own list of up to ${LAYOUT_BARS_MAX} bars, and \`navigation\` and \`statusBar\` then only count in small windows.
+
+\`\`\`json
+{
+  "layout": [
+    { "side": "top", "size": 44, "items": ["logo", "breadcrumb", "space", "waiting", "theme"] },
+    { "side": "left", "size": 56, "items": ["menu"] },
+    { "side": "right", "size": 280, "items": ["terminals", "mod:notes"] },
+    { "side": "bottom", "items": ["git-account", "space", "commands", "editor"] }
+  ],
+  "floating": [{ "mod": "timer", "corner": "bottom-right", "width": 220, "height": 120 }]
+}
+\`\`\`
+
+- Bars are placed from the outside in: the first one gets the full side of the window, and each next one fits in what is left. Here the top bar runs above the two side bars, and the bottom bar sits between them. The page fills the rest.
+- \`size\` is the width of a left or right bar and the height of a top or bottom one, in pixels:
+${Object.entries(BAR_SIZES)
+  .map(
+    ([side, { usual, min, max }]) =>
+      `  - \`${side}\`: ${min} to ${max}, usually ${usual}`,
+  )
+  .join('\n')}
+- Together, left and right bars take up to ${LAYOUT_WIDTH_MAX} pixels, and top and bottom bars up to ${LAYOUT_HEIGHT_MAX}.
+- Items: ${list(LAYOUT_ITEMS)}, or \`mod:\` followed by the name of a mod's folder. They follow each other from left to right or top to bottom.
+- \`menu\` is needed in one bar. It shows names in a side bar from 160 pixels, and only icons in a narrower one. \`terminals\` is a list in a wide side bar and buttons elsewhere. \`space\` pushes what follows to the other end. \`waiting\` shows only when a terminal needs the user, so always place it. \`breadcrumb\` shows only inside projects.
+- An item in no bar isn't shown. That also counts for mods with the place \`sidebar\` or \`status-bar\`: place them again with \`mod:\`.
+- A mod in a side bar is as high as its \`height\`, or as the bar if it's alone there. In a top or bottom bar it is as wide as its \`width\`.
+- \`floating\` works with and without \`layout\`. Corners: ${list(FLOATING_CORNERS)}. A floating mod covers part of the page, so keep it small.
+- Windows narrower than 1024 pixels show DevEye's usual layout, without floating mods.
+
 ## Your own styles: ui.css
 
 \`ui.css\` is normal CSS for the whole app. It wins over DevEye's styles without \`!important\`. Create the file if it isn't there. Use it for what \`ui.json\` can't do: sizes, spacing, shadows, borders, backgrounds, animations, moving or hiding parts.
@@ -89,6 +129,8 @@ Select these names. They stay the same between versions, and the other class nam
 | \`[data-ui="header"]\` | The bar at the top |
 | \`[data-ui="content"]\` | The page. \`data-page\` holds its address, like \`[data-page="/settings"]\` |
 | \`[data-ui="status-bar"]\` | The bar at the bottom |
+| \`[data-ui="bar"]\` | A bar of your own \`layout\`. \`data-side\` holds its side, like \`[data-side="left"]\` |
+| \`[data-ui="mod"]\` | A mod. \`data-mod\` holds the name of its folder |
 | \`[data-slot="button"]\`, \`[data-slot="input"]\`, \`[data-slot="card"]\`, \`[data-slot="badge"]\`, \`[data-slot="dialog-content"]\`, \`[data-slot="dropdown-menu-content"]\` | Common parts |
 | \`.bg-card\` | Every panel and list |
 

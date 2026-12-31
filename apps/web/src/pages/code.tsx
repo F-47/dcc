@@ -135,7 +135,7 @@ function CodePage() {
         </Button>
       </div>
 
-      <div className="bg-card h-[calc(100dvh-8.5rem-var(--breadcrumb-height)-var(--status-bar-height))] min-h-96 overflow-hidden rounded-xl border">
+      <div className="bg-card h-[calc(100dvh-5rem-var(--header-height)-var(--breadcrumb-height)-var(--status-bar-height))] min-h-96 overflow-hidden rounded-xl border">
         <ResizablePanelGroup orientation="horizontal" defaultLayout={defaultLayout} onLayoutChanged={onLayoutChanged}>
           <ResizablePanel id="tree" defaultSize="25" minSize={180} maxSize="50">
             <nav aria-label="Files" className="h-full overflow-auto p-2">

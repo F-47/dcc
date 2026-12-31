@@ -8,6 +8,7 @@ export const MOD_PLACE_LABELS: Record<TModPlace, string> = {
   project: "On every project's overview",
   sidebar: "In the sidebar",
   "status-bar": "In the bottom bar",
+  layout: "Where your layout puts it",
 };
 
 export function toModNavItem({ id, title, icon }: TUiMod, folder: string) {

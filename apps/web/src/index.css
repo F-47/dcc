@@ -78,7 +78,9 @@
   --chart-5: oklch(0.498 0.073 257);
   --radius: 0.625rem;
   --status-bar-height: 2.25rem;
+  --header-height: 3.5rem;
   --navigation-width: 16rem;
+  --aside-width: 0px;
   --breadcrumb-height: 0px;
   --surface-opacity: 100%;
   --sidebar: oklch(0.954 0.014 264);

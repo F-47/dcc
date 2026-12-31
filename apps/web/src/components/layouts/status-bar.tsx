@@ -1,5 +1,6 @@
 import type { TStatusBarItem } from "@deveye/shared";
 import ModFrame from "@/features/mods/mod-frame";
+import { useCustomLayout } from "@/hooks/use-custom-layout";
 import { useUiConfig } from "@/hooks/use-ui-config";
 import StatusItem from "./status-item";
 import WaitingTerminals from "./waiting-terminals";
@@ -9,7 +10,10 @@ const DEFAULT_RIGHT: TStatusBarItem[] = ["commands", "editor", "theme"];
 
 function StatusBar() {
   const { config, mods } = useUiConfig();
+  const hasCustomLayout = useCustomLayout() !== null;
   const { left = DEFAULT_LEFT, right = DEFAULT_RIGHT } = config.statusBar ?? {};
+
+  if (hasCustomLayout) return null;
 
   return (
     <footer

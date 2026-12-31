@@ -40,6 +40,7 @@ DevEye shows it as soon as both files are saved, and reloads it on every save. A
 - \`project\`: a panel at the end of every project's overview.
 - \`sidebar\`: a widget between the menu and the terminals, about 255 pixels wide. With the menu styles \`icons\` and \`top\` there is no room for it, so it doesn't show there.
 - \`status-bar\`: a widget in the bottom bar, one line about 30 pixels high. Keep it to a few words or one button. Small windows hide it.
+- \`layout\`: nowhere by itself, only where \`layout\` or \`floating\` in \`ui.json\` puts it. See AGENTS.md.
 
 \`replaces\` is one of ${list(REPLACEABLE_PAGES)}. The mod then opens instead of that page, under the same name in the menu. Only do this when the user asks to change or replace the page. DevEye's own page stays at the same address with \`?original\`, like \`/projects?original\`. Add a button to it whenever the mod leaves something out, like adding a project.
 

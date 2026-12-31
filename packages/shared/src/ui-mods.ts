@@ -15,7 +15,7 @@ export const MOD_DATA = [
 
 export type TModData = (typeof MOD_DATA)[number];
 
-export const MOD_PLACES = ["page", "dashboard", "project-page", "project", "sidebar", "status-bar"] as const;
+export const MOD_PLACES = ["page", "dashboard", "project-page", "project", "sidebar", "status-bar", "layout"] as const;
 
 export type TModPlace = (typeof MOD_PLACES)[number];
 

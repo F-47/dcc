@@ -4,6 +4,7 @@ import { toast } from "@/components/ui/toast";
 import { UiConfigContext } from "@/hooks/use-ui-config";
 import { describeApiError } from "@/services/api/axios";
 import { useApplyLook, useLiveUiConfig } from "@/services/ui-config";
+import { measureBars, WIDE_WINDOW } from "@/utils/measure-bars";
 
 const FONTS: Record<TUiFont, string> = {
   sans: '"Inter Variable", sans-serif',
@@ -83,7 +84,8 @@ export function UiConfigProvider({ children }: { children: ReactNode }) {
   return <UiConfigContext.Provider value={state}>{children}</UiConfigContext.Provider>;
 }
 
-function toCss({ colors, radius, font, glass, navigation }: TUiConfig) {
+function toCss({ colors, radius, font, glass, navigation, layout }: TUiConfig) {
+  const insets = layout && measureBars(layout).page;
   const themes = (["light", "dark"] as const).map((theme) => {
     const variables = Object.entries(colors?.[theme] ?? {}).map(([name, color]) => `--${name}: ${color};`);
     const stops = glass?.[theme];
@@ -103,5 +105,8 @@ function toCss({ colors, radius, font, glass, navigation }: TUiConfig) {
     font ? `:root { font-family: ${FONTS[font]}; }` : "",
     navigation ? `:root { --navigation-width: ${NAVIGATION_WIDTHS[navigation]}; }` : "",
     navigation === "top" ? ":root { --breadcrumb-height: 2.75rem; }" : "",
+    insets
+      ? `@media ${WIDE_WINDOW} { :root { --header-height: ${insets.top}px; --status-bar-height: ${insets.bottom}px; --navigation-width: ${insets.left}px; --aside-width: ${insets.right}px; --breadcrumb-height: 0px; } }`
+      : "",
   ].join("\n");
 }

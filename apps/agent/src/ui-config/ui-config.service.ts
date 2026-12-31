@@ -6,6 +6,7 @@ import {
   type TTerminalSession,
   type TUiConfig,
   type TUiConfigState,
+  type TUiMod,
 } from '@deveye/shared';
 import {
   ConflictException,
@@ -262,6 +263,7 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
 
     const { looks, mistakes } = await findLooks(LOOKS_FOLDER, config, css);
     const found = await findMods(MODS_FOLDER);
+    found.mistakes.push(...findUnknownMods(config, found.mods));
     this.state$.next({
       config,
       css,
@@ -275,6 +277,20 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
     await writeMistakes(LOOKS_ERROR_FILE, mistakes);
     await writeMistakes(MODS_ERROR_FILE, found.mistakes);
   }
+}
+
+function findUnknownMods({ layout, floating }: TUiConfig, mods: TUiMod[]) {
+  const placed = [
+    ...(layout ?? [])
+      .flatMap(({ items }) => items)
+      .filter((item) => item.startsWith('mod:'))
+      .map((item) => item.slice('mod:'.length)),
+    ...(floating ?? []).map(({ mod }) => mod),
+  ];
+
+  return [...new Set(placed)]
+    .filter((id) => !mods.some((mod) => mod.id === id))
+    .map((id) => `ui.json places the mod "${id}", but no mod like that works`);
 }
 
 function foldersIn(folder: string): string[] {
