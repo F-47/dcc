@@ -10,7 +10,7 @@ function ModView({ mod }: Props) {
     <div
       data-ui="mod"
       data-mod={mod.id}
-      className="-m-4 flex h-[calc(100dvh-3.5rem-var(--status-bar-height))] flex-col sm:-m-8"
+      className="-m-4 flex h-[calc(100dvh-var(--header-height)-var(--status-bar-height))] flex-col sm:-m-8"
     >
       <ModFrame mod={mod} className="min-h-0 w-full flex-1" />
     </div>

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { aiChoiceSchema } from "./ai/defaults.js";
 import { uiCommandIdSchema, uiCommandsSchema } from "./ui-commands.js";
+import { floatingSchema, layoutSchema, STATUS_BAR_ITEMS } from "./ui-layout.js";
 import type { TUiMod } from "./ui-mods.js";
 
 export const UI_CONFIG_EVENT = "ui-config:state";
@@ -60,8 +61,6 @@ export const NAVIGATION_STYLES = ["sidebar", "icons", "top", "menu"] as const;
 
 export const UI_FONTS = ["sans", "serif", "mono"] as const;
 
-export const STATUS_BAR_ITEMS = ["agent", "git-account", "commands", "editor", "theme"] as const;
-
 // Ctrl with a letter stays with the programs in the terminal, and Ctrl+Shift+C and V copy and paste there.
 const SHORTCUT_KEYS = /^(Ctrl\+\d|Ctrl\+Shift\+[ABD-UW-Z\d]|Alt\+[A-Z\d]|F([1-46-9]|10))$/;
 
@@ -83,7 +82,6 @@ export type THomePage = (typeof HOME_PAGES)[number];
 export type TProjectPage = (typeof PROJECT_PAGES)[number];
 export type TNavigationStyle = (typeof NAVIGATION_STYLES)[number];
 export type TUiFont = (typeof UI_FONTS)[number];
-export type TStatusBarItem = (typeof STATUS_BAR_ITEMS)[number];
 
 // These values end up in a stylesheet, so only plain colors may pass.
 const COLOR_PATTERN = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|rgba|hsl|hsla|oklch|oklab)\([\d\s.,%/+-]+\))$/i;
@@ -103,6 +101,8 @@ export const uiConfigSchema = z.strictObject({
   font: z.enum(UI_FONTS).optional(),
   glass: z.strictObject({ light: glassSchema.optional(), dark: glassSchema.optional() }).optional(),
   navigation: z.enum(NAVIGATION_STYLES).optional(),
+  layout: layoutSchema.optional(),
+  floating: floatingSchema.optional(),
   sidebar: z
     .strictObject({
       order: z.array(z.enum(HOME_PAGES)).optional(),

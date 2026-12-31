@@ -2,11 +2,14 @@ import type { ReactNode } from "react";
 import { useLocation } from "react-router";
 import SidebarTerminals from "@/features/ai/terminal/sidebar-terminals";
 import TerminalDrawerSpacer from "@/features/ai/terminal/terminal-drawer-spacer";
+import FloatingMods from "@/features/mods/floating-mods";
 import ModWidgets from "@/features/mods/mod-widgets";
+import { useCustomLayout } from "@/hooks/use-custom-layout";
 import { useUiConfig } from "@/hooks/use-ui-config";
 import AgentOfflineBanner from "./agent-offline-banner";
 import CompactNav from "./compact-nav";
 import Header from "./header";
+import LayoutBars from "./layout-bars";
 import Sidebar, { SidebarNavItem, type TNavItem } from "./sidebar";
 
 type Props = {
@@ -22,6 +25,27 @@ function AppShell({ items, homeItem, sidebarTitle, breadcrumb, children }: Props
   const compactItems = homeItem ? [homeItem, ...items] : items;
   const { pathname } = useLocation();
   const isTop = navigation === "top";
+  const layout = useCustomLayout();
+
+  const page = (
+    <main data-ui="content" data-page={pathname} className="w-full min-w-0 flex-1 p-4 sm:p-8">
+      {children}
+    </main>
+  );
+
+  if (layout) {
+    return (
+      <>
+        <LayoutBars bars={layout} items={items} homeItem={homeItem} title={sidebarTitle} breadcrumb={breadcrumb} />
+        <div className="flex min-h-[calc(100dvh-var(--status-bar-height))] flex-col pt-(--header-height) pr-(--aside-width) pl-(--navigation-width)">
+          <AgentOfflineBanner />
+          {page}
+          <TerminalDrawerSpacer />
+        </div>
+        <FloatingMods />
+      </>
+    );
+  }
 
   const sidebar = (
     <>
@@ -55,11 +79,10 @@ function AppShell({ items, homeItem, sidebarTitle, breadcrumb, children }: Props
         </Header>
         <AgentOfflineBanner />
         {isTop && breadcrumb && <div className="@container hidden px-8 pt-6 lg:block">{breadcrumb}</div>}
-        <main data-ui="content" data-page={pathname} className="w-full min-w-0 flex-1 p-4 sm:p-8">
-          {children}
-        </main>
+        {page}
         <TerminalDrawerSpacer />
       </div>
+      <FloatingMods />
     </div>
   );
 }

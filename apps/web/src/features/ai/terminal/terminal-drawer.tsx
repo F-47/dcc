@@ -186,7 +186,7 @@ function TerminalDrawer() {
           // The lowered part of the drawer hangs below its viewport, where it would cover the status bar.
           viewportClassName="bottom-(--status-bar-height) contain-paint"
           className={cn(
-            "shadow-2xl data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-6rem-var(--status-bar-height))] lg:data-[swipe-axis=y]:left-(--navigation-width)",
+            "shadow-2xl data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-2.5rem-var(--header-height)-var(--status-bar-height))] lg:data-[swipe-axis=y]:right-(--aside-width) lg:data-[swipe-axis=y]:left-(--navigation-width)",
             !isMeasured && "invisible duration-0",
           )}
         >
