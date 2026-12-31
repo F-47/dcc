@@ -1,11 +1,13 @@
 import {
   HOME_PAGES,
+  NAVIGATION_STYLES,
   PROJECT_PAGES,
   SHORTCUT_ACTIONS,
   STATUS_BAR_ITEMS,
   UI_COLORS,
   UI_COMMAND_ICONS,
   UI_COMMANDS_MAX,
+  UI_FONTS,
 } from '@deveye/shared';
 
 const list = (values: readonly string[]) =>
@@ -34,6 +36,9 @@ DevEye reads \`ui.json\` in this folder and applies it as soon as it is saved. N
 | --- | --- |
 | \`colors.dark\`, \`colors.light\` | Colors for each theme. Hex, \`rgb()\`, \`hsl()\` or \`oklch()\` only. |
 | \`radius\` | Corner roundness in rem, from 0 to 1.5. DevEye uses 0.625. |
+| \`navigation\` | Where the menu is. See below. |
+| \`font\` | Font of the whole app: ${list(UI_FONTS)}. |
+| \`glass.dark\`, \`glass.light\` | Two to four colors that blend across the window background. Cards and bars become see-through on top of it. |
 | \`sidebar.order\` | Pages of the main sidebar, first to last. Pages left out follow in their usual order. |
 | \`sidebar.hidden\` | Pages to hide from the main sidebar. \`settings\` can't be hidden. |
 | \`projectSidebar.order\`, \`projectSidebar.hidden\` | The same for the sidebar inside a project. |
@@ -45,6 +50,17 @@ DevEye reads \`ui.json\` in this folder and applies it as soon as it is saved. N
 - Main sidebar pages: ${list(HOME_PAGES)}
 - Project sidebar pages: ${list(PROJECT_PAGES)}
 - Status bar items: ${list(STATUS_BAR_ITEMS)}
+
+## Menu styles
+
+\`navigation\` is one of ${list(NAVIGATION_STYLES)}:
+
+- \`sidebar\`: the usual sidebar on the left.
+- \`icons\`: a narrow bar on the left with only icons.
+- \`top\`: no sidebar, the menu runs along the top.
+- \`menu\`: no sidebar, the menu opens from a button.
+
+\`sidebar\` and \`projectSidebar\` set the pages and their order in every style. Small windows always use the button.
 
 ## Command buttons
 
@@ -85,6 +101,7 @@ The \`looks\` folder holds looks the user can switch between in DevEye's Setting
 - \`background\`, \`card\` and \`popover\` are layers. In the dark theme each one is slightly lighter than the one below it.
 - Set \`primary\` and \`ring\` to the same color. \`primary\` is for main buttons and icons, \`ring\` for the keyboard focus outline.
 - The selected page in the sidebar uses \`sidebar-accent\` and \`sidebar-accent-foreground\`. Tint them to match a new \`primary\`.
+- With \`glass\`, use colors close to \`background\` so text stays easy to read, and set it for both themes.
 - Change both themes unless you were asked for one.
 
 ## Example

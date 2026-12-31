@@ -55,6 +55,10 @@ export const PROJECT_PAGES = [
   "environment",
 ] as const;
 
+export const NAVIGATION_STYLES = ["sidebar", "icons", "top", "menu"] as const;
+
+export const UI_FONTS = ["sans", "serif", "mono"] as const;
+
 export const STATUS_BAR_ITEMS = ["agent", "git-account", "commands", "editor", "theme"] as const;
 
 // Ctrl with a letter stays with the programs in the terminal, and Ctrl+Shift+C and V copy and paste there.
@@ -76,15 +80,18 @@ export type TShortcutAction = z.infer<typeof shortcutsSchema>[string];
 
 export type THomePage = (typeof HOME_PAGES)[number];
 export type TProjectPage = (typeof PROJECT_PAGES)[number];
+export type TNavigationStyle = (typeof NAVIGATION_STYLES)[number];
+export type TUiFont = (typeof UI_FONTS)[number];
 export type TStatusBarItem = (typeof STATUS_BAR_ITEMS)[number];
 
 // These values end up in a stylesheet, so only plain colors may pass.
 const COLOR_PATTERN = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|rgba|hsl|hsla|oklch|oklab)\([\d\s.,%/+-]+\))$/i;
 
-const colorsSchema = z.partialRecord(
-  z.enum(UI_COLORS),
-  z.string().max(80).regex(COLOR_PATTERN, "Use a color like #6db8ff or oklch(0.763 0.127 249)"),
-);
+const colorSchema = z.string().max(80).regex(COLOR_PATTERN, "Use a color like #6db8ff or oklch(0.763 0.127 249)");
+
+const colorsSchema = z.partialRecord(z.enum(UI_COLORS), colorSchema);
+
+const glassSchema = z.array(colorSchema).min(2).max(4);
 
 const statusBarSideSchema = z.array(z.enum(STATUS_BAR_ITEMS)).max(STATUS_BAR_ITEMS.length);
 
@@ -92,6 +99,9 @@ export const uiConfigSchema = z.strictObject({
   $schema: z.string().optional(),
   colors: z.strictObject({ light: colorsSchema.optional(), dark: colorsSchema.optional() }).optional(),
   radius: z.number().min(0).max(1.5).optional(),
+  font: z.enum(UI_FONTS).optional(),
+  glass: z.strictObject({ light: glassSchema.optional(), dark: glassSchema.optional() }).optional(),
+  navigation: z.enum(NAVIGATION_STYLES).optional(),
   sidebar: z
     .strictObject({
       order: z.array(z.enum(HOME_PAGES)).optional(),

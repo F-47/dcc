@@ -21,8 +21,6 @@ import {
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
 import { PROJECT_PAGES, type TProjectPage } from "@deveye/shared";
-import SidebarTerminals from "@/features/ai/terminal/sidebar-terminals";
-import TerminalDrawerSpacer from "@/features/ai/terminal/terminal-drawer-spacer";
 import MissingFolderAlert from "@/features/projects/missing-folder-alert";
 import { useUiConfig } from "@/hooks/use-ui-config";
 import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects/projects";
@@ -30,10 +28,9 @@ import { arrangeItems } from "@/utils/arrange-items";
 import { getProjectTone } from "@/utils/tone";
 import PageLoading from "../states/page-loading";
 import QueryFallback from "../states/query-fallback";
-import AgentOfflineBanner from "./agent-offline-banner";
+import AppShell from "./app-shell";
 import AppBreadcrumb, { type TBreadcrumbItem } from "./breadcrumb";
-import Header from "./header";
-import Sidebar, { SidebarNavItem, SidebarNavLink, type TNavItem } from "./sidebar";
+import type { TNavItem } from "./sidebar";
 
 const READS_FOLDER = /^\/(git|code|ai|environment|tests|dev-servers$)/;
 
@@ -215,59 +212,36 @@ function ProjectLayout() {
     ...(sectionCrumbs[section] ?? []),
   ];
 
-  const sidebar = (
-    <>
-      <div className="border-border shrink-0 border-b p-3">
-        <SidebarNavLink label="Home" href="/" icon={House} />
+  const title = (
+    <div className="flex h-9 items-center gap-3 px-3">
+      <div
+        className={cn(
+          "-mx-1 flex size-6 shrink-0 items-center justify-center rounded-md border",
+          getProjectTone(project.id),
+        )}
+      >
+        <FolderGit2 className="size-3.5" />
       </div>
-
-      <nav className="min-h-0 flex-1 overflow-y-auto p-3">
-        <div className="space-y-1">
-          <div className="flex h-9 items-center gap-3 px-3">
-            <div
-              className={cn(
-                "-mx-1 flex size-6 shrink-0 items-center justify-center rounded-md border",
-                getProjectTone(project.id),
-              )}
-            >
-              <FolderGit2 className="size-3.5" />
-            </div>
-            <p className="text-foreground truncate text-sm font-semibold" title={project.name}>
-              {project.name}
-            </p>
-          </div>
-
-          {arrangeItems(PROJECT_PAGES, config.projectSidebar).map((page) => (
-            <SidebarNavItem key={page} item={navigation[page]} />
-          ))}
-        </div>
-      </nav>
-      <SidebarTerminals />
-    </>
+      <p className="text-foreground truncate text-sm font-semibold" title={project.name}>
+        {project.name}
+      </p>
+    </div>
   );
 
   return (
-    <div className="bg-background flex min-h-[calc(100dvh-var(--status-bar-height))]">
-      <Sidebar>{sidebar}</Sidebar>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Header sidebar={sidebar}>
-          <AppBreadcrumb items={breadcrumbItems} />
-        </Header>
-
-        <AgentOfflineBanner />
-
-        <main className="mx-auto w-full min-w-0 flex-1 p-4 sm:p-8">
-          {project.folderMissing && (
-            <div className="mb-6">
-              <MissingFolderAlert project={project} />
-            </div>
-          )}
-          {!(project.folderMissing && READS_FOLDER.test(section)) && <Outlet />}
-        </main>
-        <TerminalDrawerSpacer />
-      </div>
-    </div>
+    <AppShell
+      items={arrangeItems(PROJECT_PAGES, config.projectSidebar).map((page) => navigation[page])}
+      homeItem={{ label: "Home", href: "/", icon: House }}
+      sidebarTitle={title}
+      breadcrumb={<AppBreadcrumb items={breadcrumbItems} />}
+    >
+      {project.folderMissing && (
+        <div className="mb-6">
+          <MissingFolderAlert project={project} />
+        </div>
+      )}
+      {!(project.folderMissing && READS_FOLDER.test(section)) && <Outlet />}
+    </AppShell>
   );
 }
 

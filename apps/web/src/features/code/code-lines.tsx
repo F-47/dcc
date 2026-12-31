@@ -48,7 +48,7 @@ function CodeLines({ text, path, selected, onSelectLine, markedLines, onToggleMa
               lineSelected && "bg-primary/10",
             )}
           >
-            <span className="bg-card sticky left-0 flex w-6 shrink-0 items-center justify-center">
+            <span className="sticky left-0 flex w-6 shrink-0 items-center justify-center bg-(--card)">
               <button
                 type="button"
                 onClick={() => onToggleMark(line)}
@@ -67,7 +67,7 @@ function CodeLines({ text, path, selected, onSelectLine, markedLines, onToggleMa
               onClick={handleLineClick(line)}
               aria-label={`Line ${line}`}
               className={cn(
-                "bg-card hover:text-foreground sticky left-6 w-12 shrink-0 pr-4 text-right select-none",
+                "hover:text-foreground sticky left-6 w-12 shrink-0 bg-(--card) pr-4 text-right select-none",
                 lineSelected ? "text-primary" : "text-muted-foreground",
               )}
             >

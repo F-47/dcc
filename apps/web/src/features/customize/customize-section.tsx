@@ -31,8 +31,8 @@ function CustomizeSection() {
         <div className="space-y-1">
           <h3 className="font-semibold">Ask your AI tool</h3>
           <p className="text-muted-foreground text-sm">
-            Change colors, the sidebars and the status bar, or add your own command buttons and keyboard shortcuts.
-            Changes show right away.
+            Change colors, the font, the menu, the sidebars and the status bar, or add your own command buttons and
+            keyboard shortcuts. Changes show right away.
           </p>
         </div>
 

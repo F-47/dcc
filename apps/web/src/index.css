@@ -15,7 +15,7 @@
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
+  --color-sidebar: color-mix(in oklab, var(--sidebar) var(--surface-opacity), transparent);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -38,7 +38,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
+  --color-card: color-mix(in oklab, var(--card) var(--surface-opacity), transparent);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --radius-sm: calc(var(--radius) * 0.6);
@@ -78,6 +78,9 @@
   --chart-5: oklch(0.498 0.073 257);
   --radius: 0.625rem;
   --status-bar-height: 2.25rem;
+  --navigation-width: 16rem;
+  --breadcrumb-height: 0px;
+  --surface-opacity: 100%;
   --sidebar: oklch(0.954 0.014 264);
   --sidebar-foreground: oklch(0.221 0.046 264);
   --sidebar-primary: oklch(0.505 0.171 259);

@@ -32,19 +32,28 @@ function Sidebar({ children }: Props) {
 
 export default Sidebar;
 
-export function SidebarSheet({ children }: Props) {
+type SidebarSheetProps = Props & { isAlwaysShown: boolean };
+
+export function SidebarSheet({ children, isAlwaysShown }: SidebarSheetProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger
-        render={<Button variant="ghost" size="icon" className="-ml-2 shrink-0 lg:hidden" aria-label="Open menu" />}
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn("-ml-2 shrink-0", !isAlwaysShown && "lg:hidden")}
+            aria-label="Open menu"
+          />
+        }
       >
         <Menu />
       </SheetTrigger>
       <SheetContent
         side="left"
-        className="bg-sidebar gap-0 overflow-y-auto"
+        className="gap-0 overflow-y-auto bg-(--sidebar)"
         onClick={(event) => (event.target as Element).closest("a") && setIsOpen(false)}
       >
         <SheetTitle className="sr-only">Menu</SheetTitle>
