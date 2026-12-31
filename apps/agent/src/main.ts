@@ -29,6 +29,7 @@ async function bootstrap() {
   delete process.env.DATABASE_URL;
   delete process.env.CORS_ORIGINS;
   delete process.env.PORT;
+  delete process.env.DEVEYE_DATA_FOLDER;
 
   app.enableCsrfProtection({
     trustedOrigins: app.get(ConfigService).getOrThrow<string[]>('corsOrigins'),
