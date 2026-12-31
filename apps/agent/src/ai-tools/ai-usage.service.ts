@@ -14,6 +14,7 @@ import { listClaudeHistoryFiles } from './history/claude/skill-uses.js';
 import { readClaudePlan } from './history/claude/plan.js';
 import { readClaudeTokens } from './history/claude/tokens.js';
 import { readCodexPlan } from './history/codex/plan.js';
+import { listCodexHistoryFiles } from './history/codex/skill-uses.js';
 import { readCodexTokens } from './history/codex/tokens.js';
 import { FileCache } from './file-cache.js';
 import { OpencodeCache } from './history/opencode/database.js';
@@ -31,6 +32,7 @@ type TRange = { since: number; days: string[] };
 @Injectable()
 export class AiUsageService {
   private readonly claudeFiles = new FileCache<TTokenHistory>(NO_TOKENS);
+  private readonly codexFiles = new FileCache<TTokenHistory>(NO_TOKENS);
   private readonly opencode = new OpencodeCache('tokens', NO_TOKENS);
 
   constructor(private readonly projectsService: ProjectsService) {}
@@ -42,6 +44,7 @@ export class AiUsageService {
   ): Promise<TAiUsageReport> {
     if (fresh) {
       this.claudeFiles.clear();
+      this.codexFiles.clear();
       this.opencode.clear();
     }
 
@@ -49,9 +52,9 @@ export class AiUsageService {
     const inFolder = (history: TTokenHistory) =>
       folder ? onlyInFolder(history, folder) : history;
     const [claude, opencode, codex, claudePlan, codexPlan] = await Promise.all([
-      this.readClaude(),
+      readFiles(this.claudeFiles, listClaudeHistoryFiles, readClaudeTokens),
       this.opencode.read(),
-      readCodexTokens(),
+      readFiles(this.codexFiles, listCodexHistoryFiles, readCodexTokens),
       readClaudePlan(),
       readCodexPlan(),
     ]);
@@ -79,23 +82,25 @@ export class AiUsageService {
     const project = await this.projectsService.findOne(projectId);
     return this.report(days, fresh, resolve(project.path));
   }
+}
 
-  private async readClaude(): Promise<TTokenHistory> {
-    const paths = await listClaudeHistoryFiles();
-    this.claudeFiles.forgetMissing(new Set(paths));
+async function readFiles(
+  cache: FileCache<TTokenHistory>,
+  list: () => Promise<string[]>,
+  parse: (path: string) => Promise<TTokenHistory>,
+): Promise<TTokenHistory> {
+  const paths = await list();
+  cache.forgetMissing(new Set(paths));
 
-    const files = await Promise.all(
-      paths.map((path) => this.claudeFiles.read(path, readClaudeTokens)),
-    );
-    const starts = files.flatMap((file) =>
-      file.firstAt === null ? [] : [file.firstAt],
-    );
+  const files = await Promise.all(paths.map((path) => cache.read(path, parse)));
+  const starts = files.flatMap((file) =>
+    file.firstAt === null ? [] : [file.firstAt],
+  );
 
-    return {
-      records: files.flatMap((file) => file.records),
-      firstAt: starts.length ? Math.min(...starts) : null,
-    };
-  }
+  return {
+    records: files.flatMap((file) => file.records),
+    firstAt: starts.length ? Math.min(...starts) : null,
+  };
 }
 
 function lastDays(count: number): TRange {

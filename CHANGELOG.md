@@ -14,6 +14,10 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 - Smaller downloads, most of all on Linux
 - The Linux install command only refreshes the package lists when it has to
 
+**Fixed**
+
+- Codex usage no longer counts text it re-read from its cache, which made it look many times higher
+
 ## 0.3.0 - 2026-12-30
 
 **Added**

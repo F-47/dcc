@@ -1,66 +1,83 @@
-import { readSqlite } from '../sqlite.js';
-import { readdir } from 'node:fs/promises';
-import { join } from 'node:path';
-import { codexHome } from './skill-uses.js';
+import { forEachEntryWith } from '../history-files.js';
 import {
-  NO_TOKENS,
   numberOr0,
+  sumBreakdown,
   type TTokenHistory,
   type TTokenRecord,
 } from '../token-records.js';
 
-type TThreadRow = {
-  id: string;
-  at: unknown;
-  cwd: unknown;
-  model: unknown;
-  tokens: unknown;
+type TCodexUsage = {
+  input_tokens?: unknown;
+  cached_input_tokens?: unknown;
+  cache_write_input_tokens?: unknown;
+  output_tokens?: unknown;
+  total_tokens?: unknown;
 };
 
-const THREADS_SQL = `
-  select id,
-         coalesce(updated_at_ms, created_at_ms) as at,
-         cwd,
-         model,
-         tokens_used as tokens
-  from threads`;
+type TPayload = {
+  type?: unknown;
+  id?: unknown;
+  cwd?: unknown;
+  model?: unknown;
+  info?: {
+    last_token_usage?: TCodexUsage;
+    total_token_usage?: TCodexUsage;
+  } | null;
+};
 
-export async function readCodexTokens(): Promise<TTokenHistory> {
-  const home = codexHome();
-  const names = await readdir(home).catch(() => []);
-  const stateFile = names
-    .filter((name) => /^state_\d+\.sqlite$/.test(name))
-    .sort()
-    .at(-1);
+const MARKERS = ['"session_meta"', '"turn_context"', '"token_count"'];
 
-  return stateFile ? readThreads(join(home, stateFile)) : NO_TOKENS;
+export async function readCodexTokens(path: string): Promise<TTokenHistory> {
+  const records: TTokenRecord[] = [];
+  let sessionId: string | null = null;
+  let cwd: string | null = null;
+  let model = 'unknown';
+
+  const firstAt = await forEachEntryWith(path, MARKERS, (entry, at) => {
+    const payload = (entry.payload ?? {}) as TPayload;
+
+    // A subagent's file also holds a copy of its parent's session_meta, after its own.
+    if (entry.type === 'session_meta' && sessionId === null) {
+      sessionId = String(payload.id);
+      if (typeof payload.cwd === 'string') cwd = payload.cwd;
+    }
+
+    if (entry.type === 'turn_context' && typeof payload.model === 'string') {
+      model = payload.model;
+    }
+
+    const usage = payload.info?.last_token_usage;
+    if (payload.type !== 'token_count' || !usage) return;
+
+    const breakdown = toBreakdown(usage);
+    const session = sessionId ?? path;
+    const totalSoFar = numberOr0(payload.info?.total_token_usage?.total_tokens);
+
+    records.push({
+      // Codex can report the same request twice, with an unchanged total.
+      key: `codex:${session}:${totalSoFar}`,
+      at,
+      sessionId: session,
+      cwd,
+      model,
+      total: sumBreakdown(breakdown),
+      breakdown,
+      costUsd: null,
+    });
+  });
+
+  return { records, firstAt };
 }
 
-function readThreads(path: string): TTokenHistory {
-  return readSqlite(path, NO_TOKENS, (db) => {
-    const records = (db.prepare(THREADS_SQL).all() as TThreadRow[]).flatMap(
-      (row): TTokenRecord[] =>
-        typeof row.at === 'number'
-          ? [
-              {
-                key: `codex:${row.id}`,
-                at: row.at,
-                sessionId: row.id,
-                cwd: typeof row.cwd === 'string' ? row.cwd : null,
-                model: typeof row.model === 'string' ? row.model : 'unknown',
-                total: numberOr0(row.tokens),
-                breakdown: null,
-                costUsd: null,
-              },
-            ]
-          : [],
-    );
+function toBreakdown(usage: TCodexUsage) {
+  const cacheRead = numberOr0(usage.cached_input_tokens);
+  const cacheWrite = numberOr0(usage.cache_write_input_tokens);
 
-    return {
-      records,
-      firstAt: records.length
-        ? Math.min(...records.map((record) => record.at))
-        : null,
-    };
-  });
+  return {
+    // Unlike Claude Code, Codex counts the cache as part of the input.
+    input: Math.max(0, numberOr0(usage.input_tokens) - cacheRead - cacheWrite),
+    output: numberOr0(usage.output_tokens),
+    cacheRead,
+    cacheWrite,
+  };
 }
