@@ -1,10 +1,12 @@
 import {
   type TChooseSshKeyPayload,
   type TDeleteSshKeyQuery,
+  type TDiscoverSsh,
   type TGitAccountKey,
   type TTrustSshHostPayload,
   chooseSshKeySchema,
   deleteSshKeyQuerySchema,
+  discoverSshSchema,
   gitAccountKeySchema,
   trustSshHostSchema,
 } from '@deveye/shared';
@@ -32,8 +34,8 @@ export class GitSshKeysController {
   // Contacts the sites, so it only runs when the user asks for it.
   @Post('discover')
   @HttpCode(200)
-  discover() {
-    return this.gitSshKeysService.discover();
+  discover(@ZodBody(discoverSshSchema) { host }: TDiscoverSsh) {
+    return this.gitSshKeysService.discover(host);
   }
 
   @Get('account')

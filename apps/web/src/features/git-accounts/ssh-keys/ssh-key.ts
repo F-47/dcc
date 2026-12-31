@@ -67,7 +67,7 @@ export function describeKeyWithoutAccount({ path, reason, host }: TSshKeyWithout
     case "unnamed":
       return `${host} accepts this key but doesn't say whose it is. Add its account yourself.`;
     case "unknown":
-      return "No site that DevEye tried accepts this key.";
+      return "None of the sites tried accepts this key. If it belongs to another one, enter that site above and try again.";
   }
 }
 

@@ -1,4 +1,5 @@
 import {
+  gitAccountKeySchema,
   toSshHost,
   type TChooseSshKeyPayload,
   type TDeleteSshKeyQuery,
@@ -17,10 +18,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { shellQuote } from '../common/run-tool.js';
+import { GitCommands } from '../git/git.commands.js';
 import { GitConfigService } from '../git/git-config.service.js';
 import { GitAccountsService } from '../git-accounts/git-accounts.service.js';
 import { toAccountId } from '../git-accounts/logins/git-logins.parser.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { parseGitRemote } from '../project-git-account/git-remote.parser.js';
 import {
   accountConfigPath,
   findConnection,
@@ -44,6 +47,8 @@ import {
 } from './keys/ssh-key.files.js';
 import { SSH_COMMAND } from '../git/account-config-keys.js';
 
+const REMOTE_URL_KEYS = String.raw`^remote\..*\.(push)?url$`;
+
 type TKeyListener = (account: TGitAccountKey) => Promise<void>;
 
 @Injectable()
@@ -55,6 +60,7 @@ export class GitSshKeysService {
     private readonly prisma: PrismaService,
     private readonly gitAccountsService: GitAccountsService,
     private readonly gitConfig: GitConfigService,
+    private readonly gitCommands: GitCommands,
   ) {}
 
   async findFiles(): Promise<TSshKeyFile[]> {
@@ -74,14 +80,16 @@ export class GitSshKeysService {
     }));
   }
 
-  async discover(): Promise<TSshDiscovery> {
-    const [files, known] = await Promise.all([
+  async discover(host?: string): Promise<TSshDiscovery> {
+    const [files, known, projectHosts] = await Promise.all([
       this.findFiles(),
       this.gitAccountsService.findAll(),
+      this.findProjectHosts(),
     ]);
     const { accounts, ...discovery } = await discoverAccounts(
       files,
-      known.map(({ host }) => host),
+      [...known.map((account) => account.host), ...(host ? [host] : [])],
+      projectHosts,
     );
 
     return {
@@ -112,6 +120,25 @@ export class GitSshKeysService {
         };
       }),
     };
+  }
+
+  private async findProjectHosts(): Promise<string[]> {
+    const projects = await this.prisma.project.findMany({
+      select: { path: true },
+    });
+    const outputs = await Promise.all(
+      projects.map(({ path }) =>
+        this.gitCommands
+          .run(['config', '--local', '--get-regexp', REMOTE_URL_KEYS], path)
+          .catch(() => ''),
+      ),
+    );
+    const hosts = outputs
+      .flatMap((output) => output.split('\n'))
+      .map((line) => parseGitRemote(line.slice(line.indexOf(' ') + 1))?.host)
+      .filter((host) => gitAccountKeySchema.shape.host.safeParse(host).success);
+
+    return [...new Set(hosts)].filter((host) => host !== undefined);
   }
 
   // Accounts let go of the key first, so none of them is left with a key that is gone.
