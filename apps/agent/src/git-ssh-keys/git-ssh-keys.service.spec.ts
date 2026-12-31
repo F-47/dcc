@@ -1,5 +1,5 @@
 import { chooseSshKeySchema, gitAccountKeySchema } from '@deveye/shared';
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { execFile } from 'node:child_process';
 import {
   chmod,
@@ -325,17 +325,15 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
     expect((await service.generate(ALICE)).path).toBe(alice.path);
   });
 
-  it('never deletes a key of the user, also while an account uses it', async () => {
+  it('deletes a key of the user and takes it from its account', async () => {
     const path = await createUserKey('id_work');
     await service.choose({ ...ALICE, path });
 
     expect(await service.findFiles()).toMatchObject([{ isGenerated: false }]);
-    await expect(service.deleteFile({ path })).rejects.toThrow(
-      ForbiddenException,
-    );
-    expect(await service.findForAccount(ALICE)).toMatchObject({
-      state: 'ready',
-    });
+    await service.deleteFile({ path });
+
+    expect(await service.findFiles()).toEqual([]);
+    expect(await service.findForAccount(ALICE)).toBeNull();
   });
 
   it.each([

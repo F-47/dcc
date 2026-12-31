@@ -73,6 +73,17 @@ describe("ConnectSshKeyDialog", () => {
     expect(put.mock.calls[0][1]).toEqual({ host: "gitlab.example.com", username: "ada.l", path: PATH });
   });
 
+  it("deletes a key only after a warning", async () => {
+    const remove = vi.spyOn(api, "delete").mockImplementation(() => answer(null));
+    await userEvent.click(await screen.findByRole("button", { name: "Delete id_work" }));
+
+    expect(screen.getByText(/permanently deleted/)).toBeInTheDocument();
+    expect(remove).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Delete key" }));
+    expect(remove).toHaveBeenCalledWith("/git-ssh-keys", { params: { path: PATH } });
+  });
+
   it("says when the site doesn't accept the key", async () => {
     post.mockImplementation(() =>
       answer({

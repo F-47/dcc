@@ -1,4 +1,4 @@
-import { ChevronDown, CircleCheck, KeyRound, TriangleAlert } from "lucide-react";
+import { ChevronDown, CircleCheck, KeyRound, Trash2, TriangleAlert } from "lucide-react";
 import { useRef, useState } from "react";
 import type { TGitAccountKey, TGitGlobalIdentity, TSshAccount, TSshDiscovery, TSshKeyFile } from "@deveye/shared";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";
 import { useChooseSshKey, useDiscoverSshAccounts, useGetSshSites } from "@/services/git/git-ssh-keys";
 import ManualAccountDialog from "../manual-account-dialog";
+import DeleteSshKeyDialog from "./delete-ssh-key-dialog";
 import OtherSiteForm from "./other-site-form";
 import { describeFailedHost, describeKeyWithoutAccount, describeUsers, fileNameOf } from "./ssh-key";
 
@@ -30,6 +31,7 @@ function SshKeyRow({ file: { path, usedBy }, identity }: Props) {
   const chooseMutation = useChooseSshKey();
   const [accountToAdd, setAccountToAdd] = useState<TGitAccountKey | null>(null);
   const [isTyping, setIsTyping] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const addressRef = useRef<HTMLInputElement>(null);
   const { data: discovery, error, isPending } = discoverMutation;
   const name = fileNameOf(path);
@@ -101,6 +103,9 @@ function SshKeyRow({ file: { path, usedBy }, identity }: Props) {
             <DropdownMenuItem onClick={() => check()}>Not sure, try them all</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <Button variant="ghost" size="icon-sm" aria-label={`Delete ${name}`} onClick={() => setIsDeleteOpen(true)}>
+          <Trash2 />
+        </Button>
       </div>
 
       {isTyping && <OtherSiteForm inputRef={addressRef} isPending={isPending} onSubmit={check} />}
@@ -118,6 +123,7 @@ function SshKeyRow({ file: { path, usedBy }, identity }: Props) {
         {discovery && describeProblems(discovery).map((text) => <Problem key={text} text={text} />)}
       </div>
 
+      <DeleteSshKeyDialog path={isDeleteOpen ? path : null} usedBy={usedBy} onClose={() => setIsDeleteOpen(false)} />
       <ManualAccountDialog
         mode="add"
         account={null}
