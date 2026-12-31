@@ -32,10 +32,10 @@ function AuthGuard() {
   return (
     <UiConfigProvider>
       <TerminalDrawerProvider>
-        <div className="pb-(--status-bar-height)">
-          <Outlet />
-        </div>
         <CommandRunnerProvider>
+          <div className="pb-(--status-bar-height)">
+            <Outlet />
+          </div>
           <StatusBar />
           <ShortcutKeys />
         </CommandRunnerProvider>

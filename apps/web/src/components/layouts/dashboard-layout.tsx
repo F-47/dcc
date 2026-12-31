@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Outlet } from "react-router";
 import { HOME_PAGES, type THomePage } from "@deveye/shared";
+import { COMMAND_ICONS } from "@/features/customize/command-icons";
 import { useUiConfig } from "@/hooks/use-ui-config";
 import { arrangeItems } from "@/utils/arrange-items";
 import AppShell from "./app-shell";
@@ -45,10 +46,14 @@ const NAVIGATION: Record<THomePage, TNavItem> = {
 };
 
 function DashboardLayout() {
-  const { config } = useUiConfig();
+  const { config, mods } = useUiConfig();
+  const pages = arrangeItems(HOME_PAGES, config.sidebar).map((page) => NAVIGATION[page]);
+  const modPages = mods
+    .filter(({ place }) => place === "page")
+    .map(({ id, title, icon }) => ({ label: title, href: `/mods/${id}`, icon: COMMAND_ICONS[icon] }));
 
   return (
-    <AppShell items={arrangeItems(HOME_PAGES, config.sidebar).map((page) => NAVIGATION[page])}>
+    <AppShell items={[...pages, ...modPages]}>
       <Outlet />
     </AppShell>
   );
