@@ -1,6 +1,29 @@
-# DevEye
+<p align="center">
+  <img src="https://deveye.vercel.app/logo.svg" width="120" alt="DevEye logo" />
+</p>
 
-One window for all your dev projects: dev servers, Git, terminals and AI coding tools. It runs on your own computer, with no account and no tracking.
+<h1 align="center">DevEye</h1>
+
+<p align="center">One window for all your dev projects: dev servers, Git, terminals and AI coding tools.</p>
+
+<p align="center">
+  <a href="https://github.com/F-47/deveye/actions/workflows/checks.yml?query=branch%3Amain"><img src="https://github.com/F-47/deveye/actions/workflows/checks.yml/badge.svg?branch=main" alt="Checks" /></a>
+  <a href="https://www.npmjs.com/package/@f47/deveye"><img src="https://img.shields.io/npm/v/%40f47%2Fdeveye" alt="npm version" /></a>
+  <a href="https://github.com/F-47/deveye/blob/main/LICENSE"><img src="https://img.shields.io/github/license/F-47/deveye" alt="MIT license" /></a>
+  <a href="https://github.com/F-47/deveye/stargazers"><img src="https://img.shields.io/github/stars/F-47/deveye" alt="GitHub stars" /></a>
+</p>
+
+<p align="center">
+  <a href="https://deveye.vercel.app">Website</a>
+  &nbsp;•&nbsp;
+  <a href="https://github.com/F-47/deveye/releases/latest">Download</a>
+  &nbsp;•&nbsp;
+  <a href="https://github.com/F-47/deveye">GitHub</a>
+  &nbsp;•&nbsp;
+  <a href="https://github.com/F-47/deveye/blob/main/CHANGELOG.md">Changelog</a>
+</p>
+
+DevEye runs on your own computer, with no account and no tracking.
 
 ```bash
 npx @f47/deveye
