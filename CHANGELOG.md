@@ -2,6 +2,12 @@
 
 What changed in each release of DevEye, newest first. Installers are on the [releases page](https://github.com/F-47/deveye/releases).
 
+## 0.4.3 - 2026-12-31
+
+**Changed**
+
+- The npm page has the DevEye logo and explains what DevEye is
+
 ## 0.4.2 - 2026-12-31
 
 **Changed**
