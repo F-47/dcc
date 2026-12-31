@@ -129,6 +129,17 @@ Closing the window keeps DevEye running in the tray. **Quit DevEye** in the tray
 
 In development, the app uses `PORT` and `DATABASE_URL` from the terminal, so it can run next to `pnpm dev:agent`. The agent's log is `agent.log` in the app's log folder, which is `%LOCALAPPDATA%\dev.deveye.desktop\logs` on Windows and `~/.local/share/dev.deveye.desktop/logs` on Linux.
 
+### npm package
+
+`apps/npm` builds the `deveye` npm package, which starts the agent and opens the web app in the browser. It isn't published yet.
+
+```bash
+pnpm -C apps/npm build
+npm install -g ./apps/npm/build/package
+```
+
+It works with Node.js 24 and 26. A package to publish has to be built on Linux x64, because the terminals there need a file that only Linux can compile. GitHub Actions builds one and tries it on Windows, macOS and Linux.
+
 ### Platform support
 
 DevEye is developed mainly on Windows. The desktop app also runs on Linux; there is no macOS version. Opening a workflow step in a separate terminal window works only there.
@@ -140,6 +151,7 @@ DevEye is developed mainly on Windows. The desktop app also runs on Linux; there
 | `apps/web`        | React, Vite, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query, axios |
 | `apps/agent`      | NestJS REST API and Socket.IO, Prisma on SQLite                         |
 | `apps/desktop`    | Tauri window that ships and runs the agent                              |
+| `apps/npm`        | npm package that runs the agent and opens the browser                   |
 | `packages/shared` | zod schemas and types used by both apps                                 |
 
 REST handles actions and data. Socket.IO carries dev server logs, terminal input and output, and terminal alerts.

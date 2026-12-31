@@ -1,4 +1,3 @@
-import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -7,7 +6,7 @@ import { AppModule } from './app.module.js';
 import { AuthService } from './auth/auth.service.js';
 import { openSignedIn, signInUrl } from './auth/sign-in-page.js';
 import { LocalSocketAdapter } from './common/local-host/local-socket.adapter.js';
-import { IS_APP, IS_DESKTOP } from './config/app-mode.js';
+import { IS_APP, IS_BROWSER_APP, IS_DESKTOP } from './config/app-mode.js';
 import { tellDesktop } from './desktop/desktop-messages.js';
 import { describeStartError, followDesktop } from './desktop/follow-desktop.js';
 import { serveWebApp } from './web-app.js';
@@ -19,7 +18,11 @@ if (IS_DESKTOP) fixPath();
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    routeConflictPolicy: { duplicate: 'error', shadow: 'warn' },
+    routeConflictPolicy: {
+      duplicate: 'error',
+      shadow: IS_BROWSER_APP ? 'off' : 'warn',
+    },
+    ...(IS_BROWSER_APP && { logger: ['warn', 'error', 'fatal'] }),
   });
 
   // ConfigService keeps its own copy. Left here, projects opened from DevEye would inherit DevEye's database.
@@ -66,9 +69,19 @@ async function bootstrap() {
       return;
     }
 
-    await openSignedIn(url, secret).catch(() => {
-      Logger.warn(`Couldn't open the browser. Open ${url} yourself.`);
-    });
+    const isOpened = await openSignedIn(url, secret).then(
+      () => true,
+      () => false,
+    );
+    console.log(
+      `
+DevEye is running at ${url}
+${isOpened ? 'It should open in your browser now.' : "Couldn't open your browser, so open that address yourself."}
+
+If it asks for a pairing code: ${app.get(AuthService).currentPairingCode} (works once, for 5 minutes)
+Press Ctrl+C to stop DevEye.
+`,
+    );
   }
 }
 

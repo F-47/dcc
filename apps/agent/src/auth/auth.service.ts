@@ -28,6 +28,10 @@ export class AuthService {
   // The installed app signs in again on every start, so a stolen token dies with the agent.
   private readonly sessionsValidFrom = IS_APP ? new Date() : new Date(0);
 
+  get currentPairingCode(): string | null {
+    return this.pairingCode;
+  }
+
   private generatePairingCode() {
     this.pairingCode = randomInt(100000, 1000000).toString();
     this.pairingCodeExpiresAt = Date.now() + 5 * 60 * 1000;

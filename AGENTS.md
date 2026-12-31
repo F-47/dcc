@@ -8,7 +8,8 @@ pnpm monorepo:
 
 - `apps/web`: React 19, Vite, TypeScript, Tailwind 4, shadcn/ui (Base UI), TanStack Query, axios, react-hook-form, react-router.
 - `apps/agent`: NestJS REST + Socket.IO, Prisma on SQLite (better-sqlite3), zod.
-- `apps/desktop`: Tauri app that runs the agent and shows the web app. `bundle-agent.ts` bundles each agent process into one file, so it starts fast, and adds Node and the native modules. A new process or worker file must be added to its `ENTRY_FILES`.
+- `apps/desktop`: Tauri app that runs the agent and shows the web app. `agent-files.ts` bundles each agent process into one file, so it starts fast, and `bundle-agent.ts` adds Node and the native modules. A new process or worker file must be added to `ENTRY_FILES`.
+- `apps/npm`: the `deveye` npm package, which starts the agent and opens the web app in the browser. It uses the same `agent-files.ts` and carries its native modules, because npm blocks install scripts.
 - `apps/site`: the public website. Astro, React, TypeScript and Tailwind 4. It builds to plain files; `components/magicui/` holds copied Magic UI components.
 - `packages/shared` (`@deveye/shared`): zod schemas and types used by both apps. The agent imports its built `dist`, so run `pnpm build:shared` after changing it.
 

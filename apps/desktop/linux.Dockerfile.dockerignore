@@ -9,3 +9,4 @@
 **/*.tsbuildinfo
 .pnpm-store
 apps/desktop/build
+apps/npm/build
