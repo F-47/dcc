@@ -1,6 +1,7 @@
 import { noop, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   TChooseSshKeyPayload,
+  TDiscoverSsh,
   TGitAccountKey,
   TGitSshKey,
   TSshDiscovery,
@@ -149,8 +150,8 @@ export function useDeleteSshKey() {
 // Each key is tried on each site in turn.
 const DISCOVERY_TIMEOUT_MS = 5 * 60_000;
 
-async function discoverSshAccounts() {
-  const response = await api.post<TApiEnvelope<TSshDiscovery>>("/git-ssh-keys/discover", undefined, {
+async function discoverSshAccounts(site: TDiscoverSsh) {
+  const response = await api.post<TApiEnvelope<TSshDiscovery>>("/git-ssh-keys/discover", site, {
     timeout: DISCOVERY_TIMEOUT_MS,
   });
   return response.data.data;

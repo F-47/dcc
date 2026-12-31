@@ -24,6 +24,8 @@ const OTHER_NAMES = new Map([
 // "keyPaths" is null for a site that every key may be tried on.
 type TSite = { host: string; keyPaths: string[] | null };
 
+type TCandidate = TUserSshHost & { isGitServer?: boolean };
+
 type TFoundAccount = TGitAccountKey & { keyPaths: string[] };
 
 type TAttempt = { host: string; path: string; result: TSshKeyCheck };
@@ -34,6 +36,7 @@ type TFailedHost = TSshDiscovery['failedHosts'][number];
 export async function discoverAccounts(
   files: TKeyFile[],
   knownHosts: string[],
+  projectHosts: string[],
 ): Promise<Omit<TSshDiscovery, 'accounts'> & { accounts: TFoundAccount[] }> {
   // Says why when the user's SSH command can't be given a key.
   await findSshCommand();
@@ -50,7 +53,8 @@ export async function discoverAccounts(
   const usable = keys
     .filter(({ state }) => state === 'ready' || state === 'passphrase')
     .map(({ path }) => path);
-  const sites = usable.length > 0 ? await findSites(knownHosts) : [];
+  const sites =
+    usable.length > 0 ? await findSites(knownHosts, projectHosts) : [];
   const tried = await Promise.all(sites.map((site) => trySite(site, usable)));
   const attempts = tried.flatMap((site) => site.attempts);
   const accounts = groupByAccount(attempts);
@@ -68,13 +72,23 @@ export async function discoverAccounts(
   };
 }
 
-async function findSites(knownHosts: string[]): Promise<TSite[]> {
+async function findSites(
+  knownHosts: string[],
+  projectHosts: string[],
+): Promise<TSite[]> {
   const sites = new Map<string, TSite>(
     [...PUBLIC_SITES, ...knownHosts.map((host) => toSshHost({ host }))].map(
       (host) => [host, { host, keyPaths: null }],
     ),
   );
-  const entries = await readUserSshConfig();
+  const entries = [
+    ...(await readUserSshConfig()),
+    ...projectHosts.map((host) => ({
+      alias: toSshHost({ host }),
+      keyPaths: [],
+      isGitServer: true,
+    })),
+  ];
   const configured: (TSite | null)[] = [];
 
   // Some people list hundreds of servers, and each one starts a program.
@@ -100,7 +114,7 @@ async function findSites(knownHosts: string[]): Promise<TSite[]> {
 // An alias such as "github-work" leads to a site that is already listed. Other servers only count
 // when their name or user says they host Git, so ordinary servers are never contacted.
 async function toSite(
-  { alias, keyPaths }: TUserSshHost,
+  { alias, keyPaths, isGitServer = false }: TCandidate,
   listed: Map<string, TSite>,
 ): Promise<TSite | null> {
   const { output } = await runSsh(['-G', alias]);
@@ -109,9 +123,9 @@ async function toSite(
   const hostname = read('hostname') ?? alias;
   const site = OTHER_NAMES.get(hostname) ?? hostname;
 
-  const isGitServer = read('user') === 'git' || /^git/i.test(alias);
+  const hostsGit = isGitServer || read('user') === 'git' || /^git/i.test(alias);
 
-  if (listed.has(site) || !isGitServer) return null;
+  if (listed.has(site) || !hostsGit) return null;
 
   // Its remotes use the name the user gave it, so the account has to as well.
   return {

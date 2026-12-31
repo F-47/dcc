@@ -1,15 +1,19 @@
+import { cn } from "cn";
 import { CircleCheck, KeyRound, Search, TriangleAlert } from "lucide-react";
-import { useState } from "react";
-import type {
-  TGitAccountKey,
-  TGitGlobalIdentity,
-  TManualGitAccountPayload,
-  TSshAccount,
-  TSshDiscovery,
+import { useState, type SubmitEvent } from "react";
+import {
+  discoverSshSchema,
+  type TGitAccountKey,
+  type TGitGlobalIdentity,
+  type TManualGitAccountPayload,
+  type TSshAccount,
+  type TSshDiscovery,
 } from "@deveye/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";
 import { useChooseSshKey, useDiscoverSshAccounts } from "@/services/git/git-ssh-keys";
@@ -35,8 +39,8 @@ function DiscoverSshDialog({ identity, isOpen, onClose }: Props) {
         <DialogHeader>
           <DialogTitle>Discover SSH accounts</DialogTitle>
           <DialogDescription>
-            Tries your SSH keys one by one on GitHub, GitLab, the sites of your Git accounts and the Git servers in your
-            SSH config, to see which accounts they belong to. Your private keys stay on this computer.
+            Tries your SSH keys one by one on GitHub, GitLab, the sites of your projects and Git accounts, and the Git
+            servers in your SSH config, to see which accounts they belong to. Your private keys stay on this computer.
           </DialogDescription>
         </DialogHeader>
 
@@ -48,15 +52,50 @@ function DiscoverSshDialog({ identity, isOpen, onClose }: Props) {
 
 function Discovery({ identity }: Pick<Props, "identity">) {
   const { mutate: discover, data, error, isPending } = useDiscoverSshAccounts();
+  const [address, setAddress] = useState("");
+  const [isAddressWrong, setIsAddressWrong] = useState(false);
+
+  const handleSubmit = (event: SubmitEvent) => {
+    event.preventDefault();
+    const site = discoverSshSchema.safeParse({ host: address.trim() || undefined });
+    setIsAddressWrong(!site.success);
+    if (site.success) discover(site.data);
+  };
 
   return (
     <div className="grid min-w-0 gap-4">
-      <div>
-        <Button variant={data ? "outline" : "default"} disabled={isPending} onClick={() => discover()}>
+      <form className="grid gap-3" onSubmit={handleSubmit}>
+        <Field data-invalid={isAddressWrong}>
+          <FieldLabel htmlFor="git-site">Your company's Git site (optional)</FieldLabel>
+          <Input
+            id="git-site"
+            value={address}
+            placeholder="gitlab.company.com"
+            autoComplete="off"
+            spellCheck={false}
+            aria-invalid={isAddressWrong}
+            aria-describedby="git-site-help"
+            onChange={(event) => {
+              setAddress(event.target.value);
+              setIsAddressWrong(false);
+            }}
+          />
+          <FieldDescription id="git-site-help" className={cn(isAddressWrong && "text-destructive")}>
+            {isAddressWrong
+              ? "Enter an address like gitlab.company.com."
+              : "Paste its address or a repository link if DevEye doesn't find it by itself."}
+          </FieldDescription>
+        </Field>
+        <Button
+          type="submit"
+          className="justify-self-start"
+          variant={data ? "outline" : "default"}
+          disabled={isPending}
+        >
           <Search />
           {isPending ? "Trying your keys..." : data ? "Try again" : "Try my keys"}
         </Button>
-      </div>
+      </form>
 
       <div aria-live="polite" className="min-w-0 text-sm">
         {!isPending && error && (
@@ -71,7 +110,7 @@ function Discovery({ identity }: Pick<Props, "identity">) {
 type TFoundKey = TGitAccountKey & { path: string };
 
 function Results({ discovery, identity }: { discovery: TSshDiscovery; identity: Props["identity"] }) {
-  const { keyCount, accounts, otherKeys, failedHosts } = discovery;
+  const { keyCount, hosts, accounts, otherKeys, failedHosts } = discovery;
   const chooseMutation = useChooseSshKey();
   const [keyToAdd, setKeyToAdd] = useState<TFoundKey | null>(null);
   const [doneIds, setDoneIds] = useState<string[]>([]);
@@ -116,6 +155,7 @@ function Results({ discovery, identity }: { discovery: TSshDiscovery; identity: 
         {keyCount} {keyCount === 1 ? "key" : "keys"} checked
         {accounts.length === 0 && ", no accounts found"}
       </p>
+      {hosts.length > 0 && <p className="text-muted-foreground text-xs break-words">Sites tried: {hosts.join(", ")}</p>}
 
       {accounts.length > 0 && (
         <ul className="grid gap-2">

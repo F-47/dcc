@@ -126,6 +126,7 @@ describe('GitSshKeysService', { timeout: 60_000 }, () => {
         },
       } as unknown as GitAccountsService,
       new GitConfigService(new GitCommands()),
+      new GitCommands(),
     );
   });
 

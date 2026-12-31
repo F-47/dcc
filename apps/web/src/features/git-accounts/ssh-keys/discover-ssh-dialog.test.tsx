@@ -50,6 +50,13 @@ describe("DiscoverSshDialog", () => {
     expect(screen.getAllByText("Already added")).toHaveLength(1);
   });
 
+  it("tries the site that was entered", async () => {
+    await userEvent.type(screen.getByLabelText(/company's Git site/), "https://gitlab.example.com/team/app");
+    await userEvent.click(screen.getByRole("button", { name: "Try my keys" }));
+
+    expect(post.mock.calls[0].slice(0, 2)).toEqual(["/git-ssh-keys/discover", { host: "gitlab.example.com" }]);
+  });
+
   it("adds a new account with the key that found it", async () => {
     await userEvent.click(screen.getByRole("button", { name: "Try my keys" }));
     await userEvent.click(await screen.findByRole("button", { name: "Add ada on github.com with id_new" }));

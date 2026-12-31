@@ -12,6 +12,7 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 - Build your own window layout: any number of bars on any side, with the menu, terminals, buttons and mods where you want them, and mods that float above the page
 - Ctrl+Alt+Shift+R brings DevEye's own look back if a change goes wrong
 - "Copy prompt" on the MCP servers page, to paste into the chat of any AI tool
+- Discover SSH accounts also tries the sites of your projects, and you can enter your company's own Git site
 
 **Fixed**
 

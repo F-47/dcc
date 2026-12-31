@@ -17,6 +17,25 @@ export type TSshKeyFile = {
   usedBy: TGitAccountKey[];
 };
 
+// People paste the address of the site or of a repository, so only its host is kept.
+export const discoverSshSchema = z.strictObject({
+  host: z
+    .string()
+    .trim()
+    .max(500)
+    .transform((value) =>
+      value
+        .replace(/^[a-z+]+:\/\//i, "")
+        .replace(/^[^@/]*@/, "")
+        .replace(/[/?#].*$/, "")
+        .replace(/:(?!\d+$).*$/, ""),
+    )
+    .pipe(gitAccountKeySchema.shape.host)
+    .optional(),
+});
+
+export type TDiscoverSsh = z.infer<typeof discoverSshSchema>;
+
 export const deleteSshKeyQuerySchema = z.strictObject({
   path: z.string().min(1).max(500),
 });

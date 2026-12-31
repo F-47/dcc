@@ -54,8 +54,10 @@ describe('discoverAccounts', { timeout: 60_000 }, () => {
       join(home, '.ssh', name),
     ]);
   const key = (name: string) => join(home, '.ssh', name);
-  const discover = async (knownHosts: string[] = []) =>
-    discoverAccounts(await findKeyFiles(), knownHosts);
+  const discover = async (
+    knownHosts: string[] = [],
+    projectHosts: string[] = [],
+  ) => discoverAccounts(await findKeyFiles(), knownHosts, projectHosts);
   const readAttempts = async () =>
     (await readFile(join(home, 'attempts'), 'utf8')).trim().split('\n');
 
@@ -153,6 +155,20 @@ describe('discoverAccounts', { timeout: 60_000 }, () => {
       'git@code.example.com work',
     ]);
     expect(attempts.join()).not.toMatch(/production|github-work/);
+  });
+
+  it('tries the sites of projects, but not an alias of a listed one', async () => {
+    await createKey('work');
+
+    const { accounts, hosts } = await discover(
+      [],
+      ['code.example.com', 'github-work'],
+    );
+
+    expect(hosts).toEqual(['github.com', 'gitlab.com', 'code.example.com']);
+    expect(accounts).toEqual([
+      { host: 'code.example.com', username: 'asmith', keyPaths: [key('work')] },
+    ]);
   });
 
   it('asks a host that cannot be reached once and still answers for the others', async () => {
