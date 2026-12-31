@@ -1,6 +1,29 @@
-# DevEye
+<p align="center">
+  <img src="apps/site/public/logo.svg" width="120" alt="DevEye logo" />
+</p>
 
-A local-first dashboard for managing development projects. It brings Git, dev servers, terminals, Docker status, AI coding tools and todos into one interface.
+<h1 align="center">DevEye</h1>
+
+<p align="center">One window for all your dev projects: dev servers, Git, terminals and AI coding tools.</p>
+
+<p align="center">
+  <a href="https://github.com/F-47/deveye/actions/workflows/checks.yml?query=branch%3Amain"><img src="https://github.com/F-47/deveye/actions/workflows/checks.yml/badge.svg?branch=main" alt="Checks" /></a>
+  <a href="https://www.npmjs.com/package/@f47/deveye"><img src="https://img.shields.io/npm/v/%40f47%2Fdeveye" alt="npm version" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/F-47/deveye" alt="MIT license" /></a>
+  <a href="https://github.com/F-47/deveye/stargazers"><img src="https://img.shields.io/github/stars/F-47/deveye" alt="GitHub stars" /></a>
+</p>
+
+<p align="center">
+  <a href="https://deveye.vercel.app">Website</a>
+  &nbsp;•&nbsp;
+  <a href="https://github.com/F-47/deveye/releases/latest">Download</a>
+  &nbsp;•&nbsp;
+  <a href="https://www.npmjs.com/package/@f47/deveye">npm</a>
+  &nbsp;•&nbsp;
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+![The DevEye dashboard with four projects and three running dev servers](apps/site/public/screenshots/dashboard.png)
 
 DevEye runs entirely on the developer's own machine: a React web app talks to a local NestJS **agent**, which reads project folders, runs Git and starts processes. Projects stay where they are; DevEye only stores their path and its own data.
 
@@ -20,6 +43,8 @@ DevEye runs entirely on the developer's own machine: a React web app talks to a 
 - **MCP server:** let AI tools see your projects, Git and Docker status, dev servers and todos, and run dev servers, tests and saved workflows. It is off until you turn it on in the MCP servers page, where you can connect each tool in one click or let them only look.
 - **Docker:** view a project's Compose services, their status and port conflicts. DevEye doesn't start or stop containers.
 - **Code viewer, bookmarks, todos and stats.**
+
+![The dev servers page with three running servers](apps/site/public/screenshots/dev-servers.png)
 
 ### Out of scope
 
