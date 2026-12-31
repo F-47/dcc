@@ -2,7 +2,7 @@
 
 What changed in each release of DevEye, newest first. Installers are on the [releases page](https://github.com/F-47/deveye/releases).
 
-## Unreleased
+## 0.5.0 - 2026-12-31
 
 **Added**
 
