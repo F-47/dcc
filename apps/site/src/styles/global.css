@@ -24,7 +24,7 @@
     @apply bg-page;
     color-scheme: dark;
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 4rem;
   }
   body {
     @apply bg-page text-ink font-sans antialiased;

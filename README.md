@@ -41,6 +41,12 @@ curl -fsSL https://deveye.vercel.app/install.sh | sh
 
 Both get the newest installer from the [releases page](https://github.com/F-47/deveye/releases), where you can also download it yourself. On Linux it is the `.deb`, the `.rpm` or the AppImage, depending on the system.
 
+To run DevEye in your browser instead, also on macOS, with Node.js 24 or 26:
+
+```sh
+npx @f47/deveye
+```
+
 ## Getting started
 
 These steps run DevEye from its source code.
