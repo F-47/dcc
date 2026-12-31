@@ -27,7 +27,7 @@ const NAVIGATION: Record<THomePage, TNavItem> = {
   projects: { label: "Projects", href: "/projects", icon: FolderKanban },
   stats: { label: "Stats", href: "/stats", icon: ChartColumn },
   "dev-servers": { label: "Dev Servers", href: "/dev-servers", icon: ServerNasIcon },
-  ssh: { label: "SSH", href: "/ssh", icon: Cable },
+  ssh: { label: "SSH Servers", href: "/ssh", icon: Cable },
   aliases: { label: "Commands", href: "/aliases", icon: Terminal },
   workflows: { label: "Workflows", href: "/workflows", icon: Workflow },
   ai: {

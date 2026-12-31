@@ -151,7 +151,7 @@ export const router = createBrowserRouter([
                 path: "/ssh",
                 lazy: lazyPage(() => import("./pages/ssh")),
                 handle: {
-                  title: "SSH",
+                  title: "SSH Servers",
                 },
               },
               {

@@ -43,7 +43,7 @@ const ABOVE_AI: TNavItem[] = [
   { page: "projects", icon: FolderKanban, label: "Projects" },
   { page: "stats", icon: ChartColumn, label: "Stats" },
   { page: "servers", icon: ServerNasIcon, label: "Dev Servers" },
-  { page: "ssh", icon: Cable, label: "SSH" },
+  { page: "ssh", icon: Cable, label: "SSH Servers" },
   { page: "commands", icon: Terminal, label: "Commands" },
   { page: "workflows", icon: Workflow, label: "Workflows" },
 ];
