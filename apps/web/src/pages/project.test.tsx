@@ -7,6 +7,7 @@ import ProjectPage from "./project";
 
 vi.mock("@/features/bookmarks/project-bookmarks-section", () => ({ default: () => null }));
 vi.mock("@/features/docker/docker-panel", () => ({ default: () => null }));
+vi.mock("@/features/mods/mod-panels", () => ({ default: () => null }));
 vi.mock("@/services/projects/projects", () => ({
   useGetProjectById: () => ({ data: { id: 1, name: "shop", path: "C:/shop", metadata: null, packages: [] } }),
   useScanProject: vi.fn(),
