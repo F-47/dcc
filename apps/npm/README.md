@@ -21,6 +21,8 @@ DevEye opens in your browser, already signed in. Press Ctrl+C to stop it and its
 - **Workflows and commands:** start several servers together, and use your own short commands in every shell.
 - **And more:** Docker status, `.env` files, todos, bookmarks, stats and a code viewer.
 
+![The AI overview with token usage for Claude Code, OpenCode and Codex](https://deveye.vercel.app/screenshots/ai-overview.png)
+
 ![The dev servers page with three running servers](https://deveye.vercel.app/screenshots/dev-servers.png)
 
 ## Install
