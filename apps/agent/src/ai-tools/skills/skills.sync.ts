@@ -46,6 +46,7 @@ export async function planSkillSync(
   folders: TSkillFolder[],
 ): Promise<TSkillSyncPlan> {
   const plan: TSkillSyncPlan = { links: [], conflicts: [] };
+  const plannedPaths = new Set<string>();
 
   for (const skill of skills) {
     if (skill.synced) continue;
@@ -60,7 +61,10 @@ export async function planSkillSync(
         path: join(folder.path, basename(skill.path)),
       };
 
-      ((await exists(link.path)) ? plan.conflicts : plan.links).push(link);
+      const key = link.path.toLowerCase();
+      const isTaken = plannedPaths.has(key) || (await exists(link.path));
+      plannedPaths.add(key);
+      (isTaken ? plan.conflicts : plan.links).push(link);
     }
   }
 
