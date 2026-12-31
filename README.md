@@ -173,12 +173,7 @@ npm install -g ./apps/npm/build/package
 
 It works with Node.js 24 and 26. A package to publish has to be built on Linux x64, because the terminals there need a file that only Linux can compile. GitHub Actions builds one and tries it on Windows, macOS and Linux.
 
-A version tag publishes the package without a stored token, but only once npm knows the package and trusts the workflow. That takes these steps, one time:
-
-1. Build the first version on GitHub: `gh workflow run npm.yml -f version=0.4.0`. When it's done, `gh run download <run id> -n npm-package`.
-2. Publish it: `npm login`, then `npm publish ./f47-deveye-0.4.0.tgz --access public`.
-3. Push the tag of the same version. The workflow sees that it is on npm already and skips it.
-4. Shortly before the next release, trust the workflow: `npm trust github @f47/deveye --file release.yml --repo F-47/deveye --allow-publish`. It needs npm 11.15 or newer and two-factor sign-in, and npm drops it if nothing is published within 2 days.
+A version tag publishes the package without a stored token, because npm trusts `release.yml` in this repository. Renaming that file or the repository means setting up the trusted publisher again in the package settings on npm.
 
 ### Platform support
 
