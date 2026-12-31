@@ -1,6 +1,7 @@
 import { useMatch } from "react-router";
 import type { TStatusBarItem } from "@deveye/shared";
 import UiCommandButtons from "@/features/customize/ui-command-buttons";
+import ModFrame from "@/features/mods/mod-frame";
 import GitAccountMenu from "@/features/project-git-account/git-account-menu";
 import OpenInEditorButton from "@/features/projects/open-in-editor-button";
 import { useUiConfig } from "@/hooks/use-ui-config";
@@ -13,7 +14,8 @@ const DEFAULT_RIGHT: TStatusBarItem[] = ["commands", "editor", "theme"];
 
 function StatusBar() {
   const projectId = useMatch({ path: "/projects/:projectId", end: false })?.params.projectId;
-  const { left = DEFAULT_LEFT, right = DEFAULT_RIGHT } = useUiConfig().config.statusBar ?? {};
+  const { config, mods } = useUiConfig();
+  const { left = DEFAULT_LEFT, right = DEFAULT_RIGHT } = config.statusBar ?? {};
 
   const items: Record<TStatusBarItem, React.ReactNode> = {
     agent: <AgentStatus key="agent" />,
@@ -33,7 +35,22 @@ function StatusBar() {
         {[...new Set(left)].map((item) => items[item])}
         <WaitingTerminals />
       </div>
-      <div className="flex shrink-0 items-center gap-1">{[...new Set(right)].map((item) => items[item])}</div>
+      <div className="flex shrink-0 items-center gap-1">
+        {mods
+          .filter(({ place }) => place === "status-bar")
+          .map((mod) => (
+            <div
+              key={mod.id}
+              data-ui="mod"
+              data-mod={mod.id}
+              style={{ width: mod.width }}
+              className="hidden h-(--status-bar-height) items-center @4xl:flex"
+            >
+              <ModFrame mod={mod} className="size-full min-w-0" />
+            </div>
+          ))}
+        {[...new Set(right)].map((item) => items[item])}
+      </div>
     </footer>
   );
 }

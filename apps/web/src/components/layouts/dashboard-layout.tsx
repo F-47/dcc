@@ -13,9 +13,10 @@ import {
   Terminal,
   Workflow,
 } from "lucide-react";
-import { Outlet } from "react-router";
+import { Outlet, useLocation, useSearchParams } from "react-router";
 import { HOME_PAGES, type THomePage } from "@deveye/shared";
-import { COMMAND_ICONS } from "@/features/customize/command-icons";
+import { toModNavItem } from "@/features/mods/mod-places";
+import ModView from "@/features/mods/mod-view";
 import { useUiConfig } from "@/hooks/use-ui-config";
 import { arrangeItems } from "@/utils/arrange-items";
 import AppShell from "./app-shell";
@@ -48,13 +49,16 @@ const NAVIGATION: Record<THomePage, TNavItem> = {
 function DashboardLayout() {
   const { config, mods } = useUiConfig();
   const pages = arrangeItems(HOME_PAGES, config.sidebar).map((page) => NAVIGATION[page]);
+  const { pathname } = useLocation();
+  const [params] = useSearchParams();
+  const replacement = mods.find(({ replaces }) => replaces && NAVIGATION[replaces].href === pathname);
   const modPages = mods
-    .filter(({ place }) => place === "page")
-    .map(({ id, title, icon }) => ({ label: title, href: `/mods/${id}`, icon: COMMAND_ICONS[icon] }));
+    .filter(({ place, replaces }) => place === "page" && !replaces)
+    .map((mod) => toModNavItem(mod, "/mods"));
 
   return (
     <AppShell items={[...pages, ...modPages]}>
-      <Outlet />
+      {replacement && !params.has("original") ? <ModView key={replacement.id} mod={replacement} /> : <Outlet />}
     </AppShell>
   );
 }

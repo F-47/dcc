@@ -17,13 +17,13 @@ export class UiModsController {
     @Param('id', new ZodValidationPipe(modIdSchema)) id: string,
     @Res() response: Response,
   ) {
-    const html = await this.uiConfigService.readMod(id);
+    const { html, place } = await this.uiConfigService.readMod(id);
 
     response
       .setHeader('Content-Security-Policy', MOD_PAGE_POLICY)
       .setHeader('Cache-Control', 'no-store')
       .type('html')
-      .send(toModPage(html));
+      .send(toModPage(html, place));
   }
 
   @Delete(':id')

@@ -1,3 +1,5 @@
+import type { TModPlace } from '@deveye/shared';
+
 // The sandbox gives a mod no DevEye token, and the rest keeps what it reads on this computer.
 export const MOD_PAGE_POLICY = [
   'sandbox allow-scripts allow-forms',
@@ -25,6 +27,12 @@ button.primary { background: var(--primary); border-color: var(--primary); color
 .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
 `;
 
+const PLACE_STYLES: Partial<Record<TModPlace, string>> = {
+  sidebar: 'html { font-size: 13px; } body { padding: 12px; }',
+  'status-bar':
+    'html { font-size: 12px; } body { display: flex; align-items: center; gap: 6px; height: 100vh; padding: 0 6px; overflow: hidden; white-space: nowrap; } button { border: 0; padding: 2px 6px; }',
+};
+
 const SCRIPT = `
 (() => {
   const waiting = new Map();
@@ -51,6 +59,7 @@ const SCRIPT = `
   window.deveye = Object.freeze({
     get: (name, options) => ask("get", name, options),
     run: (commandId) => ask("run", commandId),
+    project: () => ask("project"),
     open: (path) => ask("open", path),
     load: () => ask("load"),
     save: (value) => ask("save", value),
@@ -59,6 +68,6 @@ const SCRIPT = `
 })();
 `;
 
-export function toModPage(html: string): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>DevEye</title><style>${STYLES}</style><script>${SCRIPT}</script></head><body>${html}</body></html>`;
+export function toModPage(html: string, place: TModPlace): string {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>DevEye</title><style>${STYLES}${PLACE_STYLES[place] ?? ''}</style><script>${SCRIPT}</script></head><body>${html}</body></html>`;
 }

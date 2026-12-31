@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useLocation } from "react-router";
 import SidebarTerminals from "@/features/ai/terminal/sidebar-terminals";
 import TerminalDrawerSpacer from "@/features/ai/terminal/terminal-drawer-spacer";
+import ModWidgets from "@/features/mods/mod-widgets";
 import { useUiConfig } from "@/hooks/use-ui-config";
 import AgentOfflineBanner from "./agent-offline-banner";
 import CompactNav from "./compact-nav";
@@ -37,6 +38,7 @@ function AppShell({ items, homeItem, sidebarTitle, breadcrumb, children }: Props
           ))}
         </div>
       </nav>
+      <ModWidgets />
       <SidebarTerminals />
     </>
   );

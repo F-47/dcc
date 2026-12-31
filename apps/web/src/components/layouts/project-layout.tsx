@@ -21,6 +21,7 @@ import {
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
 import { PROJECT_PAGES, type TProjectPage } from "@deveye/shared";
+import { toModNavItem } from "@/features/mods/mod-places";
 import MissingFolderAlert from "@/features/projects/missing-folder-alert";
 import { useUiConfig } from "@/hooks/use-ui-config";
 import { useGetProjectById, useMarkProjectAsOpened } from "@/services/projects/projects";
@@ -37,7 +38,7 @@ const READS_FOLDER = /^\/(git|code|ai|environment|tests|dev-servers$)/;
 function ProjectLayout() {
   const { projectId = "" } = useParams();
   const { pathname } = useLocation();
-  const { config } = useUiConfig();
+  const { config, mods } = useUiConfig();
   const openedProjectId = useRef<string | null>(null);
 
   const navigation: Record<TProjectPage, TNavItem> = {
@@ -173,6 +174,11 @@ function ProjectLayout() {
 
   const basePath = `/projects/${projectId}`;
 
+  const modPages = mods
+    .filter(({ place }) => place === "project-page")
+    .map((mod) => toModNavItem(mod, `${basePath}/mods`));
+  const openMod = modPages.find(({ href }) => href === pathname);
+
   const gitCrumb = { label: "Git", href: `${basePath}/git` };
   const aiCrumb = { label: "AI", href: `${basePath}/ai` };
   const skillsCrumb = { label: "Skills", href: `${basePath}/ai/skills` };
@@ -209,7 +215,7 @@ function ProjectLayout() {
   const breadcrumbItems: TBreadcrumbItem[] = [
     { label: "Projects", href: "/projects" },
     { label: project.name, href: basePath },
-    ...(sectionCrumbs[section] ?? []),
+    ...(openMod ? [{ label: openMod.label }] : (sectionCrumbs[section] ?? [])),
   ];
 
   const title = (
@@ -230,7 +236,7 @@ function ProjectLayout() {
 
   return (
     <AppShell
-      items={arrangeItems(PROJECT_PAGES, config.projectSidebar).map((page) => navigation[page])}
+      items={[...arrangeItems(PROJECT_PAGES, config.projectSidebar).map((page) => navigation[page]), ...modPages]}
       homeItem={{ label: "Home", href: "/", icon: House }}
       sidebarTitle={title}
       breadcrumb={<AppBreadcrumb items={breadcrumbItems} />}

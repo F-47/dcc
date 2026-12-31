@@ -2,6 +2,7 @@ import {
   PREVIOUS_LOOK,
   uiConfigSchema,
   type TChangeUiWithAi,
+  type TModPlace,
   type TTerminalSession,
   type TUiConfig,
   type TUiConfigState,
@@ -132,11 +133,11 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
     await this.reload();
   }
 
-  async readMod(id: string): Promise<string> {
-    const isShown = this.state$.value.mods.some((mod) => mod.id === id);
-    const html = isShown ? await readModHtml(MODS_FOLDER, id) : null;
-    if (html === null) throw new NotFoundException('This mod is gone.');
-    return html;
+  async readMod(id: string): Promise<{ html: string; place: TModPlace }> {
+    const mod = this.state$.value.mods.find((other) => other.id === id);
+    const html = mod ? await readModHtml(MODS_FOLDER, id) : null;
+    if (!mod || html === null) throw new NotFoundException('This mod is gone.');
+    return { html, place: mod.place };
   }
 
   async removeMod(id: string): Promise<void> {
