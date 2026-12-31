@@ -2,12 +2,17 @@ export const CUSTOMIZE_IDEAS = [
   {
     label: "Focus mode",
     request:
-      "Make a focus mode: calm dark blue colors, only Projects, Dev Servers and AI in the main sidebar, and an almost empty bottom bar with just my command buttons and the theme switch.",
+      "Make a focus mode: calm dark blue colors, only Projects, Dev Servers and AI in the main sidebar, no sidebar, just a menu button, and an almost empty bottom bar with just my command buttons and the theme switch.",
   },
   {
     label: "Retro terminal",
     request:
-      "Make DevEye look like an old green terminal: near-black background, green text and borders, square corners. Give the light theme a matching paper-and-ink look. Keep all text easy to read.",
+      "Make DevEye look like an old green terminal: near-black background, green text and borders, square corners, a typewriter font and only icons in the menu. Give the light theme a matching paper-and-ink look. Keep all text easy to read.",
+  },
+  {
+    label: "Ice",
+    request:
+      "Make DevEye look like ice: a frosty blue see-through background, very round corners, and the menu along the top instead of a sidebar. Do it for the light and the dark theme.",
   },
   {
     label: "Git toolbar",

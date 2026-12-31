@@ -4,6 +4,10 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 
 ## Unreleased
 
+**Added**
+
+- Ask your AI tool for a new layout, not only new colors: the menu along the top, only icons, or hidden behind a button, another font, and see-through "glass" backgrounds
+
 **Fixed**
 
 - "Copy setup" on the MCP servers page copies one line, so places that take a single line no longer paste only `{`
