@@ -51,7 +51,7 @@ function DeveyeMcpCard() {
 
   const copySetup = () =>
     copyText(
-      JSON.stringify({ mcpServers: { deveye: { url, headers: { Authorization: `Bearer ${token}` } } } }, null, 2),
+      JSON.stringify({ mcpServers: { deveye: { url, headers: { Authorization: `Bearer ${token}` } } } }),
       "Copied with your token",
     );
 

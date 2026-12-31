@@ -2,6 +2,12 @@
 
 What changed in each release of DevEye, newest first. Installers are on the [releases page](https://github.com/F-47/deveye/releases).
 
+## Unreleased
+
+**Fixed**
+
+- "Copy setup" on the MCP servers page copies one line, so places that take a single line no longer paste only `{`
+
 ## 0.4.4 - 2026-12-31
 
 **Changed**
