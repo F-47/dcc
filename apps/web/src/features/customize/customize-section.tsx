@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import ModList from "@/features/mods/mod-list";
 import { useAiChoice } from "@/hooks/use-ai-choice";
 import { useTerminalDrawer } from "@/hooks/use-terminal-drawer";
 import { useUiConfig } from "@/hooks/use-ui-config";
@@ -58,6 +59,7 @@ function CustomizeSection() {
         )}
       </section>
       <SavedLooks />
+      <ModList />
       <ShortcutList />
     </>
   );

@@ -29,4 +29,9 @@ export const CUSTOMIZE_IDEAS = [
     request:
       "Ask me for a project folder, read its package.json, and add buttons for the scripts I would use every day, such as dev, test, lint and build. Use the right package manager and a fitting icon for each one.",
   },
+  {
+    label: "Morning panel",
+    request:
+      "Add a panel to my dashboard for the start of my day: my commit streak, projects with work I haven't pushed, overdue todos and dev servers that are running. Each one opens its page when I click it.",
+  },
 ] as const;
