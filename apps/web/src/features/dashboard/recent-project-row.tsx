@@ -23,7 +23,7 @@ function RecentProjectRow({ project }: Props) {
   const basePath = `/projects/${project.id}`;
 
   return (
-    <li className="group hover:bg-accent/50 relative flex items-center gap-4 px-4 py-3 transition-colors">
+    <li className="group hover:bg-accent/50 relative isolate flex items-center gap-4 px-4 py-3 transition-colors">
       <div className={cn("shrink-0 rounded-lg border p-2", getProjectTone(project.id))}>
         <FolderGit2 className="size-4" />
       </div>
