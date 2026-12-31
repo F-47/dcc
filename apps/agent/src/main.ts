@@ -39,6 +39,8 @@ async function bootstrap() {
       directives: {
         fontSrc: ["'self'", 'data:'],
         imgSrc: ["'self'", 'data:', 'blob:'],
+        // A mod's frame may only show pages of DevEye, so it can't carry data to a website.
+        frameSrc: ["'self'"],
         // The agent has no HTTPS to upgrade to.
         upgradeInsecureRequests: null,
       },

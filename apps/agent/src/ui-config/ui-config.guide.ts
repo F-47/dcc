@@ -24,9 +24,9 @@ export function describeUiTask(request: string): string {
 
 export const UI_GUIDE = `# Changing DevEye
 
-DevEye reads \`ui.json\` and \`ui.css\` in this folder and applies them as soon as they are saved. Nothing needs a rebuild or a restart. Use \`ui.json\` for the settings below, and \`ui.css\` for any other change of the look.
+DevEye reads \`ui.json\` and \`ui.css\` in this folder and applies them as soon as they are saved. Nothing needs a rebuild or a restart. Use \`ui.json\` for the settings below, \`ui.css\` for any other change of the look, and a mod for something new, like a page or a panel: read \`MODS.md\` before writing one.
 
-- Edit only \`ui.json\`, \`ui.css\` and \`looks\`. DevEye rewrites this guide and \`ui.schema.json\` when it starts.
+- Edit only \`ui.json\`, \`ui.css\`, \`looks\` and \`mods\`. DevEye rewrites this guide, \`MODS.md\` and \`ui.schema.json\` when it starts.
 - Read \`ui.json\` and \`ui.css\` first and keep what is already there.
 - After saving, wait a second and look for \`ui.error\`. If it exists, DevEye refused a file, kept the last good look, and wrote the reason there. Fix it until \`ui.error\` is gone.
 - Every setting is optional. Remove one to get DevEye's own value back. Delete \`ui.json\` and \`ui.css\` to reset everything.

@@ -14,7 +14,7 @@ import {
   type OnModuleDestroy,
   type OnModuleInit,
 } from '@nestjs/common';
-import { watch, type FSWatcher } from 'node:fs';
+import { readdirSync, watch, type FSWatcher } from 'node:fs';
 import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BehaviorSubject } from 'rxjs';
@@ -25,6 +25,8 @@ import { errorCodeOf } from '../common/file-checks.js';
 import { readText, writeText } from '../common/text-file.js';
 import { describeUiTask, UI_GUIDE } from './ui-config.guide.js';
 import { parseUiConfig } from './ui-config.parse.js';
+import { MODS_GUIDE } from './ui-mods.guide.js';
+import { findMods, readModHtml, removeMod } from './ui-mods.js';
 import { findCssMistake } from './ui-css.js';
 import {
   findLooks,
@@ -47,6 +49,9 @@ const ERROR_FILE = join(FOLDER, 'ui.error');
 const LOOKS_NAME = 'looks';
 const LOOKS_FOLDER = join(FOLDER, LOOKS_NAME);
 const LOOKS_ERROR_FILE = join(FOLDER, 'looks.error');
+const MODS_NAME = 'mods';
+const MODS_FOLDER = join(FOLDER, MODS_NAME);
+const MODS_ERROR_FILE = join(FOLDER, 'mods.error');
 const RELOAD_DELAY_MS = 150;
 
 @Injectable()
@@ -57,11 +62,12 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
     error: null,
     folder: FOLDER,
     looks: [],
+    mods: [],
   });
 
   private readonly logger = new Logger(UiConfigService.name);
   private watcher?: FSWatcher;
-  private looksWatcher?: FSWatcher;
+  private innerWatchers: FSWatcher[] = [];
   private reloadTimer?: NodeJS.Timeout;
 
   constructor(private readonly terminals: AgentTerminalsService) {}
@@ -126,24 +132,41 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
     await this.reload();
   }
 
+  async readMod(id: string): Promise<string> {
+    const isShown = this.state$.value.mods.some((mod) => mod.id === id);
+    const html = isShown ? await readModHtml(MODS_FOLDER, id) : null;
+    if (html === null) throw new NotFoundException('This mod is gone.');
+    return html;
+  }
+
+  async removeMod(id: string): Promise<void> {
+    await removeMod(MODS_FOLDER, id);
+    await this.reload();
+  }
+
   async onModuleInit(): Promise<void> {
     try {
       await writeText(join(FOLDER, 'AGENTS.md'), UI_GUIDE);
+      await writeText(join(FOLDER, 'MODS.md'), MODS_GUIDE);
       await writeText(
         join(FOLDER, 'ui.schema.json'),
         `${JSON.stringify(z.toJSONSchema(uiConfigSchema), null, 2)}\n`,
       );
       await mkdir(LOOKS_FOLDER, { recursive: true });
+      await mkdir(MODS_FOLDER, { recursive: true });
       await createConfigFile();
 
-      // Two watchers, because Node's recursive one can crash the process on Linux.
+      // One watcher for each folder, because Node's recursive one can crash the process on Linux.
       this.watcher = watch(FOLDER, (_, name) => {
-        if (!name || name === LOOKS_NAME) this.watchLooks();
-        if (!name || [CONFIG_NAME, CSS_NAME, LOOKS_NAME].includes(name)) {
+        if (!name || [LOOKS_NAME, MODS_NAME].includes(name)) this.watchInside();
+        if (
+          !name ||
+          [CONFIG_NAME, CSS_NAME, LOOKS_NAME, MODS_NAME].includes(name)
+        ) {
           this.scheduleReload();
         }
       }).on('error', (error) => this.logger.warn(error));
-      this.watchLooks();
+      this.watchInside();
 
       // After the watcher, so a ui.json that can't be read now is picked up once it can.
       await this.reload();
@@ -155,20 +178,30 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
   onModuleDestroy(): void {
     clearTimeout(this.reloadTimer);
     this.watcher?.close();
-    this.looksWatcher?.close();
+    this.innerWatchers.forEach((watcher) => watcher.close());
   }
 
-  // A deleted folder that comes back needs a new watcher.
-  private watchLooks(): void {
-    this.looksWatcher?.close();
+  // A new folder, or a deleted one that comes back, needs a new watcher.
+  private watchInside(): void {
+    this.innerWatchers.forEach((watcher) => watcher.close());
+    this.innerWatchers = [];
+    const reload = () => this.scheduleReload();
 
+    this.watchFolder(LOOKS_FOLDER, reload);
+    this.watchFolder(MODS_FOLDER, () => {
+      this.watchInside();
+      reload();
+    });
+    for (const id of foldersIn(MODS_FOLDER)) {
+      this.watchFolder(join(MODS_FOLDER, id), reload);
+    }
+  }
+
+  private watchFolder(folder: string, onChange: () => void): void {
     try {
-      this.looksWatcher = watch(LOOKS_FOLDER, () => this.scheduleReload()).on(
-        'error',
-        (error) => this.logger.warn(error),
-      );
+      // Windows reports a deleted folder as an error of its watcher.
+      this.innerWatchers.push(watch(folder, onChange).on('error', onChange));
     } catch (error) {
-      this.looksWatcher = undefined;
       if (errorCodeOf(error) !== 'ENOENT') this.logger.warn(error);
     }
   }
@@ -227,16 +260,29 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
     ];
 
     const { looks, mistakes } = await findLooks(LOOKS_FOLDER, config, css);
+    const found = await findMods(MODS_FOLDER);
     this.state$.next({
       config,
       css,
       error: errors.join('\n') || null,
       folder: FOLDER,
       looks,
+      mods: found.mods,
     });
 
     await writeMistakes(ERROR_FILE, errors);
     await writeMistakes(LOOKS_ERROR_FILE, mistakes);
+    await writeMistakes(MODS_ERROR_FILE, found.mistakes);
+  }
+}
+
+function foldersIn(folder: string): string[] {
+  try {
+    return readdirSync(folder, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map(({ name }) => name);
+  } catch {
+    return [];
   }
 }
 
