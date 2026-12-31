@@ -94,8 +94,8 @@ export async function inspectKey(path: string): Promise<TGitSshKey> {
 
 // The private half goes first, so what is left after a failure cannot sign in.
 export async function deleteKey(path: string): Promise<void> {
-  await unlink(path);
-  await unlink(path + PUBLIC_SUFFIX);
+  await rm(path, { force: true });
+  await rm(path + PUBLIC_SUFFIX, { force: true });
 }
 
 function isGenerated(path: string) {

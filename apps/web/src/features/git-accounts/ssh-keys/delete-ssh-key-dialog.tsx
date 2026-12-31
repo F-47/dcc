@@ -46,8 +46,8 @@ function DeleteSshKeyDialog({ path, usedBy, onClose }: Props) {
       title="Delete this SSH key?"
       body={
         <>
-          <strong>{path && fileNameOf(path)}</strong> and its public key will be deleted from this computer. This can't
-          be undone.
+          <strong>{path && fileNameOf(path)}</strong> and its public key will be permanently deleted from this computer.
+          This can't be undone, and servers or programs that sign in with this key lose access.
           {usedBy.length > 0 && (
             <>
               {" "}

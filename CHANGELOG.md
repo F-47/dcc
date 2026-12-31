@@ -13,6 +13,7 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 - Ctrl+Alt+Shift+R brings DevEye's own look back if a change goes wrong
 - "Copy prompt" on the MCP servers page, to paste into the chat of any AI tool
 - Connect SSH key replaces Discover SSH accounts: see your keys, choose the site each one belongs to, or type your company's own Git site
+- Delete any SSH key from the Connect SSH key window, after a warning that it can't be undone
 
 **Changed**
 

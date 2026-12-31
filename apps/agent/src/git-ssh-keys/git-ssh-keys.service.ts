@@ -14,7 +14,6 @@ import {
 } from '@deveye/shared';
 import {
   ConflictException,
-  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -168,12 +167,6 @@ export class GitSshKeysService {
     const file = (await findKeyFiles()).find((item) => item.path === path);
 
     if (!file) throw new NotFoundException('This SSH key was not found.');
-
-    if (!file.isGenerated) {
-      throw new ForbiddenException(
-        'Only keys that DevEye generated can be deleted.',
-      );
-    }
 
     const accounts = await this.prisma.gitAccount.findMany({
       where: { sshKeyPath: path },
