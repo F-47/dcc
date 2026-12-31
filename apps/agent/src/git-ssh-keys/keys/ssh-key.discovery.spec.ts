@@ -9,7 +9,7 @@ import {
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { discoverAccounts } from './ssh-key.discovery.js';
+import { discoverAccounts, findSites } from './ssh-key.discovery.js';
 import { findKeyFiles } from './ssh-key.files.js';
 import { runSshKeygen } from './ssh-keygen.js';
 
@@ -57,7 +57,11 @@ describe('discoverAccounts', { timeout: 60_000 }, () => {
   const discover = async (
     knownHosts: string[] = [],
     projectHosts: string[] = [],
-  ) => discoverAccounts(await findKeyFiles(), knownHosts, projectHosts);
+  ) =>
+    discoverAccounts(
+      await findKeyFiles(),
+      await findSites(knownHosts, projectHosts),
+    );
   const readAttempts = async () =>
     (await readFile(join(home, 'attempts'), 'utf8')).trim().split('\n');
 
@@ -82,7 +86,7 @@ describe('discoverAccounts', { timeout: 60_000 }, () => {
     await createKey('laptop');
     await createKey('personal');
 
-    const { accounts, otherKeys, failedHosts, keyCount } = await discover();
+    const { accounts, otherKeys, failedHosts } = await discover();
 
     expect(accounts).toEqual([
       {
@@ -96,10 +100,9 @@ describe('discoverAccounts', { timeout: 60_000 }, () => {
         keyPaths: [key('personal')],
       },
     ]);
-    expect({ otherKeys, failedHosts, keyCount }).toEqual({
+    expect({ otherKeys, failedHosts }).toEqual({
       otherKeys: [],
       failedHosts: [],
-      keyCount: 2,
     });
   });
 
@@ -187,7 +190,7 @@ describe('discoverAccounts', { timeout: 60_000 }, () => {
   });
 
   it('contacts nobody without keys and leaves no files behind', async () => {
-    expect(await discover()).toMatchObject({ keyCount: 0, hosts: [] });
+    expect(await discover()).toMatchObject({ accounts: [], hosts: [] });
 
     await createKey('personal');
     await discover();

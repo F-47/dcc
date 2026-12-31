@@ -18,20 +18,23 @@ export type TSshKeyFile = {
 };
 
 // People paste the address of the site or of a repository, so only its host is kept.
+export const gitSiteSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .transform((value) =>
+    value
+      .replace(/^[a-z+]+:\/\//i, "")
+      .replace(/^[^@/]*@/, "")
+      .replace(/[/?#].*$/, "")
+      .replace(/:(?!\d+$).*$/, ""),
+  )
+  .pipe(gitAccountKeySchema.shape.host);
+
+// Without a host, the key is tried on every site DevEye knows.
 export const discoverSshSchema = z.strictObject({
-  host: z
-    .string()
-    .trim()
-    .max(500)
-    .transform((value) =>
-      value
-        .replace(/^[a-z+]+:\/\//i, "")
-        .replace(/^[^@/]*@/, "")
-        .replace(/[/?#].*$/, "")
-        .replace(/:(?!\d+$).*$/, ""),
-    )
-    .pipe(gitAccountKeySchema.shape.host)
-    .optional(),
+  path: chooseSshKeySchema.shape.path,
+  host: gitSiteSchema.optional(),
 });
 
 export type TDiscoverSsh = z.infer<typeof discoverSshSchema>;
@@ -83,7 +86,6 @@ export type TSshKeyWithoutAccount = {
 };
 
 export type TSshDiscovery = {
-  keyCount: number;
   hosts: string[];
   accounts: TSshAccount[];
   otherKeys: TSshKeyWithoutAccount[];

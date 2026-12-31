@@ -17,6 +17,7 @@ import { gitAccountKeys } from "./git-accounts";
 
 export const sshKeyKeys = {
   all: ["git-ssh-keys"] as const,
+  sites: ["git-ssh-keys", "sites"] as const,
   account: ({ host, username }: TGitAccountKey) => ["git-ssh-keys", host, username] as const,
   usage: ({ host, username }: TGitAccountKey) => ["git-ssh-keys", host, username, "usage"] as const,
 };
@@ -33,6 +34,15 @@ const sshKeyFilesQuery = queryOptions({
 
 export function useGetSshKeyFiles() {
   return useQuery({ ...sshKeyFilesQuery, refetchOnWindowFocus: true });
+}
+
+async function getSshSites() {
+  const response = await api.get<TApiEnvelope<string[]>>("/git-ssh-keys/sites");
+  return response.data.data;
+}
+
+export function useGetSshSites() {
+  return useQuery({ queryKey: sshKeyKeys.sites, queryFn: getSshSites });
 }
 
 async function getSshKey({ host, username }: TGitAccountKey) {
@@ -150,8 +160,8 @@ export function useDeleteSshKey() {
 // Each key is tried on each site in turn.
 const DISCOVERY_TIMEOUT_MS = 5 * 60_000;
 
-async function discoverSshAccounts(site: TDiscoverSsh) {
-  const response = await api.post<TApiEnvelope<TSshDiscovery>>("/git-ssh-keys/discover", site, {
+async function discoverSshAccounts(target: TDiscoverSsh) {
+  const response = await api.post<TApiEnvelope<TSshDiscovery>>("/git-ssh-keys/discover", target, {
     timeout: DISCOVERY_TIMEOUT_MS,
   });
   return response.data.data;
