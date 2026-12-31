@@ -7,10 +7,11 @@ import { UiCommandsService } from './ui-commands.service.js';
 import { UiConfigController } from './ui-config.controller.js';
 import { UiConfigGateway } from './ui-config.gateway.js';
 import { UiConfigService } from './ui-config.service.js';
+import { UiModsController } from './ui-mods.controller.js';
 
 @Module({
   imports: [AgentTerminalsModule, AuthModule, ProjectsModule],
-  controllers: [UiConfigController, UiCommandsController],
+  controllers: [UiConfigController, UiCommandsController, UiModsController],
   providers: [UiConfigService, UiConfigGateway, UiCommandsService],
 })
 export class UiConfigModule {}

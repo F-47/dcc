@@ -31,6 +31,7 @@ export function useLiveUiConfig() {
     error: null,
     folder: "",
     looks: [],
+    mods: [],
   }));
 
   useEffect(() => {
@@ -69,6 +70,14 @@ export function useApplyLook() {
 
 async function removeLook(name: string) {
   await api.delete(`/ui-config/looks/${encodeURIComponent(name)}`);
+}
+
+async function removeMod(id: string) {
+  await api.delete(`/ui-mods/${id}`);
+}
+
+export function useRemoveMod() {
+  return useMutation({ mutationFn: removeMod });
 }
 
 export function useRemoveLook() {

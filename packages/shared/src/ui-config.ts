@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { aiChoiceSchema } from "./ai/defaults.js";
 import { uiCommandIdSchema, uiCommandsSchema } from "./ui-commands.js";
+import type { TUiMod } from "./ui-mods.js";
 
 export const UI_CONFIG_EVENT = "ui-config:state";
 
@@ -146,4 +147,11 @@ export type TApplyLook = z.infer<typeof applyLookSchema>;
 
 export type TUiLook = { name: string; color: string | null; isActive: boolean };
 
-export type TUiConfigState = { config: TUiConfig; css: string; error: string | null; folder: string; looks: TUiLook[] };
+export type TUiConfigState = {
+  config: TUiConfig;
+  css: string;
+  error: string | null;
+  folder: string;
+  looks: TUiLook[];
+  mods: TUiMod[];
+};
