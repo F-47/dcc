@@ -23,19 +23,28 @@ const VARIANTS = {
   ghost: "border-transparent",
 };
 
-type SmallButtonProps = { children: ReactNode; variant?: keyof typeof VARIANTS; className?: string };
+type SmallButtonProps = {
+  children: ReactNode;
+  variant?: keyof typeof VARIANTS;
+  className?: string;
+  onClick?: () => void;
+};
 
-export function SmallButton({ children, variant = "outline", className }: SmallButtonProps) {
+export function SmallButton({ children, variant = "outline", className, onClick }: SmallButtonProps) {
+  const Tag = onClick ? "button" : "span";
+
   return (
-    <span
+    <Tag
+      onClick={onClick}
       className={cn(
         "inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border px-2.5 text-[0.8rem] font-medium whitespace-nowrap [&_svg]:size-3.5",
         VARIANTS[variant],
+        onClick && "cursor-pointer transition-[filter] hover:brightness-125",
         className,
       )}
     >
       {children}
-    </span>
+    </Tag>
   );
 }
 
@@ -96,9 +105,9 @@ export function Swap({ at, before, after, className }: SwapProps) {
   );
 }
 
-type NeedsYouToastProps = { at: number; className?: string };
+type NeedsYouToastProps = { at: number; className?: string; onOpen?: () => void; onClose?: () => void };
 
-export function NeedsYouToast({ at, className }: NeedsYouToastProps) {
+export function NeedsYouToast({ at, className, onOpen, onClose }: NeedsYouToastProps) {
   return (
     <Arrive
       at={at}
@@ -111,8 +120,14 @@ export function NeedsYouToast({ at, className }: NeedsYouToastProps) {
         <p className="font-medium">Claude Code needs you</p>
         <p className="text-dim">storefront</p>
       </div>
-      <SmallButton>Open</SmallButton>
-      <X className="text-dim size-4 shrink-0" />
+      <SmallButton onClick={onOpen}>Open</SmallButton>
+      {onClose ? (
+        <button aria-label="Close" onClick={onClose} className="text-dim hover:text-ink cursor-pointer">
+          <X className="size-4 shrink-0" />
+        </button>
+      ) : (
+        <X className="text-dim size-4 shrink-0" />
+      )}
     </Arrive>
   );
 }
