@@ -17,12 +17,12 @@ const showError = (title: string) => (error: Error) =>
   toast.add({ title, description: describeApiError(error, "Something went wrong"), type: "error" });
 
 function SavedLooks() {
-  const { config, looks } = useUiConfig();
+  const { config, css, looks } = useUiConfig();
   const applyMutation = useApplyLook();
   const removeMutation = useRemoveLook();
   const [removing, setRemoving] = useState<string | null>(null);
 
-  const isDefault = Object.keys(config).every((key) => ["$schema", "commands", "shortcuts"].includes(key));
+  const isDefault = !css && Object.keys(config).every((key) => ["$schema", "commands", "shortcuts"].includes(key));
   const isUnsaved = !isDefault && !looks.some(({ isActive }) => isActive);
   const apply = (name: string | null) => applyMutation.mutate(name, { onError: showError("Couldn't switch the look") });
 
@@ -31,7 +31,8 @@ function SavedLooks() {
       <div className="space-y-1">
         <h3 className="font-semibold">Saved looks</h3>
         <p className="text-muted-foreground text-sm">
-          Switch between looks with one click. Your command buttons and shortcuts stay the same.
+          Switch between looks with one click. Your command buttons and shortcuts stay the same. If a look goes wrong,
+          press Ctrl+Alt+Shift+R to get DevEye's own back.
           {isUnsaved && ` The look you have now isn't saved. If you switch, DevEye keeps it as “${PREVIOUS_LOOK}”.`}
         </p>
       </div>

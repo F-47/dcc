@@ -15,7 +15,7 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 import { watch, type FSWatcher } from 'node:fs';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BehaviorSubject } from 'rxjs';
 import { z } from 'zod';
@@ -25,18 +25,24 @@ import { errorCodeOf } from '../common/file-checks.js';
 import { readText, writeText } from '../common/text-file.js';
 import { describeUiTask, UI_GUIDE } from './ui-config.guide.js';
 import { parseUiConfig } from './ui-config.parse.js';
+import { findCssMistake } from './ui-css.js';
 import {
   findLooks,
   lookOf,
   readLook,
   removeLook,
   toJson,
+  writeCss,
   writeLook,
 } from './ui-looks.js';
 
 const FOLDER = join(DATA_FOLDER, 'ui');
 const CONFIG_NAME = 'ui.json';
 const CONFIG_FILE = join(FOLDER, CONFIG_NAME);
+const BROKEN_CONFIG_FILE = join(FOLDER, 'ui.broken.json');
+const CSS_NAME = 'ui.css';
+const CSS_FILE = join(FOLDER, CSS_NAME);
+const BROKEN_CSS_FILE = join(FOLDER, 'ui.broken.css');
 const ERROR_FILE = join(FOLDER, 'ui.error');
 const LOOKS_NAME = 'looks';
 const LOOKS_FOLDER = join(FOLDER, LOOKS_NAME);
@@ -47,6 +53,7 @@ const RELOAD_DELAY_MS = 150;
 export class UiConfigService implements OnModuleInit, OnModuleDestroy {
   readonly state$ = new BehaviorSubject<TUiConfigState>({
     config: {},
+    css: '',
     error: null,
     folder: FOLDER,
     looks: [],
@@ -77,24 +84,39 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
       throw new ConflictException(`You already have a look named ${name}.`);
     }
 
-    await writeLook(LOOKS_FOLDER, name, config);
+    await writeLook(LOOKS_FOLDER, name, config, await this.readCss());
     await this.reload();
   }
 
   async applyLook(name: string | null): Promise<void> {
+    // Going back to DevEye's own look has to work with broken files too.
+    if (name === null) await this.setBrokenFilesAside();
+
     const { commands, shortcuts, ...config } = await this.readConfig();
-    const look = name === null ? {} : await readLook(LOOKS_FOLDER, name);
-    if (!look) throw new NotFoundException(`The look ${name} is gone.`);
+    const css = await this.readCss();
+    const next =
+      name === null
+        ? { look: {}, css: '' }
+        : await readLook(LOOKS_FOLDER, name);
+    if (!next) {
+      throw new NotFoundException(`The look ${name} is gone or has a mistake.`);
+    }
 
-    const { looks } = await findLooks(LOOKS_FOLDER, config);
+    const { looks } = await findLooks(LOOKS_FOLDER, config, css);
     const isUnsaved =
-      Object.keys(lookOf(config)).length > 0 &&
+      (css !== '' || Object.keys(lookOf(config)).length > 0) &&
       !looks.some(({ isActive }) => isActive);
-    if (isUnsaved) await writeLook(LOOKS_FOLDER, PREVIOUS_LOOK, config);
+    if (isUnsaved) await writeLook(LOOKS_FOLDER, PREVIOUS_LOOK, config, css);
 
+    await writeCss(CSS_FILE, next.css);
     await writeText(
       CONFIG_FILE,
-      toJson({ $schema: './ui.schema.json', ...look, commands, shortcuts }),
+      toJson({
+        $schema: './ui.schema.json',
+        ...next.look,
+        commands,
+        shortcuts,
+      }),
     );
     await this.reload();
   }
@@ -117,7 +139,7 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
       // Two watchers, because Node's recursive one can crash the process on Linux.
       this.watcher = watch(FOLDER, (_, name) => {
         if (!name || name === LOOKS_NAME) this.watchLooks();
-        if (!name || name === CONFIG_NAME || name === LOOKS_NAME) {
+        if (!name || [CONFIG_NAME, CSS_NAME, LOOKS_NAME].includes(name)) {
           this.scheduleReload();
         }
       }).on('error', (error) => this.logger.warn(error));
@@ -173,13 +195,47 @@ export class UiConfigService implements OnModuleInit, OnModuleDestroy {
     return config;
   }
 
-  private async reload(): Promise<void> {
-    const parsed = parseUiConfig((await readText(CONFIG_FILE)) ?? '{}');
-    const config = parsed.config ?? this.state$.value.config;
-    const { looks, mistakes } = await findLooks(LOOKS_FOLDER, config);
-    this.state$.next({ config, error: parsed.error, folder: FOLDER, looks });
+  private async readCss(): Promise<string> {
+    const css = (await readText(CSS_FILE)) ?? '';
+    if (findCssMistake(css)) {
+      throw new ConflictException('Fix the mistake in ui.css first.');
+    }
+    return css;
+  }
 
-    await writeMistakes(ERROR_FILE, parsed.error ? [parsed.error] : []);
+  private async setBrokenFilesAside(): Promise<void> {
+    if (!parseUiConfig((await readText(CONFIG_FILE)) ?? '{}').config) {
+      await copyFile(CONFIG_FILE, BROKEN_CONFIG_FILE);
+      await writeText(CONFIG_FILE, toJson(this.state$.value.config));
+    }
+    if (findCssMistake((await readText(CSS_FILE)) ?? '')) {
+      await copyFile(CSS_FILE, BROKEN_CSS_FILE);
+      await writeCss(CSS_FILE, this.state$.value.css);
+    }
+  }
+
+  private async reload(): Promise<void> {
+    const last = this.state$.value;
+    const parsed = parseUiConfig((await readText(CONFIG_FILE)) ?? '{}');
+    const config = parsed.config ?? last.config;
+    const savedCss = (await readText(CSS_FILE)) ?? '';
+    const cssMistake = findCssMistake(savedCss);
+    const css = cssMistake ? last.css : savedCss;
+    const errors = [
+      ...(parsed.error ? [`${CONFIG_NAME}: ${parsed.error}`] : []),
+      ...(cssMistake ? [`${CSS_NAME}: ${cssMistake}`] : []),
+    ];
+
+    const { looks, mistakes } = await findLooks(LOOKS_FOLDER, config, css);
+    this.state$.next({
+      config,
+      css,
+      error: errors.join('\n') || null,
+      folder: FOLDER,
+      looks,
+    });
+
+    await writeMistakes(ERROR_FILE, errors);
     await writeMistakes(LOOKS_ERROR_FILE, mistakes);
   }
 }

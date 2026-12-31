@@ -33,7 +33,8 @@ function CompactNav({ items, isVertical = false }: Props) {
   );
 
   return (
-    <nav
+    <div
+      data-ui={isVertical ? "sidebar" : undefined}
       className={cn(
         "hidden items-center gap-1 lg:flex",
         isVertical
@@ -49,37 +50,41 @@ function CompactNav({ items, isVertical = false }: Props) {
         <Logo className="size-7" />
       </Link>
 
-      {items.map((item) =>
-        item.children ? (
-          <DropdownMenu key={item.href}>
-            <DropdownMenuTrigger
+      <nav data-ui="menu" className={cn("flex items-center gap-1", isVertical && "flex-col")}>
+        {items.map((item) =>
+          item.children ? (
+            <DropdownMenu key={item.href}>
+              <DropdownMenuTrigger
+                data-ui="menu-item"
+                title={item.label}
+                className={itemClass(item.children.some(({ href }) => href === pathname))}
+              >
+                {content(item)}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side={isVertical ? "right" : "bottom"} align="start" className="w-auto min-w-44">
+                {item.children.map(({ label, href, icon: Icon }) => (
+                  <DropdownMenuItem key={href} render={<Link to={href} />}>
+                    <Icon />
+                    {label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <NavLink
+              data-ui="menu-item"
+              key={item.href}
+              to={item.href}
+              end={item.end ?? true}
               title={item.label}
-              className={itemClass(item.children.some(({ href }) => href === pathname))}
+              className={({ isActive }) => itemClass(isActive)}
             >
               {content(item)}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side={isVertical ? "right" : "bottom"} align="start" className="w-auto min-w-44">
-              {item.children.map(({ label, href, icon: Icon }) => (
-                <DropdownMenuItem key={href} render={<Link to={href} />}>
-                  <Icon />
-                  {label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : (
-          <NavLink
-            key={item.href}
-            to={item.href}
-            end={item.end ?? true}
-            title={item.label}
-            className={({ isActive }) => itemClass(isActive)}
-          >
-            {content(item)}
-          </NavLink>
-        ),
-      )}
-    </nav>
+            </NavLink>
+          ),
+        )}
+      </nav>
+    </div>
   );
 }
 

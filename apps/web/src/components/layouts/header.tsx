@@ -18,6 +18,7 @@ function Header({ sidebar, navigation, children }: Props) {
 
   return (
     <header
+      data-ui="header"
       data-tauri-drag-region="deep"
       className="border-border bg-background/(--surface-opacity) @container sticky top-0 z-10 flex h-14 shrink-0 items-center justify-between gap-3 border-b px-4 backdrop-blur-xl sm:px-6"
     >

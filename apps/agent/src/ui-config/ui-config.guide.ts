@@ -1,6 +1,7 @@
 import {
   HOME_PAGES,
   NAVIGATION_STYLES,
+  PREVIOUS_LOOK,
   PROJECT_PAGES,
   SHORTCUT_ACTIONS,
   STATUS_BAR_ITEMS,
@@ -23,12 +24,23 @@ export function describeUiTask(request: string): string {
 
 export const UI_GUIDE = `# Changing DevEye
 
-DevEye reads \`ui.json\` in this folder and applies it as soon as it is saved. Nothing needs a rebuild or a restart.
+DevEye reads \`ui.json\` and \`ui.css\` in this folder and applies them as soon as they are saved. Nothing needs a rebuild or a restart. Use \`ui.json\` for the settings below, and \`ui.css\` for any other change of the look.
 
-- Edit only \`ui.json\`. DevEye rewrites this guide and \`ui.schema.json\` when it starts.
-- Read \`ui.json\` first and keep the settings that are already there.
-- After saving, wait a second and look for \`ui.error\`. If it exists, DevEye refused the file, kept the last good look, and wrote the reason there. Fix it until \`ui.error\` is gone.
-- Every setting is optional. Remove one to get DevEye's own value back. Delete \`ui.json\` to reset everything.
+- Edit only \`ui.json\`, \`ui.css\` and \`looks\`. DevEye rewrites this guide and \`ui.schema.json\` when it starts.
+- Read \`ui.json\` and \`ui.css\` first and keep what is already there.
+- After saving, wait a second and look for \`ui.error\`. If it exists, DevEye refused a file, kept the last good look, and wrote the reason there. Fix it until \`ui.error\` is gone.
+- Every setting is optional. Remove one to get DevEye's own value back. Delete \`ui.json\` and \`ui.css\` to reset everything.
+- If a change makes DevEye unusable, Ctrl+Alt+Shift+R brings its own look back and saves the broken one as "${PREVIOUS_LOOK}".
+
+## Talking to the user
+
+They see the change the moment you save, and many of them don't write code. Write like a friend who just redecorated their room:
+
+- One or two short, warm sentences about how DevEye feels now, like "Your DevEye is frozen over. The menu moved to the top, so your projects have more room."
+- Leave out setting names, file names, color values, checks and lists of what you changed. Explain them only if they ask.
+- End with one short question: keep it as a look under a name you suggest, or change something. Save the look yourself if they say yes.
+- After a big change, add that Ctrl+Alt+Shift+R brings the old DevEye back.
+- Still say plainly when something couldn't be done, or when a new button will run a command.
 
 ## Settings
 
@@ -62,6 +74,30 @@ DevEye reads \`ui.json\` in this folder and applies it as soon as it is saved. N
 
 \`sidebar\` and \`projectSidebar\` set the pages and their order in every style. Small windows always use the button.
 
+## Your own styles: ui.css
+
+\`ui.css\` is normal CSS for the whole app. It wins over DevEye's styles without \`!important\`. Create the file if it isn't there. Use it for what \`ui.json\` can't do: sizes, spacing, shadows, borders, backgrounds, animations, moving or hiding parts.
+
+Select these names. They stay the same between versions, and the other class names don't:
+
+| Selector | Part |
+| --- | --- |
+| \`[data-ui="sidebar"]\` | The sidebar, or the bar with only icons |
+| \`[data-ui="menu"]\` | The list of pages, in every menu style |
+| \`[data-ui="menu-item"]\` | One page in it. The open one also has \`[aria-current="page"]\` |
+| \`[data-ui="terminals"]\` | The list of terminals in the sidebar |
+| \`[data-ui="header"]\` | The bar at the top |
+| \`[data-ui="content"]\` | The page. \`data-page\` holds its address, like \`[data-page="/settings"]\` |
+| \`[data-ui="status-bar"]\` | The bar at the bottom |
+| \`[data-slot="button"]\`, \`[data-slot="input"]\`, \`[data-slot="card"]\`, \`[data-slot="badge"]\`, \`[data-slot="dialog-content"]\`, \`[data-slot="dropdown-menu-content"]\` | Common parts |
+| \`.bg-card\` | Every panel and list |
+
+- Use the color variables, like \`var(--primary)\` and \`var(--card)\`, so both themes work. \`:root.dark\` and \`:root.light\` select one theme.
+- \`--status-bar-height\` and \`--navigation-width\` set those sizes. Change the variable on \`:root\`, not only the element, because other parts use them too.
+- Pictures and fonts have to be inside the file as \`data:\` addresses. DevEye never loads anything from the internet, and refuses \`@import\`.
+- Keep animations small, and put them in \`@media (prefers-reduced-motion: no-preference)\`.
+- Never hide or cover dialogs, the terminal or the text of a command, because the user decides there.
+
 ## Command buttons
 
 Each entry of \`commands\` adds a button to the status bar, up to ${UI_COMMANDS_MAX}. The command runs in a DevEye terminal.
@@ -90,8 +126,9 @@ Add only commands the user asked for. DevEye shows the user the exact commands o
 
 The \`looks\` folder holds looks the user can switch between in DevEye's Settings, one file each, like \`looks/Ocean.json\`. The file name is the name the user sees: letters, numbers, spaces and dashes, up to 40 characters.
 
+- A look can have its own styles in a second file with the same name, like \`looks/Ocean.css\`.
 - A look uses the same settings as \`ui.json\`, without \`commands\` and \`shortcuts\`. DevEye ignores those in a look, and the user's buttons and keys stay when they switch.
-- To switch to a look, copy its settings into \`ui.json\` and keep \`commands\` and \`shortcuts\`.
+- To switch to a look, copy its settings into \`ui.json\`, keep \`commands\` and \`shortcuts\`, and copy its CSS file to \`ui.css\`. Without a CSS file, delete \`ui.css\`.
 - Before replacing a look the user may want back, save it as a look first.
 - After saving a look, wait a second and check \`looks.error\`. If it exists, it lists the looks DevEye refused and why.
 

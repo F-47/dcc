@@ -1,4 +1,4 @@
-import { Copy } from "lucide-react";
+import { Bot, Copy } from "lucide-react";
 import { AI_TOOL_NAMES } from "@deveye/shared";
 import SectionError from "@/components/states/section-error";
 import { Button } from "@/components/ui/button";
@@ -49,11 +49,14 @@ function DeveyeMcpCard() {
         }),
     });
 
-  const copySetup = () =>
-    copyText(
-      JSON.stringify({ mcpServers: { deveye: { url, headers: { Authorization: `Bearer ${token}` } } } }),
-      "Copied with your token",
-    );
+  const setup = JSON.stringify({
+    mcpServers: { deveye: { type: "http", url, headers: { Authorization: `Bearer ${token}` } } },
+  });
+  const prompt = `Add this MCP server to your own MCP settings, for all projects. Keep the servers that are already there, and change the format if your settings file uses another one:
+
+${setup}
+
+The server is called "deveye" and runs on this computer. It lets you ${isLookOnly ? "see" : "see and manage"} my projects, dev servers, logs and todos in DevEye. The token is private, so don't put it in a project file or in Git. Tell me if I have to restart you to use it.`;
 
   return (
     <section className="divide-y rounded-xl border">
@@ -118,9 +121,17 @@ function DeveyeMcpCard() {
             })}
             <li className="text-muted-foreground flex items-center justify-between gap-2 text-sm">
               Another tool
-              <Button size="sm" variant="outline" onClick={copySetup}>
-                <Copy /> Copy setup
-              </Button>
+              <span className="flex flex-wrap justify-end gap-2">
+                <Button size="sm" variant="outline" onClick={() => copyText(prompt, "Prompt copied with your token")}>
+                  <Bot /> Copy prompt
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => copyText(setup, "Copied with your token")}>
+                  <Copy /> Copy setup
+                </Button>
+              </span>
+            </li>
+            <li className="text-muted-foreground text-xs">
+              Paste the prompt into an AI tool's chat, or the setup into its settings file.
             </li>
           </ul>
         </>

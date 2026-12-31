@@ -37,6 +37,7 @@ async function bootstrap() {
   app.useSecurityHeaders({
     contentSecurityPolicy: {
       directives: {
+        fontSrc: ["'self'", 'data:'],
         imgSrc: ["'self'", 'data:', 'blob:'],
         // The agent has no HTTPS to upgrade to.
         upgradeInsecureRequests: null,

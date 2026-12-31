@@ -146,4 +146,4 @@ export type TApplyLook = z.infer<typeof applyLookSchema>;
 
 export type TUiLook = { name: string; color: string | null; isActive: boolean };
 
-export type TUiConfigState = { config: TUiConfig; error: string | null; folder: string; looks: TUiLook[] };
+export type TUiConfigState = { config: TUiConfig; css: string; error: string | null; folder: string; looks: TUiLook[] };

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useLocation } from "react-router";
 import SidebarTerminals from "@/features/ai/terminal/sidebar-terminals";
 import TerminalDrawerSpacer from "@/features/ai/terminal/terminal-drawer-spacer";
 import { useUiConfig } from "@/hooks/use-ui-config";
@@ -18,6 +19,7 @@ type Props = {
 function AppShell({ items, homeItem, sidebarTitle, breadcrumb, children }: Props) {
   const { navigation = "sidebar" } = useUiConfig().config;
   const compactItems = homeItem ? [homeItem, ...items] : items;
+  const { pathname } = useLocation();
   const isTop = navigation === "top";
 
   const sidebar = (
@@ -27,7 +29,7 @@ function AppShell({ items, homeItem, sidebarTitle, breadcrumb, children }: Props
           <SidebarNavItem item={homeItem} />
         </div>
       )}
-      <nav className="min-h-0 flex-1 overflow-y-auto p-3">
+      <nav data-ui="menu" className="min-h-0 flex-1 overflow-y-auto p-3">
         <div className="space-y-1">
           {sidebarTitle}
           {items.map((item) => (
@@ -51,7 +53,9 @@ function AppShell({ items, homeItem, sidebarTitle, breadcrumb, children }: Props
         </Header>
         <AgentOfflineBanner />
         {isTop && breadcrumb && <div className="@container hidden px-8 pt-6 lg:block">{breadcrumb}</div>}
-        <main className="w-full min-w-0 flex-1 p-4 sm:p-8">{children}</main>
+        <main data-ui="content" data-page={pathname} className="w-full min-w-0 flex-1 p-4 sm:p-8">
+          {children}
+        </main>
         <TerminalDrawerSpacer />
       </div>
     </div>
