@@ -19,27 +19,10 @@ body {
   text-align: center;
 }
 
-.bar {
-  width: 120px;
-  height: 3px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: oklch(0.347 0.066 268);
-}
-
-.bar::before {
-  display: block;
-  width: 40%;
-  height: 100%;
-  border-radius: inherit;
-  background: oklch(0.763 0.127 249);
-  content: "";
-  animation: slide 1.2s ease-in-out infinite;
-}
-
 .slow {
   position: absolute;
   top: 100%;
+  margin-top: 28px;
   width: max-content;
   color: oklch(0.74 0.046 265);
   opacity: 0;
@@ -59,24 +42,8 @@ h1 {
   user-select: text;
 }
 
-@keyframes slide {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(250%);
-  }
-}
-
 @keyframes appear {
   to {
     opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bar::before {
-    width: 100%;
-    animation: none;
   }
 }

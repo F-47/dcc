@@ -4,44 +4,8 @@
   inset: 0;
   display: grid;
   place-content: center;
-  justify-items: center;
-  gap: 28px;
 }
 
 #root:has(> *) + #loading {
   display: none;
-}
-
-#loading .bar {
-  width: 120px;
-  height: 3px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--border);
-}
-
-#loading .bar::before {
-  display: block;
-  width: 40%;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--primary);
-  content: "";
-  animation: loading-slide 1.2s ease-in-out infinite;
-}
-
-@keyframes loading-slide {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(250%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #loading .bar::before {
-    width: 100%;
-    animation: none;
-  }
 }

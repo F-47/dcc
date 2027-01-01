@@ -11,6 +11,10 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 - Java services show Spring Boot, Quarkus or Micronaut, and Gradle or Maven. Services listed in `settings.gradle` are found even without a build file of their own
 - C# projects (`.csproj`) are found inside a folder with several apps
 
+**Changed**
+
+- The eye in the logo looks around and blinks while DevEye starts
+
 **Fixed**
 
 - An app without a `package.json` no longer shows the package manager of the folder above it
