@@ -9,7 +9,9 @@ vi.mock("@/features/bookmarks/project-bookmarks-section", () => ({ default: () =
 vi.mock("@/features/docker/docker-panel", () => ({ default: () => null }));
 vi.mock("@/features/mods/mod-panels", () => ({ default: () => null }));
 vi.mock("@/services/projects/projects", () => ({
-  useGetProjectById: () => ({ data: { id: 1, name: "shop", path: "C:/shop", metadata: null, packages: [] } }),
+  useGetProjectById: () => ({
+    data: { id: 1, name: "shop", path: "C:/shop", metadata: null, packages: [], appChoices: [] },
+  }),
   useScanProject: vi.fn(),
 }));
 

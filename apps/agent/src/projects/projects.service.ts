@@ -2,8 +2,10 @@ import {
   parsePackageManager,
   type TCreateProjectPayload,
   type TParsedProjectsQuery,
+  type TProjectAppChoice,
   type TProjectGroup,
   type TProjectScripts,
+  type TUpdateProjectAppPayload,
   type TUpdateProjectPayload,
 } from '@deveye/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
@@ -27,6 +29,10 @@ const projectInclude = {
     orderBy: {
       path: 'asc',
     },
+  },
+  appChoices: {
+    select: { path: true, label: true, isHidden: true },
+    orderBy: { path: 'asc' },
   },
   gitAccount: {
     select: { host: true, username: true },
@@ -141,14 +147,62 @@ export class ProjectsService {
 
   // Nothing is saved when the folder can't be read, so the last result stays.
   async scan(id: number) {
-    const { path } = await this.findOne(id);
-    const stack = await this.projectMetadataService.detect(path);
+    const { path, appChoices } = await this.findOne(id);
+    const stack = await this.projectMetadataService.detect(path, appChoices);
 
     await this.prisma.$transaction((tx) =>
       this.projectMetadataService.save(id, stack, tx),
     );
 
     return withFolderState(await this.findOne(id));
+  }
+
+  async updateApp(
+    id: number,
+    { path, label, isHidden }: TUpdateProjectAppPayload,
+  ) {
+    const project = await this.findOne(id);
+    const isKnown = [...project.packages, ...project.appChoices].some(
+      (app) => app.path === path,
+    );
+    if (!isKnown) {
+      throw new NotFoundException(`${path} is not an app of this project`);
+    }
+
+    return this.saveAppChoice(project, path, {
+      ...(label !== undefined && { label: label || null }),
+      ...(isHidden !== undefined && { isHidden }),
+    });
+  }
+
+  private async saveAppChoice(
+    project: Awaited<ReturnType<ProjectsService['findOne']>>,
+    path: string,
+    changes: Partial<Omit<TProjectAppChoice, 'path'>>,
+  ) {
+    const { id: projectId, appChoices } = project;
+    const choice: TProjectAppChoice = {
+      label: null,
+      isHidden: false,
+      ...appChoices.find((saved) => saved.path === path),
+      ...changes,
+      path,
+    };
+    const stack = await this.projectMetadataService.detect(project.path, [
+      ...appChoices.filter((saved) => saved.path !== path),
+      choice,
+    ]);
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.projectAppChoice.upsert({
+        where: { projectId_path: { projectId, path } },
+        create: { projectId, ...choice },
+        update: changes,
+      });
+      await this.projectMetadataService.save(projectId, stack, tx);
+    });
+
+    return withFolderState(await this.findOne(projectId));
   }
 
   async create(data: TCreateProjectPayload) {
@@ -181,7 +235,10 @@ export class ProjectsService {
 
     const stack =
       isMoved && data.path
-        ? await this.projectMetadataService.detect(data.path)
+        ? await this.projectMetadataService.detect(
+            data.path,
+            existingProject.appChoices,
+          )
         : null;
     const save = async (tx: Prisma.TransactionClient) => {
       await tx.project.update({
@@ -244,7 +301,9 @@ export class ProjectsService {
         packageManager: project.metadata?.packageManager,
       },
       ...project.packages.map((pkg) => ({
-        name: pkg.path,
+        name:
+          project.appChoices.find(({ path }) => path === pkg.path)?.label ??
+          pkg.path,
         path: pkg.path,
         packageManager: pkg.packageManager,
       })),

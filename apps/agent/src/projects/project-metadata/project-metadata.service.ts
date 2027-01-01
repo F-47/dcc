@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { readdir, stat } from 'node:fs/promises';
+import type { TProjectAppChoice } from '@deveye/shared';
 import { Prisma } from '../../../generated/prisma/client.js';
 import {
   readPackageJson,
@@ -58,7 +59,10 @@ export class ProjectMetadataService {
     });
   }
 
-  async detect(projectPath: string): Promise<TProjectStack> {
+  async detect(
+    projectPath: string,
+    choices: TProjectAppChoice[] = [],
+  ): Promise<TProjectStack> {
     if (!isLocalAbsolutePath(projectPath)) {
       throw new BadRequestException(
         'Project path must be a full path on this computer, not a relative or network path',
@@ -95,16 +99,22 @@ export class ProjectMetadataService {
     const framework = detectFramework(dependencies);
 
     const hasWorkspaces = isMonorepo(files, packageJson);
-    const directories = hasWorkspaces
+    const detected = hasWorkspaces
       ? await findWorkspacePackages(projectPath)
       : await findSeparateApps(projectPath, files);
+    const hiddenPaths = choices
+      .filter(({ isHidden }) => isHidden)
+      .map(({ path }) => path);
+    const directories = detected.filter(
+      ({ relPath }) => !hiddenPaths.includes(relPath),
+    );
 
     if (!hasWorkspaces && directories.length === 0) {
       return {
         packageManager,
         framework,
         language: pickMainLanguage(
-          await countLanguageFiles(projectPath),
+          await countLanguageFiles(projectPath, new Set(hiddenPaths)),
           files,
           dependencies,
         ),
@@ -115,14 +125,21 @@ export class ProjectMetadataService {
     }
 
     const packages = await Promise.all(
-      directories.map(({ dir, relPath }) =>
-        this.detectWorkspacePackage(dir, relPath, packageManager),
-      ),
+      directories.map(async ({ dir, relPath }) => {
+        const pkg = await this.detectWorkspacePackage(
+          dir,
+          relPath,
+          packageManager,
+        );
+        const label = choices.find(({ path }) => path === relPath)?.label;
+
+        return { ...pkg, name: label ?? pkg.name };
+      }),
     );
     const rootLanguage = pickMainLanguage(
       await countLanguageFiles(
         projectPath,
-        new Set(packages.map((pkg) => pkg.path)),
+        new Set([...packages.map((pkg) => pkg.path), ...hiddenPaths]),
       ),
       files,
       dependencies,

@@ -42,6 +42,20 @@ export type TProjectPackage = {
   updatedAt: string;
 };
 
+export type TProjectAppChoice = {
+  path: string;
+  label: string | null;
+  isHidden: boolean;
+};
+
+export const updateProjectAppPayloadSchema = z.strictObject({
+  path: textField("Path", 1000, 1),
+  label: z.string().trim().max(60, "Name cannot exceed 60 characters").optional(),
+  isHidden: z.boolean().optional(),
+});
+
+export type TUpdateProjectAppPayload = z.infer<typeof updateProjectAppPayloadSchema>;
+
 export const projectsQuerySchema = paginationQuerySchema.extend({
   group: groupField.min(1).optional(),
 });
@@ -62,6 +76,7 @@ export type TGetProject = TProject & {
   updatedAt: string;
   metadata: TProjectMetadata | null;
   packages: TProjectPackage[];
+  appChoices: TProjectAppChoice[];
   gitAccount: TGitAccountKey | null;
   folderMissing: boolean;
 };

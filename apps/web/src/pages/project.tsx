@@ -1,4 +1,4 @@
-import { Boxes, FolderGit2, Hammer, Languages, Layers, Package } from "lucide-react";
+import { FolderGit2, Hammer, Languages, Layers, Package } from "lucide-react";
 import { useParams } from "react-router";
 import OverviewCard from "@/components/overview-card";
 import PageIntro from "@/components/page-intro";
@@ -10,10 +10,10 @@ import { toast } from "@/components/ui/toast";
 import ProjectBookmarksSection from "@/features/bookmarks/project-bookmarks-section";
 import DockerPanel from "@/features/docker/docker-panel";
 import ModPanels from "@/features/mods/mod-panels";
+import ProjectAppsSection from "@/features/projects/apps/project-apps-section";
 import { describeApiError } from "@/services/api/axios";
 import { useGetProjectById, useScanProject } from "@/services/projects/projects";
 import { formatDate } from "@/utils/date";
-import { pluralize } from "@/utils/pluralize";
 import { TONES } from "@/utils/tone";
 
 function ProjectPage() {
@@ -36,7 +36,8 @@ function ProjectPage() {
   }
 
   const metadata = project.metadata;
-  const packages = project.packages ?? [];
+  const hasApps =
+    Boolean(metadata?.isMonorepo) || project.packages.length > 0 || project.appChoices.some(({ isHidden }) => isHidden);
 
   const handleScan = () =>
     scanMutation.mutate(undefined, {
@@ -93,50 +94,11 @@ function ProjectPage() {
 
             <div className="border-border flex flex-wrap items-center gap-2 rounded-xl border p-4">
               <span className="text-muted-foreground mr-1 text-xs font-medium tracking-widest uppercase">Detected</span>
-              <StackBadges stack={metadata} appCount={packages.length} showEmpty />
+              <StackBadges stack={metadata} appCount={project.packages.length} showEmpty />
             </div>
           </section>
 
-          {(metadata.isMonorepo || packages.length > 0) && (
-            <section className="space-y-4">
-              <div>
-                <h2 className="text-foreground text-lg font-semibold">
-                  {metadata.isMonorepo ? "Workspace packages" : "Apps in this folder"}
-                </h2>
-                <p className="text-muted-foreground text-sm">
-                  {metadata.isMonorepo
-                    ? `${pluralize(packages.length, "package")} detected in this monorepo.`
-                    : `${pluralize(packages.length, "app")} found. Scripts in a package.json also show on Dev Servers and Tests.`}
-                </p>
-              </div>
-
-              {packages.length === 0 ? (
-                <EmptyState
-                  icon={Boxes}
-                  title="No packages found"
-                  description="This repository looks like a monorepo, but no nested package.json files were found within the scan limits."
-                />
-              ) : (
-                <div className="border-border divide-border divide-y rounded-xl border">
-                  {packages.map((pkg) => (
-                    <div
-                      key={pkg.id}
-                      className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <div className="min-w-0 space-y-1">
-                        <p className="text-foreground truncate font-medium">
-                          <code className="bg-muted/50 mr-2 rounded px-1.5 py-0.5 text-xs">{pkg.path}</code>
-                          {pkg.name}
-                        </p>
-                      </div>
-
-                      <StackBadges stack={pkg} />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
+          {hasApps && <ProjectAppsSection project={project} />}
         </>
       )}
 

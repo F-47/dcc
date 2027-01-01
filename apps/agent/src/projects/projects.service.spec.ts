@@ -29,7 +29,12 @@ describe('ProjectsService', () => {
       const stack = { packages: [] };
       const scanned = { id: 1, path: 'C:/app', packages: [] };
       findUnique
-        .mockResolvedValueOnce({ id: 1, path: 'C:/app', packages: ['old'] })
+        .mockResolvedValueOnce({
+          id: 1,
+          path: 'C:/app',
+          packages: ['old'],
+          appChoices: [],
+        })
         .mockResolvedValueOnce(scanned);
       detect.mockResolvedValue(stack);
 
@@ -37,7 +42,7 @@ describe('ProjectsService', () => {
         ...scanned,
         folderMissing: true,
       });
-      expect(detect).toHaveBeenCalledWith('C:/app');
+      expect(detect).toHaveBeenCalledWith('C:/app', []);
       expect(save).toHaveBeenCalledWith(1, stack, tx);
     });
 

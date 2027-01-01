@@ -23,6 +23,7 @@ model Project {
   metadata  ProjectMetadata?
   summary   ProjectSummary?
   packages  ProjectPackage[]
+  appChoices ProjectAppChoice[]
   todos     ProjectTodo[]
   dismissedIssues DismissedIssue[]
   bookmarks Bookmark[]
@@ -79,6 +80,18 @@ model ProjectPackage {
   updatedAt      DateTime @updatedAt
 
   project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, path])
+}
+
+model ProjectAppChoice {
+  id        Int     @id @default(autoincrement())
+  projectId Int
+  path      String
+  label     String?
+  isHidden  Boolean @default(false)
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, path])
 }
