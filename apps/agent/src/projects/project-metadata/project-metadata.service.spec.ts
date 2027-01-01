@@ -336,4 +336,17 @@ describe('ProjectMetadataService', () => {
       expect(stack.packages[0]?.name).toBe('real');
     });
   });
+
+  describe('detect - C#', () => {
+    it('finds C# projects', async () => {
+      const root = await createFixture({
+        'api/Api.csproj': '',
+        'api/Program.cs': '',
+      });
+
+      const stack = await service.detect(root);
+
+      expect(stack.packages).toMatchObject([{ path: 'api', language: 'C#' }]);
+    });
+  });
 });

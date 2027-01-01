@@ -177,7 +177,8 @@ export class ProjectMetadataService {
       framework,
       buildTool: detectBuildTool(dependencies, framework),
       packageManager:
-        detectPackageManager(packageJson, files) ?? rootPackageManager,
+        detectPackageManager(packageJson, files) ??
+        (packageJson ? rootPackageManager : null),
     };
   }
 

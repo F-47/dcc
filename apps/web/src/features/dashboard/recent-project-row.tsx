@@ -38,7 +38,12 @@ function RecentProjectRow({ project }: Props) {
       {project.folderMissing ? (
         <MissingFolderBadge />
       ) : (
-        <StackBadges stack={project.metadata} maxItems={2} className="hidden lg:flex" />
+        <StackBadges
+          stack={project.metadata}
+          appCount={project.packages.length}
+          maxItems={2}
+          className="hidden lg:flex"
+        />
       )}
 
       <ProjectGitAccountLabel project={project} className="hidden w-36 shrink-0 md:flex" />

@@ -7,6 +7,7 @@ import {
   type TWalkedFolder,
 } from '../../common/walk-folders.js';
 import {
+  APP_FILE_EXTENSIONS,
   APP_FILES,
   LANGUAGE_BY_EXTENSION,
   SAMPLE_DIRS,
@@ -77,7 +78,7 @@ export async function findWorkspacePackages(
       maxDepth: MAX_PACKAGE_DEPTH,
       maxFolders: MAX_PACKAGE_SCAN_DIRS,
     }),
-    ({ entries }) => hasFile(entries, ['package.json']),
+    ({ entries }) => hasFile(entries, (name) => name === 'package.json'),
   );
 }
 
@@ -87,7 +88,7 @@ export async function findSeparateApps(
   rootFiles: Set<string>,
 ): Promise<TWorkspacePackageDirectory[]> {
   const isApp = ({ entries, relativePath }: TWalkedFolder) =>
-    relativePath !== '' && hasFile(entries, APP_FILES);
+    relativePath !== '' && hasFile(entries, isAppFile);
 
   const apps = await collectPackages(
     walkFolders(rootDir, {
@@ -98,7 +99,7 @@ export async function findSeparateApps(
     }),
     isApp,
   );
-  const rootIsApp = APP_FILES.some((file) => rootFiles.has(file));
+  const rootIsApp = [...rootFiles].some(isAppFile);
 
   // One app inside another is usually a helper, like a functions folder.
   return rootIsApp && apps.length < 2 ? [] : apps;
@@ -120,6 +121,12 @@ async function collectPackages(
   return packages;
 }
 
-function hasFile(entries: Dirent[], names: readonly string[]) {
-  return entries.some((entry) => entry.isFile() && names.includes(entry.name));
+function isAppFile(name: string) {
+  return (
+    APP_FILES.includes(name) || APP_FILE_EXTENSIONS.includes(extname(name))
+  );
+}
+
+function hasFile(entries: Dirent[], matches: (name: string) => boolean) {
+  return entries.some((entry) => entry.isFile() && matches(entry.name));
 }

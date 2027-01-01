@@ -1,6 +1,7 @@
 import { cn } from "cn";
-import { Hammer, Languages, Layers, Package, type LucideIcon } from "lucide-react";
+import { Boxes, Hammer, Languages, Layers, Package, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { pluralize } from "@/utils/pluralize";
 
 type TStackInfo = {
   language: string | null;
@@ -18,6 +19,7 @@ type TBadgeSource = {
 
 type Props = {
   stack: TStackInfo | null;
+  appCount?: number;
   className?: string;
   showEmpty?: boolean;
   maxItems?: number;
@@ -32,7 +34,7 @@ function splitValues(value: string | null): string[] {
     .filter(Boolean);
 }
 
-function StackBadges({ stack, className, showEmpty = false, maxItems }: Props) {
+function StackBadges({ stack, appCount = 0, className, showEmpty = false, maxItems }: Props) {
   if (!stack) {
     return showEmpty ? <span className="text-muted-foreground text-xs">Not scanned yet</span> : null;
   }
@@ -55,6 +57,8 @@ function StackBadges({ stack, className, showEmpty = false, maxItems }: Props) {
       },
       value: "Monorepo",
     });
+  } else if (appCount > 1) {
+    items.push({ source: { key: "apps", icon: Boxes, values: [] }, value: pluralize(appCount, "app") });
   }
 
   if (items.length === 0) {
