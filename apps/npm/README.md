@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/F-47/deveye/actions/workflows/checks.yml?query=branch%3Amain"><img src="https://github.com/F-47/deveye/actions/workflows/checks.yml/badge.svg?branch=main" alt="Checks" /></a>
   <a href="https://www.npmjs.com/package/@f47/deveye"><img src="https://img.shields.io/npm/v/%40f47%2Fdeveye" alt="npm version" /></a>
+  <a href="https://github.com/F-47/deveye/releases"><img src="https://img.shields.io/github/downloads/F-47/deveye/total" alt="GitHub downloads" /></a>
   <a href="https://github.com/F-47/deveye/blob/main/LICENSE"><img src="https://img.shields.io/github/license/F-47/deveye" alt="MIT license" /></a>
   <a href="https://github.com/F-47/deveye/stargazers"><img src="https://img.shields.io/github/stars/F-47/deveye" alt="GitHub stars" /></a>
 </p>
