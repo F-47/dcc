@@ -337,7 +337,34 @@ describe('ProjectMetadataService', () => {
     });
   });
 
-  describe('detect - C#', () => {
+  describe('detect - app choices', () => {
+    const choice = { label: null, isHidden: false };
+    const files = {
+      'build.gradle': '',
+      'common/build.gradle': '',
+      'common/A.java': '',
+      'frontend/package.json': pkg({ name: 'web' }),
+      'frontend/a.ts': '',
+      'users/build.gradle': '',
+      'users/A.java': '',
+    };
+
+    it('hides and renames apps', async () => {
+      const root = await createFixture(files);
+
+      const stack = await service.detect(root, [
+        { ...choice, path: 'common', isHidden: true },
+        { ...choice, path: 'users', label: 'Users API' },
+      ]);
+
+      expect(
+        stack.packages.map(({ path, name }) => [path, name]).sort(),
+      ).toEqual([
+        ['frontend', 'web'],
+        ['users', 'Users API'],
+      ]);
+    });
+
     it('finds C# projects', async () => {
       const root = await createFixture({
         'api/Api.csproj': '',

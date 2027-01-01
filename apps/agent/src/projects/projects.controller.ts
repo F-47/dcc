@@ -1,9 +1,11 @@
 import {
   type TCreateProjectPayload,
   type TParsedProjectsQuery,
+  type TUpdateProjectAppPayload,
   type TUpdateProjectPayload,
   createProjectPayloadSchema,
   projectsQuerySchema,
+  updateProjectAppPayloadSchema,
   updateProjectPayloadSchema,
 } from '@deveye/shared';
 import {
@@ -82,6 +84,14 @@ export class ProjectsController {
   @Post(':id/scan')
   scan(@Param('id', ParseIntPipe) id: number) {
     return this.projectsService.scan(id);
+  }
+
+  @Patch(':id/apps')
+  updateApp(
+    @Param('id', ParseIntPipe) id: number,
+    @ZodBody(updateProjectAppPayloadSchema) data: TUpdateProjectAppPayload,
+  ) {
+    return this.projectsService.updateApp(id, data);
   }
 
   @Patch(':id')

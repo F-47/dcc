@@ -6,6 +6,7 @@ import type {
   TProjectGroup,
   TProjectScripts,
   TProjectsQuery,
+  TUpdateProjectAppPayload,
   TUpdateProjectPayload,
 } from "@deveye/shared";
 import { api } from "../api/axios";
@@ -98,16 +99,30 @@ async function scanProject(id: string) {
   return response.data.data;
 }
 
-export function useScanProject(id: string) {
+function useProjectUpdatedByScan(id: string) {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: () => scanProject(id),
-    onSuccess: (project) => {
-      queryClient.setQueryData(projectKeys.detail(id), project);
-      queryClient.invalidateQueries({ queryKey: projectKeys.all });
-    },
-  });
+  return (project: TGetProject) => {
+    queryClient.setQueryData(projectKeys.detail(id), project);
+    queryClient.invalidateQueries({ queryKey: projectKeys.all });
+  };
+}
+
+export function useScanProject(id: string) {
+  const onSuccess = useProjectUpdatedByScan(id);
+
+  return useMutation({ mutationFn: () => scanProject(id), onSuccess });
+}
+
+async function updateProjectApp(id: string, payload: TUpdateProjectAppPayload) {
+  const response = await api.patch<TApiEnvelope<TGetProject>>(`/projects/${id}/apps`, payload);
+  return response.data.data;
+}
+
+export function useUpdateProjectApp(id: string) {
+  const onSuccess = useProjectUpdatedByScan(id);
+
+  return useMutation({ mutationFn: (payload: TUpdateProjectAppPayload) => updateProjectApp(id, payload), onSuccess });
 }
 
 async function getProjectScripts(id: string) {
