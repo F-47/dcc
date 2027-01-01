@@ -93,7 +93,7 @@ function ProjectPage() {
 
             <div className="border-border flex flex-wrap items-center gap-2 rounded-xl border p-4">
               <span className="text-muted-foreground mr-1 text-xs font-medium tracking-widest uppercase">Detected</span>
-              <StackBadges stack={metadata} showEmpty />
+              <StackBadges stack={metadata} appCount={packages.length} showEmpty />
             </div>
           </section>
 

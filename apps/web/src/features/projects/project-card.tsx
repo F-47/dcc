@@ -138,7 +138,7 @@ function ProjectCard({ project }: Props) {
 
             {project.folderMissing && <MissingFolderBadge />}
 
-            <StackBadges stack={project.metadata} maxItems={3} />
+            <StackBadges stack={project.metadata} appCount={project.packages.length} maxItems={3} />
           </div>
 
           <div className="mt-5 flex items-center justify-between gap-3 border-t pt-4">

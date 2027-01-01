@@ -84,6 +84,8 @@ export const APP_FILES: readonly string[] = [
   'Gemfile',
 ];
 
+export const APP_FILE_EXTENSIONS: readonly string[] = ['.csproj'];
+
 export const SAMPLE_DIRS = new Set([
   'example',
   'examples',

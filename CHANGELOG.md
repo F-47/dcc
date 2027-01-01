@@ -2,6 +2,17 @@
 
 What changed in each release of DevEye, newest first. Installers are on the [releases page](https://github.com/F-47/deveye/releases).
 
+## Unreleased
+
+**Added**
+
+- Folders with several apps, such as a frontend next to its services, show how many apps they hold
+- C# projects (`.csproj`) are found inside a folder with several apps
+
+**Fixed**
+
+- An app without a `package.json` no longer shows the package manager of the folder above it
+
 ## 0.5.0 - 2026-12-31
 
 **Added**
