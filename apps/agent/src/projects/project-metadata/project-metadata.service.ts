@@ -15,6 +15,13 @@ import {
   type TWorkspacePackageDirectory,
 } from './folder-scan.js';
 import {
+  detectJvmStack,
+  detectSharedGradleFramework,
+  findGradleModules,
+  NO_JVM_STACK,
+  type TJvmStack,
+} from './jvm-detection.js';
+import {
   detectBuildTool,
   detectFramework,
   detectPackageManager,
@@ -98,12 +105,15 @@ export class ProjectMetadataService {
     };
 
     const packageManager = detectPackageManager(packageJson, files);
-    const framework = detectFramework(dependencies);
+    const jvm = await detectJvmStack(projectPath);
+    const framework = detectFramework(dependencies) ?? jvm.framework;
+    const buildTool = detectBuildTool(dependencies, framework) ?? jvm.buildTool;
 
+    const gradleModules = await findGradleModules(projectPath);
     const hasWorkspaces = isMonorepo(files, packageJson);
     const detected = hasWorkspaces
       ? await findWorkspacePackages(projectPath)
-      : await findSeparateApps(projectPath, files);
+      : await findSeparateApps(projectPath, files, gradleModules);
     const directories = await applyChoices(projectPath, detected, choices);
     const hiddenPaths = choices
       .filter(({ isHidden }) => isHidden)
@@ -118,18 +128,25 @@ export class ProjectMetadataService {
           files,
           dependencies,
         ),
-        buildTool: detectBuildTool(dependencies, framework),
+        buildTool,
         isMonorepo: false,
         packages: [],
       };
     }
 
+    const sharedGradleStack: TJvmStack = {
+      framework: await detectSharedGradleFramework(projectPath),
+      buildTool: 'Gradle',
+    };
     const packages = await Promise.all(
       directories.map(async ({ dir, relPath }) => {
         const pkg = await this.detectWorkspacePackage(
           dir,
           relPath,
           packageManager,
+          gradleModules.some((module) => module.relPath === relPath)
+            ? sharedGradleStack
+            : NO_JVM_STACK,
         );
         const label = choices.find(({ path }) => path === relPath)?.label;
 
@@ -161,7 +178,7 @@ export class ProjectMetadataService {
         ...packages.map((pkg) => pkg.language),
       ]),
       buildTool: joinUnique([
-        detectBuildTool(dependencies, framework),
+        buildTool,
         ...packages.map((pkg) => pkg.buildTool),
       ]),
       isMonorepo: hasWorkspaces,
@@ -173,6 +190,7 @@ export class ProjectMetadataService {
     dir: string,
     relPath: string,
     rootPackageManager: string | null,
+    inherited: TJvmStack,
   ): Promise<TDetectedPackage> {
     const files = new Set(await readdir(dir).catch((): string[] => []));
     // One broken app must not stop the whole folder from being added.
@@ -181,7 +199,9 @@ export class ProjectMetadataService {
       ...packageJson?.dependencies,
       ...packageJson?.devDependencies,
     };
-    const framework = detectFramework(dependencies);
+    const jvm = await detectJvmStack(dir);
+    const framework =
+      detectFramework(dependencies) ?? jvm.framework ?? inherited.framework;
 
     return {
       path: relPath,
@@ -192,7 +212,10 @@ export class ProjectMetadataService {
         dependencies,
       ),
       framework,
-      buildTool: detectBuildTool(dependencies, framework),
+      buildTool:
+        detectBuildTool(dependencies, framework) ??
+        jvm.buildTool ??
+        inherited.buildTool,
       packageManager:
         detectPackageManager(packageJson, files) ??
         (packageJson ? rootPackageManager : null),
