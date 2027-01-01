@@ -383,6 +383,77 @@ describe('ProjectMetadataService', () => {
       ]);
     });
 
+    it('reads Java services from their build files and settings.gradle', async () => {
+      const root = await createFixture({
+        'build.gradle':
+          "plugins { id 'org.springframework.boot' version '4.0.0' apply false }",
+        'settings.gradle': `
+          include 'common-modules',
+            'users-service'
+          include(":services:tickets")
+          // include 'old'
+          include 'moved', 'missing', 'outside'
+          project(':moved').projectDir = file('apps/moved')
+          project(':outside').projectDir = new File(settingsDir, '../')
+        `,
+        'common-modules/build.gradle': "plugins { id 'java-library' }",
+        'users-service/build.gradle':
+          'plugins { alias(libs.plugins.spring.boot) }',
+        'services/tickets/src/A.java': '',
+        'apps/moved/src/A.java': '',
+        'old/A.java': '',
+        'legacy/pom.xml':
+          '<parent><artifactId>spring-boot-starter-parent</artifactId></parent>',
+      });
+
+      const stack = await service.detect(root);
+
+      expect(
+        stack.packages
+          .map(({ path, framework, buildTool }) => [path, framework, buildTool])
+          .sort(),
+      ).toEqual([
+        ['apps/moved', null, 'Gradle'],
+        ['common-modules', null, 'Gradle'],
+        ['legacy', 'Spring Boot', 'Maven'],
+        ['services/tickets', null, 'Gradle'],
+        ['users-service', 'Spring Boot', 'Gradle'],
+      ]);
+    });
+
+    it('uses what the root build.gradle sets up for its modules', async () => {
+      const root = await createFixture({
+        'build.gradle':
+          "subprojects { apply plugin: 'org.springframework.boot' }",
+        'settings.gradle': "include 'users', 'tickets'",
+        'users/src/A.java': '',
+        'tickets/src/A.java': '',
+        'frontend/package.json': pkg({ dependencies: { react: '^19.0.0' } }),
+      });
+
+      const stack = await service.detect(root);
+
+      expect(
+        stack.packages.map(({ path, framework }) => [path, framework]).sort(),
+      ).toEqual([
+        ['frontend', 'React'],
+        ['tickets', 'Spring Boot'],
+        ['users', 'Spring Boot'],
+      ]);
+    });
+
+    it('keeps a Gradle project with one module as a single project', async () => {
+      const root = await createFixture({
+        'build.gradle': '',
+        'settings.gradle': "include ':app'",
+        'app/build.gradle': '',
+      });
+
+      const stack = await service.detect(root);
+
+      expect(stack).toMatchObject({ buildTool: 'Gradle', packages: [] });
+    });
+
     it('finds C# projects', async () => {
       const root = await createFixture({
         'api/Api.csproj': '',

@@ -8,6 +8,7 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 
 - Folders with several apps, such as a frontend next to its services, show how many apps they hold
 - Add an app folder the scan missed, and rename or hide the ones it found. Your choices stay after "Scan again"
+- Java services show Spring Boot, Quarkus or Micronaut, and Gradle or Maven. Services listed in `settings.gradle` are found even without a build file of their own
 - C# projects (`.csproj`) are found inside a folder with several apps
 
 **Fixed**

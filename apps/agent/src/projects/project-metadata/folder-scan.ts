@@ -86,11 +86,12 @@ export async function findWorkspacePackages(
 export async function findSeparateApps(
   rootDir: string,
   rootFiles: Set<string>,
+  listedModules: TWorkspacePackageDirectory[] = [],
 ): Promise<TWorkspacePackageDirectory[]> {
   const isApp = ({ entries, relativePath }: TWalkedFolder) =>
     relativePath !== '' && hasFile(entries, isAppFile);
 
-  const apps = await collectPackages(
+  const found = await collectPackages(
     walkFolders(rootDir, {
       maxDepth: MAX_APP_DEPTH,
       maxFolders: MAX_PACKAGE_SCAN_DIRS,
@@ -99,6 +100,11 @@ export async function findSeparateApps(
     }),
     isApp,
   );
+  const unseenModules = listedModules.filter(
+    ({ relPath }) =>
+      !found.some((app) => `${relPath}/`.startsWith(`${app.relPath}/`)),
+  );
+  const apps = [...found, ...unseenModules].slice(0, MAX_PACKAGES);
   const rootIsApp = [...rootFiles].some(isAppFile);
 
   // One app inside another is usually a helper, like a functions folder.
