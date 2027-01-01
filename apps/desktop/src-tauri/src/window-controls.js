@@ -9,7 +9,7 @@ addEventListener("DOMContentLoaded", () => {
       right: 0;
       z-index: 2147483647;
       display: flex;
-      color: var(--foreground, #eef3ff);
+      color: var(--foreground, inherit);
     }
     button {
       position: relative;

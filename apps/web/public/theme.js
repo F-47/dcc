@@ -1,6 +1,6 @@
 // Mirrors ThemeProvider's storage key and default so the theme is set before first paint.
 (function () {
-  var theme = "dark";
+  var theme = "system";
   try {
     theme = localStorage.getItem("vite-ui-theme") || theme;
   } catch {}

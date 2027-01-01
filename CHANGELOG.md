@@ -14,6 +14,7 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 **Changed**
 
 - The eye in the logo looks around and blinks while DevEye starts
+- DevEye follows your system's light or dark mode until you choose one under Theme
 
 **Fixed**
 
