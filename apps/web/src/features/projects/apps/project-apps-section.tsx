@@ -57,7 +57,7 @@ function ProjectAppsSection({ project }: Props) {
             <li key={app.path} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-foreground min-w-0 truncate font-medium">
                 <code className="bg-muted/50 mr-2 rounded px-1.5 py-0.5 text-xs">{app.path}</code>
-                {app.name}
+                {app.name !== app.path.split("/").at(-1) && app.name}
               </p>
 
               <div className="flex items-center gap-2">
