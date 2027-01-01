@@ -2,6 +2,12 @@
 
 What changed in each release of DevEye, newest first. Installers are on the [releases page](https://github.com/F-47/deveye/releases).
 
+## Unreleased
+
+**Fixed**
+
+- An app whose name is the same as its folder no longer shows that name twice
+
 ## 0.6.0 - 2027-01-01
 
 **Added**
