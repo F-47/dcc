@@ -3,7 +3,7 @@ import { RefreshCw } from "lucide-react";
 import type { ComponentProps } from "react";
 import { Button } from "./ui/button";
 
-type Props = Pick<ComponentProps<typeof Button>, "size" | "className" | "title" | "disabled"> & {
+type Props = Pick<ComponentProps<typeof Button>, "size" | "className" | "title" | "disabled" | "disabledReason"> & {
   label?: string;
   isRefreshing: boolean;
   onRefresh: () => void;

@@ -188,7 +188,7 @@ function SubagentCreateForm({ projectId, onClose }: Pick<Props, "projectId" | "o
         <Button type="button" variant="ghost" disabled={createMutation.isPending} onClick={onClose}>
           Cancel
         </Button>
-        <Button type="submit" disabled={!tool || createMutation.isPending}>
+        <Button type="submit" disabled={createMutation.isPending} disabledReason={!tool && "Choose an AI tool first"}>
           {createMutation.isPending ? "Creating…" : "Create subagent"}
         </Button>
       </div>

@@ -179,7 +179,7 @@ function AiWorkflowForm({ workflow, projectId, onClose }: Omit<Props, "isOpen">)
                             variant="ghost"
                             size="icon-sm"
                             aria-label={`Move step ${index + 1} up`}
-                            disabled={index === 0}
+                            disabledReason={index === 0 && "This is already the first step"}
                             onClick={() => steps.move(index, index - 1)}
                           >
                             <ArrowUp className="size-4" />
@@ -189,7 +189,7 @@ function AiWorkflowForm({ workflow, projectId, onClose }: Omit<Props, "isOpen">)
                             variant="ghost"
                             size="icon-sm"
                             aria-label={`Move step ${index + 1} down`}
-                            disabled={index === steps.fields.length - 1}
+                            disabledReason={index === steps.fields.length - 1 && "This is already the last step"}
                             onClick={() => steps.move(index, index + 1)}
                           >
                             <ArrowDown className="size-4" />
@@ -199,7 +199,7 @@ function AiWorkflowForm({ workflow, projectId, onClose }: Omit<Props, "isOpen">)
                             variant="ghost"
                             size="icon-sm"
                             aria-label={`Remove step ${index + 1}`}
-                            disabled={steps.fields.length === 1}
+                            disabledReason={steps.fields.length === 1 && "A workflow needs at least one step"}
                             onClick={() => steps.remove(index)}
                           >
                             <X className="size-4" />
@@ -232,7 +232,10 @@ function AiWorkflowForm({ workflow, projectId, onClose }: Omit<Props, "isOpen">)
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={steps.fields.length >= AI_WORKFLOW_MAX_STEPS}
+                disabledReason={
+                  steps.fields.length >= AI_WORKFLOW_MAX_STEPS &&
+                  `A workflow can have up to ${AI_WORKFLOW_MAX_STEPS} steps`
+                }
                 onClick={() => steps.append({ agent: "", task: "" })}
               >
                 <Plus className="size-4" />
@@ -247,7 +250,7 @@ function AiWorkflowForm({ workflow, projectId, onClose }: Omit<Props, "isOpen">)
         <Button type="button" variant="ghost" disabled={saveMutation.isPending} onClick={onClose}>
           Cancel
         </Button>
-        <Button type="submit" disabled={!tool || saveMutation.isPending}>
+        <Button type="submit" disabled={saveMutation.isPending} disabledReason={!tool && "Choose an AI tool first"}>
           {workflow
             ? saveMutation.isPending
               ? "Saving…"

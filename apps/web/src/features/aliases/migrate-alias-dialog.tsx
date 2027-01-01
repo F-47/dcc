@@ -85,7 +85,11 @@ function MigrateAliasDialog({ alias: { name, isScript }, shells, onClose }: Prop
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button disabled={!originalsQuery.data?.length || migrateMutation.isPending} onClick={migrate}>
+          <Button
+            disabled={!originalsQuery.data || migrateMutation.isPending}
+            disabledReason={originalsQuery.data?.length === 0 && "DevEye couldn't find where this command is set"}
+            onClick={migrate}
+          >
             {migrateMutation.isPending ? "Migrating..." : "Migrate"}
           </Button>
         </DialogFooter>

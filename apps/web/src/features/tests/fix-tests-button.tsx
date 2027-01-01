@@ -34,8 +34,8 @@ function FixTestsButton({ projectId, runId }: Props) {
   return (
     <Button
       size="sm"
-      disabled={!choice || fixMutation.isPending}
-      title={choice ? undefined : "No AI tool is installed"}
+      disabled={fixMutation.isPending}
+      disabledReason={!choice && "No AI tool is installed"}
       onClick={() => choice && start(choice)}
     >
       {fixMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <Bot className="size-4" />}

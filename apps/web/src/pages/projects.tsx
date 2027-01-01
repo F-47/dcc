@@ -194,7 +194,7 @@ function ProjectsPage() {
                 <div className="flex gap-2">
                   <Button
                     variant="outline"
-                    disabled={offset === 0}
+                    disabledReason={offset === 0 && "This is the first page"}
                     onClick={() => setOffset((current) => Math.max(0, current - PAGE_SIZE))}
                   >
                     Previous
@@ -202,7 +202,7 @@ function ProjectsPage() {
 
                   <Button
                     variant="outline"
-                    disabled={!pagination?.hasMore}
+                    disabledReason={!pagination?.hasMore && "This is the last page"}
                     onClick={() => setOffset((current) => current + PAGE_SIZE)}
                   >
                     Next

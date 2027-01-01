@@ -200,7 +200,7 @@ function WorkflowRowFields({
           size="icon-sm"
           variant="ghost"
           aria-label="Move up"
-          disabled={!canMoveUp}
+          disabledReason={!canMoveUp && "This is already the first row"}
           onClick={() => onMove(index - 1)}
         >
           <ArrowUp className="size-4" />
@@ -210,7 +210,7 @@ function WorkflowRowFields({
           size="icon-sm"
           variant="ghost"
           aria-label="Move down"
-          disabled={!canMoveDown}
+          disabledReason={!canMoveDown && "This is already the last row"}
           onClick={() => onMove(index + 1)}
         >
           <ArrowDown className="size-4" />
@@ -221,7 +221,7 @@ function WorkflowRowFields({
           variant="ghost"
           className="text-muted-foreground hover:text-destructive"
           aria-label="Remove row"
-          disabled={!canRemove}
+          disabledReason={!canRemove && "A workflow needs at least one row"}
           onClick={onRemove}
         >
           <Trash2 className="size-4" />

@@ -203,7 +203,15 @@ function DevServerForm({ projectId, setIsOpen }: Props) {
           Cancel
         </Button>
 
-        <Button type="submit" disabled={isSubmitting || isLoadingScripts || workspaces.length === 0}>
+        <Button
+          type="submit"
+          disabled={isSubmitting || isLoadingScripts}
+          disabledReason={
+            workspaces.length === 0 &&
+            !isLoadingScripts &&
+            (scriptsQuery.isError ? "This project's scripts couldn't be read" : "This project has no scripts to run")
+          }
+        >
           {isSubmitting ? (
             <>
               <Loader2 className="size-4 animate-spin" />

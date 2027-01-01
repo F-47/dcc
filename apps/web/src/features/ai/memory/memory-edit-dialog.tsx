@@ -74,7 +74,11 @@ function MemoryEditDialog({ entry, projectId, onClose }: Props) {
             <Button type="button" variant="ghost" disabled={updateMutation.isPending} onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={updateMutation.isPending || !form.formState.isDirty}>
+            <Button
+              type="submit"
+              disabled={updateMutation.isPending}
+              disabledReason={!form.formState.isDirty && "You haven't changed anything yet"}
+            >
               {updateMutation.isPending ? "Saving…" : "Save"}
             </Button>
           </div>

@@ -111,7 +111,7 @@ describe("DevServerForm", () => {
     renderForm();
 
     expect(screen.getByText("No scripts were found in this project.")).toBeInTheDocument();
-    expect(startButton()).toBeDisabled();
+    expect(startButton()).toHaveAccessibleDescription("This project has no scripts to run");
   });
 
   it("shows why the scripts could not load", () => {
