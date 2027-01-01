@@ -8,6 +8,7 @@ import { toast } from "@/components/ui/toast";
 import { describeApiError } from "@/services/api/axios";
 import { useUpdateProjectApp } from "@/services/projects/projects";
 import { pluralize } from "@/utils/pluralize";
+import AddAppButton from "./add-app-button";
 import RenameAppDialog from "./rename-app-dialog";
 
 type Props = {
@@ -47,6 +48,7 @@ function ProjectAppsSection({ project }: Props) {
               : `${pluralize(packages.length, "app")}. Scripts in a package.json also show on Dev Servers and Tests.`}
           </p>
         </div>
+        <AddAppButton projectId={projectId} />
       </div>
 
       {packages.length > 0 && (

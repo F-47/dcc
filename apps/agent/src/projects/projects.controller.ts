@@ -1,8 +1,10 @@
 import {
+  type TAddProjectAppPayload,
   type TCreateProjectPayload,
   type TParsedProjectsQuery,
   type TUpdateProjectAppPayload,
   type TUpdateProjectPayload,
+  addProjectAppPayloadSchema,
   createProjectPayloadSchema,
   projectsQuerySchema,
   updateProjectAppPayloadSchema,
@@ -16,6 +18,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   Res,
 } from '@nestjs/common';
 import type { Response } from 'express';
@@ -31,11 +34,15 @@ export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
 
   @Post('select-folder')
-  selectFolder(@Res({ passthrough: true }) response: Response) {
+  selectFolder(
+    @Res({ passthrough: true }) response: Response,
+    @Query('projectId', new ParseIntPipe({ optional: true }))
+    projectId?: number,
+  ) {
     const controller = new AbortController();
     response.once('close', () => controller.abort());
 
-    return this.projectsService.selectFolder(controller.signal);
+    return this.projectsService.selectFolder(controller.signal, projectId);
   }
 
   @Post()
@@ -84,6 +91,14 @@ export class ProjectsController {
   @Post(':id/scan')
   scan(@Param('id', ParseIntPipe) id: number) {
     return this.projectsService.scan(id);
+  }
+
+  @Post(':id/apps')
+  addApp(
+    @Param('id', ParseIntPipe) id: number,
+    @ZodBody(addProjectAppPayloadSchema) { folder }: TAddProjectAppPayload,
+  ) {
+    return this.projectsService.addApp(id, folder);
   }
 
   @Patch(':id/apps')

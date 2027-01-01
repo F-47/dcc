@@ -7,7 +7,7 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 **Added**
 
 - Folders with several apps, such as a frontend next to its services, show how many apps they hold
-- Rename or hide the apps of a folder. Your choices stay after "Scan again"
+- Add an app folder the scan missed, and rename or hide the ones it found. Your choices stay after "Scan again"
 - C# projects (`.csproj`) are found inside a folder with several apps
 
 **Fixed**

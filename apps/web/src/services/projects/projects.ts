@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
+  TAddProjectAppPayload,
   TCreateProjectPayload,
   TGetProject,
   TPaginatedResponse,
@@ -114,6 +115,17 @@ export function useScanProject(id: string) {
   return useMutation({ mutationFn: () => scanProject(id), onSuccess });
 }
 
+async function addProjectApp(id: string, payload: TAddProjectAppPayload) {
+  const response = await api.post<TApiEnvelope<TGetProject>>(`/projects/${id}/apps`, payload);
+  return response.data.data;
+}
+
+export function useAddProjectApp(id: string) {
+  const onSuccess = useProjectUpdatedByScan(id);
+
+  return useMutation({ mutationFn: (payload: TAddProjectAppPayload) => addProjectApp(id, payload), onSuccess });
+}
+
 async function updateProjectApp(id: string, payload: TUpdateProjectAppPayload) {
   const response = await api.patch<TApiEnvelope<TGetProject>>(`/projects/${id}/apps`, payload);
   return response.data.data;
@@ -198,7 +210,11 @@ export function useOpenProjectFolder() {
   return useMutation({ mutationFn: openProjectFolder });
 }
 
-export async function selectProjectFolder(signal?: AbortSignal) {
-  const response = await api.post<TApiEnvelope<string | null>>("/projects/select-folder", {}, { timeout: 0, signal });
+export async function selectProjectFolder(signal?: AbortSignal, insideProjectId?: string) {
+  const response = await api.post<TApiEnvelope<string | null>>(
+    "/projects/select-folder",
+    {},
+    { timeout: 0, signal, params: { projectId: insideProjectId } },
+  );
   return response.data.data;
 }

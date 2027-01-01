@@ -8,7 +8,11 @@ import {
   type TUpdateProjectAppPayload,
   type TUpdateProjectPayload,
 } from '@deveye/shared';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { pickFolder } from 'native-folder-picker';
 import { homedir } from 'node:os';
 import { dirname, resolve } from 'node:path';
@@ -21,6 +25,7 @@ import { pickFolderInDesktop } from '../desktop/desktop-folder-picker.js';
 import { toFolderPickerException } from './folder-picker.errors.js';
 import { withFolderState } from './project-path.js';
 import { openPath } from '../common/open-path.js';
+import { resolveRepositoryDirectory } from '../common/repository-file.js';
 import { readPackageJson } from '../common/package-json.js';
 
 const projectInclude = {
@@ -31,7 +36,7 @@ const projectInclude = {
     },
   },
   appChoices: {
-    select: { path: true, label: true, isHidden: true },
+    select: { path: true, label: true, isAdded: true, isHidden: true },
     orderBy: { path: 'asc' },
   },
   gitAccount: {
@@ -45,6 +50,10 @@ function withBlankGroupCleared<T extends { group?: string | null }>(
   return data.group === undefined
     ? data
     : { ...data, group: data.group || null };
+}
+
+function notInsideProject() {
+  return new BadRequestException('Choose a folder inside this project');
 }
 
 @Injectable()
@@ -157,6 +166,23 @@ export class ProjectsService {
     return withFolderState(await this.findOne(id));
   }
 
+  async addApp(id: number, folder: string) {
+    const project = await this.findOne(id);
+    const { relative: path } = await resolveRepositoryDirectory(
+      project.path,
+      folder,
+    ).catch((error: unknown) => {
+      if (error instanceof BadRequestException) throw notInsideProject();
+      throw error;
+    });
+    if (path === '') throw notInsideProject();
+
+    return this.saveAppChoice(project, path, {
+      isAdded: true,
+      isHidden: false,
+    });
+  }
+
   async updateApp(
     id: number,
     { path, label, isHidden }: TUpdateProjectAppPayload,
@@ -183,6 +209,7 @@ export class ProjectsService {
     const { id: projectId, appChoices } = project;
     const choice: TProjectAppChoice = {
       label: null,
+      isAdded: false,
       isHidden: false,
       ...appChoices.find((saved) => saved.path === path),
       ...changes,
@@ -272,8 +299,15 @@ export class ProjectsService {
     );
   }
 
-  async selectFolder(signal: AbortSignal): Promise<string | null> {
+  async selectFolder(
+    signal: AbortSignal,
+    projectId?: number,
+  ): Promise<string | null> {
     if (IS_DESKTOP) {
+      if (projectId !== undefined) {
+        return pickFolderInDesktop((await this.findOne(projectId)).path);
+      }
+
       const latest = await this.prisma.project.findFirst({
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         select: { path: true },
@@ -283,7 +317,13 @@ export class ProjectsService {
     }
 
     try {
-      return await pickFolder({ title: 'Select a project folder', signal });
+      return await pickFolder({
+        title:
+          projectId === undefined
+            ? 'Select a project folder'
+            : 'Select a folder inside the project',
+        signal,
+      });
     } catch (error) {
       if (signal.aborted) return null;
 
