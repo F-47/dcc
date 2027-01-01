@@ -338,7 +338,7 @@ describe('ProjectMetadataService', () => {
   });
 
   describe('detect - app choices', () => {
-    const choice = { label: null, isHidden: false };
+    const choice = { label: null, isAdded: false, isHidden: false };
     const files = {
       'build.gradle': '',
       'common/build.gradle': '',
@@ -347,13 +347,15 @@ describe('ProjectMetadataService', () => {
       'frontend/a.ts': '',
       'users/build.gradle': '',
       'users/A.java': '',
+      'plain/main.py': '',
     };
 
-    it('hides and renames apps', async () => {
+    it('adds, hides and renames apps', async () => {
       const root = await createFixture(files);
 
       const stack = await service.detect(root, [
         { ...choice, path: 'common', isHidden: true },
+        { ...choice, path: 'plain', isAdded: true },
         { ...choice, path: 'users', label: 'Users API' },
       ]);
 
@@ -361,7 +363,23 @@ describe('ProjectMetadataService', () => {
         stack.packages.map(({ path, name }) => [path, name]).sort(),
       ).toEqual([
         ['frontend', 'web'],
+        ['plain', null],
         ['users', 'Users API'],
+      ]);
+    });
+
+    it('leaves out an added folder that is gone or outside the project', async () => {
+      const root = await createFixture(files);
+
+      const stack = await service.detect(root, [
+        { ...choice, path: 'gone', isAdded: true },
+        { ...choice, path: '..', isAdded: true },
+      ]);
+
+      expect(stack.packages.map(({ path }) => path).sort()).toEqual([
+        'common',
+        'frontend',
+        'users',
       ]);
     });
 

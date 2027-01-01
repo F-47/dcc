@@ -45,8 +45,13 @@ export type TProjectPackage = {
 export type TProjectAppChoice = {
   path: string;
   label: string | null;
+  isAdded: boolean;
   isHidden: boolean;
 };
+
+export const addProjectAppPayloadSchema = z.strictObject({
+  folder: textField("Folder", 1000, 1),
+});
 
 export const updateProjectAppPayloadSchema = z.strictObject({
   path: textField("Path", 1000, 1),
@@ -54,6 +59,7 @@ export const updateProjectAppPayloadSchema = z.strictObject({
   isHidden: z.boolean().optional(),
 });
 
+export type TAddProjectAppPayload = z.infer<typeof addProjectAppPayloadSchema>;
 export type TUpdateProjectAppPayload = z.infer<typeof updateProjectAppPayloadSchema>;
 
 export const projectsQuerySchema = paginationQuerySchema.extend({

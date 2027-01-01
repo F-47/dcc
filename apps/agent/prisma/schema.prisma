@@ -89,6 +89,7 @@ model ProjectAppChoice {
   projectId Int
   path      String
   label     String?
+  isAdded   Boolean @default(false)
   isHidden  Boolean @default(false)
 
   project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)

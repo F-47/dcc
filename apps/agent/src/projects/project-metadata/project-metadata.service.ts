@@ -6,11 +6,13 @@ import {
   readPackageJson,
   type TPackageJson,
 } from '../../common/package-json.js';
+import { resolveRepositoryDirectory } from '../../common/repository-file.js';
 import { isLocalAbsolutePath } from '../project-path.js';
 import {
   countLanguageFiles,
   findSeparateApps,
   findWorkspacePackages,
+  type TWorkspacePackageDirectory,
 } from './folder-scan.js';
 import {
   detectBuildTool,
@@ -102,12 +104,10 @@ export class ProjectMetadataService {
     const detected = hasWorkspaces
       ? await findWorkspacePackages(projectPath)
       : await findSeparateApps(projectPath, files);
+    const directories = await applyChoices(projectPath, detected, choices);
     const hiddenPaths = choices
       .filter(({ isHidden }) => isHidden)
       .map(({ path }) => path);
-    const directories = detected.filter(
-      ({ relPath }) => !hiddenPaths.includes(relPath),
-    );
 
     if (!hasWorkspaces && directories.length === 0) {
       return {
@@ -208,6 +208,34 @@ export class ProjectMetadataService {
       );
     }
   }
+}
+
+async function applyChoices(
+  projectPath: string,
+  detected: TWorkspacePackageDirectory[],
+  choices: TProjectAppChoice[],
+): Promise<TWorkspacePackageDirectory[]> {
+  const added = await Promise.all(
+    choices
+      .filter(
+        ({ path, isAdded }) =>
+          isAdded && !detected.some(({ relPath }) => relPath === path),
+      )
+      .map(async ({ path }) => {
+        // The folder may be gone for now, such as on another Git branch.
+        const folder = await resolveRepositoryDirectory(
+          projectPath,
+          path,
+        ).catch(() => null);
+
+        return folder && { dir: folder.absolute, relPath: path };
+      }),
+  );
+
+  return [...detected, ...added.filter((folder) => folder !== null)].filter(
+    ({ relPath }) =>
+      !choices.some(({ path, isHidden }) => isHidden && path === relPath),
+  );
 }
 
 function joinUnique(values: Array<string | null>): string | null {

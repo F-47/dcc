@@ -10,6 +10,7 @@ import { toast } from "@/components/ui/toast";
 import ProjectBookmarksSection from "@/features/bookmarks/project-bookmarks-section";
 import DockerPanel from "@/features/docker/docker-panel";
 import ModPanels from "@/features/mods/mod-panels";
+import AddAppButton from "@/features/projects/apps/add-app-button";
 import ProjectAppsSection from "@/features/projects/apps/project-apps-section";
 import { describeApiError } from "@/services/api/axios";
 import { useGetProjectById, useScanProject } from "@/services/projects/projects";
@@ -95,6 +96,11 @@ function ProjectPage() {
             <div className="border-border flex flex-wrap items-center gap-2 rounded-xl border p-4">
               <span className="text-muted-foreground mr-1 text-xs font-medium tracking-widest uppercase">Detected</span>
               <StackBadges stack={metadata} appCount={project.packages.length} showEmpty />
+              {!hasApps && (
+                <div className="ml-auto">
+                  <AddAppButton projectId={projectId} />
+                </div>
+              )}
             </div>
           </section>
 
