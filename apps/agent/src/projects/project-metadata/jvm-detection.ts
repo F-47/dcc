@@ -96,7 +96,7 @@ function findFramework(buildFile: string): string | null {
 
 function withoutComments(code: string): string {
   return code
-    .replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '')
+    .replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, ' ')
     .replace(/^\s*\/\/.*$/gm, '');
 }
 
