@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::sync::{Once, OnceLock};
 use tauri::webview::{Color, NewWindowResponse, PageLoadEvent};
-use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, Theme, Url, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
@@ -14,7 +14,8 @@ const START_PAGE: &str = if cfg!(windows) {
     "tauri://localhost"
 };
 
-const BACKGROUND: Color = Color(11, 18, 36, 255);
+const DARK_BACKGROUND: Color = Color(11, 18, 36, 255);
+const LIGHT_BACKGROUND: Color = Color(245, 247, 252, 255);
 
 static AGENT: OnceLock<Url> = OnceLock::new();
 static FIRST_PAGE: Once = Once::new();
@@ -29,7 +30,7 @@ pub fn open(app: &AppHandle) -> tauri::Result<()> {
         .min_inner_size(640.0, 400.0)
         .decorations(false)
         .initialization_script(include_str!("window-controls.js"))
-        .background_color(BACKGROUND)
+        .background_color(DARK_BACKGROUND)
         // Shown once the loading screen is drawn, so nobody sees an empty window.
         .visible(false)
         .on_page_load(|window, page| {
@@ -55,7 +56,10 @@ pub fn open(app: &AppHandle) -> tauri::Result<()> {
     #[cfg(windows)]
     let window = window.scroll_bar_style(tauri::webview::ScrollBarStyle::FluentOverlay);
 
-    window.build()?;
+    let window = window.build()?;
+    if window.theme()? == Theme::Light {
+        window.set_background_color(Some(LIGHT_BACKGROUND))?;
+    }
 
     Ok(())
 }

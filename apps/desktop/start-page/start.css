@@ -1,11 +1,15 @@
 /* The loading screen matches the one in apps/web/index.html, so moving to the web app isn't visible. */
+:root {
+  color-scheme: light dark;
+}
+
 body {
   display: grid;
   place-items: center;
   height: 100vh;
   margin: 0;
-  background: oklch(0.186 0.038 267);
-  color: oklch(0.964 0.017 268);
+  background: light-dark(oklch(0.976 0.009 265), oklch(0.186 0.038 267));
+  color: light-dark(oklch(0.221 0.046 264), oklch(0.964 0.017 268));
   font: 15px/1.5 system-ui;
   user-select: none;
 }
@@ -24,7 +28,7 @@ body {
   top: 100%;
   margin-top: 28px;
   width: max-content;
-  color: oklch(0.74 0.046 265);
+  color: light-dark(oklch(0.489 0.05 265), oklch(0.74 0.046 265));
   opacity: 0;
   animation: appear 0.4s 4s forwards;
 }
@@ -37,7 +41,7 @@ h1 {
 #error p {
   max-width: 26rem;
   margin: -16px 0 0;
-  color: oklch(0.74 0.046 265);
+  color: light-dark(oklch(0.489 0.05 265), oklch(0.74 0.046 265));
   text-wrap: balance;
   user-select: text;
 }
