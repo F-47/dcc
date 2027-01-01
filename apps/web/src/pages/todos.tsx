@@ -192,15 +192,16 @@ function TodosPage() {
         <div className="flex flex-wrap gap-2">
           <RefreshButton
             label="Sync issues"
-            title={issueTarget?.reason ?? undefined}
-            disabled={!issueTarget?.repository}
+            disabledReason={
+              !issueTarget?.repository && (issueTarget?.reason ?? "Checking this project's repository...")
+            }
             isRefreshing={syncQuery.isFetching}
             onRefresh={() => void handleSync()}
           />
 
           <Button
             variant="outline"
-            disabled={openTodos.length === 0}
+            disabledReason={openTodos.length === 0 && "Add a todo first"}
             onClick={() => setAiTodoIds(openTodos.map((todo) => todo.id))}
           >
             <Bot className="size-4" />

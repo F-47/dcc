@@ -57,8 +57,8 @@ function WorkflowCard({ workflow, pendingAction, onAction }: Props) {
             size="icon-sm"
             variant="ghost"
             aria-label="Edit workflow"
-            title={isRunning ? "Stop the workflow to edit it" : "Edit workflow"}
-            disabled={isRunning}
+            title={isRunning ? undefined : "Edit workflow"}
+            disabledReason={isRunning && "Stop the workflow to edit it"}
             nativeButton={false}
             render={<Link to={`/workflows/${workflow.id}`} />}
           >

@@ -143,7 +143,7 @@ function AiWorkflowCopyForm({ workflow, missingTools, projectId, onClose }: Omit
         <Button type="button" variant="ghost" disabled={copyMutation.isPending} onClick={onClose}>
           Cancel
         </Button>
-        <Button type="submit" disabled={!tool || copyMutation.isPending}>
+        <Button type="submit" disabled={copyMutation.isPending} disabledReason={!tool && "Choose an AI tool first"}>
           {copyMutation.isPending ? "Adding…" : "Add"}
         </Button>
       </div>

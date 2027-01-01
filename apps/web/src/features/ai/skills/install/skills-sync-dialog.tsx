@@ -96,7 +96,11 @@ function SkillsSyncDialog({ projectId }: Props) {
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={sync} disabled={!plan || plan.links.length === 0 || syncMutation.isPending}>
+            <Button
+              onClick={sync}
+              disabled={!plan || syncMutation.isPending}
+              disabledReason={plan?.links.length === 0 && "Every tool already has these skills"}
+            >
               {syncMutation.isPending ? "Linking…" : `Create ${pluralize(plan?.links.length ?? 0, "link")}`}
             </Button>
           </DialogFooter>

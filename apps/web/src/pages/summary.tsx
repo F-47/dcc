@@ -75,7 +75,8 @@ function SummaryPage() {
     <Button
       className="shrink-0"
       variant={summary ? "outline" : "default"}
-      disabled={isBusy || !choice}
+      disabled={isBusy}
+      disabledReason={!choice && "No AI tool is installed"}
       onClick={() => setIsConfirming(true)}
     >
       {isBusy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}

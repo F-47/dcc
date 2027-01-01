@@ -4,6 +4,10 @@ What changed in each release of DevEye, newest first. Installers are on the [rel
 
 ## Unreleased
 
+**Changed**
+
+- Point at a button that is turned off to see why
+
 **Fixed**
 
 - An app whose name is the same as its folder no longer shows that name twice

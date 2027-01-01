@@ -132,7 +132,9 @@ function WorkflowForm({ workflow }: Props) {
           type="button"
           variant="outline"
           size="sm"
-          disabled={rows.fields.length >= WORKFLOW_STEPS_MAX}
+          disabledReason={
+            rows.fields.length >= WORKFLOW_STEPS_MAX && `A workflow can have up to ${WORKFLOW_STEPS_MAX} rows`
+          }
           onClick={() => rows.append(EMPTY_ROW)}
         >
           <Plus className="size-4" />

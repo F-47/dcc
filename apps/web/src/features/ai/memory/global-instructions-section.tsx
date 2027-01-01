@@ -89,7 +89,8 @@ function InstructionsRow({ item, canCopy }: { item: TToolInstructions; canCopy: 
         <Button
           variant="outline"
           size="sm"
-          disabled={!canCopy || copyMutation.isPending}
+          disabled={copyMutation.isPending}
+          disabledReason={!canCopy && "Claude Code has no global rules to copy yet"}
           onClick={() => copy(item.tool)}
         >
           {copyMutation.isPending ? "Copying…" : copyLabel}

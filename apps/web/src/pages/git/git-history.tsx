@@ -199,7 +199,8 @@ function GitHistoryPage() {
               <Button
                 size="sm"
                 variant="outline"
-                disabled={offset === 0 || commitsQuery.isFetching}
+                disabled={commitsQuery.isFetching}
+                disabledReason={offset === 0 && "These are the newest commits"}
                 onClick={() => setOffset((previous) => Math.max(0, previous - PAGE_SIZE))}
               >
                 <ChevronLeft className="size-4" />
@@ -209,7 +210,8 @@ function GitHistoryPage() {
               <Button
                 size="sm"
                 variant="outline"
-                disabled={!pagination?.hasMore || commitsQuery.isFetching}
+                disabled={commitsQuery.isFetching}
+                disabledReason={!pagination?.hasMore && "There are no older commits"}
                 onClick={() => setOffset((previous) => previous + PAGE_SIZE)}
               >
                 Next

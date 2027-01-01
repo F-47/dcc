@@ -84,23 +84,19 @@ function AiToolCard({ tool, plan, installing, onInstall, children }: Props) {
             <ExternalLink className="size-3" />
           </a>
           {tool.installed && (
-            <span
-              title={
-                tool.uninstallCommand
-                  ? `Uninstall ${tool.name}`
-                  : `DevEye can't tell how ${tool.name} was installed. Check its docs to uninstall it.`
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              aria-label={`Uninstall ${tool.name}`}
+              title={tool.uninstallCommand ? `Uninstall ${tool.name}` : undefined}
+              disabledReason={
+                !tool.uninstallCommand &&
+                `DevEye can't tell how ${tool.name} was installed. Check its docs to uninstall it.`
               }
+              onClick={() => setConfirming(true)}
             >
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                aria-label={`Uninstall ${tool.name}`}
-                disabled={!tool.uninstallCommand}
-                onClick={() => setConfirming(true)}
-              >
-                <Trash2 className="size-4" />
-              </Button>
-            </span>
+              <Trash2 className="size-4" />
+            </Button>
           )}
         </div>
       </div>
